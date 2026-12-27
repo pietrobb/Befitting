@@ -28,6 +28,12 @@ class MemoryKeys extends KeyStore {
   Future<String?> read(LlmProvider p) async => keys[p];
   @override
   Future<void> write(LlmProvider p, String? key) async => key == null ? keys.remove(p) : keys[p] = key;
+
+  String? password;
+  @override
+  Future<String?> readBackupPassword() async => password;
+  @override
+  Future<void> writeBackupPassword(String? password) async => this.password = password;
 }
 
 void main() {
@@ -41,6 +47,9 @@ void main() {
   late Map<String, Object?> status;
   late List<(String, Object?)> calls;
   String? picked;
+
+  /// Vybraný priečinok na týždennú zálohu, `null` = zapisovať sa nedá.
+  Directory? folder;
 
   AppData open(String name) {
     final dir = Directory('${root.path}/$name');
@@ -73,6 +82,7 @@ void main() {
     use(app);
     calls = [];
     picked = null;
+    folder = Directory('${root.path}/cloud')..createSync();
     await app.loadKey();
     TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger.setMockMethodCallHandler(
       const MethodChannel('befitting/tracking'),
@@ -83,6 +93,13 @@ void main() {
           'exportDir' => (Directory('${root.path}/export')..createSync()).path,
           'saveFile' => call.arguments,
           'openFile' => picked,
+          'pickFolder' => {'uri': 'content://x', 'name': 'Zálohy'},
+          'saveToFolder' =>
+            folder == null
+                ? throw PlatformException(code: 'folder')
+                : File(
+                    call.arguments['path'] as String,
+                  ).copySync('${folder!.path}/${(call.arguments['path'] as String).split('/').last}').path,
           _ => null,
         };
       },
@@ -188,6 +205,59 @@ void main() {
     expect((await readBackup(file.path)).files, isEmpty);
   });
 
+  group('týždenná záloha', () {
+    final monday = DateTime(2026, 5, 4, 8);
+    List<String> saved() => [for (final f in folder!.listSync()) f.uri.pathSegments.last]..sort();
+    Future<bool?> run(DateTime at) {
+      app.weeklyTried = null;
+      return app.backUpWeekly(at);
+    }
+
+    test('zapnutie spraví prvú hneď, ďalšia príde o týždeň a otvorí ju len heslo', () async {
+      await fill(app);
+      expect(await app.backUpWeekly(monday), isNull, reason: 'vypnutá nič nerobí');
+      expect(await app.startWeekly(uri: 'content://x', folder: 'Zálohy', password: 'abc'), isTrue);
+      expect(saved(), hasLength(1));
+      await expectLater(readBackup('${folder!.path}/${saved().single}'), throwsA(isA<WrongPassword>()));
+      expect((await readBackup('${folder!.path}/${saved().single}', password: 'abc')).meals, 1);
+
+      final last = app.weekly!.last!;
+      expect(await run(last.add(const Duration(days: 6))), isNull);
+      expect(await run(last.add(const Duration(days: 7))), isTrue);
+      expect(saved(), hasLength(2));
+      expect(Directory('${app.dir.path}/tyzdenna').existsSync(), isFalse, reason: 'kópia v appke nezostane');
+      expect(File('${app.dir.path}/settings.json').readAsStringSync(), isNot(contains('abc')));
+    });
+
+    test('zmiznutý priečinok sa prizná a skúša sa znova, nie však dookola', () async {
+      await app.startWeekly(uri: 'content://x', folder: 'Zálohy', password: 'abc');
+      final last = app.weekly!.last!;
+      final gone = folder;
+      folder = null;
+      final next = last.add(const Duration(days: 8));
+      expect(await run(next), isFalse);
+      expect((app.weekly!.failed, app.weekly!.last), (true, last));
+      expect(await app.backUpWeekly(next.add(const Duration(minutes: 5))), isNull);
+      folder = gone;
+      expect(await app.backUpWeekly(next.add(const Duration(hours: 7))), isTrue);
+      expect(app.weekly!.failed, isFalse);
+    });
+
+    test('bez hesla sa nechránená záloha nikam nepošle a počas záznamu sa počká', () async {
+      await app.startWeekly(uri: 'content://x', folder: 'Zálohy', password: 'abc');
+      final next = app.weekly!.last!.add(const Duration(days: 8));
+      status['state'] = 'RECORDING';
+      expect(await run(next), isNull);
+      expect(app.weekly!.failed, isFalse);
+      status['state'] = 'IDLE';
+      (app.keys as MemoryKeys).password = null;
+      expect(await run(next), isFalse);
+      expect(saved(), hasLength(1));
+      await app.stopWeekly();
+      expect(app.weekly, isNull);
+    });
+  });
+
   test('zmazanie nenechá nič, ani kľúče', () async {
     await fill(app);
     await app.restore(await readBackup((await _backupOf(app, root)).path));
@@ -288,6 +358,27 @@ void main() {
     await settle(tester);
     final csv = ZipDecoder().decodeBytes(File(calls.last.$2 as String).readAsBytesSync());
     expect((calls.last.$1, csv.files.length), ('sendFile', 5));
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('týždenná záloha sa zapne s heslom a vypne', (tester) async {
+    await show(tester, DataPage(app));
+    await tester.tap(find.text('Automaticky každý týždeň'));
+    await settle(tester);
+    expect(find.textContaining('Zabudnuté heslo sa nedá obnoviť'), findsOneWidget);
+    await tester.enterText(find.byType(TextField), 'abc');
+    await tester.pump();
+    await tester.tap(find.text('Vybrať priečinok'));
+    for (var i = 0; i < 10 && find.byType(SnackBar).evaluate().isEmpty; i++) {
+      await settle(tester);
+    }
+    expect(find.text('Prvá záloha je v priečinku „Zálohy“.'), findsOneWidget);
+    expect(find.textContaining('Priečinok „Zálohy“, naposledy'), findsOneWidget);
+    await tester.tap(find.text('Automaticky každý týždeň'));
+    await settle(tester);
+    await tester.tap(find.text('Vypnúť'));
+    await settle(tester);
+    expect(app.weekly, isNull);
     expect(tester.takeException(), isNull);
   });
 

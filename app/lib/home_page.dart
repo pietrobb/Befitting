@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import 'add_meal_page.dart';
 import 'app_data.dart';
+import 'backup.dart';
 import 'design.dart';
 import 'inbox.dart';
 import 'stats_page.dart';
@@ -59,6 +60,7 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
     if (_opened != app.today) app.showDay(null);
     _opened = app.today;
     app.processWaiting();
+    app.backUpWeekly(DateTime.now());
     if (await _openShared(app)) return;
     if (_asking || !await app.weightDue(DateTime.now()) || !mounted) return;
     // Rozpísané jedlo ani inú otvorenú obrazovku otázka na váhu neprekryje.

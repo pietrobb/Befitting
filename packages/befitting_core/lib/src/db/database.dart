@@ -201,16 +201,23 @@ class BefittingDb extends _$BefittingDb {
       if (old != null) {
         final sameHeights = old.ascentM == climb?.ascentM && old.descentM == climb?.descentM;
         final distance = route ? t.distanceM : null;
-        if (old.energyKcal == energy && old.distanceM == distance && sameHeights) return;
+        final sameTime = old.at == t.startMs && old.endAt == t.endMs;
+        if (old.energyKcal == energy && old.distanceM == distance && sameHeights && sameTime) return;
         await (update(activities)..where((a) => a.id.equals(old.id))).write(
           ActivitiesCompanion(
+            at: Value(t.startMs),
+            endAt: Value(t.endMs),
+            day: Value(dayKey(t.day)),
+            steps: Value(t.steps),
             distanceM: Value(distance),
             energyKcal: Value(energy),
             ascentM: Value(climb?.ascentM),
             descentM: Value(climb?.descentM),
           ),
         );
-        if (!sameHeights) await _savePoints(old.id, t);
+        if (sameHeights && sameTime) return;
+        await (delete(trackPoints)..where((p) => p.activity.equals(old.id))).go();
+        if (route) await _savePoints(old.id, t);
         return;
       }
       final row = await into(activities).insertReturning(
@@ -260,4 +267,12 @@ class BefittingDb extends _$BefittingDb {
     final q = select(activities)..where((a) => a.origin.equals(trackOrigin(trackId)));
     if (await q.getSingleOrNull() case final a?) await trash(activities, a.id, now);
   }
+
+  Future<List<KnownRoute>> namedRoutes() => (select(knownRoutes)..where((r) => r.deletedAt.isNull())).get();
+
+  Future<void> nameRoute(String name, String shape) =>
+      into(knownRoutes).insert(KnownRoutesCompanion.insert(name: name, shape: shape));
+
+  Future<void> renameRoute(String id, String name) =>
+      (update(knownRoutes)..where((r) => r.id.equals(id))).write(KnownRoutesCompanion(name: Value(name)));
 }

@@ -533,6 +533,29 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
+  testWidgets('prázdny deň sa dá vyplniť tým istým ako včera', (tester) async {
+    final yesterday = DateTime.now().subtract(const Duration(days: 1));
+    await tester.runAsync(() async {
+      final m = await app.db.addMeal(DateTime(yesterday.year, yesterday.month, yesterday.day, 5), text: 'vajcia');
+      await app.analyze(m);
+      await app.db.confirmMeal(m);
+    });
+    await show(
+      tester,
+      () => Scaffold(body: TodayPage(app, onMovement: () {})),
+      size: const Size(320, 900),
+    );
+    await tester.tap(find.text('To isté ako včera'));
+    await settle(tester);
+    expect(find.textContaining('5:00 vajcia'), findsOneWidget);
+    await tester.tap(find.text('Zapísať'));
+    await settle(tester);
+    final today = await tester.runAsync(() => app.db.mealsOn(AppData.dayKeyOf(DateTime.now())));
+    expect(today!.single.localTime.hour, 5);
+    expect(find.text('To isté ako včera'), findsNothing);
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('nastavenia ukážu odhad spotreby a varujú pred nízkym cieľom', (tester) async {
     await tester.runAsync(() async {
       await app.db.setWeight(100, DateTime.now());

@@ -168,7 +168,8 @@ class _TrackingPageState extends State<TrackingPage> with WidgetsBindingObserver
                                   steps: _movement.stepsOn(day),
                                   onWeight: _movement.setWeight,
                                 ),
-                                for (final t in tracks) TrackRow(t, selected: false, onTap: () => _open(t)),
+                                for (final t in tracks)
+                                  TrackRow(t, name: _movement.nameOf(t)?.name, selected: false, onTap: () => _open(t)),
                                 if (line != null) Text(line, style: voice),
                                 GoalCard(_movement.tracks, day: day, today: _app.today, onDay: _app.showDay),
                                 if (_movement.tracks.isNotEmpty) _all(),

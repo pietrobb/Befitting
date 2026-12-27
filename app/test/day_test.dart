@@ -10,6 +10,7 @@ import 'package:befitting/routes_page.dart';
 import 'package:befitting/today_page.dart';
 import 'package:befitting/track_view.dart';
 import 'package:befitting/tracking_page.dart';
+import 'package:befitting/trim_page.dart';
 import 'package:befitting/voice.dart';
 import 'package:befitting_core/befitting_core.dart';
 import 'package:befitting_core/database.dart';
@@ -263,6 +264,60 @@ void main() {
     await settle(tester);
     expect(find.byType(DaySummary), findsOneWidget);
     expect(faded(), 0);
+    await close(tester);
+  });
+
+  testWidgets('trasa sa dá orezať a zasa vrátiť (P9)', (tester) async {
+    save(today, 8, minutes: 60);
+    await show(tester, RoutesPage(app, day: today), height: 1800);
+    expect(find.text('5,0 km', findRichText: true), findsOneWidget);
+    await tester.tap(find.byTooltip('Orezať trasu'));
+    await settle(tester);
+    expect(tester.widget<FilledButton>(find.byType(FilledButton)).onPressed, isNull);
+    final slider = tester.getRect(find.byType(RangeSlider));
+    await tester.dragFrom(Offset(slider.right - 24, slider.center.dy), Offset(-(slider.width - 48) / 2, 0));
+    await settle(tester);
+    expect(find.textContaining('8:00 – 8:3'), findsOneWidget);
+    await tester.tap(find.text('Uložiť orezanú trasu'));
+    await settle(tester);
+    await settle(tester);
+    expect(find.byType(TrimPage), findsNothing);
+    expect(find.text('5,0 km', findRichText: true), findsNothing);
+    expect(app.movement.tracks.single.distanceM, closeTo(2520, 200));
+
+    await tester.tap(find.byTooltip('Orezať trasu'));
+    await settle(tester);
+    await tester.tap(find.text('Vrátiť celú trasu'));
+    await settle(tester);
+    await settle(tester);
+    expect(find.text('5,0 km', findRichText: true), findsOneWidget);
+    await close(tester);
+  });
+
+  testWidgets('rovnaká trasa sa porovná a od tretieho prechodu pomenuje (P4)', (tester) async {
+    save(ago(9), 8, minutes: 20);
+    save(ago(4), 8, minutes: 20);
+    save(ago(2), 8, minutes: 60); // Iná dĺžka, iná trasa.
+    await show(tester, RoutesPage(app, day: ago(4)));
+    expect(find.text('2. prechod z 2'), findsOneWidget);
+    expect(find.text('V pohybe rovnako dlho ako zvyčajne.'), findsOneWidget);
+    expect(find.text('Pomenovať trasu'), findsNothing);
+
+    save(today, 8, minutes: 20);
+    await show(tester, const SizedBox());
+    await show(tester, RoutesPage(app, day: today));
+    expect(find.text('3. prechod z 3'), findsOneWidget);
+    await tester.tap(find.text('Pomenovať trasu'));
+    await settle(tester);
+    await tester.enterText(find.byType(TextField), 'Okolo jazera');
+    await tester.pump();
+    await tester.tap(find.text('Uložiť'));
+    await settle(tester);
+    await settle(tester);
+    expect(find.text('Okolo jazera'), findsNWidgets(2));
+    await show(tester, HistoryPage(app));
+    expect(find.text('Okolo jazera'), findsNWidgets(3));
+    expect(find.text('Prechádzka'), findsOneWidget);
     await close(tester);
   });
 

@@ -36,7 +36,12 @@ class HistoryPage extends StatelessWidget {
           itemBuilder: (context, i) => switch (rows[i]) {
             final Track t => Padding(
               padding: const EdgeInsets.only(bottom: 8),
-              child: TrackRow(t, selected: false, onTap: () => RoutesPage.open(context, app, t.day, t)),
+              child: TrackRow(
+                t,
+                name: app.movement.nameOf(t)?.name,
+                selected: false,
+                onTap: () => RoutesPage.open(context, app, t.day, t),
+              ),
             ),
             final DateTime m => _month(m, totalsOf(tracks, Period.month, m)),
             _ => const SizedBox.shrink(),

@@ -10,11 +10,13 @@ import 'package:flutter_svg/flutter_svg.dart';
 import 'app_data.dart';
 import 'app_menu.dart';
 import 'cloche.dart';
+import 'data_page.dart';
 import 'day_bar.dart';
 import 'design.dart';
 import 'meal_page.dart';
 import 'profile_page.dart';
 import 'routes_page.dart';
+import 'settings_ui.dart';
 import 'track_view.dart';
 import 'tracking.dart';
 import 'voice.dart';
@@ -44,6 +46,9 @@ class _TodayPageState extends State<TodayPage> with WidgetsBindingObserver {
 
   /// Gramy čistého alkoholu od pondelka po prezeraný deň.
   double _weekAlcohol = 0;
+
+  /// Potvrdené jedlá dňa pred prezeraným, na zopakovanie celého dňa.
+  List<MealEntry> _before = const [];
   bool _loaded = false;
 
   DateTime get _day => _app.day;
@@ -77,6 +82,10 @@ class _TodayPageState extends State<TodayPage> with WidgetsBindingObserver {
     final all = await _app.db.confirmedMeals();
     final monday = DateTime(_day.year, _day.month, _day.day - _day.weekday + 1);
     final weekAlcohol = await _app.db.alcoholBetween(dayKey(monday), day);
+    final before = [
+      for (final m in await _app.db.mealsOn(dayKey(_day.subtract(const Duration(days: 1)))))
+        if (m.meal.status == MealStatus.confirmed) m,
+    ];
     await _app.movement.refresh();
     if (!mounted || day != dayKey(_day)) return;
     setState(() {
@@ -86,6 +95,7 @@ class _TodayPageState extends State<TodayPage> with WidgetsBindingObserver {
       _weight = weight;
       _allMeals = all;
       _weekAlcohol = weekAlcohol;
+      _before = before;
       _status = _app.movement.status;
       _walks = _app.movement.tracksOn(_day);
       _loaded = true;
@@ -119,6 +129,22 @@ class _TodayPageState extends State<TodayPage> with WidgetsBindingObserver {
   Future<void> _toggleClosed() async {
     await _app.db.setClosed(dayKey(_day), closed: !_closed);
     await _load();
+  }
+
+  Future<void> _repeatDay() async {
+    final kcal = _before.fold(0.0, (s, m) => s + m.total.kcal);
+    final yes = await confirm(
+      context,
+      title: 'Zapísať to isté?',
+      text: [
+        for (final m in _before) '${hourMinute(m.localTime)} ${m.title}',
+        '\nSpolu ${grouped(kcal.round())} kcal. Čo má podľa hodín ešte len prísť, bude čakať na potvrdenie.',
+      ].join('\n'),
+      yes: 'Zapísať',
+    );
+    if (!yes) return;
+    await _app.db.copyDay(dayKey(_day.subtract(const Duration(days: 1))), _day, now: DateTime.now());
+    _app.changed();
   }
 
   List<Cue> _cues() => [
@@ -198,6 +224,15 @@ class _TodayPageState extends State<TodayPage> with WidgetsBindingObserver {
                                     subtitle: 'Ťuknutím sa otvorí oprava',
                                     onTap: widget.onMovement,
                                   ),
+                                if (_app.weekly?.failed ?? false)
+                                  _Row(
+                                    color: Palette.mustardTint,
+                                    icon: Icons.warning_amber_rounded,
+                                    iconColor: Palette.mustard,
+                                    title: 'Týždenná záloha sa nepodarila',
+                                    subtitle: 'Ťuknutím sa otvoria zálohy',
+                                    onTap: () => _push(DataPage(_app)),
+                                  ),
                                 if (_meals.isEmpty)
                                   Text(
                                     _day == _app.today
@@ -205,10 +240,23 @@ class _TodayPageState extends State<TodayPage> with WidgetsBindingObserver {
                                         : 'V tento deň nie je žiadne jedlo. Doplníte ho tlačidlom plus.',
                                     style: body(15),
                                   ),
+                                if (_meals.isEmpty && _before.isNotEmpty && !_closed)
+                                  Align(
+                                    alignment: Alignment.centerLeft,
+                                    child: TextButton.icon(
+                                      onPressed: _repeatDay,
+                                      icon: const Icon(Icons.copy_all_rounded),
+                                      label: Text(
+                                        _day == _app.today ? 'To isté ako včera' : 'To isté ako deň predtým',
+                                        style: body(15, weight: 700),
+                                      ),
+                                    ),
+                                  ),
                                 for (final m in _meals) _meal(m),
                                 for (final t in _walks)
                                   TrackRow(
                                     t,
+                                    name: _app.movement.nameOf(t)?.name,
                                     selected: false,
                                     onTap: () => _push(RoutesPage(_app, day: t.day, track: t.id)),
                                   ),

@@ -66,7 +66,7 @@ Používateľ povie alebo odfotí, čo zjedol, appka to rozloží na položky a 
 - **J5 Zabudnutý tuk.** Ak text hovorí o pečení, vyprážaní alebo šaláte a tuk chýba, appka sa spýta jednou otázkou.
 - **J6 Chýbajúce gramy.** Ponúkne typickú porciu a tri rýchle veľkosti. Neurčitosť sa premietne do rozsahu.
 - **J7 Alkohol.** Zadáva sa v decilitroch a percentách. Appka ráta kalórie aj gramy čistého alkoholu a ukazuje súčet od pondelka. Sacharidy nápoja sú predvyplnené podľa druhu a dajú sa zmeniť.
-- **J8 Opakovanie.** Obľúbené jedlá, „to isté ako včera“ a kópia celého dňa.
+- **J8 Opakovanie.** Obľúbené jedlá, „to isté ako včera“ a kópia celého dňa. Skopírované jedlo, ktoré má podľa hodín ešte len prísť, čaká na potvrdenie.
 - **J9 Oprava.** Každý záznam sa dá kedykoľvek zmeniť. Pôvodná verzia zostane v histórii.
 - **J10 Bez internetu.** Vstup sa uloží do frontu a spracuje neskôr. Deň je dovtedy označený ako neúplný.
 - **J11 Uzavretý deň.** Používateľ večer potvrdí, že zapísal všetko. Len uzavreté dni vstupujú do výpočtu spotreby.
@@ -106,12 +106,12 @@ Tlačidlo „Idem von“ sa opýta, ako sa ide, preskočí overenie a spustí z�
 - **P1 Rozpoznanie.** Chôdza a beh sa zaznamenávajú automaticky. Jazda autom, autobusom a na bicykli sa automaticky nezaznamenáva. Bicykel, kolobežku, korčule a iný pohyb na vlastný pohon možno zvoliť po ťuknutí na „Idem von“; pohyb sa vtedy pozná z GPS namiesto krokov a energia sa zatiaľ neráta.
 - **P2 Hustota bodov.** GPS každých 5 sekúnd alebo 10 metrov. Body s presnosťou horšou ako 30 m sa nepoužijú na vzdialenosť.
 - **P3 Stúpanie.** Barometer počas celého záznamu, výškový model ako kontrola a náhrada.
-- **P4 Známe trasy.** Po treťom podobnom prechode appka ponúkne pomenovanie trasy. Potom ukáže jej priemerné stúpanie, čas a energiu.
+- **P4 Známe trasy.** Po treťom podobnom prechode appka ponúkne pomenovanie trasy. Potom ukáže jej priemerné stúpanie, čas a energiu. Rovnaká je trasa s dĺžkou v rozmedzí 15 %, ak aspoň 85 % každej z nich leží asi do 40 m od druhej, bez ohľadu na smer. Porovnanie s predošlými prechodmi sa ukáže už od druhého.
 - **P5 Prežitie.** Po reštarte telefónu sa sledovanie obnoví. Rozbehnutý záznam sa priebežne ukladá, takže pád appky stratí najviac 30 sekúnd.
 - **P6 Viditeľný stav.** Obrazovka Dnes ukazuje, či sledovanie beží, čaká, alebo ho zastavil systém, a ponúkne opravu.
 - **P7 Úspora batérie.** Sprievodca nastavením výnimky pre telefóny Sony, Samsung a Xiaomi.
 - **P8 Spotreba.** Cieľ je najviac 5 % batérie za hodinu záznamu a 2 % za deň v pokoji. Hodnoty sa overia v prvej etape.
-- **P9 Úpravy.** Trasa sa dá orezať, rozdeliť, zmazať alebo pridať ručne.
+- **P9 Úpravy.** Trasa sa dá orezať, rozdeliť, zmazať alebo pridať ručne. Orezanie sa len pripíše k záznamu, pôvodné body zostanú a dá sa vrátiť.
 - **P10 Kroky.** Denný počet krokov sa berie zo systému a nikdy sa nespočíta dvakrát.
 - **P11 Mapa.** Podklad z OpenStreetMap s uvedením zdroja. Bez internetu sa trasa zobrazí aj bez podkladu. Pod mapou sú štatistiky celého dňa alebo vybranej trasy; trasa sa vyberá ťuknutím na jej čiaru alebo na čas začiatku.
 - **P12 Pohyb doma.** Ak sa používateľ počas záznamu nevzdiali aspoň 50 m od miesta, kde začal, trasa sa neuloží. Zapíše sa len čas a kroky ako „pohyb doma“, bez vzdialenosti, stúpania a energie. Vzdialenosť od začiatku sa posudzuje len z bodov s presnosťou do 30 m, aby skákanie GPS v budove nevyrobilo prechádzku. Záznam spustený tlačidlom „Idem von“ sa pred zahodením trasy opýta.
@@ -475,7 +475,7 @@ Appka nemá vlastný server. Von ide len to, čo používateľ zapne.
 - Úplná záloha: ZIP so všetkými tabuľkami v JSON a číslom verzie formátu, trasami, fotkami a nastaveniami. Nepovinné heslo ju zašifruje. Kľúč AI v nej nie je.
 - Obnova nahradí obsah appky. Predošlý stav sa odloží a dá sa vrátiť.
 - GPX: trasy bez výšok. Okruh 200 m okolo začiatku a konca každej trasy sa predvolene vynechá.
-- Automatická týždenná záloha do zvoleného priečinka, šifrovaná heslom. Zabudnuté heslo sa nedá obnoviť a appka to povie pred zapnutím.
+- Automatická týždenná záloha do zvoleného priečinka, šifrovaná heslom. Spraví sa pri otvorení appky, zostávajú štyri najnovšie a neúspech ukáže obrazovka Dnes. Zabudnuté heslo sa nedá obnoviť a appka to povie pred zapnutím.
 
 ### Import
 

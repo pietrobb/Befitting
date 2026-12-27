@@ -265,6 +265,30 @@ void main() {
       expect(await db.mealsOn('2026-05-03'), hasLength(1));
     });
 
+    test('kópia celého dňa: hodiny zostanú, budúce jedlá čakajú na potvrdenie (J8)', () async {
+      for (final hour in [8, 12, 19, 26]) {
+        final id = await db.addMeal(DateTime(2026, 5, 2, hour), text: 'x', status: MealStatus.toConfirm);
+        await db.addItem(
+          id,
+          FoodDraft(
+            name: '$hour',
+            amount: 100,
+            per100: Nutrients(kcal: hour * 10),
+            source: ValueSource.table,
+          ),
+        );
+        if (hour != 12) await db.confirmMeal(id);
+      }
+      await db.copyDay('2026-05-02', DateTime.utc(2026, 5, 5), now: DateTime(2026, 5, 5, 13));
+      final copy = await db.mealsOn('2026-05-05');
+      expect(copy.map((e) => (e.items.single.name, e.localTime.hour, e.meal.status)), [
+        ('8', 8, MealStatus.confirmed),
+        ('19', 19, MealStatus.toConfirm),
+        ('26', 2, MealStatus.toConfirm),
+      ]);
+      expect(await db.mealsOn('2026-05-02'), hasLength(4));
+    });
+
     test('uzavretie dňa a zmazané jedlo', () async {
       expect(await db.isClosed('2026-05-02'), isFalse);
       await db.setClosed('2026-05-02', closed: true);

@@ -8,8 +8,10 @@ import 'day_bar.dart';
 import 'day_map.dart';
 import 'design.dart';
 import 'pace_view.dart';
+import 'same_route.dart';
 import 'sport.dart';
 import 'track_view.dart';
+import 'trim_page.dart';
 
 /// Mapa a podrobnosti jedného dňa. Prepína sa medzi celým dňom a jeho trasami.
 class RoutesPage extends StatefulWidget {
@@ -81,6 +83,9 @@ class _RoutesPageState extends State<RoutesPage> {
     _pick(null);
   }
 
+  Future<void> _trim(Track t) =>
+      Navigator.push(context, MaterialPageRoute<void>(builder: (_) => TrimPage(widget.app, t)));
+
   @override
   Widget build(BuildContext context) => ListenableBuilder(
     listenable: _movement,
@@ -135,19 +140,21 @@ class _RoutesPageState extends State<RoutesPage> {
     for (final t in tracks)
       Padding(
         padding: const EdgeInsets.only(top: 10),
-        child: TrackRow(t, selected: false, onTap: () => _pick(t.id)),
+        child: TrackRow(t, name: _movement.nameOf(t)?.name, selected: false, onTap: () => _pick(t.id)),
       ),
   ];
 
   List<Widget> _one(Track t) => [
-    Text(trackTitle(t), style: display(20)),
+    Text(_movement.nameOf(t)?.name ?? trackTitle(t), style: display(20)),
     TrackDetail(
       t,
       energyKcal: _movement.energy[t],
       onWeight: _movement.setWeight,
       onDelete: () => _delete(t),
+      onTrim: t.kind == TrackKind.walk && t.outside ? () => _trim(t) : null,
       onDecide: (keep) => _movement.decide(t, keep: keep),
     ),
+    SameRouteCard(widget.app, t, onOpen: (o) => RoutesPage.open(context, widget.app, o.day, o)),
   ];
 
   Widget _map(List<Track> walks, Track? shown) => Stack(

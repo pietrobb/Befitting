@@ -46,6 +46,7 @@ class Track {
     required this.points,
     required this.pressures,
     required this.stepTimes,
+    this.whole,
   });
 
   /// Nečitateľné riadky preskočí: pád telefónu môže posledný useknúť.
@@ -61,6 +62,7 @@ class Track {
     final points = <TrackPoint>[];
     final pressures = <PressureSample>[];
     final steps = <int>[];
+    (int, int)? kept;
     for (final line in text.split('\n')) {
       final p = line.split(';');
       try {
@@ -89,6 +91,8 @@ class Track {
             kind = TrackKind.values.byName(k.toLowerCase());
             end = int.parse(t);
             reason = r;
+          case ['T', final from, final to]:
+            kept = (int.parse(from), int.parse(to));
         }
       } on FormatException {
         continue;
@@ -98,7 +102,7 @@ class Track {
     }
     if (start == null) throw FormatException('Trasa $id nemá začiatok');
     final until = end ?? last;
-    return Track._(
+    final all = Track._(
       id: id,
       startMs: start,
       endMs: until,
@@ -111,7 +115,33 @@ class Track {
       pressures: [...pressures.where((p) => p.timeMs <= until)],
       stepTimes: [...steps.where((s) => s <= until)]..sort(),
     );
+    return kept == null || end == null ? all : all.cut(kept.$1, kept.$2);
   }
+
+  /// Len časť od [fromMs] po [toMs]. Celý záznam zostáva v [whole], takže sa orezanie dá vrátiť (P9).
+  Track cut(int fromMs, int toMs) {
+    final from = max(fromMs, startMs);
+    final to = min(toMs, endMs);
+    if (from == startMs && to == endMs || from >= to) return this;
+    bool inside(int t) => t >= from && t <= to;
+    return Track._(
+      id: id,
+      startMs: from,
+      endMs: to,
+      manual: manual,
+      sport: sport,
+      utcOffset: utcOffset,
+      kind: kind,
+      endReason: endReason,
+      points: [...points.where((p) => inside(p.timeMs))],
+      pressures: [...pressures.where((p) => inside(p.timeMs))],
+      stepTimes: [...stepTimes.where(inside)],
+      whole: whole ?? this,
+    );
+  }
+
+  /// Pôvodný záznam orezanej trasy, `null` = trasa je celá.
+  final Track? whole;
 
   static const maxAccuracyM = 30.0;
 

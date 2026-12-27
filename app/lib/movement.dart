@@ -22,6 +22,13 @@ class Movement extends ChangeNotifier {
   Map<Track, double?> energy = const {};
   Map<String, int> _steps = const {};
 
+  List<KnownRoute> _named = const [];
+
+  /// Tvary na porovnanie trás, počítajú sa až pri prvom pohľade na trasu.
+  final _shapes = <Track, RouteShape?>{};
+  RouteShape? _shape(Track t) => _shapes.putIfAbsent(t, () => RouteShape.of(t));
+  final _names = <Track, KnownRoute?>{};
+
   Future<void> _last = Future.value();
   bool _busy = false;
 
@@ -43,6 +50,11 @@ class Movement extends ChangeNotifier {
       final known = w == weight ? energy : const <Track, double?>{};
       final e = {for (final t in found) t: known.containsKey(t) && t.kind != null ? known[t] : await _db.saveTrack(t)};
       _steps = {...await _db.steps(), ...s.stepDays};
+      final named = await _db.namedRoutes();
+      if (!listEquals(named, _named)) _names.clear();
+      _named = named;
+      _shapes.removeWhere((t, _) => !found.contains(t));
+      _names.removeWhere((t, _) => !found.contains(t));
       status = s;
       tracks = found;
       battery = b;
@@ -69,6 +81,41 @@ class Movement extends ChangeNotifier {
 
   /// Všetky kroky dňa, aj mimo trás. `null`, keď ich nemal kto rátať.
   int? stepsOn(DateTime day) => dayKey(day) == status?.today ? status!.stepsToday : _steps[dayKey(day)];
+
+  /// Pomenovaná trasa, po ktorej sa išlo, `null` = žiadna známa.
+  KnownRoute? nameOf(Track t) => _names.putIfAbsent(t, () {
+    if (_named.isEmpty) return null;
+    final shape = _shape(t);
+    if (shape == null) return null;
+    return _named.where((r) => RouteShape.decode(r.shape)?.sameAs(shape) ?? false).firstOrNull;
+  });
+
+  /// Všetky prechody tej istej cesty rovnakým spôsobom od najnovšieho, aj s [t].
+  List<Track> passesOf(Track t) {
+    final shape = _shape(t);
+    if (shape == null) return const [];
+    return [
+      for (final o in tracks)
+        if (o == t || o.sport == t.sport && (_shape(o)?.sameAs(shape) ?? false)) o,
+    ];
+  }
+
+  Future<void> name(Track t, String name) async {
+    final known = nameOf(t);
+    known == null ? await _db.nameRoute(name, _shape(t)!.encode()) : await _db.renameRoute(known.id, name);
+    await refresh();
+  }
+
+  Future<void> forgetName(Track t) async {
+    if (nameOf(t) case final r?) await _db.trash(_db.knownRoutes, r.id, DateTime.now());
+    await refresh();
+  }
+
+  /// Bez [range] sa trasa vráti celá.
+  Future<void> trim(Track t, (int, int)? range) async {
+    await Tracking.trim(status!.tracksDir, t.id, range);
+    await refresh();
+  }
 
   Future<void> delete(Track t) async {
     await _db.trashTrack(t.id, DateTime.now());

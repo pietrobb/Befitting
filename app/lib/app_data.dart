@@ -19,7 +19,14 @@ class KeyStore {
 
   Future<String?> read(LlmProvider p) => _storage.read(key: 'llm_${p.name}');
   Future<void> write(LlmProvider p, String? key) => _storage.write(key: 'llm_${p.name}', value: key);
+
+  /// Heslo týždennej zálohy.
+  Future<String?> readBackupPassword() => _storage.read(key: 'backup_password');
+  Future<void> writeBackupPassword(String? password) => _storage.write(key: 'backup_password', value: password);
 }
+
+/// Kam a kedy sa ukladá týždenná záloha.
+typedef WeeklyBackup = ({String uri, String folder, DateTime? last, bool failed});
 
 /// Spoločné dáta obrazoviek: databáza, hlas, nastavenia a AI.
 class AppData extends ChangeNotifier {
@@ -118,6 +125,27 @@ class AppData extends ChangeNotifier {
     if (!askWeight || _settings['weightSkipped'] == today) return false;
     return (await db.measures(MeasureKind.weight, limit: 1)).firstOrNull?.day != today;
   }
+
+  // Týždenná záloha
+
+  /// Posledný pokus v tomto spustení. Neúspešný sa neopakuje pri každom otvorení appky.
+  DateTime? weeklyTried;
+
+  /// `null` = vypnutá.
+  WeeklyBackup? get weekly => switch (_settings['weekly']) {
+    {'uri': final String uri, 'folder': final String folder} && final Map m => (
+      uri: uri,
+      folder: folder,
+      last: m['last'] is int ? DateTime.fromMillisecondsSinceEpoch(m['last'] as int) : null,
+      failed: m['failed'] == true,
+    ),
+    _ => null,
+  };
+
+  set weekly(WeeklyBackup? w) => _set(
+    'weekly',
+    w == null ? null : {'uri': w.uri, 'folder': w.folder, 'last': w.last?.millisecondsSinceEpoch, 'failed': w.failed},
+  );
 
   // AI
 

@@ -43,10 +43,14 @@ class TrackDetail extends StatelessWidget {
     required this.onDecide,
     required this.onWeight,
     this.energyKcal,
+    this.onTrim,
     super.key,
   });
 
   final Track track;
+
+  /// `null`, keď sa trasa orezať nedá.
+  final VoidCallback? onTrim;
 
   /// `null`, kým nie je známa váha, a pri inom pohybe než chôdza.
   final double? energyKcal;
@@ -92,6 +96,8 @@ class TrackDetail extends StatelessWidget {
               textAlign: TextAlign.right,
               style: body(15, weight: 600).copyWith(height: 1.4),
             ),
+            if (onTrim != null)
+              IconButton(onPressed: onTrim, tooltip: 'Orezať trasu', icon: const Icon(Icons.content_cut_rounded)),
             if (t.kind != null)
               IconButton(onPressed: onDelete, tooltip: 'Zmazať', icon: const Icon(Icons.delete_outline)),
           ],
@@ -153,9 +159,12 @@ class TrackDetail extends StatelessWidget {
 }
 
 class TrackRow extends StatelessWidget {
-  const TrackRow(this.track, {required this.selected, required this.onTap, super.key});
+  const TrackRow(this.track, {required this.selected, required this.onTap, this.name, super.key});
 
   final Track track;
+
+  /// Názov známej trasy.
+  final String? name;
   final bool selected;
   final VoidCallback onTap;
 
@@ -191,7 +200,7 @@ class TrackRow extends StatelessWidget {
             color: Palette.ink,
           ),
         ),
-        title: Text(trackTitle(t), style: body(16, weight: 700)),
+        title: Text(name ?? trackTitle(t), maxLines: 2, overflow: TextOverflow.ellipsis, style: body(16, weight: 700)),
         subtitle: Text('${_date(t)} ${hourMinute(t.localStart)}', style: body(13)),
         trailing: Text(bare ? _length(t.pace.moving) : kmText(t.distanceM), style: display(20)),
       ),

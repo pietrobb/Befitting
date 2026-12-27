@@ -127,6 +127,19 @@ extension MealsDb on BefittingDb {
     return id;
   });
 
+  /// Skopíruje potvrdené jedlá dňa [from] do dňa [to] v rovnakých hodinách (J8).
+  /// Čo by podľa hodín ešte len malo prísť, čaká na potvrdenie.
+  Future<void> copyDay(String from, DateTime to, {required DateTime now}) => transaction(() async {
+    for (final e in await mealsOn(from)) {
+      if (e.meal.status != MealStatus.confirmed) continue;
+      final t = e.localTime;
+      // Pred 4:00 je jedlo ešte z predošlého dňa, v kalendári o deň neskôr.
+      final at = DateTime(to.year, to.month, to.day + (t.hour < 4 ? 1 : 0), t.hour, t.minute);
+      final id = await copyMeal(e, at);
+      if (!at.isAfter(now)) await confirmMeal(id);
+    }
+  });
+
   Future<void> addItem(String meal, FoodDraft d) {
     final n = d.total;
     return into(mealItems).insert(

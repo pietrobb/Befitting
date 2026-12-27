@@ -89,6 +89,49 @@ extension AppBackup on AppData {
     await to.writeAsBytes(await compute(_zip, (data, files, password)), flush: true);
   }
 
+  /// Zapne týždennú zálohu a prvú spraví hneď, aby sa ukázalo, že priečinok aj heslo fungujú.
+  Future<bool> startWeekly({required String uri, required String folder, required String password}) async {
+    await keys.writeBackupPassword(password);
+    weekly = (uri: uri, folder: folder, last: null, failed: false);
+    weeklyTried = null;
+    return await backUpWeekly(DateTime.now()) ?? false;
+  }
+
+  Future<void> stopWeekly() async {
+    weekly = null;
+    await keys.writeBackupPassword(null);
+  }
+
+  /// Spraví zálohu, ak od poslednej prešiel týždeň. `null` = netreba alebo sa práve zaznamenáva.
+  Future<bool?> backUpWeekly(DateTime now) async {
+    final w = weekly;
+    if (w == null) return null;
+    if (w.last case final last? when now.difference(last) < const Duration(days: 7) && !now.isBefore(last)) return null;
+    if (weeklyTried case final t? when now.difference(t).abs() < const Duration(hours: 6)) return null;
+    weeklyTried = now;
+    if ((await Tracking.status()).state != 'IDLE') {
+      weeklyTried = null;
+      return null;
+    }
+    final part = Directory('${dir.path}/tyzdenna');
+    try {
+      final password = await keys.readBackupPassword();
+      // Po obnove v novom telefóne heslo chýba. Nechránená záloha by do cudzieho priečinka ísť nesmela.
+      if (password == null) throw const FileSystemException('Chýba heslo');
+      await part.create();
+      final file = File('${part.path}/befitting-tyzdenna-${AppData.dayKeyOf(now)}.zip');
+      await writeBackup(file, password: password);
+      await Tracking.saveToFolder(w.uri, file.path);
+      weekly = (uri: w.uri, folder: w.folder, last: now, failed: false);
+      return true;
+    } on Exception {
+      weekly = (uri: w.uri, folder: w.folder, last: w.last, failed: true);
+      return false;
+    } finally {
+      if (part.existsSync()) part.deleteSync(recursive: true);
+    }
+  }
+
   /// Nahradí všetko obsahom zálohy. Doterajší stav sa predtým odloží, vráti ho [undoRestore].
   Future<void> restore(Backup b) async {
     final part = File('${_undo.path}.part');
@@ -138,6 +181,7 @@ extension AppBackup on AppData {
     for (final p in LlmProvider.values) {
       await keys.write(p, null);
     }
+    await keys.writeBackupPassword(null);
     await Tracking.forgetSteps();
     await _reopen();
   }

@@ -117,6 +117,44 @@ class _DataPageState extends State<DataPage> {
     bool optional = false,
   }) => showDialog<String>(context: context, builder: (_) => _PasswordDialog(title, text, yes, optional));
 
+  Future<void> _weekly() async {
+    final w = _app.weekly;
+    if (w != null) {
+      final off = await confirm(
+        context,
+        title: 'Vypnúť týždennú zálohu?',
+        text: 'Zálohy, ktoré už v priečinku „${w.folder}“ sú, tam zostanú.',
+        yes: 'Vypnúť',
+      );
+      if (off) await _app.stopWeekly();
+      if (mounted) setState(() {});
+      return;
+    }
+    await _run('Zapínam týždennú zálohu…', () async {
+      final password = await _askPassword(
+        title: 'Heslo zálohy',
+        text:
+            'Každá záloha bude zašifrovaná týmto heslom. Zabudnuté heslo sa nedá obnoviť a bez neho zálohu '
+            'nikto neotvorí, ani vy. Zapíšte si ho mimo telefónu.',
+        yes: 'Vybrať priečinok',
+      );
+      if (password == null) return;
+      final folder = await Tracking.pickFolder();
+      if (folder == null) return;
+      final done = await _app.startWeekly(uri: folder.uri, folder: folder.name, password: password);
+      if (mounted) _say(done ? 'Prvá záloha je v priečinku „${folder.name}“.' : 'Do priečinka sa nepodarilo zapísať.');
+    });
+  }
+
+  String get _weeklyNote {
+    final w = _app.weekly;
+    if (w == null) return 'Zašifrovaná, do priečinka, ktorý vyberiete. Uchovajú sa štyri posledné.';
+    final last = w.last;
+    return '${w.failed ? 'Posledný pokus sa nepodaril. Vypnite ju a vyberte priečinok znova. ' : ''}'
+        'Priečinok „${w.folder}“, ${last == null ? 'zatiaľ žiadna záloha' : 'naposledy ${last.day}. ${last.month}. ${last.year}'}. '
+        'Spraví sa pri otvorení appky.';
+  }
+
   Future<bool> _recording() async {
     final s = await Tracking.status();
     if (s.state == 'IDLE') return false;
@@ -205,7 +243,8 @@ class _DataPageState extends State<DataPage> {
               const SettingsTitle('V tomto telefóne'),
               Text(
                 'Jedlá ${c.meals}, fotky ${c.photos}, trasy a pohyb ${c.tracks}, merania ${c.measures}. '
-                'Spolu ${_size(_bytes)}.\nNikam inam sa neukladajú, preto si občas spravte zálohu.',
+                'Spolu ${_size(_bytes)}.'
+                '${_app.weekly == null ? '\nNikam inam sa neukladajú, preto si občas spravte zálohu.' : ''}',
                 style: body(15),
               ),
               if (_busy != null)
@@ -226,6 +265,12 @@ class _DataPageState extends State<DataPage> {
                 'Vytvoriť úplnú zálohu',
                 'Jeden súbor so všetkým, aj na prenos do nového telefónu',
                 on(_backup),
+              ),
+              SettingsSwitch(
+                'Automaticky každý týždeň',
+                _app.weekly != null,
+                _busy == null ? (_) => _weekly() : null,
+                note: _weeklyNote,
               ),
               SettingsAction(
                 Icons.settings_backup_restore_rounded,

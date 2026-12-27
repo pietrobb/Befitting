@@ -26,6 +26,7 @@ import kotlin.concurrent.thread
 class MainActivity : FlutterActivity() {
     private var dictation: MethodChannel.Result? = null
     private var scanning: MethodChannel.Result? = null
+    private var choosing: MethodChannel.Result? = null
 
     /** Čaká na miesto, ktoré používateľ vyberie: čo uložiť, alebo `null` pri otváraní súboru. */
     private var picking: Pair<File?, MethodChannel.Result>? = null
@@ -66,6 +67,25 @@ class MainActivity : FlutterActivity() {
             }
             // Typ súboru ZIP hlási každý správca súborov inak, preto sa ponúkne všetko.
             "openFile" -> pick(Intent(Intent.ACTION_OPEN_DOCUMENT).setType("*/*"), null, result)
+            "pickFolder" -> {
+                val where = Intent(Intent.ACTION_OPEN_DOCUMENT_TREE)
+                    .addFlags(Intent.FLAG_GRANT_PERSISTABLE_URI_PERMISSION or Intent.FLAG_GRANT_WRITE_URI_PERMISSION)
+                try {
+                    startActivityForResult(where, FOLDER)
+                    choosing?.success(null)
+                    choosing = result
+                } catch (e: ActivityNotFoundException) {
+                    result.error("missing", e.message, null)
+                }
+            }
+            "saveToFolder" -> {
+                val folder = Uri.parse(call.argument<String>("folder")!!)
+                val file = File(call.argument<String>("path")!!)
+                thread {
+                    val done = runCatching { BackupFolder(this, folder).save(file) }
+                    runOnUiThread { done.fold({ result.success(null) }, { result.error("folder", it.message, null) }) }
+                }
+            }
             "forgetSteps" -> {
                 Tracking.stepDays(this).forget(this)
                 Diag.file(this).delete()
@@ -122,6 +142,13 @@ class MainActivity : FlutterActivity() {
     override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
         super.onActivityResult(requestCode, resultCode, data)
         if (requestCode == FILE) return picked(data?.data.takeIf { resultCode == Activity.RESULT_OK })
+        if (requestCode == FOLDER) {
+            val folder = data?.data.takeIf { resultCode == Activity.RESULT_OK }
+            // Bez trvalého povolenia by záloha po reštarte telefónu prestala fungovať.
+            if (folder != null) BackupFolder(this, folder).keep()
+            choosing?.success(folder?.let { mapOf("uri" to "$it", "name" to BackupFolder(this, it).name()) })
+            choosing = null
+        }
         if (requestCode == SCAN) {
             scanning?.success(ScanContract().parseResult(resultCode, data).contents)
             scanning = null
@@ -136,6 +163,7 @@ class MainActivity : FlutterActivity() {
         const val DICTATION = 7301
         const val FILE = 7302
         const val SCAN = 7303
+        const val FOLDER = 7304
     }
 
     private fun pick(intent: Intent, file: File?, result: MethodChannel.Result) {

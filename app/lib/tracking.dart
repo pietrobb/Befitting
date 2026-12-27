@@ -88,11 +88,36 @@ abstract final class Tracking {
   /// Kópia súboru, ktorý používateľ vybral, `null` = žiadny.
   static Future<String?> openFile() => _channel.invokeMethod<String>('openFile');
 
+  /// Priečinok, do ktorého smie appka natrvalo zapisovať, `null` = používateľ si to rozmyslel.
+  static Future<({String uri, String name})?> pickFolder() async {
+    final r = await _channel.invokeMapMethod<String, String>('pickFolder');
+    return r == null ? null : (uri: r['uri']!, name: r['name']!);
+  }
+
+  static Future<void> saveToFolder(String folder, String path) =>
+      _channel.invokeMethod('saveToFolder', {'folder': folder, 'path': path});
+
   /// Zmaže napočítané kroky a denník batérie, ktoré vedie natívna časť.
   static Future<void> forgetSteps() => _channel.invokeMethod('forgetSteps');
   static Future<void> delete(String id) => _channel.invokeMethod('delete', id);
   static Future<void> decide(String id, {required bool keep}) =>
       _channel.invokeMethod('decide', {'id': id, 'keep': keep});
+
+  /// Orezanie sa len pripíše, pôvodné body v súbore zostanú. Bez [range] sa trasa vráti celá.
+  static Future<void> trim(String dir, String id, (int, int)? range) async {
+    final f = File('$dir/$id.track');
+    final lines = [
+      for (final l in (await f.readAsString()).trimRight().split('\n'))
+        if (!l.startsWith('T;')) l,
+      if (range case (final from, final to)?) 'T;$from;$to',
+    ];
+    // Cez dočasný súbor, aby pád uprostred nezničil pôvodný.
+    final part = File('${f.path}.tmp');
+    await part.writeAsString('${lines.join('\n')}\n', flush: true);
+    await part.rename(f.path);
+    // Čas zmeny súboru je len na sekundy, druhá zmena v tej istej by sa nespoznala.
+    _read.removeWhere((path, _) => path.endsWith('$id.track'));
+  }
 
   static final _read = <String, (DateTime, Track)>{};
 
