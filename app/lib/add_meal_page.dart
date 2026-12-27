@@ -1,0 +1,313 @@
+import 'dart:io';
+
+import 'package:befitting_core/database.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:image_picker/image_picker.dart';
+
+import 'app_data.dart';
+import 'design.dart';
+import 'meal_page.dart';
+import 'photos.dart';
+import 'settings_page.dart';
+import 'track_view.dart';
+import 'tracking.dart';
+
+/// Vstup jedla: písaný alebo nadiktovaný text, fotky, zopakovanie alebo ručný zápis.
+class AddMealPage extends StatefulWidget {
+  const AddMealPage(this.app, {super.key});
+
+  final AppData app;
+
+  @override
+  State<AddMealPage> createState() => _AddMealPageState();
+}
+
+class _AddMealPageState extends State<AddMealPage> {
+  AppData get _app => widget.app;
+
+  final _text = TextEditingController();
+  final _photos = <String>[];
+  List<MealEntry> _recent = const [];
+  bool _working = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _app.db.recentMeals().then((r) {
+      if (mounted) setState(() => _recent = r);
+    });
+  }
+
+  @override
+  void dispose() {
+    _text.dispose();
+    super.dispose();
+  }
+
+  void _tell(String text) => ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(text)));
+
+  Future<void> _dictate() async {
+    try {
+      final said = await Tracking.dictate();
+      if (said == null) return;
+      final before = _text.text.trim();
+      _text.text = before.isEmpty ? said : '$before, $said';
+      _text.selection = TextSelection.collapsed(offset: _text.text.length);
+    } on PlatformException {
+      if (mounted) _tell('Telefón nemá diktovanie. Skúste mikrofón na klávesnici.');
+    }
+  }
+
+  Future<void> _photo(ImageSource source) async {
+    final left = _app.provider.maxImages - _photos.length;
+    if (left <= 0) return _tell('Viac fotiek ${_app.provider.label} naraz neprijme.');
+    final picker = ImagePicker();
+    final got = source == ImageSource.camera || left == 1
+        ? [?await picker.pickImage(source: source, maxWidth: 1600, maxHeight: 1600)]
+        : await picker.pickMultiImage(maxWidth: 1600, maxHeight: 1600, limit: left);
+    if (mounted) setState(() => _photos.addAll(got.take(left).map((x) => x.path)));
+  }
+
+  Future<List<(String, PhotoKind)>> _storePhotos() async => [
+    // Obal od taniera rozlíši až model.
+    for (final p in _photos) (await storePhoto(_app.dir, p, newId()), PhotoKind.plate),
+  ];
+
+  Future<void> _open(String meal) =>
+      Navigator.pushReplacement(context, MaterialPageRoute<void>(builder: (_) => MealPage(_app, meal)));
+
+  Future<void> _recognize() async {
+    setState(() => _working = true);
+    try {
+      final text = _text.text.trim();
+      final meal = await _app.db.addMeal(
+        DateTime.now(),
+        text: text.isEmpty ? null : text,
+        photoPaths: await _storePhotos(),
+      );
+      final failure = await _app.analyze(meal);
+      if (!mounted) return;
+      if (failure == null) return await _open(meal);
+      _tell(failureText(failure));
+      Navigator.pop(context);
+    } on FormatException {
+      if (mounted) _tell('Fotka sa nedá prečítať, vyberte inú.');
+    } finally {
+      if (mounted) setState(() => _working = false);
+    }
+  }
+
+  /// Bez AI: text zostane pri jedle ako poznámka, položky sa vyberú z tabuľky.
+  Future<void> _manual() async {
+    final text = _text.text.trim();
+    final meal = await _app.db.addMeal(
+      DateTime.now(),
+      text: text.isEmpty ? null : text,
+      status: MealStatus.toConfirm,
+      photoPaths: await _storePhotos(),
+    );
+    if (mounted) await _open(meal);
+  }
+
+  Future<void> _repeat(MealEntry e) async {
+    final meal = await _app.db.copyMeal(e, DateTime.now());
+    if (mounted) await _open(meal);
+  }
+
+  Future<void> _setUpAi() async {
+    await Navigator.push(context, MaterialPageRoute<void>(builder: (_) => SettingsPage(_app)));
+    if (mounted) setState(() {});
+  }
+
+  @override
+  Widget build(BuildContext context) => PopScope(
+    canPop: !_working,
+    child: Scaffold(
+      backgroundColor: Palette.tomato,
+      body: SafeArea(
+        bottom: false,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Padding(
+              padding: const EdgeInsets.fromLTRB(20, 12, 20, 16),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                spacing: 12,
+                children: [
+                  RoundButton(Icons.arrow_back_rounded, 'Späť', _working ? null : () => Navigator.pop(context)),
+                  Text('Čo ste jedli?', style: display(32, weight: 800)),
+                ],
+              ),
+            ),
+            Expanded(
+              child: Container(
+                clipBehavior: Clip.antiAlias,
+                decoration: const BoxDecoration(
+                  color: Colors.white,
+                  borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
+                ),
+                child: AbsorbPointer(absorbing: _working, child: _form()),
+              ),
+            ),
+            _bottom(),
+          ],
+        ),
+      ),
+    ),
+  );
+
+  Widget _form() => ListView(
+    padding: const EdgeInsets.all(20),
+    children: [
+      TextField(
+        controller: _text,
+        minLines: 3,
+        maxLines: 8,
+        textCapitalization: TextCapitalization.sentences,
+        style: body(17),
+        onChanged: (_) => setState(() {}),
+        decoration: InputDecoration(
+          hintText: 'Napríklad: 50 g ovsených vločiek, dve vajcia, 10 g olivového oleja',
+          hintMaxLines: 3,
+          filled: true,
+          fillColor: Palette.field,
+          border: OutlineInputBorder(borderRadius: BorderRadius.circular(20), borderSide: BorderSide.none),
+        ),
+      ),
+      const SizedBox(height: 10),
+      Row(
+        spacing: 8,
+        children: [
+          _tool(Icons.mic_none_rounded, 'Diktovať', () async {
+            await _dictate();
+            if (mounted) setState(() {});
+          }),
+          _tool(Icons.photo_camera_outlined, 'Odfotiť', () => _photo(ImageSource.camera)),
+          _tool(Icons.photo_library_outlined, 'Z galérie', () => _photo(ImageSource.gallery)),
+        ],
+      ),
+      if (_photos.isNotEmpty)
+        Padding(
+          padding: const EdgeInsets.only(top: 12),
+          child: Wrap(
+            spacing: 8,
+            runSpacing: 8,
+            children: [
+              for (final p in _photos)
+                Stack(
+                  children: [
+                    ClipRRect(
+                      borderRadius: BorderRadius.circular(16),
+                      child: Image.file(File(p), width: 96, height: 96, fit: BoxFit.cover, cacheWidth: 288),
+                    ),
+                    Positioned(
+                      right: 0,
+                      top: 0,
+                      child: IconButton.filled(
+                        tooltip: 'Odobrať fotku',
+                        iconSize: 18,
+                        onPressed: () => setState(() => _photos.remove(p)),
+                        icon: const Icon(Icons.close_rounded),
+                      ),
+                    ),
+                  ],
+                ),
+            ],
+          ),
+        ),
+      if (!_app.hasAi)
+        Padding(
+          padding: const EdgeInsets.only(top: 16),
+          child: Notice(
+            'Aby appka jedlo rozpoznala z textu alebo fotky, potrebuje váš kľúč AI. Bez neho sa dá jedlo zapísať ručne.',
+            action: 'Nastaviť AI',
+            onAction: _setUpAi,
+          ),
+        ),
+      if (_recent.isNotEmpty) ...[
+        const SizedBox(height: 24),
+        Text('Zopakovať', style: display(20)),
+        for (final e in _recent)
+          ListTile(
+            contentPadding: EdgeInsets.zero,
+            onTap: () => _repeat(e),
+            title: Text(e.title, maxLines: 2, overflow: TextOverflow.ellipsis, style: body(16, weight: 600)),
+            trailing: Text(grouped(e.total.kcal.round()), style: display(18)),
+          ),
+      ],
+    ],
+  );
+
+  Widget _tool(IconData icon, String label, VoidCallback onTap) => Expanded(
+    child: Material(
+      color: Palette.tomatoTint,
+      borderRadius: BorderRadius.circular(16),
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        onTap: onTap,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 4),
+          child: Column(
+            spacing: 4,
+            children: [
+              Icon(icon, color: Palette.ink),
+              Text(label, maxLines: 1, overflow: TextOverflow.ellipsis, style: body(13, weight: 600)),
+            ],
+          ),
+        ),
+      ),
+    ),
+  );
+
+  Widget _bottom() {
+    final ready = _text.text.trim().isNotEmpty || _photos.isNotEmpty;
+    return ColoredBox(
+      color: Colors.white,
+      child: SafeArea(
+        top: false,
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(20, 8, 20, 14),
+          child: Row(
+            spacing: 10,
+            children: [
+              OutlinedButton(
+                style: outlined.copyWith(minimumSize: const WidgetStatePropertyAll(Size(100, 56))),
+                onPressed: _working ? null : _manual,
+                child: Text('Ručne', style: body(16, weight: 700)),
+              ),
+              Expanded(
+                child: FilledButton(
+                  style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(56)),
+                  onPressed: !ready || _working
+                      ? null
+                      : _app.hasAi
+                      ? _recognize
+                      : _setUpAi,
+                  child: _working
+                      ? Row(
+                          mainAxisSize: MainAxisSize.min,
+                          spacing: 12,
+                          children: [
+                            const SizedBox.square(dimension: 20, child: CircularProgressIndicator(strokeWidth: 3)),
+                            Flexible(
+                              child: Text(
+                                'Rozpoznávam…',
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: body(17, weight: 700),
+                              ),
+                            ),
+                          ],
+                        )
+                      : Text('Rozpoznať', style: body(17, weight: 700).copyWith(color: ready ? Colors.white : null)),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}

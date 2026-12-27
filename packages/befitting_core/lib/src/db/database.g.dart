@@ -1844,8 +1844,17 @@ class $MealsTable extends Meals with TableInfo<$MealsTable, Meal> {
     type: DriftSqlType.string,
     requiredDuringInsert: true,
   ).withConverter<MealStatus>($MealsTable.$converterstatus);
+  static const VerificationMeta _questionMeta = const VerificationMeta('question');
   @override
-  List<GeneratedColumn> get $columns => [id, deletedAt, at, utcOffsetMin, day, part, originalText, status];
+  late final GeneratedColumn<String> question = GeneratedColumn<String>(
+    'question',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [id, deletedAt, at, utcOffsetMin, day, part, originalText, status, question];
   @override
   String get aliasedName => _alias ?? actualTableName;
   @override
@@ -1879,6 +1888,9 @@ class $MealsTable extends Meals with TableInfo<$MealsTable, Meal> {
     if (data.containsKey('original_text')) {
       context.handle(_originalTextMeta, originalText.isAcceptableOrUnknown(data['original_text']!, _originalTextMeta));
     }
+    if (data.containsKey('question')) {
+      context.handle(_questionMeta, question.isAcceptableOrUnknown(data['question']!, _questionMeta));
+    }
     return context;
   }
 
@@ -1900,6 +1912,7 @@ class $MealsTable extends Meals with TableInfo<$MealsTable, Meal> {
       status: $MealsTable.$converterstatus.fromSql(
         attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}status'])!,
       ),
+      question: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}question']),
     );
   }
 
@@ -1923,6 +1936,9 @@ class Meal extends DataClass implements Insertable<Meal> {
   final DayPart part;
   final String? originalText;
   final MealStatus status;
+
+  /// Otázka modelu, na ktorú používateľ ešte neodpovedal.
+  final String? question;
   const Meal({
     required this.id,
     this.deletedAt,
@@ -1932,6 +1948,7 @@ class Meal extends DataClass implements Insertable<Meal> {
     required this.part,
     this.originalText,
     required this.status,
+    this.question,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -1952,6 +1969,9 @@ class Meal extends DataClass implements Insertable<Meal> {
     {
       map['status'] = Variable<String>($MealsTable.$converterstatus.toSql(status));
     }
+    if (!nullToAbsent || question != null) {
+      map['question'] = Variable<String>(question);
+    }
     return map;
   }
 
@@ -1965,6 +1985,7 @@ class Meal extends DataClass implements Insertable<Meal> {
       part: Value(part),
       originalText: originalText == null && nullToAbsent ? const Value.absent() : Value(originalText),
       status: Value(status),
+      question: question == null && nullToAbsent ? const Value.absent() : Value(question),
     );
   }
 
@@ -1979,6 +2000,7 @@ class Meal extends DataClass implements Insertable<Meal> {
       part: $MealsTable.$converterpart.fromJson(serializer.fromJson<String>(json['part'])),
       originalText: serializer.fromJson<String?>(json['originalText']),
       status: $MealsTable.$converterstatus.fromJson(serializer.fromJson<String>(json['status'])),
+      question: serializer.fromJson<String?>(json['question']),
     );
   }
   @override
@@ -1993,6 +2015,7 @@ class Meal extends DataClass implements Insertable<Meal> {
       'part': serializer.toJson<String>($MealsTable.$converterpart.toJson(part)),
       'originalText': serializer.toJson<String?>(originalText),
       'status': serializer.toJson<String>($MealsTable.$converterstatus.toJson(status)),
+      'question': serializer.toJson<String?>(question),
     };
   }
 
@@ -2005,6 +2028,7 @@ class Meal extends DataClass implements Insertable<Meal> {
     DayPart? part,
     Value<String?> originalText = const Value.absent(),
     MealStatus? status,
+    Value<String?> question = const Value.absent(),
   }) => Meal(
     id: id ?? this.id,
     deletedAt: deletedAt.present ? deletedAt.value : this.deletedAt,
@@ -2014,6 +2038,7 @@ class Meal extends DataClass implements Insertable<Meal> {
     part: part ?? this.part,
     originalText: originalText.present ? originalText.value : this.originalText,
     status: status ?? this.status,
+    question: question.present ? question.value : this.question,
   );
   Meal copyWithCompanion(MealsCompanion data) {
     return Meal(
@@ -2025,6 +2050,7 @@ class Meal extends DataClass implements Insertable<Meal> {
       part: data.part.present ? data.part.value : this.part,
       originalText: data.originalText.present ? data.originalText.value : this.originalText,
       status: data.status.present ? data.status.value : this.status,
+      question: data.question.present ? data.question.value : this.question,
     );
   }
 
@@ -2038,13 +2064,14 @@ class Meal extends DataClass implements Insertable<Meal> {
           ..write('day: $day, ')
           ..write('part: $part, ')
           ..write('originalText: $originalText, ')
-          ..write('status: $status')
+          ..write('status: $status, ')
+          ..write('question: $question')
           ..write(')'))
         .toString();
   }
 
   @override
-  int get hashCode => Object.hash(id, deletedAt, at, utcOffsetMin, day, part, originalText, status);
+  int get hashCode => Object.hash(id, deletedAt, at, utcOffsetMin, day, part, originalText, status, question);
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
@@ -2056,7 +2083,8 @@ class Meal extends DataClass implements Insertable<Meal> {
           other.day == this.day &&
           other.part == this.part &&
           other.originalText == this.originalText &&
-          other.status == this.status);
+          other.status == this.status &&
+          other.question == this.question);
 }
 
 class MealsCompanion extends UpdateCompanion<Meal> {
@@ -2068,6 +2096,7 @@ class MealsCompanion extends UpdateCompanion<Meal> {
   final Value<DayPart> part;
   final Value<String?> originalText;
   final Value<MealStatus> status;
+  final Value<String?> question;
   final Value<int> rowid;
   const MealsCompanion({
     this.id = const Value.absent(),
@@ -2078,6 +2107,7 @@ class MealsCompanion extends UpdateCompanion<Meal> {
     this.part = const Value.absent(),
     this.originalText = const Value.absent(),
     this.status = const Value.absent(),
+    this.question = const Value.absent(),
     this.rowid = const Value.absent(),
   });
   MealsCompanion.insert({
@@ -2089,6 +2119,7 @@ class MealsCompanion extends UpdateCompanion<Meal> {
     required DayPart part,
     this.originalText = const Value.absent(),
     required MealStatus status,
+    this.question = const Value.absent(),
     this.rowid = const Value.absent(),
   }) : at = Value(at),
        utcOffsetMin = Value(utcOffsetMin),
@@ -2104,6 +2135,7 @@ class MealsCompanion extends UpdateCompanion<Meal> {
     Expression<String>? part,
     Expression<String>? originalText,
     Expression<String>? status,
+    Expression<String>? question,
     Expression<int>? rowid,
   }) {
     return RawValuesInsertable({
@@ -2115,6 +2147,7 @@ class MealsCompanion extends UpdateCompanion<Meal> {
       if (part != null) 'part': part,
       if (originalText != null) 'original_text': originalText,
       if (status != null) 'status': status,
+      if (question != null) 'question': question,
       if (rowid != null) 'rowid': rowid,
     });
   }
@@ -2128,6 +2161,7 @@ class MealsCompanion extends UpdateCompanion<Meal> {
     Value<DayPart>? part,
     Value<String?>? originalText,
     Value<MealStatus>? status,
+    Value<String?>? question,
     Value<int>? rowid,
   }) {
     return MealsCompanion(
@@ -2139,6 +2173,7 @@ class MealsCompanion extends UpdateCompanion<Meal> {
       part: part ?? this.part,
       originalText: originalText ?? this.originalText,
       status: status ?? this.status,
+      question: question ?? this.question,
       rowid: rowid ?? this.rowid,
     );
   }
@@ -2170,6 +2205,9 @@ class MealsCompanion extends UpdateCompanion<Meal> {
     if (status.present) {
       map['status'] = Variable<String>($MealsTable.$converterstatus.toSql(status.value));
     }
+    if (question.present) {
+      map['question'] = Variable<String>(question.value);
+    }
     if (rowid.present) {
       map['rowid'] = Variable<int>(rowid.value);
     }
@@ -2187,6 +2225,7 @@ class MealsCompanion extends UpdateCompanion<Meal> {
           ..write('part: $part, ')
           ..write('originalText: $originalText, ')
           ..write('status: $status, ')
+          ..write('question: $question, ')
           ..write('rowid: $rowid')
           ..write(')'))
         .toString();
@@ -2301,6 +2340,15 @@ class $MealItemsTable extends MealItems with TableInfo<$MealItemsTable, MealItem
     type: DriftSqlType.double,
     requiredDuringInsert: true,
   );
+  @override
+  late final GeneratedColumnWithTypeConverter<FoodUnit, String> unit = GeneratedColumn<String>(
+    'unit',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant('g'),
+  ).withConverter<FoodUnit>($MealItemsTable.$converterunit);
   static const VerificationMeta _gramsMinMeta = const VerificationMeta('gramsMin');
   @override
   late final GeneratedColumn<double> gramsMin = GeneratedColumn<double>(
@@ -2358,6 +2406,7 @@ class $MealItemsTable extends MealItems with TableInfo<$MealItemsTable, MealItem
     meal,
     name,
     grams,
+    unit,
     gramsMin,
     gramsMax,
     state,
@@ -2449,6 +2498,9 @@ class $MealItemsTable extends MealItems with TableInfo<$MealItemsTable, MealItem
       meal: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}meal'])!,
       name: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}name'])!,
       grams: attachedDatabase.typeMapping.read(DriftSqlType.double, data['${effectivePrefix}grams'])!,
+      unit: $MealItemsTable.$converterunit.fromSql(
+        attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}unit'])!,
+      ),
       gramsMin: attachedDatabase.typeMapping.read(DriftSqlType.double, data['${effectivePrefix}grams_min']),
       gramsMax: attachedDatabase.typeMapping.read(DriftSqlType.double, data['${effectivePrefix}grams_max']),
       state: $MealItemsTable.$converterstate.fromSql(
@@ -2466,6 +2518,9 @@ class $MealItemsTable extends MealItems with TableInfo<$MealItemsTable, MealItem
     return $MealItemsTable(attachedDatabase, alias);
   }
 
+  static JsonTypeConverter2<FoodUnit, String, String> $converterunit = const EnumNameConverter<FoodUnit>(
+    FoodUnit.values,
+  );
   static JsonTypeConverter2<FoodState, String, String> $converterstate = const EnumNameConverter<FoodState>(
     FoodState.values,
   );
@@ -2485,7 +2540,10 @@ class MealItem extends DataClass implements Insertable<MealItem> {
   final double alcohol;
   final String meal;
   final String name;
+
+  /// Množstvo v [unit].
   final double grams;
+  final FoodUnit unit;
   final double? gramsMin;
   final double? gramsMax;
   final FoodState state;
@@ -2503,6 +2561,7 @@ class MealItem extends DataClass implements Insertable<MealItem> {
     required this.meal,
     required this.name,
     required this.grams,
+    required this.unit,
     this.gramsMin,
     this.gramsMax,
     required this.state,
@@ -2525,6 +2584,9 @@ class MealItem extends DataClass implements Insertable<MealItem> {
     map['meal'] = Variable<String>(meal);
     map['name'] = Variable<String>(name);
     map['grams'] = Variable<double>(grams);
+    {
+      map['unit'] = Variable<String>($MealItemsTable.$converterunit.toSql(unit));
+    }
     if (!nullToAbsent || gramsMin != null) {
       map['grams_min'] = Variable<double>(gramsMin);
     }
@@ -2556,6 +2618,7 @@ class MealItem extends DataClass implements Insertable<MealItem> {
       meal: Value(meal),
       name: Value(name),
       grams: Value(grams),
+      unit: Value(unit),
       gramsMin: gramsMin == null && nullToAbsent ? const Value.absent() : Value(gramsMin),
       gramsMax: gramsMax == null && nullToAbsent ? const Value.absent() : Value(gramsMax),
       state: Value(state),
@@ -2578,6 +2641,7 @@ class MealItem extends DataClass implements Insertable<MealItem> {
       meal: serializer.fromJson<String>(json['meal']),
       name: serializer.fromJson<String>(json['name']),
       grams: serializer.fromJson<double>(json['grams']),
+      unit: $MealItemsTable.$converterunit.fromJson(serializer.fromJson<String>(json['unit'])),
       gramsMin: serializer.fromJson<double?>(json['gramsMin']),
       gramsMax: serializer.fromJson<double?>(json['gramsMax']),
       state: $MealItemsTable.$converterstate.fromJson(serializer.fromJson<String>(json['state'])),
@@ -2600,6 +2664,7 @@ class MealItem extends DataClass implements Insertable<MealItem> {
       'meal': serializer.toJson<String>(meal),
       'name': serializer.toJson<String>(name),
       'grams': serializer.toJson<double>(grams),
+      'unit': serializer.toJson<String>($MealItemsTable.$converterunit.toJson(unit)),
       'gramsMin': serializer.toJson<double?>(gramsMin),
       'gramsMax': serializer.toJson<double?>(gramsMax),
       'state': serializer.toJson<String>($MealItemsTable.$converterstate.toJson(state)),
@@ -2620,6 +2685,7 @@ class MealItem extends DataClass implements Insertable<MealItem> {
     String? meal,
     String? name,
     double? grams,
+    FoodUnit? unit,
     Value<double?> gramsMin = const Value.absent(),
     Value<double?> gramsMax = const Value.absent(),
     FoodState? state,
@@ -2637,6 +2703,7 @@ class MealItem extends DataClass implements Insertable<MealItem> {
     meal: meal ?? this.meal,
     name: name ?? this.name,
     grams: grams ?? this.grams,
+    unit: unit ?? this.unit,
     gramsMin: gramsMin.present ? gramsMin.value : this.gramsMin,
     gramsMax: gramsMax.present ? gramsMax.value : this.gramsMax,
     state: state ?? this.state,
@@ -2656,6 +2723,7 @@ class MealItem extends DataClass implements Insertable<MealItem> {
       meal: data.meal.present ? data.meal.value : this.meal,
       name: data.name.present ? data.name.value : this.name,
       grams: data.grams.present ? data.grams.value : this.grams,
+      unit: data.unit.present ? data.unit.value : this.unit,
       gramsMin: data.gramsMin.present ? data.gramsMin.value : this.gramsMin,
       gramsMax: data.gramsMax.present ? data.gramsMax.value : this.gramsMax,
       state: data.state.present ? data.state.value : this.state,
@@ -2678,6 +2746,7 @@ class MealItem extends DataClass implements Insertable<MealItem> {
           ..write('meal: $meal, ')
           ..write('name: $name, ')
           ..write('grams: $grams, ')
+          ..write('unit: $unit, ')
           ..write('gramsMin: $gramsMin, ')
           ..write('gramsMax: $gramsMax, ')
           ..write('state: $state, ')
@@ -2700,6 +2769,7 @@ class MealItem extends DataClass implements Insertable<MealItem> {
     meal,
     name,
     grams,
+    unit,
     gramsMin,
     gramsMax,
     state,
@@ -2721,6 +2791,7 @@ class MealItem extends DataClass implements Insertable<MealItem> {
           other.meal == this.meal &&
           other.name == this.name &&
           other.grams == this.grams &&
+          other.unit == this.unit &&
           other.gramsMin == this.gramsMin &&
           other.gramsMax == this.gramsMax &&
           other.state == this.state &&
@@ -2740,6 +2811,7 @@ class MealItemsCompanion extends UpdateCompanion<MealItem> {
   final Value<String> meal;
   final Value<String> name;
   final Value<double> grams;
+  final Value<FoodUnit> unit;
   final Value<double?> gramsMin;
   final Value<double?> gramsMax;
   final Value<FoodState> state;
@@ -2758,6 +2830,7 @@ class MealItemsCompanion extends UpdateCompanion<MealItem> {
     this.meal = const Value.absent(),
     this.name = const Value.absent(),
     this.grams = const Value.absent(),
+    this.unit = const Value.absent(),
     this.gramsMin = const Value.absent(),
     this.gramsMax = const Value.absent(),
     this.state = const Value.absent(),
@@ -2777,6 +2850,7 @@ class MealItemsCompanion extends UpdateCompanion<MealItem> {
     required String meal,
     required String name,
     required double grams,
+    this.unit = const Value.absent(),
     this.gramsMin = const Value.absent(),
     this.gramsMax = const Value.absent(),
     this.state = const Value.absent(),
@@ -2803,6 +2877,7 @@ class MealItemsCompanion extends UpdateCompanion<MealItem> {
     Expression<String>? meal,
     Expression<String>? name,
     Expression<double>? grams,
+    Expression<String>? unit,
     Expression<double>? gramsMin,
     Expression<double>? gramsMax,
     Expression<String>? state,
@@ -2822,6 +2897,7 @@ class MealItemsCompanion extends UpdateCompanion<MealItem> {
       if (meal != null) 'meal': meal,
       if (name != null) 'name': name,
       if (grams != null) 'grams': grams,
+      if (unit != null) 'unit': unit,
       if (gramsMin != null) 'grams_min': gramsMin,
       if (gramsMax != null) 'grams_max': gramsMax,
       if (state != null) 'state': state,
@@ -2843,6 +2919,7 @@ class MealItemsCompanion extends UpdateCompanion<MealItem> {
     Value<String>? meal,
     Value<String>? name,
     Value<double>? grams,
+    Value<FoodUnit>? unit,
     Value<double?>? gramsMin,
     Value<double?>? gramsMax,
     Value<FoodState>? state,
@@ -2862,6 +2939,7 @@ class MealItemsCompanion extends UpdateCompanion<MealItem> {
       meal: meal ?? this.meal,
       name: name ?? this.name,
       grams: grams ?? this.grams,
+      unit: unit ?? this.unit,
       gramsMin: gramsMin ?? this.gramsMin,
       gramsMax: gramsMax ?? this.gramsMax,
       state: state ?? this.state,
@@ -2907,6 +2985,9 @@ class MealItemsCompanion extends UpdateCompanion<MealItem> {
     if (grams.present) {
       map['grams'] = Variable<double>(grams.value);
     }
+    if (unit.present) {
+      map['unit'] = Variable<String>($MealItemsTable.$converterunit.toSql(unit.value));
+    }
     if (gramsMin.present) {
       map['grams_min'] = Variable<double>(gramsMin.value);
     }
@@ -2942,6 +3023,7 @@ class MealItemsCompanion extends UpdateCompanion<MealItem> {
           ..write('meal: $meal, ')
           ..write('name: $name, ')
           ..write('grams: $grams, ')
+          ..write('unit: $unit, ')
           ..write('gramsMin: $gramsMin, ')
           ..write('gramsMax: $gramsMax, ')
           ..write('state: $state, ')
@@ -7160,6 +7242,7 @@ typedef $$MealsTableCreateCompanionBuilder =
       required DayPart part,
       Value<String?> originalText,
       required MealStatus status,
+      Value<String?> question,
       Value<int> rowid,
     });
 typedef $$MealsTableUpdateCompanionBuilder =
@@ -7172,6 +7255,7 @@ typedef $$MealsTableUpdateCompanionBuilder =
       Value<DayPart> part,
       Value<String?> originalText,
       Value<MealStatus> status,
+      Value<String?> question,
       Value<int> rowid,
     });
 
@@ -7233,6 +7317,9 @@ class $$MealsTableFilterComposer extends Composer<_$BefittingDb, $MealsTable> {
 
   ColumnWithTypeConverterFilters<MealStatus, MealStatus, String> get status =>
       $composableBuilder(column: $table.status, builder: (column) => ColumnWithTypeConverterFilters(column));
+
+  ColumnFilters<String> get question =>
+      $composableBuilder(column: $table.question, builder: (column) => ColumnFilters(column));
 
   Expression<bool> mealItemsRefs(Expression<bool> Function($$MealItemsTableFilterComposer f) f) {
     final $$MealItemsTableFilterComposer composer = $composerBuilder(
@@ -7300,6 +7387,9 @@ class $$MealsTableOrderingComposer extends Composer<_$BefittingDb, $MealsTable> 
 
   ColumnOrderings<String> get status =>
       $composableBuilder(column: $table.status, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get question =>
+      $composableBuilder(column: $table.question, builder: (column) => ColumnOrderings(column));
 }
 
 class $$MealsTableAnnotationComposer extends Composer<_$BefittingDb, $MealsTable> {
@@ -7328,6 +7418,8 @@ class $$MealsTableAnnotationComposer extends Composer<_$BefittingDb, $MealsTable
 
   GeneratedColumnWithTypeConverter<MealStatus, String> get status =>
       $composableBuilder(column: $table.status, builder: (column) => column);
+
+  GeneratedColumn<String> get question => $composableBuilder(column: $table.question, builder: (column) => column);
 
   Expression<T> mealItemsRefs<T extends Object>(Expression<T> Function($$MealItemsTableAnnotationComposer a) f) {
     final $$MealItemsTableAnnotationComposer composer = $composerBuilder(
@@ -7399,6 +7491,7 @@ class $$MealsTableTableManager
                 Value<DayPart> part = const Value.absent(),
                 Value<String?> originalText = const Value.absent(),
                 Value<MealStatus> status = const Value.absent(),
+                Value<String?> question = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => MealsCompanion(
                 id: id,
@@ -7409,6 +7502,7 @@ class $$MealsTableTableManager
                 part: part,
                 originalText: originalText,
                 status: status,
+                question: question,
                 rowid: rowid,
               ),
           createCompanionCallback:
@@ -7421,6 +7515,7 @@ class $$MealsTableTableManager
                 required DayPart part,
                 Value<String?> originalText = const Value.absent(),
                 required MealStatus status,
+                Value<String?> question = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => MealsCompanion.insert(
                 id: id,
@@ -7431,6 +7526,7 @@ class $$MealsTableTableManager
                 part: part,
                 originalText: originalText,
                 status: status,
+                question: question,
                 rowid: rowid,
               ),
           withReferenceMapper: (p0) =>
@@ -7495,6 +7591,7 @@ typedef $$MealItemsTableCreateCompanionBuilder =
       required String meal,
       required String name,
       required double grams,
+      Value<FoodUnit> unit,
       Value<double?> gramsMin,
       Value<double?> gramsMax,
       Value<FoodState> state,
@@ -7515,6 +7612,7 @@ typedef $$MealItemsTableUpdateCompanionBuilder =
       Value<String> meal,
       Value<String> name,
       Value<double> grams,
+      Value<FoodUnit> unit,
       Value<double?> gramsMin,
       Value<double?> gramsMax,
       Value<FoodState> state,
@@ -7571,6 +7669,9 @@ class $$MealItemsTableFilterComposer extends Composer<_$BefittingDb, $MealItemsT
 
   ColumnFilters<double> get grams =>
       $composableBuilder(column: $table.grams, builder: (column) => ColumnFilters(column));
+
+  ColumnWithTypeConverterFilters<FoodUnit, FoodUnit, String> get unit =>
+      $composableBuilder(column: $table.unit, builder: (column) => ColumnWithTypeConverterFilters(column));
 
   ColumnFilters<double> get gramsMin =>
       $composableBuilder(column: $table.gramsMin, builder: (column) => ColumnFilters(column));
@@ -7643,6 +7744,9 @@ class $$MealItemsTableOrderingComposer extends Composer<_$BefittingDb, $MealItem
   ColumnOrderings<double> get grams =>
       $composableBuilder(column: $table.grams, builder: (column) => ColumnOrderings(column));
 
+  ColumnOrderings<String> get unit =>
+      $composableBuilder(column: $table.unit, builder: (column) => ColumnOrderings(column));
+
   ColumnOrderings<double> get gramsMin =>
       $composableBuilder(column: $table.gramsMin, builder: (column) => ColumnOrderings(column));
 
@@ -7704,6 +7808,9 @@ class $$MealItemsTableAnnotationComposer extends Composer<_$BefittingDb, $MealIt
   GeneratedColumn<String> get name => $composableBuilder(column: $table.name, builder: (column) => column);
 
   GeneratedColumn<double> get grams => $composableBuilder(column: $table.grams, builder: (column) => column);
+
+  GeneratedColumnWithTypeConverter<FoodUnit, String> get unit =>
+      $composableBuilder(column: $table.unit, builder: (column) => column);
 
   GeneratedColumn<double> get gramsMin => $composableBuilder(column: $table.gramsMin, builder: (column) => column);
 
@@ -7772,6 +7879,7 @@ class $$MealItemsTableTableManager
                 Value<String> meal = const Value.absent(),
                 Value<String> name = const Value.absent(),
                 Value<double> grams = const Value.absent(),
+                Value<FoodUnit> unit = const Value.absent(),
                 Value<double?> gramsMin = const Value.absent(),
                 Value<double?> gramsMax = const Value.absent(),
                 Value<FoodState> state = const Value.absent(),
@@ -7790,6 +7898,7 @@ class $$MealItemsTableTableManager
                 meal: meal,
                 name: name,
                 grams: grams,
+                unit: unit,
                 gramsMin: gramsMin,
                 gramsMax: gramsMax,
                 state: state,
@@ -7810,6 +7919,7 @@ class $$MealItemsTableTableManager
                 required String meal,
                 required String name,
                 required double grams,
+                Value<FoodUnit> unit = const Value.absent(),
                 Value<double?> gramsMin = const Value.absent(),
                 Value<double?> gramsMax = const Value.absent(),
                 Value<FoodState> state = const Value.absent(),
@@ -7828,6 +7938,7 @@ class $$MealItemsTableTableManager
                 meal: meal,
                 name: name,
                 grams: grams,
+                unit: unit,
                 gramsMin: gramsMin,
                 gramsMax: gramsMax,
                 state: state,

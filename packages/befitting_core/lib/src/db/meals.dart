@@ -1,0 +1,280 @@
+import 'package:drift/drift.dart';
+
+import '../day.dart';
+import '../llm.dart';
+import '../meal_ai.dart';
+import '../nutrition.dart';
+import 'database.dart';
+import 'tables.dart';
+
+/// Jedlo so svojimi položkami.
+class MealEntry {
+  const MealEntry(this.meal, this.items);
+
+  final Meal meal;
+  final List<MealItem> items;
+
+  Nutrients get total => items.fold(const Nutrients(), (s, i) => s + i.nutrients);
+
+  DateTime get localTime =>
+      DateTime.fromMillisecondsSinceEpoch(meal.at, isUtc: true).add(Duration(minutes: meal.utcOffsetMin));
+
+  String get title {
+    if (items.isEmpty) return meal.originalText?.split('\n').first ?? 'Jedlo z fotky';
+    final byKcal = [...items]..sort((a, b) => b.kcal.compareTo(a.kcal));
+    return byKcal.take(3).map((i) => i.name).join(', ');
+  }
+}
+
+extension MealItemValues on MealItem {
+  Nutrients get nutrients =>
+      Nutrients(kcal: kcal, protein: protein, carbs: carbs, fat: fat, fiber: fiber, alcohol: alcohol);
+}
+
+/// Časť dňa podľa hodiny, ak ju používateľ nepovedal.
+DayPart partAt(DateTime local) => switch (local.hour * 60 + local.minute) {
+  >= 240 && < 690 => DayPart.breakfast,
+  >= 690 && < 900 => DayPart.lunch,
+  >= 900 && < 1050 => DayPart.snack,
+  >= 1050 && < 1320 => DayPart.dinner,
+  _ => DayPart.snack,
+};
+
+typedef AskLlm = Future<String> Function(String prompt, List<Uint8List> jpegs);
+
+extension MealsDb on BefittingDb {
+  static String _day(DateTime t) => dayKey(dayOf(t.toUtc(), t.timeZoneOffset));
+
+  /// Uloží vstup skôr, než sa čokoľvek posiela, aby sa bez internetu ani pri páde nestratil.
+  Future<String> addMeal(
+    DateTime at, {
+    String? text,
+    MealStatus status = MealStatus.waiting,
+    List<(String, PhotoKind)> photoPaths = const [],
+  }) => transaction(() async {
+    final m = await into(meals).insertReturning(
+      MealsCompanion.insert(
+        at: at.millisecondsSinceEpoch,
+        utcOffsetMin: at.timeZoneOffset.inMinutes,
+        day: _day(at),
+        part: partAt(at),
+        originalText: Value(text),
+        status: status,
+      ),
+    );
+    for (final (path, kind) in photoPaths) {
+      await into(photos).insert(PhotosCompanion.insert(meal: m.id, path: path, kind: kind));
+    }
+    return m.id;
+  });
+
+  Future<List<MealEntry>> _entries(SimpleSelectStatement<$MealsTable, Meal> q) async {
+    final found = await q.get();
+    final all =
+        await (select(mealItems)
+              ..where((i) => i.meal.isIn([for (final m in found) m.id]) & i.deletedAt.isNull())
+              ..orderBy([(i) => OrderingTerm.asc(i.rowId)]))
+            .get();
+    return [
+      for (final m in found) MealEntry(m, [...all.where((i) => i.meal == m.id)]),
+    ];
+  }
+
+  Future<List<MealEntry>> mealsOn(String day) => _entries(
+    select(meals)
+      ..where((m) => m.day.equals(day) & m.deletedAt.isNull())
+      ..orderBy([(m) => OrderingTerm.asc(m.at)]),
+  );
+
+  Future<MealEntry?> mealById(String id) async =>
+      (await _entries(select(meals)..where((m) => m.id.equals(id) & m.deletedAt.isNull()))).firstOrNull;
+
+  Future<List<String>> waitingMeals() async => [
+    for (final m
+        in await (select(meals)
+              ..where((m) => m.status.equalsValue(MealStatus.waiting) & m.deletedAt.isNull())
+              ..orderBy([(m) => OrderingTerm.asc(m.at)]))
+            .get())
+      m.id,
+  ];
+
+  Future<int> confirmedMeals() =>
+      meals.count(where: (m) => m.status.equalsValue(MealStatus.confirmed) & m.deletedAt.isNull()).getSingle();
+
+  /// Naposledy zapísané rôzne jedlá, na zopakovanie jedným ťuknutím (J8).
+  Future<List<MealEntry>> recentMeals({int limit = 8}) async {
+    final last = await _entries(
+      select(meals)
+        ..where((m) => m.status.equalsValue(MealStatus.confirmed) & m.deletedAt.isNull())
+        ..orderBy([(m) => OrderingTerm.desc(m.at)])
+        ..limit(80),
+    );
+    final seen = <String>{};
+    return [
+      for (final e in last)
+        if (e.items.isNotEmpty && seen.add(([for (final i in e.items) i.name]..sort()).join('|'))) e,
+    ].take(limit).toList();
+  }
+
+  Future<String> copyMeal(MealEntry from, DateTime at) => transaction(() async {
+    final id = await addMeal(at, status: MealStatus.toConfirm);
+    for (final i in from.items) {
+      await into(
+        mealItems,
+      ).insert(i.toCompanion(false).copyWith(id: const Value.absent(), meal: Value(id), deletedAt: const Value(null)));
+    }
+    return id;
+  });
+
+  Future<void> addItem(String meal, FoodDraft d) {
+    final n = d.total;
+    return into(mealItems).insert(
+      MealItemsCompanion.insert(
+        meal: meal,
+        name: d.name,
+        grams: d.amount,
+        unit: Value(d.unit),
+        gramsMin: Value(d.min),
+        gramsMax: Value(d.max),
+        state: Value(d.state),
+        kcal: n.kcal,
+        protein: n.protein,
+        carbs: n.carbs,
+        fat: n.fat,
+        fiber: Value(n.fiber),
+        alcohol: Value(n.alcohol),
+        source: d.source,
+        confidence: Value(d.confidence),
+      ),
+    );
+  }
+
+  /// Množstvo od používateľa je presné, rozsah odhadu preto zmizne. Hodnoty sa prepočítajú.
+  Future<void> setAmount(MealItem i, double amount) {
+    final n = i.nutrients.portion(amount, of: i.grams);
+    return (update(mealItems)..where((o) => o.id.equals(i.id))).write(
+      MealItemsCompanion(
+        grams: Value(amount),
+        gramsMin: const Value(null),
+        gramsMax: const Value(null),
+        kcal: Value(n.kcal),
+        protein: Value(n.protein),
+        carbs: Value(n.carbs),
+        fat: Value(n.fat),
+        fiber: Value(n.fiber),
+        alcohol: Value(n.alcohol),
+      ),
+    );
+  }
+
+  Future<void> setMealTime(String id, DateTime at) => (update(meals)..where((m) => m.id.equals(id))).write(
+    MealsCompanion(
+      at: Value(at.millisecondsSinceEpoch),
+      utcOffsetMin: Value(at.timeZoneOffset.inMinutes),
+      day: Value(_day(at)),
+      part: Value(partAt(at)),
+    ),
+  );
+
+  Future<void> clearQuestion(String id) =>
+      (update(meals)..where((m) => m.id.equals(id))).write(const MealsCompanion(question: Value(null)));
+
+  /// Odpoveď na otázku sa pripojí k správe a jedlo sa spracuje znova.
+  Future<void> answerQuestion(Meal m, String answer) => (update(meals)..where((o) => o.id.equals(m.id))).write(
+    MealsCompanion(
+      originalText: Value('${m.originalText ?? ''}\n${m.question} $answer'.trim()),
+      question: const Value(null),
+      status: const Value(MealStatus.waiting),
+    ),
+  );
+
+  /// Potvrdí jedlo a hodnoty z obalov si zapamätá ako vlastné potraviny.
+  Future<void> confirmMeal(String id) => transaction(() async {
+    await (update(meals)..where((m) => m.id.equals(id))).write(
+      const MealsCompanion(status: Value(MealStatus.confirmed), question: Value(null)),
+    );
+    for (final i in (await mealById(id))!.items) {
+      if (i.source != ValueSource.packaging && i.source != ValueSource.manual) continue;
+      final n = i.nutrients.portion(100, of: i.grams);
+      final values = FoodsCompanion(
+        kcal: Value(n.kcal),
+        protein: Value(n.protein),
+        carbs: Value(n.carbs),
+        fat: Value(n.fat),
+        fiber: Value(n.fiber),
+        alcohol: Value(n.alcohol),
+        unit: Value(i.unit),
+        state: Value(i.state),
+        source: Value(i.source),
+      );
+      final known = update(foods)..where((f) => f.name.equals(i.name) & f.deletedAt.isNull());
+      if (await known.write(values) == 0) await into(foods).insert(values.copyWith(name: Value(i.name)));
+    }
+  });
+
+  Future<List<Food>> ownFoods() =>
+      (select(foods)
+            ..where((f) => f.deletedAt.isNull())
+            ..orderBy([(f) => OrderingTerm.desc(f.rowId)])
+            ..limit(200))
+          .get();
+
+  /// Pošle čakajúce jedlo modelu a výsledok uloží na potvrdenie. Pri chybe jedlo čaká ďalej.
+  Future<void> analyzeMeal(
+    String id, {
+    required AskLlm ask,
+    required Future<Uint8List> Function(String path) readPhoto,
+  }) async {
+    final m = await (select(meals)..where((m) => m.id.equals(id))).getSingle();
+    final paths = [for (final p in await (select(photos)..where((p) => p.meal.equals(id))).get()) p.path];
+    final jpegs = [for (final p in paths) await readPhoto(p)];
+    final own = [for (final f in await ownFoods()) (name: f.name, per100: f.per100)];
+    final recorded = DateTime.fromMillisecondsSinceEpoch(m.at);
+    final prompt = mealPrompt(m.originalText ?? '', now: recorded, photos: jpegs.isNotEmpty, own: own);
+
+    MealAnalysis result;
+    try {
+      result = parseMeal(await ask(prompt, jpegs), own: own);
+    } on FormatException catch (e) {
+      final again = '$prompt\nYour previous answer was rejected: ${e.message}. Return the corrected JSON only.';
+      try {
+        result = parseMeal(await ask(again, jpegs), own: own);
+      } on FormatException catch (e) {
+        throw LlmException(LlmFailure.badAnswer, e.message);
+      }
+    }
+    // Jedlo z budúcnosti alebo spred mesiacov je omyl modelu, platí čas zápisu.
+    final said = result.eatenAt;
+    final at = said != null && !said.isAfter(recorded) && recorded.difference(said).inDays <= 31 ? said : recorded;
+    await transaction(() async {
+      final now = DateTime.now();
+      for (final old in (await mealById(id))?.items ?? const <MealItem>[]) {
+        await trash(mealItems, old.id, now);
+      }
+      for (final d in result.items) {
+        await addItem(id, d);
+      }
+      await setMealTime(id, at);
+      await (update(meals)..where((m) => m.id.equals(id))).write(
+        MealsCompanion(
+          part: result.part == null ? const Value.absent() : Value(result.part!),
+          status: const Value(MealStatus.toConfirm),
+          question: Value(result.question),
+        ),
+      );
+    });
+  }
+
+  Future<bool> isClosed(String day) async =>
+      (await (select(days)..where((d) => d.day.equals(day))).getSingleOrNull())?.closed ?? false;
+
+  Future<void> setClosed(String day, {required bool closed}) => into(days).insert(
+    DaysCompanion.insert(day: day, closed: Value(closed)),
+    onConflict: DoUpdate((_) => DaysCompanion(closed: Value(closed))),
+  );
+}
+
+extension FoodValues on Food {
+  Nutrients get per100 =>
+      Nutrients(kcal: kcal, protein: protein, carbs: carbs, fat: fat, fiber: fiber, alcohol: alcohol);
+}

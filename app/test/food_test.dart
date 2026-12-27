@@ -1,0 +1,344 @@
+import 'dart:convert';
+import 'dart:io';
+
+import 'package:befitting/add_meal_page.dart';
+import 'package:befitting/app_data.dart';
+import 'package:befitting/design.dart';
+import 'package:befitting/food_picker.dart';
+import 'package:befitting/meal_page.dart';
+import 'package:befitting/photos.dart';
+import 'package:befitting/settings_page.dart';
+import 'package:befitting/today_page.dart';
+import 'package:befitting/voice.dart';
+import 'package:befitting/weigh_page.dart';
+import 'package:befitting_core/befitting_core.dart';
+import 'package:befitting_core/database.dart';
+import 'package:drift/native.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:image/image.dart' as img;
+
+class FakeKeys extends KeyStore {
+  FakeKeys([this.key]);
+  String? key;
+
+  @override
+  Future<String?> read(LlmProvider p) async => key;
+  @override
+  Future<void> write(LlmProvider p, String? key) async => this.key = key;
+}
+
+class FakeLlm extends LlmClient {
+  FakeLlm(this.answer);
+  Object answer;
+
+  @override
+  Future<LlmReply> ask(
+    LlmProvider provider,
+    String key,
+    String prompt, {
+    String? model,
+    List<Uint8List> jpegs = const [],
+  }) async => switch (answer) {
+    final LlmException e => throw e,
+    final a => LlmReply(a as String, model: 'novy-model', inputTokens: 900, outputTokens: 100),
+  };
+
+  @override
+  Future<List<String>> models(LlmProvider provider, String key) async =>
+      key == 'dobry' ? ['novy-model'] : throw const LlmException(LlmFailure.unauthorized);
+}
+
+final eggs = jsonEncode({
+  'eaten_at': null,
+  'items': [
+    {
+      'name': 'vajcia',
+      'amount': 110,
+      'unit': 'g',
+      'amount_source': 'estimate',
+      'amount_min': 90,
+      'amount_max': 130,
+      'list_name': 'Vajce',
+    },
+  ],
+  'question': null,
+});
+
+void main() {
+  final pack = File('assets/voices/komornik.json').readAsStringSync();
+  late Directory dir;
+  late FakeKeys keys;
+  late FakeLlm llm;
+  late AppData app;
+
+  AppData open() => AppData(dir, BefittingDb(NativeDatabase.memory()), Voice(pack), keys: keys, llm: llm);
+
+  // Skutočné písma: s náhradným písmom testov by šírka textov nič nedokazovala.
+  setUpAll(() async {
+    for (final (family, file) in [
+      ('Figtree', 'Figtree.ttf'),
+      ('Bricolage Grotesque', 'BricolageGrotesque.ttf'),
+      ('Playfair Display', 'PlayfairDisplay-Italic.ttf'),
+    ]) {
+      final bytes = File('assets/fonts/$file').readAsBytesSync();
+      await (FontLoader(family)..addFont(Future.value(ByteData.sublistView(bytes)))).load();
+    }
+  });
+
+  setUp(() async {
+    dir = Directory.systemTemp.createTempSync('befitting');
+    keys = FakeKeys('dobry');
+    llm = FakeLlm(eggs);
+    app = open();
+    await app.loadKey();
+    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger.setMockMethodCallHandler(
+      const MethodChannel('befitting/tracking'),
+      (call) async => call.method == 'status'
+          ? {
+              'enabled': true,
+              'serviceRunning': true,
+              for (final k in ['location', 'background', 'activity', 'notifications', 'battery', 'gpsOn']) k: true,
+              'stepCounter': true,
+              'barometer': true,
+              'tracksDir': '${dir.path}/tracks',
+            }
+          : null,
+    );
+  });
+
+  tearDown(() async {
+    await app.db.close();
+    dir.deleteSync(recursive: true);
+  });
+
+  /// Databáza beží mimo falošného času testu, preto sa na ňu čaká naozaj.
+  Future<void> settle(WidgetTester tester) async {
+    for (var i = 0; i < 12; i++) {
+      await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 15)));
+      await tester.pump(const Duration(milliseconds: 60));
+    }
+  }
+
+  Future<void> show(WidgetTester tester, Widget Function() page, {Size size = const Size(320, 640)}) async {
+    tester.view.physicalSize = size;
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: befittingTheme(),
+        home: Builder(
+          builder: (context) => Scaffold(
+            body: TextButton(
+              onPressed: () => Navigator.push(context, MaterialPageRoute<void>(builder: (_) => page())),
+              child: const Text('otvoriť'),
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.tap(find.text('otvoriť'));
+    await settle(tester);
+  }
+
+  group('denná otázka na váhu', () {
+    final morning = DateTime(2026, 5, 1, 7);
+
+    test('príde raz denne, kým sa váha nezapíše alebo neodmietne', () async {
+      expect(await app.weightDue(morning), isTrue);
+      app.skipWeight(morning);
+      expect(await app.weightDue(morning.add(const Duration(hours: 9))), isFalse);
+      final next = morning.add(const Duration(days: 1));
+      expect(await app.weightDue(next), isTrue);
+      await app.db.setWeight(98.4, next);
+      expect(await app.weightDue(next), isFalse);
+      expect(await app.weightDue(next.add(const Duration(days: 1))), isTrue);
+    });
+
+    test('vypnutie prežije reštart', () async {
+      app.askWeight = false;
+      final again = open();
+      expect(await again.weightDue(morning), isFalse);
+      await again.db.close();
+    });
+
+    testWidgets('„Dnes nie“ aj „Už sa nepýtať“ sa zmestia a fungujú', (tester) async {
+      await show(tester, () => WeighPage(app, daily: true));
+      expect(tester.takeException(), isNull);
+      await tester.ensureVisible(find.text('Dnes nie'));
+      await tester.tap(find.text('Dnes nie'));
+      await settle(tester);
+      expect(await tester.runAsync(() => app.weightDue(DateTime.now())), isFalse);
+      expect(app.askWeight, isTrue);
+
+      await tester.tap(find.text('otvoriť'));
+      await settle(tester);
+      await tester.ensureVisible(find.text('Už sa nepýtať'));
+      await tester.tap(find.text('Už sa nepýtať'));
+      await settle(tester);
+      expect(app.askWeight, isFalse);
+    });
+
+    testWidgets('váha sa dá doladiť po desatinách a zapísať', (tester) async {
+      await tester.runAsync(() => app.db.setWeight(98.4, DateTime.now().subtract(const Duration(days: 1))));
+      await show(tester, () => WeighPage(app, daily: true), size: const Size(390, 844));
+      await tester.tap(find.byTooltip('Ubrať 0,1 kg'));
+      await tester.tap(find.byTooltip('Ubrať 0,1 kg'));
+      await tester.pump();
+      await tester.tap(find.text('Zapísať'));
+      await settle(tester);
+      final all = await tester.runAsync(() => app.db.measures(MeasureKind.weight));
+      expect(all!.map((m) => m.value), [98.2, 98.4]);
+    });
+  });
+
+  test('z fotky zmizne poloha, otočí sa a zmenší', () {
+    final photo = img.Image(width: 2400, height: 1200);
+    photo.exif.gpsIfd['GPSLatitude'] = img.IfdValueRational(48, 1);
+    photo.exif.imageIfd['Orientation'] = 6;
+    final raw = img.encodeJpg(photo);
+    expect(img.decodeJpg(raw)!.exif.gpsIfd.isEmpty, isFalse);
+    final clean = img.decodeJpg(cleanPhoto(raw))!;
+    expect((clean.width, clean.height), (800, 1600));
+    expect(clean.exif.isEmpty, isTrue);
+  });
+
+  test('hľadanie potravín nepotrebuje diakritiku', () {
+    expect(searchFoods('slnecnicove', const []).map((f) => f.name), ['Slnečnicové semiačka']);
+    expect(searchFoods('olej oliv', const []).map((f) => f.name), ['Olivový olej']);
+    expect(searchFoods('', const []), hasLength(foodTable.length));
+  });
+
+  test('kľúč sa uloží až po overení a do nastavení sa nedostane', () async {
+    await app.forgetKey();
+    await expectLater(app.saveKey('zly'), throwsA(isA<LlmException>()));
+    expect((app.hasAi, keys.key), (false, null));
+    await app.saveKey('dobry');
+    final meal = await app.db.addMeal(DateTime.now(), text: 'vajcia');
+    expect(await app.analyze(meal), isNull);
+    expect((app.usage.calls, app.usage.input, app.model), (1, 900, 'novy-model'));
+    final settings = File('${dir.path}/settings.json').readAsStringSync();
+    expect(settings, isNot(contains('dobry')));
+  });
+
+  test('jedlá zapísané bez internetu sa po pripojení spracujú samy (T12)', () async {
+    llm.answer = const LlmException(LlmFailure.offline);
+    for (final text in ['chlieb', 'káva', 'jablko']) {
+      await app.analyze(await app.db.addMeal(DateTime.now(), text: text));
+    }
+    await app.processWaiting();
+    expect(await app.db.waitingMeals(), hasLength(3));
+    llm.answer = eggs;
+    await app.processWaiting();
+    expect(await app.db.waitingMeals(), isEmpty);
+    expect(app.failures, isEmpty);
+  });
+
+  testWidgets('od textu po denník: otázka na tuk, oprava množstva, potvrdenie', (tester) async {
+    await show(tester, () => AddMealPage(app));
+    expect(tester.takeException(), isNull);
+    await tester.enterText(find.byType(TextField), 'praženica z dvoch vajec');
+    await tester.pump();
+    await tester.tap(find.text('Rozpoznať'));
+    await settle(tester);
+    await settle(tester);
+
+    expect(find.text('Sedí to takto?'), findsOneWidget);
+    expect(find.text('z tabuľky'), findsOneWidget);
+    expect(find.text('množstvo je odhad'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+    expect(await tester.runAsync(() => app.db.confirmedMeals()), 0);
+
+    await tester.ensureVisible(find.text('Lyžica, 10 g'));
+    await tester.tap(find.text('Lyžica, 10 g'));
+    await settle(tester);
+    expect(find.text('Olej na prípravu'), findsOneWidget);
+    expect(find.text('Lyžica, 10 g'), findsNothing);
+
+    await tester.drag(find.byType(ListView), const Offset(0, 400));
+    await tester.pump();
+    await tester.tap(find.text('≈ 110 g'));
+    await settle(tester);
+    await tester.enterText(find.byType(TextField), '100');
+    await tester.pump();
+    await tester.tap(find.text('Uložiť'));
+    await settle(tester);
+    expect(find.text('100 g'), findsOneWidget);
+
+    await tester.tap(find.text('Potvrdiť jedlo'));
+    await settle(tester);
+    final meal = (await tester.runAsync(() => app.db.recentMeals()))!.single;
+    expect(meal.total.kcal, closeTo(143 + 88.4, 0.01));
+  });
+
+  testWidgets('bez kľúča AI sa jedlo dá zapísať ručne z tabuľky', (tester) async {
+    await app.forgetKey();
+    await show(tester, () => AddMealPage(app));
+    expect(find.text('Nastaviť AI'), findsOneWidget);
+    await tester.tap(find.text('Ručne'));
+    await settle(tester);
+    await tester.tap(find.text('Pridať'));
+    await settle(tester);
+    await tester.enterText(find.byType(TextField), 'banan');
+    await tester.pump();
+    await tester.tap(find.text('Banán'));
+    await settle(tester);
+    await tester.enterText(find.byType(TextField).last, '120');
+    await tester.pump();
+    await tester.tap(find.text('Uložiť'));
+    await settle(tester);
+    expect(find.text('120 g'), findsOneWidget);
+    await tester.tap(find.text('Potvrdiť jedlo'));
+    await settle(tester);
+    expect(await tester.runAsync(() => app.db.confirmedMeals()), 1);
+  });
+
+  testWidgets('Dnes ráta len potvrdené jedlá a dá sa uzavrieť', (tester) async {
+    await tester.runAsync(() async {
+      final m = await app.db.addMeal(DateTime.now(), text: 'vajcia');
+      await app.analyze(m);
+    });
+    await show(
+      tester,
+      () => Scaffold(body: TodayPage(app, onMovement: () {})),
+      size: const Size(320, 900),
+    );
+    expect(find.text('0'), findsOneWidget);
+    expect(find.text('Najprv potvrďte všetky jedlá'), findsOneWidget);
+    await tester.runAsync(
+      () async => app.db.confirmMeal((await app.db.mealsOn(AppData.dayKeyOf(DateTime.now()))).single.meal.id),
+    );
+    app.changed();
+    await settle(tester);
+    expect(find.text('157'), findsNWidgets(2));
+    await tester.ensureVisible(find.text('Uzavrieť deň'));
+    await tester.tap(find.text('Uzavrieť deň'));
+    await settle(tester);
+    expect(find.text('Znova otvoriť deň'), findsOneWidget);
+    expect(find.text('Deň je uzavretý. Kuchyňa taktiež.'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('nastavenia ukážu odhad spotreby a varujú pred nízkym cieľom', (tester) async {
+    await tester.runAsync(() async {
+      await app.db.setWeight(100, DateTime.now());
+      await app.db.saveProfile(
+        (await app.db.profile()).copyWith(
+          sex: const Value(Sex.male),
+          heightCm: const Value(180),
+          birthYear: Value(DateTime.now().year - 50),
+          goalKcal: const Value(1400),
+        ),
+      );
+    });
+    await show(tester, () => SettingsPage(app), size: const Size(320, 1600));
+    expect(find.textContaining('Odhad dennej spotreby je 2\u00A0590 kcal'), findsOneWidget);
+    expect(find.textContaining('rizikový'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
+  test('každý zdroj hodnôt má značku', () {
+    expect({for (final s in ValueSource.values) sourceTag(s).$1}, hasLength(ValueSource.values.length));
+  });
+}

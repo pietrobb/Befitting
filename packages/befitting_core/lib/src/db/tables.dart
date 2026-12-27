@@ -94,6 +94,9 @@ class Meals extends Table with Record, Moment {
   TextColumn get part => textEnum<DayPart>()();
   TextColumn get originalText => text().nullable()();
   TextColumn get status => textEnum<MealStatus>()();
+
+  /// Otázka modelu, na ktorú používateľ ešte neodpovedal.
+  TextColumn get question => text().nullable()();
 }
 
 /// Hodnoty sú uložené priamo tu, takže oprava potraviny nezmení históriu.
@@ -101,7 +104,10 @@ class Meals extends Table with Record, Moment {
 class MealItems extends Table with Record, NutrientColumns {
   TextColumn get meal => text().references(Meals, #id, onDelete: KeyAction.cascade)();
   TextColumn get name => text()();
+
+  /// Množstvo v [unit].
   RealColumn get grams => real()();
+  TextColumn get unit => textEnum<FoodUnit>().withDefault(const Constant('g'))();
   RealColumn get gramsMin => real().nullable()();
   RealColumn get gramsMax => real().nullable()();
   TextColumn get state => textEnum<FoodState>().withDefault(const Constant('asEaten'))();

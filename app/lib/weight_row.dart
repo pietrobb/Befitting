@@ -3,15 +3,24 @@ import 'package:flutter/material.dart';
 import 'design.dart';
 import 'track_view.dart';
 
-/// Zadaná váha v kg, `null` ak to nie je rozumné číslo.
-double? parseWeight(String text) {
-  final kg = double.tryParse(text.trim().replaceAll(',', '.'));
-  return kg != null && kg >= 20 && kg <= 400 ? kg : null;
+/// Číslo s čiarkou alebo bodkou, `null` ak to nie je číslo od [min] do [max].
+double? parseNumber(String text, {required double min, required double max}) {
+  final v = double.tryParse(text.trim().replaceAll(',', '.'));
+  return v != null && v >= min && v <= max ? v : null;
 }
 
-/// Opýta sa na dnešnú váhu, `null` = používateľ si to rozmyslel.
+/// Opýta sa na jedno číslo, `null` = používateľ si to rozmyslel.
+Future<double?> askNumber(
+  BuildContext context, {
+  required String title,
+  required String unit,
+  required double min,
+  required double max,
+  double? value,
+}) => showDialog<double>(context: context, builder: (_) => _NumberDialog(title, unit, value, min, max));
+
 Future<double?> askWeight(BuildContext context, double? kg) =>
-    showDialog<double>(context: context, builder: (_) => _WeightDialog(kg));
+    askNumber(context, title: 'Dnešná váha', unit: 'kg', value: kg, min: 20, max: 400);
 
 /// Váha na výpočet energie, ťuknutím sa dá zadať.
 class WeightRow extends StatelessWidget {
@@ -42,17 +51,23 @@ class WeightRow extends StatelessWidget {
   );
 }
 
-class _WeightDialog extends StatefulWidget {
-  const _WeightDialog(this.kg);
+class _NumberDialog extends StatefulWidget {
+  const _NumberDialog(this.title, this.unit, this.value, this.min, this.max);
 
-  final double? kg;
+  final String title;
+  final String unit;
+  final double? value;
+  final double min;
+  final double max;
 
   @override
-  State<_WeightDialog> createState() => _WeightDialogState();
+  State<_NumberDialog> createState() => _NumberDialogState();
 }
 
-class _WeightDialogState extends State<_WeightDialog> {
-  late final _text = TextEditingController(text: widget.kg == null ? '' : number(widget.kg!));
+class _NumberDialogState extends State<_NumberDialog> {
+  late final _text = TextEditingController(text: _shown(widget.value));
+
+  static String _shown(double? v) => v == null ? '' : number(v, v == v.roundToDouble() ? 0 : 1);
 
   @override
   void dispose() {
@@ -64,21 +79,21 @@ class _WeightDialogState extends State<_WeightDialog> {
   Widget build(BuildContext context) => ListenableBuilder(
     listenable: _text,
     builder: (context, _) {
-      final kg = parseWeight(_text.text);
+      final v = parseNumber(_text.text, min: widget.min, max: widget.max);
       return AlertDialog(
-        title: const Text('Dnešná váha'),
+        title: Text(widget.title),
         content: TextField(
           controller: _text,
           autofocus: true,
           keyboardType: const TextInputType.numberWithOptions(decimal: true),
-          decoration: const InputDecoration(suffixText: 'kg'),
+          decoration: InputDecoration(suffixText: widget.unit),
           onSubmitted: (_) {
-            if (kg != null) Navigator.pop(context, kg);
+            if (v != null) Navigator.pop(context, v);
           },
         ),
         actions: [
           TextButton(onPressed: () => Navigator.pop(context), child: const Text('Zrušiť')),
-          TextButton(onPressed: kg == null ? null : () => Navigator.pop(context, kg), child: const Text('Uložiť')),
+          TextButton(onPressed: v == null ? null : () => Navigator.pop(context, v), child: const Text('Uložiť')),
         ],
       );
     },

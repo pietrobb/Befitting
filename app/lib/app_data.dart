@@ -1,0 +1,193 @@
+import 'dart:convert';
+import 'dart:io';
+
+import 'package:befitting_core/befitting_core.dart';
+import 'package:befitting_core/database.dart';
+import 'package:flutter/foundation.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_secure_storage/flutter_secure_storage.dart';
+
+import 'tracking.dart';
+import 'voice.dart';
+
+/// Kľúče AI v zabezpečenom úložisku telefónu. Do nastavení, exportu ani logu sa nedostanú.
+class KeyStore {
+  const KeyStore();
+
+  static const _storage = FlutterSecureStorage();
+
+  Future<String?> read(LlmProvider p) => _storage.read(key: 'llm_${p.name}');
+  Future<void> write(LlmProvider p, String? key) => _storage.write(key: 'llm_${p.name}', value: key);
+}
+
+/// Spoločné dáta obrazoviek: databáza, hlas, nastavenia a AI.
+class AppData extends ChangeNotifier {
+  AppData(this.dir, this.db, this.voice, {this.keys = const KeyStore(), LlmClient? llm}) : llm = llm ?? LlmClient() {
+    if (_settingsFile.existsSync()) {
+      try {
+        _settings = jsonDecode(_settingsFile.readAsStringSync()) as Map<String, dynamic>;
+      } on FormatException {
+        _settings = {}; // Pád pri zápise: platia predvolené hodnoty.
+      }
+    }
+  }
+
+  static Future<AppData> open(TrackingStatus s) async {
+    final dir = Directory(s.tracksDir).parent;
+    final db = BefittingDb.file(File('${dir.path}/befitting.db'));
+    for (final photo in await db.purge(DateTime.now())) {
+      final f = File('${dir.path}/$photo');
+      if (f.existsSync()) f.deleteSync();
+    }
+    await db.saveSteps({...s.stepDays}..remove(s.today)); // Dnešok sa ešte mení.
+    final voice = Voice(await rootBundle.loadString('assets/voices/komornik.json'));
+    final memory = File('${dir.path}/voice.json');
+    if (memory.existsSync()) voice.restore(await memory.readAsString());
+    final app = AppData(dir, db, voice);
+    await app.loadKey();
+    return app;
+  }
+
+  final Directory dir;
+  final BefittingDb db;
+  final Voice voice;
+  final KeyStore keys;
+  final LlmClient llm;
+
+  Map<String, dynamic> _settings = {};
+  File get _settingsFile => File('${dir.path}/settings.json');
+
+  void _set(String key, Object? value) {
+    _settings[key] = value;
+    _settingsFile.writeAsStringSync(jsonEncode(_settings));
+    notifyListeners();
+  }
+
+  void saveVoice() => File('${dir.path}/voice.json').writeAsStringSync(voice.memory);
+
+  /// Hláška k udalosti, pamäť sa uloží len pri zmene.
+  String? say(String event, List<Cue> cues) {
+    final before = voice.memory;
+    final line = voice.say(event, cues, DateTime.now());
+    if (voice.memory != before) saveVoice();
+    return line;
+  }
+
+  static String dayKeyOf(DateTime local) => dayKey(dayOf(local.toUtc(), local.timeZoneOffset));
+
+  // Váha
+
+  /// Vypne ho, kto sleduje len výdaj.
+  bool get askWeight => _settings['askWeight'] != false;
+  set askWeight(bool on) => _set('askWeight', on);
+
+  void skipWeight(DateTime now) => _set('weightSkipped', dayKeyOf(now));
+
+  /// Raz denne, kým dnešná váha chýba a používateľ ju dnes neodmietol.
+  Future<bool> weightDue(DateTime now) async {
+    final today = dayKeyOf(now);
+    if (!askWeight || _settings['weightSkipped'] == today) return false;
+    return (await db.measures(MeasureKind.weight, limit: 1)).firstOrNull?.day != today;
+  }
+
+  // AI
+
+  LlmProvider get provider => LlmProvider.values.asNameMap()[_settings['provider']] ?? LlmProvider.gemini;
+  String get model => (_settings['models'] as Map?)?[provider.name] as String? ?? provider.defaultModel;
+
+  void setModel(String id) => _set('models', {...?_settings['models'] as Map?, provider.name: id});
+
+  String? _key;
+  bool get hasAi => _key != null;
+
+  Future<void> loadKey() async => _key = await keys.read(provider);
+
+  Future<void> setProvider(LlmProvider p) async {
+    _settings['provider'] = p.name;
+    await loadKey();
+    _set('provider', p.name);
+  }
+
+  /// Overí kľúč u poskytovateľa a až potom ho uloží. Vráti dostupné modely.
+  Future<List<String>> saveKey(String key) async {
+    final models = await llm.models(provider, key);
+    await keys.write(provider, key);
+    _key = key;
+    notifyListeners();
+    return models;
+  }
+
+  Future<List<String>> models() => llm.models(provider, _key!);
+
+  Future<void> forgetKey() async {
+    await keys.write(provider, null);
+    _key = null;
+    notifyListeners();
+  }
+
+  static String _month(DateTime t) => dayKeyOf(t).substring(0, 7);
+
+  /// Volania AI tento mesiac a ich tokeny.
+  ({int calls, int input, int output}) get usage {
+    final u = _settings['usage'] as Map?;
+    if (u == null || u['month'] != _month(DateTime.now())) return (calls: 0, input: 0, output: 0);
+    return (calls: u['calls'] as int, input: u['input'] as int, output: u['output'] as int);
+  }
+
+  Future<String> _ask(String prompt, List<Uint8List> jpegs) async {
+    final r = await llm.ask(provider, _key!, prompt, model: model, jpegs: jpegs);
+    final u = usage;
+    _settings['usage'] = {
+      'month': _month(DateTime.now()),
+      'calls': u.calls + 1,
+      'input': u.input + r.inputTokens,
+      'output': u.output + r.outputTokens,
+    };
+    // Vyradený model sa nahradil iným, nabudúce sa ide rovno naň.
+    setModel(r.model);
+    return r.text;
+  }
+
+  /// Jedlá, ktoré sa práve spracúvajú, a posledná chyba tých, čo čakajú.
+  final busy = <String>{};
+  final failures = <String, LlmException>{};
+
+  /// Pošle čakajúce jedlo modelu, `null` = podarilo sa. Pri chybe jedlo zostane čakať.
+  Future<LlmException?> analyze(String meal) async {
+    if (!busy.add(meal)) return failures[meal];
+    failures.remove(meal);
+    notifyListeners();
+    try {
+      await db.analyzeMeal(meal, ask: _ask, readPhoto: (path) => File('${dir.path}/$path').readAsBytes());
+      return null;
+    } on LlmException catch (e) {
+      return failures[meal] = e;
+    } finally {
+      busy.remove(meal);
+      notifyListeners();
+    }
+  }
+
+  /// Front jedál uložených bez internetu (J10). Prvá chyba siete alebo kľúča by čakala aj ostatné.
+  Future<void> processWaiting() async {
+    if (!hasAi) return;
+    for (final id in await db.waitingMeals()) {
+      if (busy.contains(id)) continue;
+      final e = await analyze(id);
+      if (e != null && (e.temporary || e.failure == LlmFailure.unauthorized)) return;
+    }
+  }
+
+  void changed() => notifyListeners();
+}
+
+String failureText(LlmException e) => switch (e.failure) {
+  LlmFailure.offline => 'Bez internetu. Jedlo je uložené, spracuje sa po pripojení.',
+  LlmFailure.timeout => 'AI odpovedala príliš dlho. Jedlo je uložené, skúsi sa znova.',
+  LlmFailure.rateLimited => 'Vyčerpaný limit poskytovateľa AI. Jedlo je uložené, skúsi sa neskôr.',
+  LlmFailure.server => 'Poskytovateľ AI má výpadok. Jedlo je uložené, skúsi sa neskôr.',
+  LlmFailure.unauthorized => 'Poskytovateľ odmietol kľúč AI. Skontrolujte ho v nastaveniach.',
+  LlmFailure.modelGone => 'Zvolený model AI nie je dostupný. Vyberte iný v nastaveniach.',
+  LlmFailure.rejected => 'Poskytovateľ AI požiadavku odmietol: ${e.detail}',
+  LlmFailure.badAnswer => 'AI jedlo nerozpoznala. Skúste to znova alebo ho zapíšte ručne.',
+};

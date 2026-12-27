@@ -1,0 +1,290 @@
+import 'dart:convert';
+import 'dart:typed_data';
+
+import 'package:befitting_core/befitting_core.dart';
+import 'package:befitting_core/database.dart';
+import 'package:drift/drift.dart' show driftRuntimeOptions;
+import 'package:drift/native.dart';
+import 'package:test/test.dart';
+
+Map<String, Object?> food(
+  String name,
+  num amount, {
+  String? list,
+  String by = 'user',
+  String values = 'estimate',
+  Map<String, num>? per100,
+}) => {
+  'name': name,
+  'amount': amount,
+  'unit': 'g',
+  'state': 'as_eaten',
+  'amount_source': by,
+  'list_name': list,
+  'per_100': per100 ?? {'kcal': 100, 'protein': 5, 'carbs': 10, 'fat': 4},
+  'value_source': values,
+  'confidence': 0.9,
+};
+
+String answer(List<Object?> items, {String? eatenAt, String? question, String? part}) =>
+    'Tu je:\n```json\n${jsonEncode({'eaten_at': eatenAt, 'part': part, 'items': items, 'question': question})}\n```';
+
+/// T1 zo špecifikácie, ako ho má vrátiť model.
+final breakfast = [
+  food('ovsené vločky', 50, list: 'Ovsené vločky'),
+  food('ľanové semiačka', 5, list: 'Ľanové semiačka'),
+  food('chia', 5, list: 'Chia semiačka'),
+  food('slnečnicové semiačka', 20, list: 'Slnečnicové semiačka'),
+  food('vajcia', 110, list: 'Vajce'),
+  food('cherry paradajky', 90, list: 'Paradajky'),
+  food('cesnak', 3, list: 'Cesnak', by: 'estimate'),
+  food('olivový olej', 10, list: 'Olivový olej'),
+  food('polievka', 282, values: 'packaging', per100: {'kcal': 42, 'protein': 1.8, 'carbs': 4, 'fat': 2}),
+];
+
+void main() {
+  driftRuntimeOptions.dontWarnAboutMultipleDatabases = true;
+  final noon = DateTime(2026, 5, 2, 12);
+
+  group('odpoveď modelu', () {
+    test('T1: raňajky z textu majú 735 kcal ± 10 %, 32 g ± 4 g bielkovín a 9 položiek', () {
+      final items = parseMeal(answer(breakfast)).items;
+      final total = items.fold(const Nutrients(), (s, i) => s + i.total);
+      expect(items, hasLength(9));
+      expect(total.kcal, closeTo(735, 73.5));
+      expect(total.protein, closeTo(32, 4));
+    });
+
+    test('poradie zdrojov: obal, vlastné, tabuľka, odhad', () {
+      const own = [(name: 'Maslo', per100: Nutrients(kcal: 740, fat: 82))];
+      FoodDraft one(Map<String, Object?> f) => parseMeal(answer([f]), own: own).items.single;
+      final label = one(food('maslo', 10, list: 'Maslo', values: 'packaging'));
+      final mine = one(food('maslo', 10, list: 'Maslo'));
+      final table = one(food('med', 10, list: 'Med'));
+      final guess = one(food('koláč', 10, list: 'Taký v zozname nie je'));
+      expect([label, mine, table, guess].map((d) => (d.source, d.per100.kcal)), [
+        (ValueSource.packaging, 100),
+        (ValueSource.own, 740),
+        (ValueSource.table, 304),
+        (ValueSource.aiEstimate, 100),
+      ]);
+    });
+
+    test('množstvo od používateľa nemá rozsah, odhad ho má vždy', () {
+      final [said, guessed] = parseMeal(answer([food('syr', 50), food('syr', 50, by: 'estimate')])).items;
+      expect((said.min, said.max), (null, null));
+      expect(guessed.min, lessThan(50));
+      expect(guessed.max, greaterThan(50));
+    });
+
+    test('nezmysly sa odmietnu s dôvodom', () {
+      final wrong = {
+        'nič': 'JSON',
+        answer([]): 'empty',
+        answer([food('x', 0)]): 'amount',
+        answer([food('x', -5)]): 'amount',
+        answer([food('', 5)]): 'name',
+        answer([
+          food('x', 5, per100: {'kcal': 9000, 'protein': 0, 'carbs': 0, 'fat': 0}),
+        ]): 'kcal',
+        answer([
+          food('x', 5, per100: {'kcal': 400, 'protein': 50, 'carbs': 50, 'fat': 50}),
+        ]): 'add up',
+        answer([
+          food('x', 5, per100: {'kcal': 400}),
+        ]): 'protein',
+      };
+      for (final MapEntry(:key, :value) in wrong.entries) {
+        expect(
+          () => parseMeal(key),
+          throwsA(isA<FormatException>().having((e) => e.message, 'dôvod', contains(value))),
+        );
+      }
+    });
+  });
+
+  test('tabuľka: názvy sú jedinečné a energia sedí so živinami', () {
+    expect({for (final f in foodTable) f.name}, hasLength(foodTable.length));
+    for (final f in foodTable.where((f) => f.per100.kcal > 100)) {
+      expect(f.per100.macroKcal, closeTo(f.per100.kcal, 0.2 * f.per100.kcal), reason: f.name);
+    }
+  });
+
+  test('zmenené gramy sa nájdu, hodnota na 100 g sa za množstvo nepovažuje', () {
+    const text = 'vločky 50g, syr 12,5 gramov, polievka 282 g so 42 kcal na 100 g, víno 300 ml, 20 grilovaných';
+    expect(lostAmounts(text, [50, 12.5, 282, 300]), isEmpty);
+    expect(lostAmounts(text, [60, 282, 300]), ['50 g', '12,5 g']);
+  });
+
+  test('chýbajúci tuk (J5)', () {
+    expect(fatMissing('dve volské oká', ['vajcia']), isTrue);
+    expect(fatMissing('praženica z troch vajec', ['vajcia']), isTrue);
+    expect(fatMissing('paradajkový šalát', ['paradajky']), isTrue);
+    expect(fatMissing('praženica na masle', ['vajcia']), isFalse);
+    expect(fatMissing('volské oko', ['vajce', 'olivový olej']), isFalse);
+    expect(fatMissing('grilované prsia bez oleja', ['prsia']), isFalse);
+    expect(fatMissing('chlieb so syrom', ['chlieb', 'syr']), isFalse);
+  });
+
+  test('do zadania nejde nič okrem jedla a času', () {
+    final p = mealPrompt(
+      'vločky "50 g"',
+      now: noon,
+      photos: false,
+      own: [(name: 'Môj chlieb', per100: const Nutrients())],
+    );
+    expect(p, contains('2026-05-02T12:00'));
+    expect(p, contains('Môj chlieb'));
+    expect(p, contains(r'MESSAGE: "vločky \"50 g\""'));
+    expect(p, isNot(contains('kg')));
+  });
+
+  group('denník', () {
+    late BefittingDb db;
+    setUp(() => db = BefittingDb(NativeDatabase.memory()));
+    tearDown(() => db.close());
+
+    Future<void> analyze(String id, List<Object> replies, {List<String>? prompts}) => db.analyzeMeal(
+      id,
+      readPhoto: (_) async => Uint8List(3),
+      ask: (prompt, _) async {
+        prompts?.add(prompt);
+        final r = replies.removeAt(0);
+        if (r is Exception) throw r;
+        return r as String;
+      },
+    );
+
+    test('T12: tri jedlá bez internetu počkajú a potom sa spracujú', () async {
+      final ids = [
+        for (final t in ['chlieb', 'káva', 'jablko']) await db.addMeal(noon, text: t),
+      ];
+      for (final id in ids) {
+        await expectLater(analyze(id, [const LlmException(LlmFailure.offline)]), throwsA(isA<LlmException>()));
+      }
+      expect(await db.waitingMeals(), unorderedEquals(ids));
+      for (final id in ids) {
+        await analyze(id, [
+          answer([food('niečo', 40)]),
+        ]);
+      }
+      expect(await db.waitingMeals(), isEmpty);
+      final day = await db.mealsOn('2026-05-02');
+      expect(day.map((e) => (e.meal.status, e.total.kcal)), everyElement((MealStatus.toConfirm, 40)));
+      expect(day.map((e) => e.meal.originalText), unorderedEquals(['chlieb', 'káva', 'jablko']));
+    });
+
+    test('zlá odpoveď sa vráti modelu raz, potom jedlo počká', () async {
+      final id = await db.addMeal(noon, text: 'chlieb');
+      final prompts = <String>[];
+      await analyze(id, [
+        'neviem',
+        answer([food('chlieb', 60)]),
+      ], prompts: prompts);
+      expect(prompts.last, contains('no JSON object'));
+      expect((await db.mealById(id))!.items.single.grams, 60);
+
+      final other = await db.addMeal(noon, text: 'syr');
+      await expectLater(analyze(other, ['nie', 'ani teraz']), throwsA(isA<LlmException>()));
+      expect(await db.waitingMeals(), [other]);
+    });
+
+    test('čas zo správy platí, budúcnosť a dávna minulosť nie', () async {
+      Future<(String, DayPart)> at(String? eatenAt, {String? part}) async {
+        final id = await db.addMeal(noon, text: 'x');
+        await analyze(id, [
+          answer([food('x', 1)], eatenAt: eatenAt, part: part),
+        ]);
+        final m = (await db.mealById(id))!.meal;
+        return (m.day, m.part);
+      }
+
+      expect(await at('2026-05-01T19:00'), ('2026-05-01', DayPart.dinner));
+      expect(await at('2026-05-02T18:00'), ('2026-05-02', DayPart.lunch));
+      expect(await at('2020-05-02T18:00'), ('2026-05-02', DayPart.lunch));
+      expect(await at(null, part: 'breakfast'), ('2026-05-02', DayPart.breakfast));
+    });
+
+    test('oprava množstva prepočíta hodnoty, zruší rozsah a nechá históriu (J9)', () async {
+      final id = await db.addMeal(noon, text: 'x');
+      await analyze(id, [
+        answer([food('syr', 50, by: 'estimate')]),
+      ]);
+      await db.setAmount((await db.mealById(id))!.items.single, 80);
+      final i = (await db.mealById(id))!.items.single;
+      expect((i.grams, i.kcal, i.protein, i.gramsMin, i.gramsMax), (80, 80, 4, null, null));
+      final log = await db.select(db.changeLogs).get();
+      expect(log.where((l) => l.changedTable == 'meal_items').map((l) => jsonDecode(l.oldValue)['grams']), [50]);
+    });
+
+    test('hodnoty z obalu sa po potvrdení použijú nabudúce', () async {
+      final id = await db.addMeal(noon, text: 'tvaroh');
+      const label = {'kcal': 65, 'protein': 12, 'carbs': 4, 'fat': 0};
+      await analyze(id, [
+        answer([food('Tvaroh', 200, values: 'packaging', per100: label)]),
+      ]);
+      expect(await db.ownFoods(), isEmpty);
+      await db.confirmMeal(id);
+      final next = await db.addMeal(noon, text: 'tvaroh');
+      final prompts = <String>[];
+      await analyze(next, [
+        answer([food('tvaroh', 100, list: 'Tvaroh')]),
+      ], prompts: prompts);
+      expect(prompts.single, contains('OWN: ["Tvaroh"]'));
+      final i = (await db.mealById(next))!.items.single;
+      expect((i.source, i.kcal, i.protein), (ValueSource.own, 65, 12));
+    });
+
+    test('odpoveď na otázku pošle jedlo znova a staré položky zmiznú', () async {
+      final id = await db.addMeal(noon, text: 'káva');
+      await analyze(id, [
+        answer([food('káva', 200)], question: 'S mliekom?'),
+      ]);
+      final m = (await db.mealById(id))!.meal;
+      expect(m.question, 'S mliekom?');
+      await db.answerQuestion(m, 'áno, plnotučným');
+      expect((await db.mealById(id))!.meal.originalText, 'káva\nS mliekom? áno, plnotučným');
+      await analyze(id, [
+        answer([food('káva', 200), food('mlieko', 50)]),
+      ]);
+      expect((await db.mealById(id))!.items.map((i) => i.name), ['káva', 'mlieko']);
+    });
+
+    test('zopakované jedlo je samostatné a rovnaké sa ponúkne raz (J8)', () async {
+      final id = await db.addMeal(noon, text: 'x');
+      await analyze(id, [
+        answer([food('chlieb', 60), food('syr', 30)]),
+      ]);
+      await db.confirmMeal(id);
+      final copy = await db.copyMeal((await db.recentMeals()).single, noon.add(const Duration(days: 1)));
+      await db.setAmount((await db.mealById(copy))!.items.first, 90);
+      await db.confirmMeal(copy);
+      expect((await db.mealById(id))!.total.kcal, 90);
+      expect((await db.mealById(copy))!.total.kcal, 120);
+      expect(await db.recentMeals(), hasLength(1));
+      expect(await db.mealsOn('2026-05-03'), hasLength(1));
+    });
+
+    test('uzavretie dňa a zmazané jedlo', () async {
+      expect(await db.isClosed('2026-05-02'), isFalse);
+      await db.setClosed('2026-05-02', closed: true);
+      expect(await db.isClosed('2026-05-02'), isTrue);
+      await db.setClosed('2026-05-02', closed: false);
+      expect(await db.isClosed('2026-05-02'), isFalse);
+      final id = await db.addMeal(noon, text: 'x');
+      await db.trash(db.meals, id, noon);
+      expect(await db.mealsOn('2026-05-02'), isEmpty);
+      expect(await db.waitingMeals(), isEmpty);
+    });
+
+    test('pás a váha sa nemiešajú, profil je jeden', () async {
+      await db.setWeight(98.4, noon);
+      await db.setMeasure(MeasureKind.waist, 101, noon);
+      expect((await db.measures(MeasureKind.weight)).single.value, 98.4);
+      expect((await db.measures(MeasureKind.waist)).single.value, 101);
+      await db.saveProfile((await db.profile()).copyWith(goalKcal: const Value(2000)));
+      expect((await db.profile()).goalKcal, 2000);
+      expect(await db.select(db.profiles).get(), hasLength(1));
+    });
+  });
+}

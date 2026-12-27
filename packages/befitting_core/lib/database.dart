@@ -5,4 +5,7 @@ export 'package:drift/drift.dart' show Value;
 
 export 'src/db/database.dart';
 export 'src/db/ids.dart';
+export 'src/db/meals.dart';
 export 'src/db/tables.dart';
+export 'src/food_table.dart';
+export 'src/meal_ai.dart';

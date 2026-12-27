@@ -1,0 +1,277 @@
+import 'dart:async';
+import 'dart:convert';
+import 'dart:io';
+import 'dart:typed_data';
+
+import 'package:http/http.dart' as http;
+
+/// Poskytovatelia AI, každý s vlastným kľúčom používateľa.
+///
+/// Predvolené modely sú z dokumentácie poskytovateľov (december 2026) a všetky vidia fotky.
+enum LlmProvider {
+  gemini('Google Gemini', 'gemini-helium', 'https://aistudio.google.com/apikey', 6),
+  anthropic('Anthropic Claude', 'claude-haiku-5-5', 'https://platform.claude.com/settings/keys', 6),
+  openai('OpenAI', 'gpt-6-luna', 'https://platform.openai.com/api-keys', 6),
+  groq('Groq', 'qwen/qwen3.8-27b', 'https://console.groq.com/keys', 3);
+
+  const LlmProvider(this.label, this.defaultModel, this.keyUrl, this.maxImages);
+
+  final String label;
+  final String defaultModel;
+  final String keyUrl;
+  final int maxImages;
+}
+
+enum LlmFailure { offline, timeout, unauthorized, rateLimited, server, modelGone, rejected, badAnswer }
+
+class LlmException implements Exception {
+  const LlmException(this.failure, [this.detail = '']);
+
+  final LlmFailure failure;
+  final String detail;
+
+  /// Oplatí sa to skúsiť znova bez zásahu používateľa.
+  bool get temporary => switch (failure) {
+    LlmFailure.offline || LlmFailure.timeout || LlmFailure.rateLimited || LlmFailure.server => true,
+    _ => false,
+  };
+
+  @override
+  String toString() => 'LlmException(${failure.name}): $detail';
+}
+
+class LlmReply {
+  const LlmReply(this.text, {required this.model, this.inputTokens = 0, this.outputTokens = 0});
+
+  final String text;
+
+  /// Model, ktorý naozaj odpovedal. Líši sa od žiadaného, ak ho poskytovateľ medzitým vyradil.
+  final String model;
+  final int inputTokens;
+  final int outputTokens;
+}
+
+/// Jedna otázka s fotkami, jedna odpoveď. Opakovanie a náhrada vyradeného modelu sú podľa VoiceJaru.
+class LlmClient {
+  LlmClient({http.Client? client, this.retryDelay = const Duration(seconds: 1)}) : _http = client ?? http.Client();
+
+  static const timeout = Duration(seconds: 60);
+  static const attempts = 3;
+  static const _maxTokens = 8192;
+
+  final http.Client _http;
+  final Duration retryDelay;
+
+  Future<LlmReply> ask(
+    LlmProvider provider,
+    String key,
+    String prompt, {
+    String? model,
+    List<Uint8List> jpegs = const [],
+  }) async {
+    final wanted = model ?? provider.defaultModel;
+    try {
+      return await _ask(provider, key, wanted, prompt, jpegs);
+    } on LlmException catch (e) {
+      if (e.failure != LlmFailure.modelGone) rethrow;
+      final other = await _replacement(provider, key, wanted);
+      if (other == null) rethrow;
+      return _ask(provider, key, other, prompt, jpegs);
+    }
+  }
+
+  /// Modely dostupné s týmto kľúčom. Slúži aj na overenie kľúča, nestojí žiadne tokeny.
+  Future<List<String>> models(LlmProvider provider, String key) async {
+    final url = switch (provider) {
+      LlmProvider.gemini => 'https://generativelanguage.googleapis.com/v1beta/models?pageSize=1000',
+      LlmProvider.anthropic => 'https://api.anthropic.com/v1/models?limit=1000',
+      LlmProvider.openai => 'https://api.openai.com/v1/models',
+      LlmProvider.groq => 'https://api.groq.com/openai/v1/models',
+    };
+    final data = await _send(() => _http.get(Uri.parse(url), headers: _headers(provider, key)));
+    final unfit = RegExp(
+      r'embed|tts|whisper|transcri|audio|speech|live|realtime|image|video|imagen|veo|lyria|moderation|guard|orpheus|'
+      r'translate|robotics|aqa|dall-e|sora|codex|cyber',
+    );
+    final ids = provider == LlmProvider.gemini
+        ? [
+            for (final m in data['models'] as List? ?? const [])
+              if ((m['supportedGenerationMethods'] as List? ?? const []).contains('generateContent'))
+                (m['name'] as String).replaceFirst('models/', ''),
+          ]
+        : [
+            for (final m in data['data'] as List? ?? const [])
+              if (m['active'] != false) m['id'] as String,
+          ];
+    return ids.where((id) => !unfit.hasMatch(id)).toList()..sort();
+  }
+
+  Future<String?> _replacement(LlmProvider provider, String key, String gone) async {
+    final live = (await models(provider, key)).where((id) => id != gone).toList();
+    if (live.contains(provider.defaultModel)) return provider.defaultModel;
+    final cheap = RegExp('helium|flash|haiku|luna|mini|qwen');
+    final stable = live.where((id) => !RegExp('preview|exp').hasMatch(id));
+    return stable.where(cheap.hasMatch).lastOrNull ?? stable.lastOrNull;
+  }
+
+  static Map<String, String> _headers(LlmProvider provider, String key) => {
+    'content-type': 'application/json',
+    ...switch (provider) {
+      LlmProvider.gemini => {'x-goog-api-key': key},
+      LlmProvider.anthropic => {'x-api-key': key, 'anthropic-version': '2023-06-01'},
+      LlmProvider.openai || LlmProvider.groq => {'authorization': 'Bearer $key'},
+    },
+  };
+
+  Future<LlmReply> _ask(LlmProvider provider, String key, String model, String prompt, List<Uint8List> jpegs) async {
+    final images = [for (final j in jpegs.take(provider.maxImages)) base64Encode(j)];
+    final (url, body) = switch (provider) {
+      LlmProvider.gemini => (
+        'https://generativelanguage.googleapis.com/v1beta/models/$model:generateContent',
+        {
+          'contents': [
+            {
+              'role': 'user',
+              'parts': [
+                for (final i in images)
+                  {
+                    'inlineData': {'mimeType': 'image/jpeg', 'data': i},
+                  },
+                {'text': prompt},
+              ],
+            },
+          ],
+          'generationConfig': {'maxOutputTokens': _maxTokens},
+        },
+      ),
+      LlmProvider.anthropic => (
+        'https://api.anthropic.com/v1/messages',
+        {
+          'model': model,
+          'max_tokens': _maxTokens,
+          'messages': [
+            {
+              'role': 'user',
+              'content': [
+                for (final i in images)
+                  {
+                    'type': 'image',
+                    'source': {'type': 'base64', 'media_type': 'image/jpeg', 'data': i},
+                  },
+                {'type': 'text', 'text': prompt},
+              ],
+            },
+          ],
+        },
+      ),
+      LlmProvider.openai || LlmProvider.groq => (
+        provider == LlmProvider.openai
+            ? 'https://api.openai.com/v1/chat/completions'
+            : 'https://api.groq.com/openai/v1/chat/completions',
+        {
+          'model': model,
+          'max_completion_tokens': _maxTokens,
+          'response_format': {'type': 'json_object'},
+          if (model.contains('qwen')) 'reasoning_format': 'hidden',
+          'messages': [
+            {
+              'role': 'user',
+              'content': [
+                {'type': 'text', 'text': prompt},
+                for (final i in images)
+                  {
+                    'type': 'image_url',
+                    'image_url': {'url': 'data:image/jpeg;base64,$i'},
+                  },
+              ],
+            },
+          ],
+        },
+      ),
+    };
+    final json = jsonEncode(body);
+    final data = await _send(() => _http.post(Uri.parse(url), headers: _headers(provider, key), body: json));
+    int tokens(String group, String name) => ((data[group] as Map?)?[name] as num?)?.toInt() ?? 0;
+    // Odpoveď môže mať viac častí, prvá býva uvažovanie modelu.
+    final (parts, input, output) = switch (provider) {
+      LlmProvider.gemini => (
+        [
+          for (final p in (data['candidates'] as List?)?.firstOrNull?['content']?['parts'] as List? ?? const [])
+            if (p['thought'] != true) p['text'],
+        ],
+        tokens('usageMetadata', 'promptTokenCount'),
+        tokens('usageMetadata', 'candidatesTokenCount') + tokens('usageMetadata', 'thoughtsTokenCount'),
+      ),
+      LlmProvider.anthropic => (
+        [
+          for (final p in data['content'] as List? ?? const [])
+            if (p['type'] == 'text') p['text'],
+        ],
+        tokens('usage', 'input_tokens'),
+        tokens('usage', 'output_tokens'),
+      ),
+      LlmProvider.openai || LlmProvider.groq => (
+        [(data['choices'] as List?)?.firstOrNull?['message']?['content']],
+        tokens('usage', 'prompt_tokens'),
+        tokens('usage', 'completion_tokens'),
+      ),
+    };
+    final text = parts.whereType<String>().join().trim();
+    if (text.isEmpty) throw const LlmException(LlmFailure.badAnswer, 'prázdna odpoveď');
+    return LlmReply(text, model: model, inputTokens: input, outputTokens: output);
+  }
+
+  Future<Map<String, dynamic>> _send(Future<http.Response> Function() request) async {
+    for (var attempt = 1; ; attempt++) {
+      try {
+        return await _once(request);
+      } on LlmException catch (e) {
+        // Bez signálu sa nečaká, jedlo zostane vo fronte.
+        if (!e.temporary || e.failure == LlmFailure.offline || attempt == attempts) rethrow;
+        await Future<void>.delayed(retryDelay * (1 << (attempt - 1)));
+      }
+    }
+  }
+
+  static Future<Map<String, dynamic>> _once(Future<http.Response> Function() request) async {
+    final http.Response r;
+    try {
+      r = await request().timeout(timeout);
+    } on TimeoutException {
+      throw const LlmException(LlmFailure.timeout);
+    } on IOException catch (e) {
+      throw LlmException(LlmFailure.offline, '$e');
+    } on http.ClientException catch (e) {
+      throw LlmException(LlmFailure.offline, e.message);
+    }
+    final text = utf8.decode(r.bodyBytes, allowMalformed: true);
+    Object? data;
+    try {
+      data = jsonDecode(text);
+    } on FormatException {
+      data = null;
+    }
+    if (r.statusCode == 200 && data is Map<String, dynamic>) return data;
+    final error = data is Map ? data['error'] : null;
+    final detail = error is Map && error['message'] is String ? error['message'] as String : 'HTTP ${r.statusCode}';
+    throw LlmException(_classify(r.statusCode, text.toLowerCase()), detail);
+  }
+
+  static LlmFailure _classify(int status, String body) {
+    final aboutModel =
+        body.contains('model') &&
+        RegExp(
+          'model_not_found|decommissioned|does not exist|not found|no longer (supported|available)|not_found_error',
+        ).hasMatch(body);
+    return switch (status) {
+      400 || 403 || 404 when aboutModel => LlmFailure.modelGone,
+      // Gemini hlási zlý kľúč kódom 400.
+      400 when body.contains('api key') || body.contains('api_key') => LlmFailure.unauthorized,
+      401 || 403 => LlmFailure.unauthorized,
+      408 => LlmFailure.timeout,
+      429 => LlmFailure.rateLimited,
+      >= 500 => LlmFailure.server,
+      _ => LlmFailure.rejected,
+    };
+  }
+}

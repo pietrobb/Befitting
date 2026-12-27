@@ -1,0 +1,550 @@
+import 'package:befitting_core/database.dart';
+import 'package:flutter/material.dart';
+
+import 'app_data.dart';
+import 'design.dart';
+import 'food_picker.dart';
+import 'today_page.dart';
+import 'track_view.dart';
+import 'weight_row.dart';
+
+String partName(DayPart p) => switch (p) {
+  DayPart.breakfast => 'Raňajky',
+  DayPart.lunch => 'Obed',
+  DayPart.dinner => 'Večera',
+  DayPart.snack => 'Medzi jedlami',
+};
+
+(String, Color) sourceTag(ValueSource s) => switch (s) {
+  ValueSource.packaging => ('z obalu', Palette.labelTint),
+  ValueSource.own => ('vlastné', Palette.labelTint),
+  ValueSource.database => ('z databázy', Palette.tableTint),
+  ValueSource.table => ('z tabuľky', Palette.tableTint),
+  ValueSource.aiEstimate => ('odhad AI', Palette.mustardTint),
+  ValueSource.manual => ('zadané ručne', Palette.mintTint),
+};
+
+/// Potvrdenie jedla. Každá zmena sa hneď uloží, do súčtu dňa sa jedlo ráta až po potvrdení.
+class MealPage extends StatefulWidget {
+  const MealPage(this.app, this.id, {super.key});
+
+  final AppData app;
+  final String id;
+
+  @override
+  State<MealPage> createState() => _MealPageState();
+}
+
+class _MealPageState extends State<MealPage> {
+  AppData get _app => widget.app;
+  BefittingDb get _db => _app.db;
+
+  MealEntry? _entry;
+  bool _working = false;
+
+  /// Odpoveď na otázku o tuku, `null` = zatiaľ bez odpovede.
+  double? _fat;
+
+  @override
+  void initState() {
+    super.initState();
+    _load();
+  }
+
+  Future<void> _load() async {
+    final e = await _db.mealById(widget.id);
+    if (mounted) setState(() => _entry = e);
+  }
+
+  Future<void> _do(Future<void> Function() change) async {
+    await change();
+    await _load();
+    _app.changed();
+  }
+
+  bool get _asksFat =>
+      _entry!.meal.status == MealStatus.toConfirm &&
+      _fat == null &&
+      _entry!.items.isNotEmpty &&
+      fatMissing(_entry!.meal.originalText ?? '', _entry!.items.map((i) => i.name));
+
+  Future<void> _addFat(double grams) async {
+    _fat = grams;
+    if (grams == 0) return setState(() {});
+    final oil = foodTable.firstWhere((f) => f.name == 'Slnečnicový olej');
+    await _do(
+      () => _db.addItem(
+        widget.id,
+        FoodDraft(name: 'Olej na prípravu', amount: grams, per100: oil.per100, source: ValueSource.table),
+      ),
+    );
+  }
+
+  Future<void> _add() async {
+    final d = await pickFood(context, _db);
+    if (d != null) await _do(() => _db.addItem(widget.id, d));
+  }
+
+  Future<void> _edit(MealItem i) async {
+    final amount = await showModalBottomSheet<double>(
+      context: context,
+      isScrollControlled: true,
+      showDragHandle: true,
+      backgroundColor: Colors.white,
+      builder: (_) => _AmountSheet(i),
+    );
+    if (amount == null) return;
+    await _do(() => amount == 0 ? _db.trash(_db.mealItems, i.id, DateTime.now()) : _db.setAmount(i, amount));
+  }
+
+  Future<void> _changeTime() async {
+    final t = _entry!.localTime;
+    final now = DateTime.now();
+    final day = await showDatePicker(
+      context: context,
+      initialDate: DateTime(t.year, t.month, t.day),
+      firstDate: DateTime(now.year - 5),
+      lastDate: now,
+    );
+    if (day == null || !mounted) return;
+    final time = await showTimePicker(
+      context: context,
+      initialTime: TimeOfDay(hour: t.hour, minute: t.minute),
+    );
+    if (time == null) return;
+    await _do(() => _db.setMealTime(widget.id, DateTime(day.year, day.month, day.day, time.hour, time.minute)));
+  }
+
+  Future<void> _answer(String question) async {
+    final answer = await showDialog<String>(context: context, builder: (_) => _AnswerDialog(question));
+    if (answer == null || answer.isEmpty) return;
+    await _db.answerQuestion(_entry!.meal, answer);
+    setState(() => _working = true);
+    final failure = await _app.analyze(widget.id);
+    if (!mounted) return;
+    setState(() => _working = false);
+    if (failure != null) {
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(failureText(failure))));
+      return Navigator.pop(context);
+    }
+    await _load();
+  }
+
+  Future<void> _delete() async {
+    final yes = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text('Zmazať jedlo?'),
+        content: const Text('Z denníka zmizne hneď, z telefónu natrvalo do 30 dní.'),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(context, false), child: const Text('Nechať')),
+          TextButton(onPressed: () => Navigator.pop(context, true), child: const Text('Zmazať')),
+        ],
+      ),
+    );
+    if (!(yes ?? false)) return;
+    await _db.trash(_db.meals, widget.id, DateTime.now());
+    _app.changed();
+    if (mounted) Navigator.pop(context);
+  }
+
+  Future<void> _confirm() async {
+    await _db.confirmMeal(widget.id);
+    _app.changed();
+    if (mounted) Navigator.pop(context);
+  }
+
+  /// Prázdne ručné jedlo bez textu sa nemá v denníku povaľovať.
+  Future<void> _left() async {
+    final e = _entry;
+    if (e == null || e.items.isNotEmpty || e.meal.originalText != null || e.meal.status != MealStatus.toConfirm) return;
+    await _db.trash(_db.meals, widget.id, DateTime.now());
+    _app.changed();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final e = _entry;
+    if (e == null) return const Scaffold(backgroundColor: Palette.tomato);
+    final t = e.localTime;
+    final confirmed = e.meal.status == MealStatus.confirmed;
+    final fat = _asksFat;
+    final line = _app.say('meal ${widget.id} ${fat ? 'fat' : _fat ?? ''}', [
+      if (fat) const ('fat_missing', {}),
+      if (_fat == 10) const ('fat_added', {}),
+      if (!confirmed && e.items.any((i) => i.source == ValueSource.packaging)) const ('label_read', {}),
+    ]);
+    return PopScope(
+      canPop: !_working,
+      onPopInvokedWithResult: (didPop, _) {
+        if (didPop) _left();
+      },
+      child: Scaffold(
+        backgroundColor: Palette.tomato,
+        body: SafeArea(
+          bottom: false,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Padding(
+                padding: const EdgeInsets.fromLTRB(20, 12, 20, 18),
+                child: Column(
+                  spacing: 10,
+                  children: [
+                    Row(
+                      children: [
+                        RoundButton(Icons.arrow_back_rounded, 'Späť', () => Navigator.maybePop(context)),
+                        Expanded(
+                          child: Align(
+                            alignment: Alignment.centerRight,
+                            child: TextButton(
+                              onPressed: _changeTime,
+                              child: Text(
+                                '${partName(e.meal.part)}, ${_date(t)}${t.hour}:${'${t.minute}'.padLeft(2, '0')}',
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: body(15, weight: 600),
+                              ),
+                            ),
+                          ),
+                        ),
+                        IconButton(
+                          tooltip: 'Zmazať jedlo',
+                          color: Palette.ink,
+                          onPressed: _delete,
+                          icon: const Icon(Icons.delete_outline),
+                        ),
+                      ],
+                    ),
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      crossAxisAlignment: CrossAxisAlignment.end,
+                      spacing: 12,
+                      children: [
+                        Flexible(
+                          flex: 3,
+                          child: FittedBox(
+                            fit: BoxFit.scaleDown,
+                            alignment: Alignment.centerLeft,
+                            child: Text(
+                              confirmed ? 'Zapísané jedlo' : 'Sedí to takto?',
+                              style: display(32, weight: 800),
+                            ),
+                          ),
+                        ),
+                        Flexible(
+                          flex: 2,
+                          child: FittedBox(
+                            fit: BoxFit.scaleDown,
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.end,
+                              children: [
+                                Text(
+                                  grouped(e.total.kcal.round()),
+                                  style: display(44, weight: 800).copyWith(height: 1),
+                                ),
+                                Text('kcal, ${e.total.protein.round()} g bielkovín', style: body(13, weight: 600)),
+                              ],
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ],
+                ),
+              ),
+              Expanded(
+                child: Container(
+                  clipBehavior: Clip.antiAlias,
+                  decoration: const BoxDecoration(
+                    color: Colors.white,
+                    borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
+                  ),
+                  child: _working ? const Center(child: CircularProgressIndicator()) : _list(e, fat, line),
+                ),
+              ),
+              _bottom(e, confirmed),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  static String _date(DateTime t) =>
+      AppData.dayKeyOf(DateTime(t.year, t.month, t.day, t.hour)) == AppData.dayKeyOf(DateTime.now())
+      ? ''
+      : '${t.day}. ${t.month}. ';
+
+  Widget _list(MealEntry e, bool fat, String? line) {
+    final text = e.meal.originalText;
+    final confirmed = e.meal.status == MealStatus.confirmed;
+    final lost = confirmed || text == null || e.items.isEmpty
+        ? const <String>[]
+        : lostAmounts(text, e.items.map((i) => i.grams));
+    return ListView(
+      padding: const EdgeInsets.fromLTRB(20, 10, 20, 20),
+      children: [
+        if (text != null)
+          Padding(
+            padding: const EdgeInsets.symmetric(vertical: 8),
+            child: Text('„$text“', style: body(14)),
+          ),
+        for (final i in e.items) _item(i),
+        if (e.items.isEmpty)
+          Padding(
+            padding: const EdgeInsets.symmetric(vertical: 16),
+            child: Text('Zatiaľ žiadna položka. Nájdete ju tlačidlom Pridať.', style: body(15)),
+          ),
+        const SizedBox(height: 14),
+        if (lost.isNotEmpty && !confirmed)
+          Padding(
+            padding: const EdgeInsets.only(bottom: 10),
+            child: Notice('V správe je aj ${lost.join(', ')}, v položkách to nie je. Skontrolujte množstvá.'),
+          ),
+        if (fat) _fatCard(),
+        if (e.meal.question case final q? when !confirmed)
+          Notice(
+            q,
+            action: 'Odpovedať',
+            onAction: () => _answer(q),
+            onClose: () => _do(() => _db.clearQuestion(widget.id)),
+          ),
+        if (line != null)
+          Padding(
+            padding: const EdgeInsets.only(top: 12),
+            child: Butler(line, bubble: Palette.field),
+          ),
+      ],
+    );
+  }
+
+  Widget _fatCard() => Container(
+    padding: const EdgeInsets.fromLTRB(16, 14, 16, 8),
+    decoration: BoxDecoration(color: Palette.mustardTint, borderRadius: BorderRadius.circular(20)),
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text('Bol pri príprave aj olej alebo iný tuk?', style: body(16, weight: 700)),
+        Wrap(
+          spacing: 8,
+          children: [
+            for (final (label, grams) in const [('Lyžica, 10 g', 10.0), ('Lyžička, 5 g', 5.0), ('Bez tuku', 0.0)])
+              ActionChip(
+                backgroundColor: Colors.white,
+                label: Text(label, style: body(14, weight: 600)),
+                onPressed: () => _addFat(grams),
+              ),
+          ],
+        ),
+      ],
+    ),
+  );
+
+  Widget _item(MealItem i) {
+    final (tag, color) = sourceTag(i.source);
+    final unit = i.unit.name;
+    final guessed = i.gramsMin != null;
+    final off = i.source != ValueSource.table && i.kcal > 30 && i.nutrients.needsReview;
+    return DecoratedBox(
+      decoration: const BoxDecoration(
+        border: Border(bottom: BorderSide(color: Palette.divider)),
+      ),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(vertical: 8),
+        child: Row(
+          spacing: 10,
+          children: [
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                spacing: 4,
+                children: [
+                  Text(i.name, style: body(16, weight: 600)),
+                  Wrap(
+                    spacing: 6,
+                    runSpacing: 4,
+                    children: [
+                      _tag(tag, color),
+                      if (guessed) _tag('množstvo je odhad', Palette.askedTint),
+                      if (off) _tag('kalórie nesedia so živinami', Palette.askedTint),
+                    ],
+                  ),
+                ],
+              ),
+            ),
+            FilledButton(
+              style: FilledButton.styleFrom(
+                minimumSize: const Size(72, 44),
+                padding: const EdgeInsets.symmetric(horizontal: 12),
+                backgroundColor: Palette.field,
+                foregroundColor: Palette.ink,
+              ),
+              onPressed: () => _edit(i),
+              child: Text('${guessed ? '≈ ' : ''}${amountText(i.grams)} $unit', style: body(15, weight: 600)),
+            ),
+            SizedBox(
+              width: 48,
+              child: FittedBox(
+                fit: BoxFit.scaleDown,
+                alignment: Alignment.centerRight,
+                child: Text(grouped(i.kcal.round()), style: display(18)),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  static Widget _tag(String text, Color color) => Container(
+    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+    decoration: BoxDecoration(color: color, borderRadius: BorderRadius.circular(9)),
+    child: Text(text, style: body(12)),
+  );
+
+  Widget _bottom(MealEntry e, bool confirmed) => ColoredBox(
+    color: Colors.white,
+    child: SafeArea(
+      top: false,
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(20, 8, 20, 14),
+        child: Row(
+          spacing: 10,
+          children: [
+            OutlinedButton(
+              style: outlined.copyWith(minimumSize: const WidgetStatePropertyAll(Size(110, 56))),
+              onPressed: _working ? null : _add,
+              child: Text('Pridať', style: body(16, weight: 700)),
+            ),
+            Expanded(
+              child: FilledButton(
+                style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(56)),
+                onPressed: _working || e.items.isEmpty
+                    ? null
+                    : confirmed
+                    ? () => Navigator.pop(context)
+                    : _confirm,
+                child: Text(
+                  confirmed ? 'Hotovo' : 'Potvrdiť jedlo',
+                  style: body(17, weight: 700).copyWith(color: e.items.isEmpty ? null : Colors.white),
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    ),
+  );
+}
+
+/// Množstvo položky: tri rýchle veľkosti pri odhade, presné číslo, odstránenie. Vráti 0 pri odstránení.
+class _AmountSheet extends StatefulWidget {
+  const _AmountSheet(this.item);
+
+  final MealItem item;
+
+  @override
+  State<_AmountSheet> createState() => _AmountSheetState();
+}
+
+class _AmountSheetState extends State<_AmountSheet> {
+  late final _text = TextEditingController(text: amountText(widget.item.grams));
+
+  @override
+  void dispose() {
+    _text.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final i = widget.item;
+    final amount = parseNumber(_text.text, min: 0.1, max: 5000);
+    final kcal = amount == null ? null : i.nutrients.portion(amount, of: i.grams).kcal.round();
+    return Padding(
+      padding: EdgeInsets.fromLTRB(20, 0, 20, 20 + MediaQuery.viewInsetsOf(context).bottom),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        spacing: 12,
+        children: [
+          Text(i.name, style: display(24, weight: 800)),
+          if (i.gramsMin != null)
+            Row(
+              spacing: 8,
+              children: [
+                for (final (label, v) in [('Málo', i.gramsMin!), ('Bežne', i.grams), ('Veľa', i.gramsMax!)])
+                  Expanded(
+                    child: FilledButton(
+                      style: FilledButton.styleFrom(
+                        minimumSize: const Size(0, 56),
+                        padding: EdgeInsets.zero,
+                        backgroundColor: Palette.mustardTint,
+                        foregroundColor: Palette.ink,
+                      ),
+                      onPressed: () => Navigator.pop(context, v),
+                      child: Text(
+                        '$label\n${amountText(v)} ${i.unit.name}',
+                        textAlign: TextAlign.center,
+                        style: body(14, weight: 600),
+                      ),
+                    ),
+                  ),
+              ],
+            ),
+          TextField(
+            controller: _text,
+            autofocus: true,
+            keyboardType: const TextInputType.numberWithOptions(decimal: true),
+            decoration: InputDecoration(suffixText: i.unit.name, helperText: kcal == null ? null : '$kcal kcal'),
+            onChanged: (_) => setState(() {}),
+          ),
+          Row(
+            children: [
+              TextButton.icon(
+                onPressed: () => Navigator.pop(context, 0.0),
+                icon: const Icon(Icons.delete_outline),
+                label: const Text('Odstrániť'),
+              ),
+              const Spacer(),
+              FilledButton(
+                onPressed: amount == null ? null : () => Navigator.pop(context, amount),
+                child: const Text('Uložiť'),
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _AnswerDialog extends StatefulWidget {
+  const _AnswerDialog(this.question);
+
+  final String question;
+
+  @override
+  State<_AnswerDialog> createState() => _AnswerDialogState();
+}
+
+class _AnswerDialogState extends State<_AnswerDialog> {
+  final _text = TextEditingController();
+
+  @override
+  void dispose() {
+    _text.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => AlertDialog(
+    title: Text(widget.question),
+    content: TextField(controller: _text, autofocus: true, textCapitalization: TextCapitalization.sentences),
+    actions: [
+      TextButton(onPressed: () => Navigator.pop(context), child: const Text('Zrušiť')),
+      TextButton(onPressed: () => Navigator.pop(context, _text.text.trim()), child: const Text('Odoslať')),
+    ],
+  );
+}

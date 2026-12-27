@@ -70,6 +70,9 @@ abstract final class Tracking {
       await _channel.invokeMethod<bool>('goOut', sport.name.toUpperCase()) ?? false;
   static Future<void> stop() => _channel.invokeMethod('stop');
   static Future<void> fix(String what) => _channel.invokeMethod('fix', what);
+
+  /// Rozpoznanie reči telefónu, `null` = používateľ ho zavrel.
+  static Future<String?> dictate() => _channel.invokeMethod<String>('dictate');
   static Future<void> share() => _channel.invokeMethod('share');
   static Future<void> delete(String id) => _channel.invokeMethod('delete', id);
   static Future<void> decide(String id, {required bool keep}) =>

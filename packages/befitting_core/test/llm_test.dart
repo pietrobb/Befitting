@@ -1,0 +1,137 @@
+import 'dart:convert';
+import 'dart:io';
+import 'dart:typed_data';
+
+import 'package:befitting_core/befitting_core.dart';
+import 'package:http/http.dart' as http;
+import 'package:http/testing.dart';
+import 'package:test/test.dart';
+
+http.Response json(Object body, [int status = 200]) =>
+    http.Response.bytes(utf8.encode(jsonEncode(body)), status, headers: {'content-type': 'application/json'});
+
+final answers = <LlmProvider, Object>{
+  LlmProvider.gemini: {
+    'candidates': [
+      {
+        'content': {
+          'parts': [
+            {'text': 'premýšľam', 'thought': true},
+            {'text': 'čaj'},
+          ],
+        },
+      },
+    ],
+    'usageMetadata': {'promptTokenCount': 10, 'candidatesTokenCount': 2, 'thoughtsTokenCount': 3},
+  },
+  LlmProvider.anthropic: {
+    'content': [
+      {'type': 'thinking', 'thinking': 'premýšľam'},
+      {'type': 'text', 'text': 'čaj'},
+    ],
+    'usage': {'input_tokens': 10, 'output_tokens': 5},
+  },
+  for (final p in [LlmProvider.openai, LlmProvider.groq])
+    p: {
+      'choices': [
+        {
+          'message': {'content': 'čaj'},
+        },
+      ],
+      'usage': {'prompt_tokens': 10, 'completion_tokens': 5},
+    },
+};
+
+LlmClient client(Future<http.Response> Function(http.Request r) handler) =>
+    LlmClient(client: MockClient(handler), retryDelay: Duration.zero);
+
+Matcher fails(LlmFailure f) => throwsA(isA<LlmException>().having((e) => e.failure, 'failure', f));
+
+void main() {
+  for (final p in LlmProvider.values) {
+    test('${p.label}: pošle fotku, preskočí uvažovanie, spočíta tokeny a kľúč nedá do adresy', () async {
+      late http.Request sent;
+      final c = client((r) async {
+        sent = r;
+        return json(answers[p]!);
+      });
+      final jpeg = Uint8List.fromList([255, 216, 1, 2]);
+      final reply = await c.ask(p, 'tajne', 'Čo je to?', jpegs: [jpeg]);
+      expect((reply.text, reply.model, reply.inputTokens, reply.outputTokens), ('čaj', p.defaultModel, 10, 5));
+      expect('${sent.url}', isNot(contains('tajne')));
+      expect(sent.headers.values.join(), contains('tajne'));
+      expect(sent.body, contains(base64Encode(jpeg)));
+      expect(utf8.decode(sent.bodyBytes), contains('Čo je to?'));
+    });
+  }
+
+  test('výpadok servera sa skúsi trikrát, zlý kľúč len raz', () async {
+    var calls = 0;
+    final flaky = client((_) async => ++calls < 3 ? json({}, 503) : json(answers[LlmProvider.openai]!));
+    expect((await flaky.ask(LlmProvider.openai, 'k', 'x')).text, 'čaj');
+    expect(calls, 3);
+
+    calls = 0;
+    final denied = client((_) async {
+      calls++;
+      return json({
+        'error': {'message': 'API key not valid. Please pass a valid API key.'},
+      }, 400);
+    });
+    await expectLater(denied.ask(LlmProvider.gemini, 'k', 'x'), fails(LlmFailure.unauthorized));
+    expect(calls, 1);
+  });
+
+  test('bez internetu sa neopakuje, jedlo počká', () async {
+    var calls = 0;
+    final c = client((_) async {
+      calls++;
+      throw const SocketException('nie je sieť');
+    });
+    await expectLater(c.ask(LlmProvider.gemini, 'k', 'x'), fails(LlmFailure.offline));
+    expect(calls, 1);
+  });
+
+  test('vyradený model nahradí predvolený, inak podobný zo zoznamu', () async {
+    LlmClient withModels(List<String> ids) => client((r) async {
+      if (r.method == 'GET') {
+        return json({
+          'data': [
+            for (final id in ids) {'id': id},
+          ],
+        });
+      }
+      final model = (jsonDecode(r.body) as Map)['model'];
+      return ids.contains(model)
+          ? json(answers[LlmProvider.openai]!)
+          : json({
+              'error': {'code': 'model_not_found', 'message': 'The model `$model` does not exist'},
+            }, 404);
+    });
+    Future<String> used(List<String> ids) async =>
+        (await withModels(ids).ask(LlmProvider.openai, 'k', 'x', model: 'stary')).model;
+    expect(await used(['gpt-6-astra', 'gpt-6-luna', 'gpt-7-luna']), 'gpt-6-luna');
+    expect(await used(['gpt-9-astra', 'gpt-9-luna', 'gpt-9-luna-tts', 'gpt-9-luna-preview']), 'gpt-9-luna');
+    await expectLater(used([]), fails(LlmFailure.modelGone));
+  });
+
+  test('Gemini ponúkne len modely, ktoré vedia odpovedať', () async {
+    final c = client(
+      (_) async => json({
+        'models': [
+          for (final (id, method) in [('gemini-helium', 'generateContent'), ('gemini-embedding-2', 'embedContent')])
+            {
+              'name': 'models/$id',
+              'supportedGenerationMethods': [method],
+            },
+        ],
+      }),
+    );
+    expect(await c.models(LlmProvider.gemini, 'k'), ['gemini-helium']);
+  });
+
+  test('prázdna odpoveď je chyba, nie prázdne jedlo', () async {
+    final c = client((_) async => json({'candidates': <Object>[]}));
+    await expectLater(c.ask(LlmProvider.gemini, 'k', 'x'), fails(LlmFailure.badAnswer));
+  });
+}

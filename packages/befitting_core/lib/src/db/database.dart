@@ -6,6 +6,7 @@ import 'package:drift/native.dart';
 import '../day.dart';
 import '../expenditure.dart';
 import '../track.dart';
+import 'database.steps.dart';
 import 'ids.dart';
 import 'tables.dart';
 
@@ -37,10 +38,16 @@ class BefittingDb extends _$BefittingDb {
   static const trashDays = 30;
 
   @override
-  int get schemaVersion => 1;
+  int get schemaVersion => 2;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
+    onUpgrade: stepByStep(
+      from1To2: (m, schema) async {
+        await m.addColumn(schema.meals, schema.meals.question);
+        await m.addColumn(schema.mealItems, schema.mealItems.unit);
+      },
+    ),
     beforeOpen: (details) async {
       await customStatement('PRAGMA foreign_keys = ON');
       await _createHistoryTriggers();
@@ -122,25 +129,42 @@ class BefittingDb extends _$BefittingDb {
   }
 
   /// Zapíše dnešnú váhu. Druhý zápis v ten istý deň je oprava prvého.
-  Future<void> setWeight(double kg, DateTime now, {int dayEndHour = 4}) => transaction(() async {
+  Future<void> setWeight(double kg, DateTime now, {int dayEndHour = 4}) =>
+      setMeasure(MeasureKind.weight, kg, now, dayEndHour: dayEndHour);
+
+  /// Posledné merania od najnovšieho, najviac jedno ručné za deň.
+  Future<List<BodyMeasure>> measures(MeasureKind kind, {int limit = 60}) =>
+      (select(bodyMeasures)
+            ..where((m) => m.kind.equalsValue(kind) & m.deletedAt.isNull())
+            ..orderBy([(m) => OrderingTerm.desc(m.at)])
+            ..limit(limit))
+          .get();
+
+  Future<Profile> profile() async =>
+      await (select(profiles)..limit(1)).getSingleOrNull() ??
+      await into(profiles).insertReturning(ProfilesCompanion.insert());
+
+  Future<void> saveProfile(Profile p) => update(profiles).replace(p);
+
+  Future<void> setMeasure(MeasureKind kind, double value, DateTime now, {int dayEndHour = 4}) => transaction(() async {
     final day = dayKey(dayOf(now.toUtc(), now.timeZoneOffset, endHour: dayEndHour));
     final fixed =
         await (update(bodyMeasures)..where(
               (m) =>
-                  m.kind.equalsValue(MeasureKind.weight) &
+                  m.kind.equalsValue(kind) &
                   m.source.equalsValue(RecordSource.manual) &
                   m.day.equals(day) &
                   m.deletedAt.isNull(),
             ))
-            .write(BodyMeasuresCompanion(value: Value(kg)));
+            .write(BodyMeasuresCompanion(value: Value(value)));
     if (fixed > 0) return;
     await into(bodyMeasures).insert(
       BodyMeasuresCompanion.insert(
         at: now.millisecondsSinceEpoch,
         utcOffsetMin: now.timeZoneOffset.inMinutes,
         day: day,
-        kind: MeasureKind.weight,
-        value: kg,
+        kind: kind,
+        value: value,
         source: RecordSource.manual,
       ),
     );

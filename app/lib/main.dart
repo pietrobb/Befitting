@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 
 import 'design.dart';
-import 'tracking_page.dart';
+import 'home_page.dart';
 
 void main() => runApp(const BefittingApp());
 
@@ -10,5 +10,5 @@ class BefittingApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) =>
-      MaterialApp(title: 'Befitting', theme: befittingTheme(), home: const TrackingPage());
+      MaterialApp(title: 'Befitting', theme: befittingTheme(), home: const HomePage());
 }

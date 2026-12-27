@@ -3,10 +3,10 @@ import 'dart:io';
 import 'dart:math';
 
 import 'package:befitting_core/befitting_core.dart';
-import 'package:befitting_core/database.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+import 'app_data.dart';
 import 'day_map.dart';
 import 'design.dart';
 import 'goal_card.dart';
@@ -19,7 +19,9 @@ import 'weight_row.dart';
 
 /// Obrazovka Pohyb: vybraná trasa, stav sledovania a zoznam trás.
 class TrackingPage extends StatefulWidget {
-  const TrackingPage({super.key});
+  const TrackingPage(this.app, {super.key});
+
+  final AppData app;
 
   @override
   State<TrackingPage> createState() => _TrackingPageState();
@@ -30,8 +32,7 @@ class _TrackingPageState extends State<TrackingPage> with WidgetsBindingObserver
   List<Track> _tracks = const [];
   BatteryReport _battery = const BatteryReport();
   Timer? _timer;
-  Voice? _voice;
-  Future<BefittingDb>? _db;
+  AppData get _app => widget.app;
   double? _weight;
 
   /// Energia trás, ktoré už sú v databáze.
@@ -56,7 +57,6 @@ class _TrackingPageState extends State<TrackingPage> with WidgetsBindingObserver
     WidgetsBinding.instance.removeObserver(this);
     _timer?.cancel();
     _scroll.dispose();
-    _db?.then((db) => db.close());
     super.dispose();
   }
 
@@ -80,8 +80,7 @@ class _TrackingPageState extends State<TrackingPage> with WidgetsBindingObserver
     final status = await Tracking.status();
     final tracks = await Tracking.tracks(status.tracksDir);
     final battery = await Tracking.battery(status.tracksDir);
-    final voice = _voice ?? await _loadVoice(status);
-    final db = await (_db ??= _openDb(status));
+    final db = _app.db;
     final weight = await db.weightAt(DateTime.now().millisecondsSinceEpoch);
     final known = weight == _weight ? _energy : const <Track, double?>{};
     final energy = {
@@ -92,7 +91,6 @@ class _TrackingPageState extends State<TrackingPage> with WidgetsBindingObserver
       _status = status;
       _tracks = tracks;
       _battery = battery;
-      _voice ??= voice;
       _energy = energy;
       _weight = weight;
       _speak();
@@ -108,27 +106,11 @@ class _TrackingPageState extends State<TrackingPage> with WidgetsBindingObserver
     ),
   );
 
-  static File _voiceMemory(TrackingStatus s) => File('${Directory(s.tracksDir).parent.path}/voice.json');
-
-  static Future<BefittingDb> _openDb(TrackingStatus s) async {
-    final db = BefittingDb.file(File('${Directory(s.tracksDir).parent.path}/befitting.db'));
-    await db.purge(DateTime.now());
-    await db.saveSteps({...s.stepDays}..remove(s.today)); // Dnešok sa ešte mení.
-    return db;
-  }
-
-  Future<void> _setWeight(double kg) => _do(() async => (await _db!).setWeight(kg, DateTime.now()));
-
-  static Future<Voice> _loadVoice(TrackingStatus s) async {
-    final voice = Voice(await rootBundle.loadString('assets/voices/komornik.json'));
-    final f = _voiceMemory(s);
-    if (f.existsSync()) voice.restore(await f.readAsString());
-    return voice;
-  }
+  Future<void> _setWeight(double kg) => _do(() => _app.db.setWeight(kg, DateTime.now()));
 
   /// Novú hlášku dostane len najnovšia trasa, prezeranie starých ich nemíňa.
   void _speak() {
-    final (s, voice, shown) = (_status!, _voice!, _shown);
+    final (s, voice, shown) = (_status!, _app.voice, _shown);
     final now = DateTime.now();
     final before = voice.memory;
     _line = voice.say(
@@ -137,12 +119,12 @@ class _TrackingPageState extends State<TrackingPage> with WidgetsBindingObserver
       now,
       fresh: s.stoppedBySystem || shown == _tracks.firstOrNull,
     );
-    if (voice.memory != before) _voiceMemory(s).writeAsStringSync(voice.memory);
+    if (voice.memory != before) _app.saveVoice();
   }
 
   void _setDog(bool on) => setState(() {
-    _voice!.hasDog = on;
-    _voiceMemory(_status!).writeAsStringSync(_voice!.memory);
+    _app.voice.hasDog = on;
+    _app.saveVoice();
     _speak();
   });
 
@@ -184,7 +166,7 @@ class _TrackingPageState extends State<TrackingPage> with WidgetsBindingObserver
     );
     if (!(yes ?? false)) return;
     await _do(() async {
-      await (await _db!).trashTrack(t.id, DateTime.now());
+      await _app.db.trashTrack(t.id, DateTime.now());
       await Tracking.delete(t.id);
     });
   }
@@ -243,7 +225,7 @@ class _TrackingPageState extends State<TrackingPage> with WidgetsBindingObserver
                               (on) => _do(() => Tracking.setEnabled(on)),
                             ),
                             WeightRow(_weight, onChanged: _setWeight),
-                            _switch('Mám psa (komorník ho smie spomenúť)', _voice!.hasDog, _setDog),
+                            _switch('Mám psa (komorník ho smie spomenúť)', _app.voice.hasDog, _setDog),
                             if (_tracks.length > 1) ...[
                               Text('Všetky trasy', style: display(20)),
                               for (final t in _tracks) TrackRow(t, selected: t == shown, onTap: () => _show(t.id)),
@@ -368,20 +350,17 @@ class _TrackingPageState extends State<TrackingPage> with WidgetsBindingObserver
 
   Widget _goOutBar(TrackingStatus s) => ColoredBox(
     color: Colors.white,
-    child: SafeArea(
-      top: false,
-      child: Padding(
-        padding: const EdgeInsets.fromLTRB(20, 10, 20, 14),
-        child: FilledButton.icon(
-          style: FilledButton.styleFrom(
-            minimumSize: const Size.fromHeight(58),
-            backgroundColor: s.recording ? Palette.mustard : Palette.mint,
-            foregroundColor: Palette.ink,
-          ),
-          onPressed: s.recording ? () => _do(Tracking.stop) : _goOut,
-          icon: Icon(s.recording ? Icons.stop_rounded : Icons.directions_walk, size: 24),
-          label: Text(s.recording ? 'Ukončiť zaznamenávanie' : 'Idem von', style: body(18, weight: 700)),
+    child: Padding(
+      padding: const EdgeInsets.fromLTRB(20, 10, 20, 14),
+      child: FilledButton.icon(
+        style: FilledButton.styleFrom(
+          minimumSize: const Size.fromHeight(58),
+          backgroundColor: s.recording ? Palette.mustard : Palette.mint,
+          foregroundColor: Palette.ink,
         ),
+        onPressed: s.recording ? () => _do(Tracking.stop) : _goOut,
+        icon: Icon(s.recording ? Icons.stop_rounded : Icons.directions_walk, size: 24),
+        label: Text(s.recording ? 'Ukončiť zaznamenávanie' : 'Idem von', style: body(18, weight: 700)),
       ),
     ),
   );

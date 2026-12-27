@@ -1,10 +1,13 @@
 package io.github.pietrobb.befitting
 
 import android.annotation.SuppressLint
+import android.app.Activity
+import android.content.ActivityNotFoundException
 import android.content.Intent
 import android.net.Uri
 import android.os.Build
 import android.provider.Settings
+import android.speech.RecognizerIntent
 import androidx.core.content.FileProvider
 import io.flutter.embedding.android.FlutterActivity
 import io.flutter.embedding.engine.FlutterEngine
@@ -18,6 +21,8 @@ import java.util.zip.ZipEntry
 import java.util.zip.ZipOutputStream
 
 class MainActivity : FlutterActivity() {
+    private var dictation: MethodChannel.Result? = null
+
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
         MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "befitting/tracking")
@@ -42,6 +47,7 @@ class MainActivity : FlutterActivity() {
             }
             "delete" -> { Tracking.store(this).delete(call.arguments as String); result.success(null) }
             "fix" -> { fix(call.arguments as String); result.success(null) }
+            "dictate" -> dictate(result)
             "share" -> { share(); result.success(null) }
             else -> result.notImplemented()
         }
@@ -60,6 +66,33 @@ class MainActivity : FlutterActivity() {
             "gpsOn" -> startActivity(Intent(Settings.ACTION_LOCATION_SOURCE_SETTINGS))
             "settings" -> startActivity(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, app))
         }
+    }
+
+    /** Rozpoznanie reči poskytuje telefón, appka zvuk nenahráva ani nepotrebuje povolenie na mikrofón. */
+    private fun dictate(result: MethodChannel.Result) {
+        val listen = Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH)
+            .putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM)
+            .putExtra(RecognizerIntent.EXTRA_LANGUAGE, "sk-SK")
+        try {
+            startActivityForResult(listen, DICTATION)
+            dictation?.success(null)
+            dictation = result
+        } catch (e: ActivityNotFoundException) {
+            result.error("missing", e.message, null)
+        }
+    }
+
+    @Deprecated("FlutterActivity nemá novšiu náhradu")
+    override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
+        super.onActivityResult(requestCode, resultCode, data)
+        if (requestCode != DICTATION) return
+        val said = data?.getStringArrayListExtra(RecognizerIntent.EXTRA_RESULTS)?.firstOrNull()
+        dictation?.success(if (resultCode == Activity.RESULT_OK) said else null)
+        dictation = null
+    }
+
+    private companion object {
+        const val DICTATION = 7301
     }
 
     private fun ask(vararg permissions: String) {

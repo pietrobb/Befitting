@@ -1,0 +1,414 @@
+import 'dart:async';
+import 'dart:math';
+
+import 'package:befitting_core/befitting_core.dart';
+import 'package:befitting_core/database.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_svg/flutter_svg.dart';
+
+import 'app_data.dart';
+import 'cloche.dart';
+import 'design.dart';
+import 'meal_page.dart';
+import 'settings_page.dart';
+import 'track_view.dart';
+import 'tracking.dart';
+import 'voice.dart';
+import 'weigh_page.dart';
+
+String dayTitle(DateTime day) {
+  const names = ['Pondelok', 'Utorok', 'Streda', 'Štvrtok', 'Piatok', 'Sobota', 'Nedeľa'];
+  return '${names[day.weekday - 1]}, ${day.day}. ${day.month}.';
+}
+
+/// Obrazovka Dnes. Ťuknutím na dátum sa dá pozrieť a doplniť aj starší deň.
+class TodayPage extends StatefulWidget {
+  const TodayPage(this.app, {required this.onMovement, super.key});
+
+  final AppData app;
+  final VoidCallback onMovement;
+
+  @override
+  State<TodayPage> createState() => _TodayPageState();
+}
+
+class _TodayPageState extends State<TodayPage> with WidgetsBindingObserver {
+  AppData get _app => widget.app;
+
+  /// `null` = dnešok, aj keď medzitým prejde polnoc.
+  DateTime? _picked;
+  List<MealEntry> _meals = const [];
+  List<Track> _walks = const [];
+  TrackingStatus? _status;
+  Profile? _profile;
+  double? _weight;
+  bool _closed = false;
+  int _allMeals = 0;
+  bool _loaded = false;
+
+  DateTime get _day => _picked ?? dayFromKey(AppData.dayKeyOf(DateTime.now()));
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addObserver(this);
+    _app.addListener(_load);
+    _load();
+  }
+
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    _app.removeListener(_load);
+    super.dispose();
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed) _load();
+  }
+
+  Future<void> _load() async {
+    final day = dayKey(_day);
+    final meals = await _app.db.mealsOn(day);
+    final closed = await _app.db.isClosed(day);
+    final profile = await _app.db.profile();
+    final weight = (await _app.db.measures(MeasureKind.weight, limit: 1)).firstOrNull?.value;
+    final all = await _app.db.confirmedMeals();
+    final status = await Tracking.status();
+    final tracks = await Tracking.tracks(status.tracksDir);
+    if (!mounted || day != dayKey(_day)) return;
+    setState(() {
+      _meals = meals;
+      _closed = closed;
+      _profile = profile;
+      _weight = weight;
+      _allMeals = all;
+      _status = status;
+      _walks = [
+        for (final t in tracks)
+          if (AppData.dayKeyOf(DateTime.fromMillisecondsSinceEpoch(t.startMs)) == day) t,
+      ];
+      _loaded = true;
+    });
+  }
+
+  Future<void> _push(Widget page) async {
+    await Navigator.push(context, MaterialPageRoute<void>(builder: (_) => page));
+    await _load();
+  }
+
+  Future<void> _pickDay() async {
+    final now = DateTime.now();
+    final d = await showDatePicker(
+      context: context,
+      initialDate: DateTime(_day.year, _day.month, _day.day),
+      firstDate: DateTime(now.year - 5),
+      lastDate: now,
+    );
+    if (d == null) return;
+    final day = DateTime.utc(d.year, d.month, d.day);
+    _picked = dayKey(day) == AppData.dayKeyOf(now) ? null : day;
+    await _load();
+  }
+
+  /// Čakajúce jedlo sa ťuknutím skúsi poslať znova, ostatné sa otvoria.
+  Future<void> _open(MealEntry e) async {
+    if (_app.busy.contains(e.meal.id)) return;
+    if (e.meal.status == MealStatus.waiting && _app.hasAi) {
+      final failure = await _app.analyze(e.meal.id);
+      if (!mounted) return;
+      if (failure != null) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(failureText(failure)),
+            action: SnackBarAction(label: 'Ručne', onPressed: () => _push(MealPage(_app, e.meal.id))),
+          ),
+        );
+        return;
+      }
+    }
+    await _push(MealPage(_app, e.meal.id));
+  }
+
+  Future<void> _toggleClosed() async {
+    await _app.db.setClosed(dayKey(_day), closed: !_closed);
+    await _load();
+  }
+
+  List<Cue> _cues() => [
+    if (_closed) const ('day_closed', {}),
+    if (_meals.any((m) => _app.failures[m.meal.id]?.failure == LlmFailure.offline)) const ('offline', {}),
+    if (_allMeals == 1 && _meals.any((m) => m.meal.status == MealStatus.confirmed)) const ('first_entry', {}),
+  ];
+
+  @override
+  Widget build(BuildContext context) {
+    if (!_loaded) return const ColoredBox(color: Palette.pink, child: SizedBox.expand());
+    final eaten = [
+      for (final m in _meals)
+        if (m.meal.status == MealStatus.confirmed) m,
+    ];
+    final open = _meals.length - eaten.length;
+    final protein = eaten.fold(0.0, (s, m) => s + m.total.protein);
+    final alcohol = eaten.fold(0.0, (s, m) => s + m.total.alcohol);
+    final line = _app.say('today ${dayKey(_day)}${_closed ? ' closed' : ''}', _cues());
+    return AnnotatedRegion<SystemUiOverlayStyle>(
+      value: SystemUiOverlayStyle.dark,
+      child: ColoredBox(
+        color: Palette.pink,
+        child: SafeArea(
+          bottom: false,
+          child: LayoutBuilder(
+            builder: (context, box) => SingleChildScrollView(
+              physics: const ClampingScrollPhysics(),
+              child: ConstrainedBox(
+                constraints: BoxConstraints(minHeight: box.maxHeight),
+                child: IntrinsicHeight(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      Padding(padding: const EdgeInsets.fromLTRB(20, 12, 20, 0), child: _header()),
+                      Padding(padding: const EdgeInsets.fromLTRB(20, 8, 20, 0), child: Butler(line)),
+                      Padding(
+                        padding: const EdgeInsets.fromLTRB(20, 8, 20, 10),
+                        child: Center(
+                          child: ConstrainedBox(
+                            constraints: const BoxConstraints(maxWidth: 420),
+                            child: Cloche(
+                              meals: [for (final m in eaten) m.total.kcal],
+                              goal: _profile?.goalKcal,
+                              onGoal: () => _push(SettingsPage(_app)),
+                            ),
+                          ),
+                        ),
+                      ),
+                      Expanded(
+                        child: Container(
+                          padding: const EdgeInsets.fromLTRB(20, 20, 20, 16),
+                          decoration: const BoxDecoration(
+                            color: Colors.white,
+                            borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
+                          ),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.stretch,
+                            spacing: 8,
+                            children: [
+                              _Protein(protein, _profile?.goalProteinG),
+                              if (alcohol >= 1) Text('Alkohol ${alcohol.round()} g', style: body(14)),
+                              const SizedBox(height: 4),
+                              if (_status case final s? when s.stoppedBySystem || s.problems.any((p) => p.fix != null))
+                                _Row(
+                                  color: Palette.mustardTint,
+                                  icon: Icons.warning_amber_rounded,
+                                  iconColor: Palette.mustard,
+                                  title: s.stoppedBySystem ? s.headline : 'Sledovanie pohybu treba nastaviť',
+                                  subtitle: 'Ťuknutím sa otvorí oprava',
+                                  onTap: widget.onMovement,
+                                ),
+                              if (_meals.isEmpty)
+                                Text('Zatiaľ žiadne jedlo. Pridáte ho tlačidlom plus.', style: body(15)),
+                              for (final m in _meals) _meal(m),
+                              for (final t in _walks) TrackRow(t, selected: false, onTap: widget.onMovement),
+                              const Spacer(),
+                              const SizedBox(height: 8),
+                              OutlinedButton(
+                                style: outlined,
+                                onPressed: open > 0 && !_closed ? null : _toggleClosed,
+                                child: Text(
+                                  _closed
+                                      ? 'Znova otvoriť deň'
+                                      : open > 0
+                                      ? 'Najprv potvrďte všetky jedlá'
+                                      : 'Uzavrieť deň',
+                                  style: body(16, weight: 700),
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _header() => Row(
+    children: [
+      Expanded(
+        child: Semantics(
+          button: true,
+          hint: 'Vybrať iný deň',
+          child: InkWell(
+            onTap: _pickDay,
+            child: SizedBox(
+              height: 48,
+              child: FittedBox(
+                fit: BoxFit.scaleDown,
+                alignment: Alignment.centerLeft,
+                child: Text(dayTitle(_day), style: display(26, weight: 800)),
+              ),
+            ),
+          ),
+        ),
+      ),
+      const SizedBox(width: 8),
+      FilledButton(
+        style: FilledButton.styleFrom(
+          backgroundColor: Palette.sky,
+          foregroundColor: Palette.ink,
+          minimumSize: const Size(0, 44),
+          padding: const EdgeInsets.symmetric(horizontal: 16),
+        ),
+        onPressed: () => _push(WeighPage(_app)),
+        child: Text(_weight == null ? 'Váha' : '${number(_weight!)} kg', style: body(15, weight: 700)),
+      ),
+      IconButton(
+        tooltip: 'Nastavenia',
+        color: Palette.ink,
+        onPressed: () => _push(SettingsPage(_app)),
+        icon: const Icon(Icons.settings_outlined),
+      ),
+    ],
+  );
+
+  Widget _meal(MealEntry e) {
+    final t = e.localTime;
+    final time = '${t.hour}:${'${t.minute}'.padLeft(2, '0')}';
+    final busy = _app.busy.contains(e.meal.id);
+    final waiting = e.meal.status == MealStatus.waiting;
+    return _Row(
+      color: e.meal.status == MealStatus.confirmed ? Palette.tomatoTint : Palette.mustardTint,
+      icon: switch (e.meal.status) {
+        MealStatus.waiting => Icons.hourglass_empty_rounded,
+        MealStatus.toConfirm => Icons.question_mark_rounded,
+        MealStatus.confirmed => Icons.room_service,
+      },
+      iconColor: e.meal.status == MealStatus.confirmed ? Palette.tomato : Palette.mustard,
+      title: e.title,
+      subtitle: switch (e.meal.status) {
+        _ when busy => '$time, spracúva sa…',
+        MealStatus.waiting => _app.hasAi ? '$time, čaká na AI, ťuknutím skúsiť znova' : '$time, čaká na zapísanie',
+        MealStatus.toConfirm => '$time, treba potvrdiť',
+        MealStatus.confirmed => '$time, ${e.total.protein.round()} g bielkovín',
+      },
+      trailing: waiting ? null : grouped(e.total.kcal.round()),
+      onTap: () => _open(e),
+    );
+  }
+}
+
+/// Komorník s hláškou v bubline. Bez hlášky mlčí a miesto nezaberá.
+class Butler extends StatelessWidget {
+  const Butler(this.line, {this.bubble = Colors.white, super.key});
+
+  final String? line;
+  final Color bubble;
+
+  @override
+  Widget build(BuildContext context) => line == null
+      ? const SizedBox.shrink()
+      : Row(
+          crossAxisAlignment: CrossAxisAlignment.end,
+          spacing: 14,
+          children: [
+            SvgPicture.asset('assets/people/komornik.svg', width: 84, semanticsLabel: 'Komorník'),
+            Expanded(
+              child: Container(
+                margin: const EdgeInsets.only(bottom: 6),
+                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+                decoration: BoxDecoration(
+                  color: bubble,
+                  borderRadius: const BorderRadius.only(
+                    topLeft: Radius.circular(20),
+                    topRight: Radius.circular(20),
+                    bottomRight: Radius.circular(20),
+                    bottomLeft: Radius.circular(4),
+                  ),
+                ),
+                child: Text(line!, style: voice.copyWith(fontSize: 18)),
+              ),
+            ),
+          ],
+        );
+}
+
+class _Protein extends StatelessWidget {
+  const _Protein(this.eaten, this.goal);
+
+  final double eaten;
+  final double? goal;
+
+  @override
+  Widget build(BuildContext context) => Column(
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    spacing: 8,
+    children: [
+      Row(
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        children: [
+          Text('Bielkoviny', style: body(15, weight: 600)),
+          Text(
+            goal == null ? '${eaten.round()} g' : '${eaten.round()} z ${goal!.round()} g',
+            style: body(15, weight: 600),
+          ),
+        ],
+      ),
+      if (goal != null)
+        LinearProgressIndicator(
+          value: min(1, eaten / goal!),
+          minHeight: 12,
+          borderRadius: BorderRadius.circular(6),
+          color: Palette.proteinBlue,
+          backgroundColor: Palette.skyTint,
+          semanticsLabel: 'Bielkoviny',
+        ),
+    ],
+  );
+}
+
+class _Row extends StatelessWidget {
+  const _Row({
+    required this.color,
+    required this.icon,
+    required this.iconColor,
+    required this.title,
+    required this.subtitle,
+    required this.onTap,
+    this.trailing,
+  });
+
+  final Color color;
+  final IconData icon;
+  final Color iconColor;
+  final String title;
+  final String subtitle;
+  final String? trailing;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) => Material(
+    color: color,
+    borderRadius: BorderRadius.circular(20),
+    clipBehavior: Clip.antiAlias,
+    child: ListTile(
+      minTileHeight: 70,
+      onTap: onTap,
+      leading: CircleAvatar(
+        radius: 16,
+        backgroundColor: iconColor,
+        child: Icon(icon, size: 20, color: Palette.ink),
+      ),
+      title: Text(title, maxLines: 2, overflow: TextOverflow.ellipsis, style: body(16, weight: 700)),
+      subtitle: Text(subtitle, style: body(13)),
+      trailing: trailing == null ? null : Text(trailing!, style: display(20)),
+    ),
+  );
+}

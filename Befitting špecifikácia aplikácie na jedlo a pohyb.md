@@ -53,7 +53,7 @@ Verzia 1.0 obsahuje všetko, čo treba na výpočet skutočnej spotreby. Zvyšok
 Používateľ povie alebo odfotí, čo zjedol, appka to rozloží na položky a on ich potvrdí.
 
 1. Vstup: text, hlas, 1 až 6 fotiek, čiarový kód alebo zdieľanie z inej appky (VoiceJar, WhatsApp).
-2. AI vráti položky s gramami. Jednotkové hodnoty sa hľadajú v poradí: obal na fotke, vlastné potraviny, Open Food Facts, vstavaná tabuľka základných potravín, odhad AI.
+2. AI vráti položky s gramami. Jednotkové hodnoty sa hľadajú v poradí: obal na fotke, vlastné potraviny, Open Food Facts, vstavaná tabuľka základných potravín (USDA FoodData Central), odhad AI.
 3. Obrazovka potvrdenia ukáže položky, súčet a pôvod každého čísla.
 4. Po potvrdení sa záznam uloží aj s hodnotami platnými v tej chvíli.
 
@@ -71,6 +71,12 @@ Používateľ povie alebo odfotí, čo zjedol, appka to rozloží na položky a 
 - **J10 Bez internetu.** Vstup sa uloží do frontu a spracuje neskôr. Deň je dovtedy označený ako neúplný.
 - **J11 Uzavretý deň.** Používateľ večer potvrdí, že zapísal všetko. Len uzavreté dni vstupujú do výpočtu spotreby.
 - **J12 Vláknina.** Sacharidy sa ukladajú bez vlákniny, ako na európskych obaloch. Zdroje, ktoré ju zahŕňajú, sa prepočítajú.
+
+## Váha
+
+- **V1 Denná otázka.** Pri prvom otvorení dňa sa appka opýta na váhu, kým dnešná chýba. Otázka sa dá na dnes odmietnuť alebo natrvalo vypnúť, napríklad keď používateľ sleduje len výdaj. V nastaveniach sa dá znova zapnúť.
+- **V2 Zápis.** Váha sa upravuje po 0,1 kg alebo sa napíše. Druhý zápis v ten istý deň je oprava prvého. Vedľa nej je týždenný priemer.
+- **V3 Pás.** Meria sa dobrovoľne, appka sa naň nepýta.
 
 ## Pohyb
 
@@ -532,6 +538,6 @@ Najväčšie riziko je, že telefón appku na pozadí vypne. Preto je prototyp p
 
 - [ ] Kontrola názvu Befitting v obchodoch s appkami, na GitHube, medzi doménami a ochrannými známkami
 - [ ] Licencia: GPL-3.0 (odvodené appky musia zostať otvorené) alebo MIT (bez podmienky)
-- [ ] Ktorí dvaja poskytovatelia AI budú v prvej verzii
+- [x] Poskytovatelia AI v prvej verzii: Google Gemini, Anthropic Claude, OpenAI a Groq, rovnako ako vo VoiceJare
 - [ ] Kto má iPhone na testovanie a Mac na zostavenie
 - [ ] Google Play áno alebo nie
