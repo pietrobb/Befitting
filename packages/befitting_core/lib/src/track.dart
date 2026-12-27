@@ -1,6 +1,8 @@
 import 'dart:math';
 
 import 'ascent.dart';
+import 'day.dart';
+import 'effort.dart';
 import 'energy.dart';
 import 'pace.dart';
 
@@ -133,10 +135,31 @@ class Track {
   final List<int> stepTimes;
   int get steps => stepTimes.length;
 
+  /// Kroky od [fromMs] vrátane po [toMs] bez neho.
+  int stepsBetween(int fromMs, int toMs) => _stepsBefore(toMs) - _stepsBefore(fromMs);
+
+  int _stepsBefore(int timeMs) {
+    var lo = 0;
+    var hi = stepTimes.length;
+    while (lo < hi) {
+      final mid = (lo + hi) ~/ 2;
+      stepTimes[mid] < timeMs ? lo = mid + 1 : hi = mid;
+    }
+    return lo;
+  }
+
   Duration get duration => Duration(milliseconds: endMs - startMs);
 
   /// Miestny čas začiatku v pásme, kde trasa vznikla.
   DateTime get localStart => DateTime.fromMillisecondsSinceEpoch(startMs, isUtc: true).add(utcOffset);
+
+  /// Deň, do ktorého trasa patrí.
+  DateTime get day => dayOf(DateTime.fromMillisecondsSinceEpoch(startMs, isUtc: true), utcOffset);
+
+  /// Trasa vonku. Bežiaci záznam až vtedy, keď opustil okolie začiatku (P12).
+  bool get outside =>
+      path.length > 1 &&
+      (kind == TrackKind.walk || kind == null && path.any((p) => distanceBetween(path.first, p) >= 50));
 
   /// Dosť presné body bez skokov: pešo sa nikto nepohybuje rýchlejšie než 10 m/s, na kolesách 25 m/s.
   late final List<TrackPoint> path = () {
@@ -180,6 +203,9 @@ class Track {
 
   late final Pace pace = Pace(this);
 
+  /// Body za námahu.
+  late final double effort = effortOf(this);
+
   bool get closedLoop => path.length > 1 && distanceBetween(path.first, path.last) <= 30;
 
   /// Výška nad začiatkom pre každú vzorku z [pressures], `null` bez barometra.
@@ -189,10 +215,13 @@ class Track {
   late final Climb? climbing = heights == null ? null : climb(heights!);
 
   /// Úseky na výpočet energie, dlhé aspoň 25 m. Bez barometra majú sklon nula.
-  late final List<Segment> segments = () {
-    final out = <Segment>[];
+  late final List<Segment> segments = [for (final s in timedSegments) s.segment];
+
+  late final List<({Segment segment, int fromMs, int toMs})> timedSegments = () {
+    final out = <({Segment segment, int fromMs, int toMs})>[];
     if (_legs.isEmpty) return out;
-    var from = heightAt(_legs.first.from.timeMs) ?? 0;
+    var fromMs = _legs.first.from.timeMs;
+    var from = heightAt(fromMs) ?? 0;
     var meters = 0.0;
     var run = 0.0;
     for (final leg in _legs) {
@@ -201,7 +230,12 @@ class Track {
       if (meters == 0 || meters < 25 && leg != _legs.last) continue;
       final to = heightAt(leg.to.timeMs) ?? 0;
       final rise = to - from;
-      out.add((meters: sqrt(meters * meters + rise * rise), slope: rise / meters, running: run / meters));
+      out.add((
+        segment: (meters: sqrt(meters * meters + rise * rise), slope: rise / meters, running: run / meters),
+        fromMs: fromMs,
+        toMs: leg.to.timeMs,
+      ));
+      fromMs = leg.to.timeMs;
       from = to;
       meters = run = 0;
     }

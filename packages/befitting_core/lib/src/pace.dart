@@ -52,6 +52,23 @@ class Pace {
 
   Duration get stopped => Duration(milliseconds: stops.fold(0, (sum, s) => sum + s.toMs - s.fromMs));
 
+  /// Státie medzi [fromMs] a [toMs].
+  int stoppedMs(int fromMs, int toMs) =>
+      stops.fold(0, (sum, s) => sum + max(0, min(toMs, s.toMs) - max(fromMs, s.fromMs)));
+
+  /// Čas skutočného pohybu. Kým GPS nemá polohu a pri pohybe bez trasy ho určia kroky.
+  late final Duration moving = () {
+    final t = _track;
+    final route = t.hasRoute && _path.length > 1;
+    var ms = route ? time.values.fold(0, (sum, d) => sum + d.inMilliseconds) : 0;
+    if (t.sport != Sport.walk) return Duration(milliseconds: ms);
+    for (var i = 1; i < t.stepTimes.length; i++) {
+      final (a, b) = (t.stepTimes[i - 1], t.stepTimes[i]);
+      if (b - a < _stepGapMs && (!route || b <= _path.first.timeMs || a >= _path.last.timeMs)) ms += b - a;
+    }
+    return Duration(milliseconds: ms);
+  }();
+
   /// Priemer bez zastávok, `null` bez trasy.
   double? get movingMps {
     final ms = time.values.fold(0, (sum, d) => sum + d.inMilliseconds);
@@ -106,10 +123,7 @@ class Pace {
       bands.add(band);
       if (runs.isEmpty || runs.last.band != band) runs.add((band: band, points: [a]));
       runs.last.points.add(b);
-      var ms = b.timeMs - a.timeMs;
-      for (final s in stops) {
-        ms -= max(0, min(b.timeMs, s.toMs) - max(a.timeMs, s.fromMs));
-      }
+      final ms = b.timeMs - a.timeMs - stoppedMs(a.timeMs, b.timeMs);
       time[band] = time[band]! + Duration(milliseconds: ms);
     }
   }
@@ -130,16 +144,6 @@ class Pace {
   /// Kroky za minútu v 15 s okolo [timeMs], na kraji záznamu v kratšom okne.
   double _cadence(int timeMs) {
     final from = max(_track.startMs, timeMs - 7500), to = min(_track.endMs, timeMs + 7500);
-    return (_stepsBefore(to) - _stepsBefore(from)) * 60000 / max(1, to - from);
-  }
-
-  int _stepsBefore(int timeMs) {
-    var lo = 0;
-    var hi = _track.stepTimes.length;
-    while (lo < hi) {
-      final mid = (lo + hi) ~/ 2;
-      _track.stepTimes[mid] < timeMs ? lo = mid + 1 : hi = mid;
-    }
-    return lo;
+    return _track.stepsBetween(from, to) * 60000 / max(1, to - from);
   }
 }

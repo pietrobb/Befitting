@@ -107,6 +107,7 @@ Tlačidlo „Idem von“ sa opýta, ako sa ide, preskočí overenie a spustí z�
 - **P10 Kroky.** Denný počet krokov sa berie zo systému a nikdy sa nespočíta dvakrát.
 - **P11 Mapa.** Podklad z OpenStreetMap s uvedením zdroja. Bez internetu sa trasa zobrazí aj bez podkladu.
 - **P12 Pohyb doma.** Ak sa používateľ počas záznamu nevzdiali aspoň 50 m od miesta, kde začal, trasa sa neuloží. Zapíše sa len čas a kroky ako „pohyb doma“, bez vzdialenosti, stúpania a energie. Vzdialenosť od začiatku sa posudzuje len z bodov s presnosťou do 30 m, aby skákanie GPS v budove nevyrobilo prechádzku. Záznam spustený tlačidlom „Idem von“ sa pred zahodením trasy opýta.
+- **P13 Cieľ a súčty.** Obrazovka Pohyb ukazuje body za námahu od pondelka oproti cieľu 150 a kilometre pešo za jedno zvolené obdobie: týždeň, mesiac alebo rok. Naraz svieti len jedno obdobie. Pri trase je hlavný čas v pohybe, celkový čas je menším písmom.
 
 ## Výpočty
 
@@ -141,6 +142,19 @@ Príklad chôdze pre 100 kg a 5 km:
 | 200 m hore a 200 m dole, sklon 15 %, zvyšok rovina | 371 kcal |
 
 Pri okruhu cesta dole časť stúpania vráti, preto je rozdiel oproti rovine menší, než sa zdá v nohách.
+
+### Body za námahu
+
+Body sa rátajú po minútach pohybu, státie sa vynechá. Intenzita je 1 MET plus energia chôdze a behu podľa vzorcov vyššie na kilogram za minútu, delená 69,7 J. Váhu preto netreba poznať.
+
+| Pohyb | Body za minútu |
+| --- | --- |
+| pod 3 MET | 0 |
+| 3 až 6 MET, napríklad svižná chôdza | 1 |
+| od 6 MET, napríklad beh alebo strmý kopec aj pomaly | 2 |
+| bicykel, kolobežka, korčule, iné (energia sa neráta) | 1 |
+
+Kým GPS nemá polohu a pri pohybe bez trasy rozhodujú kroky: od 100 za minútu 1 bod, od 130 za minútu 2 body. Týždenný cieľ 150 vychádza z odporúčania Svetovej zdravotníckej organizácie pre dospelých: aspoň 150 minút stredne náročného pohybu, náročný sa ráta dvakrát. Je to odhad, nie meranie tepu.
 
 ### Prevýšenie z barometra
 

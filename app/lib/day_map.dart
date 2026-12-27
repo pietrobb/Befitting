@@ -10,13 +10,10 @@ import 'design.dart';
 import 'pace_view.dart';
 import 'track_view.dart';
 
-/// Prechádzky dňa [day] (RRRR-MM-DD). Bežiaci záznam až vtedy, keď opustil okolie začiatku (P12).
+/// Prechádzky dňa [day] (RRRR-MM-DD).
 List<Track> walksOf(List<Track> tracks, String day) => [
   for (final t in tracks)
-    if (t.path.length > 1 &&
-        dayKey(dayOf(DateTime.fromMillisecondsSinceEpoch(t.startMs, isUtc: true), t.utcOffset)) == day &&
-        (t.kind == TrackKind.walk || t.kind == null && t.path.any((p) => distanceBetween(t.path.first, p) >= 50)))
-      t,
+    if (t.outside && dayKey(t.day) == day) t,
 ];
 
 String walksSummary(List<Track> walks) {

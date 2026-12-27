@@ -9,6 +9,7 @@ import 'package:flutter/services.dart';
 
 import 'day_map.dart';
 import 'design.dart';
+import 'goal_card.dart';
 import 'sport.dart';
 import 'track_art.dart';
 import 'track_view.dart';
@@ -222,6 +223,7 @@ class _TrackingPageState extends State<TrackingPage> with WidgetsBindingObserver
                           spacing: 14,
                           children: [
                             for (final p in s.problems) _problem(p),
+                            GoalCard(_tracks, today: dayFromKey(s.today)),
                             if (s.stepsToday case final steps?) StepsToday(steps),
                             WalksToday(walks, onTap: () => _openMap(s, walks)),
                             if (shown == null)

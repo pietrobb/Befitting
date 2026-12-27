@@ -2,6 +2,7 @@ import 'package:befitting_core/befitting_core.dart';
 import 'package:flutter/material.dart';
 
 import 'design.dart';
+import 'goal_card.dart';
 import 'pace_view.dart';
 import 'sport.dart';
 import 'track_art.dart';
@@ -71,12 +72,15 @@ class TrackDetail extends StatelessWidget {
                 alignment: Alignment.centerLeft,
                 fit: BoxFit.scaleDown,
                 child: bare
-                    ? _Amount('${t.duration.inMinutes}', 'min', 56)
+                    ? _Amount('${t.pace.moving.inMinutes}', 'min', 56)
                     : _Amount(number(t.distanceM / 1000, t.distanceM < 1000 ? 2 : 1), 'km', 56),
               ),
             ),
-            Text(
-              bare ? _when(t) : '${_when(t)}\n${_length(t.duration)}',
+            Text.rich(
+              TextSpan(
+                text: '${_when(t)}\n${bare ? 'v pohybe' : '${_length(t.pace.moving)} v pohybe'}',
+                children: [TextSpan(text: '\ncelkovo ${_length(t.duration)}', style: body(13))],
+              ),
               textAlign: TextAlign.right,
               style: body(15, weight: 600).copyWith(height: 1.4),
             ),
@@ -87,25 +91,32 @@ class TrackDetail extends StatelessWidget {
         Row(
           spacing: 8,
           children: [
-            if (!bare) ...[
-              _Tile('Stúpanie', climb == null ? null : '${climb.ascentM.round()}', 'm', Palette.mintTint),
+            _Tile('Body', '${t.effort.round()}', '', Palette.mustardTint, onTap: () => showGoalInfo(context)),
+            if (!bare)
               _Tile(
                 'Energia',
                 energyKcal == null ? null : grouped(energyKcal!.round()),
                 'kcal',
-                Palette.mustardTint,
+                Palette.tomatoTint,
                 missing: walk ? 'zadať váhu' : 'zatiaľ nerátam',
                 onTap: walk && energyKcal == null ? () => _askWeight(context) : null,
               ),
-            ],
-            if (bare || walk) _Tile('Kroky', grouped(t.steps), '', Palette.skyTint),
+            if (bare) _Tile('Kroky', grouped(t.steps), '', Palette.skyTint),
           ],
         ),
+        if (!bare)
+          Row(
+            spacing: 8,
+            children: [
+              _Tile('Stúpanie', climb == null ? null : '${climb.ascentM.round()}', 'm', Palette.mintTint),
+              if (walk) _Tile('Kroky', grouped(t.steps), '', Palette.skyTint),
+            ],
+          ),
         if ((bare ? null : t.pace.topMps) case final top?) ...[
           Row(
             spacing: 8,
             children: [
-              _Tile('Najrýchlejšie', '${(top * 3.6).round()}', 'km/h', Palette.tomatoTint),
+              _Tile('Najrýchlejšie', '${(top * 3.6).round()}', 'km/h', Palette.field),
               _Tile('Priemer', number(t.pace.movingMps! * 3.6), 'km/h', Palette.field),
               _Tile(
                 'Zastávky',
@@ -177,7 +188,7 @@ class TrackRow extends StatelessWidget {
         title: Text(trackTitle(t), style: body(16, weight: 700)),
         subtitle: Text(_when(t), style: body(13)),
         trailing: Text(
-          bare ? _length(t.duration) : '${number(t.distanceM / 1000, t.distanceM < 1000 ? 2 : 1)} km',
+          bare ? _length(t.pace.moving) : '${number(t.distanceM / 1000, t.distanceM < 1000 ? 2 : 1)} km',
           style: display(20),
         ),
       ),
