@@ -37,15 +37,23 @@ void main() {
   });
 
   test('sto metrov hore a dole', () {
+    // Vyhladenie zreže vrchol a zmena pod 2 m sa nepočíta, preto chýba asi 3 %.
     final c = climbOf(record(3600, hill), closedLoop: false)!;
-    expect(c.ascentM, closeTo(100, 2));
-    expect(c.descentM, closeTo(100, 2));
+    expect(c.ascentM, closeTo(100, 3));
+    expect(c.descentM, closeTo(100, 3));
   });
 
   test('šum na rovine nevyrobí kopce', () {
     final c = climbOf(record(3600, (_) => 300, noise: 0.04), closedLoop: false)!;
     expect(c.ascentM, 0);
     expect(c.descentM, 0);
+  });
+
+  test('telefón vo vrecku pri chôdzi: údolie hlboké 26 m nemá stovku metrov stúpania', () {
+    // Šum ako na skutočnej prechádzke 27. 12. 2026.
+    final c = climbOf(record(660, (p) => 300 - 26 * (1 - (2 * p - 1).abs()), noise: 0.35), closedLoop: true)!;
+    expect(c.ascentM, closeTo(26, 6));
+    expect(c.descentM, closeTo(26, 6));
   });
 
   test('kopec so šumom splní T10: najviac 10 %', () {

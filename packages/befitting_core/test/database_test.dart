@@ -2,7 +2,7 @@ import 'dart:convert';
 
 import 'package:befitting_core/befitting_core.dart';
 import 'package:befitting_core/database.dart';
-import 'package:drift/drift.dart' show driftRuntimeOptions;
+import 'package:drift/drift.dart' show Value, driftRuntimeOptions;
 import 'package:drift/native.dart';
 import 'package:test/test.dart';
 
@@ -202,6 +202,18 @@ void main() {
       }
       await db.setWeight(50, DateTime(2026, 7, 1, 7));
       expect(await db.saveTrack(t), t.energyKcal(98));
+    });
+
+    test('stúpanie uložené starým výpočtom sa opraví aj pri bodoch', () async {
+      final t = track('WALK');
+      await db.saveTrack(t);
+      await db.update(db.activities).write(const ActivitiesCompanion(ascentM: Value(118)));
+      await db.update(db.trackPoints).write(const TrackPointsCompanion(heightM: Value(118)));
+      await db.saveTrack(t);
+      expect((await db.select(db.activities).getSingle()).ascentM, t.climbing!.ascentM);
+      final points = await db.select(db.trackPoints).get();
+      expect(points, hasLength(101));
+      expect(points.last.heightM, closeTo(44, 2));
     });
 
     test('zmazaná trasa sa zo súboru nevráti', () async {

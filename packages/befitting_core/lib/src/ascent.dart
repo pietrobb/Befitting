@@ -17,7 +17,11 @@ class Climb {
 /// Výška podľa tlaku. Na stúpanie stačí štandardný [p0], záleží len na rozdieloch.
 double altitudeM(double hPa, [double p0 = 1013.25]) => 44330 * (1 - pow(hPa / p0, 0.1903).toDouble());
 
-/// Výška nad začiatkom trasy v metroch pre každú vzorku tlaku: medián z 5 sekúnd.
+/// Polovica okna, z ktorého sa berie medián. Vo vrecku a vo vetre tlak skáče aj o 10 m za sekundu;
+/// pri okne 5 s z toho na skutočnej prechádzke bolo 118 m stúpania namiesto 26 m.
+const _halfWindowMs = 15000;
+
+/// Výška nad začiatkom trasy v metroch pre každú vzorku tlaku: medián z 30 sekúnd.
 ///
 /// Pri uzavretom okruhu je výška na začiatku a na konci rovnaká, rozdiel je teda zmena počasia
 /// a rozpočíta sa rovnomerne. Výškový model, ktorý opraví aj ostatné trasy, zatiaľ nie je.
@@ -57,10 +61,10 @@ List<double> _smoothedHeights(List<PressureSample> s) {
   var from = 0;
   var to = 0;
   for (final p in s) {
-    while (s[from].timeMs < p.timeMs - 2500) {
+    while (s[from].timeMs < p.timeMs - _halfWindowMs) {
       from++;
     }
-    while (to < s.length && s[to].timeMs <= p.timeMs + 2500) {
+    while (to < s.length && s[to].timeMs <= p.timeMs + _halfWindowMs) {
       to++;
     }
     final window = [for (var i = from; i < to; i++) s[i].hPa]..sort();

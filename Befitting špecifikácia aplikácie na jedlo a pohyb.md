@@ -142,7 +142,7 @@ Pri okruhu cesta dole časť stúpania vráti, preto je rozdiel oproti rovine me
 h = 44330 \left(1 - \left(\frac{p}{p_0}\right)^{0.1903}\right)
 ```
 
-- Tlak sa číta raz za sekundu a vyhladí mediánom z 5 sekúnd.
+- Tlak sa číta raz za sekundu a vyhladí mediánom z 30 sekúnd. Kratšie okno nestačí: vo vrecku a vo vetre tlak skáče a vyrába kopce.
 - Stúpanie sa pripočíta až po zmene aspoň 2 m, aby šum nevyrábal kopce.
 - Zmena počasia sa opraví podľa výškového modelu na začiatku a konci trasy.
 - Bez barometra sa berie výška z modelu terénu. Samotná výška z GPS sa nepoužíva.

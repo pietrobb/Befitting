@@ -159,7 +159,7 @@ class BefittingDb extends _$BefittingDb {
   /// Uloží ukončenú trasu a vráti jej energiu, `null` pri pohybe bez trasy, inom než chôdza
   /// alebo bez známej váhy.
   ///
-  /// Opakované volanie nič nezdvojí, len prepočíta energiu, ak sa zmenila váha. Bežiaci záznam
+  /// Opakované volanie nič nezdvojí, len prepočíta energiu a výšky, ak sa zmenila váha alebo výpočet. Bežiaci záznam
   /// a trasu, o ktorej má rozhodnúť používateľ, neukladá.
   Future<double?> saveTrack(Track t, {int dayEndHour = 4}) async {
     final weight = await weightAt(t.startMs);
@@ -169,15 +169,20 @@ class BefittingDb extends _$BefittingDb {
     await transaction(() async {
       final origin = trackOrigin(t.id);
       final old = await (select(activities)..where((a) => a.origin.equals(origin))).getSingleOrNull();
+      final climb = route ? t.climbing : null;
       if (old != null) {
-        if (old.energyKcal != energy) {
-          await (update(
-            activities,
-          )..where((a) => a.id.equals(old.id))).write(ActivitiesCompanion(energyKcal: Value(energy)));
-        }
+        final sameHeights = old.ascentM == climb?.ascentM && old.descentM == climb?.descentM;
+        if (old.energyKcal == energy && sameHeights) return;
+        await (update(activities)..where((a) => a.id.equals(old.id))).write(
+          ActivitiesCompanion(
+            energyKcal: Value(energy),
+            ascentM: Value(climb?.ascentM),
+            descentM: Value(climb?.descentM),
+          ),
+        );
+        if (!sameHeights) await _savePoints(old.id, t);
         return;
       }
-      final climb = route ? t.climbing : null;
       final row = await into(activities).insertReturning(
         ActivitiesCompanion.insert(
           at: t.startMs,
@@ -200,24 +205,25 @@ class BefittingDb extends _$BefittingDb {
           origin: Value(origin),
         ),
       );
-      if (!route) return;
-      await batch(
-        (b) => b.insertAll(trackPoints, [
-          for (final p in t.points)
-            TrackPointsCompanion.insert(
-              activity: row.id,
-              at: p.timeMs,
-              lat: p.lat,
-              lon: p.lon,
-              accuracyM: p.accuracyM,
-              pressureHpa: Value(t.pressureAt(p.timeMs)),
-              heightM: Value(t.heightAt(p.timeMs)),
-            ),
-        ], mode: InsertMode.insertOrReplace),
-      );
+      if (route) await _savePoints(row.id, t);
     });
     return energy;
   }
+
+  Future<void> _savePoints(String activity, Track t) => batch(
+    (b) => b.insertAll(trackPoints, [
+      for (final p in t.points)
+        TrackPointsCompanion.insert(
+          activity: activity,
+          at: p.timeMs,
+          lat: p.lat,
+          lon: p.lon,
+          accuracyM: p.accuracyM,
+          pressureHpa: Value(t.pressureAt(p.timeMs)),
+          heightM: Value(t.heightAt(p.timeMs)),
+        ),
+    ], mode: InsertMode.insertOrReplace),
+  );
 
   /// Presunie do koša trasu uloženú zo záznamu [trackId], ak v databáze je.
   Future<void> trashTrack(String trackId, DateTime now) async {

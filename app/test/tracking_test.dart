@@ -1,4 +1,5 @@
 import 'package:befitting/sport.dart';
+import 'package:befitting/track_art.dart';
 import 'package:befitting/tracking.dart';
 import 'package:befitting/track_view.dart';
 import 'package:befitting/weight_row.dart';
@@ -67,6 +68,20 @@ void main() {
     await tester.pumpWidget(const MaterialApp(home: Scaffold(body: StepsToday(123456))));
     expect(find.text('123\u00A0456'), findsOneWidget);
     expect(tester.takeException(), isNull);
+  });
+
+  test('cesta do údolia sa opíše hĺbkou, nie nulou nad štartom', () {
+    Track walk(double hPaPerS) => Track.parse(
+      'x',
+      [
+        'S;0;0;60',
+        for (var s = 0; s <= 600; s++) 'B;${s * 1000};${950 + hPaPerS * (300 - (s - 300).abs())}',
+        'E;600000;WALK;still',
+      ].join('\n'),
+    );
+    expect(extremeLabel(walk(0.01)), matches(r'^najviac 2\d m pod štartom$'));
+    expect(extremeLabel(walk(-0.01)), matches(r'^najviac 2\d m nad štartom$'));
+    expect(extremeLabel(walk(0)), isNull);
   });
 
   testWidgets('pohyb doma neukazuje vzdialenosť ani stúpanie (P12)', (tester) async {

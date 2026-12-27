@@ -14,6 +14,14 @@ import 'design.dart';
   return (timeMs: t.pressures[h.indexOf(top)].timeMs, heightM: top);
 }
 
+/// Popis k profilu: čo je od štartu ďalej, vrchol alebo dno údolia. `null` na rovine alebo bez barometra.
+String? extremeLabel(Track t) {
+  final top = summit(t)?.heightM;
+  if (top == null) return null;
+  final depth = -t.heights!.reduce(min);
+  return depth > top ? 'najviac ${depth.round()} m pod štartom' : 'najviac ${top.round()} m nad štartom';
+}
+
 /// Tvar trasy bez mapového podkladu. Vrstevnice okolo nej sú len ozdoba, nie terén.
 class RoutePainter extends CustomPainter {
   RoutePainter(this.track);

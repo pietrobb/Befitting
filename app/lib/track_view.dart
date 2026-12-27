@@ -275,8 +275,7 @@ class _Profile extends StatelessWidget {
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               Text('Výškový profil', style: body(14, weight: 600)),
-              if (summit(track) case final s?)
-                Text('najviac ${s.heightM.round()} m nad štartom', style: body(14, weight: 700)),
+              if (extremeLabel(track) case final label?) Text(label, style: body(14, weight: 700)),
             ],
           ),
         ),
