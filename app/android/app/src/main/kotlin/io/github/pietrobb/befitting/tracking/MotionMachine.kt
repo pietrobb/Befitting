@@ -271,7 +271,9 @@ class MotionMachine(private val hasSteps: Boolean = true) {
         val s = home.start
         val last = fixWindow.lastOrNull()
         val farEnough = s != null && last != null && s.distanceTo(last).let { it >= 100 && candidateSteps >= it * MIN_STEPS_PER_M }
-        return if (t - startMs >= CONFIRM_MS || farEnough) beginRecording(t, "confirmed") else emptyList()
+        // Kto po minúte chôdze zastal, tomu sa záznam nesmie začať až postojačky.
+        val longEnough = t - startMs >= CONFIRM_MS && walkingNow(t)
+        return if (longEnough || farEnough) beginRecording(t, "confirmed") else emptyList()
     }
 
     private fun beginRecording(t: Long, reason: String): List<Effect> {

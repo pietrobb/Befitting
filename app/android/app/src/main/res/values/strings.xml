@@ -4,7 +4,7 @@
     <string name="state_idle">Čakám na chôdzu</string>
     <string name="state_candidate">Overujem chôdzu</string>
     <string name="state_recording">Zaznamenávam trasu</string>
-    <string name="state_paused">Pauza, čakám na ďalší pohyb</string>
+    <string name="state_paused">Pauza, bez pohybu sa záznam sám uloží</string>
     <string name="action_go_out">Idem von</string>
     <string name="action_stop">Ukončiť</string>
 </resources>

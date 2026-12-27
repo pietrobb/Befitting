@@ -39,7 +39,7 @@ class TrackingStatus {
   String get headline => switch (state) {
     'CANDIDATE' => 'Overujem chôdzu',
     'RECORDING' => 'Zaznamenávam trasu',
-    'PAUSED' => 'Pauza, čakám na ďalší pohyb',
+    'PAUSED' => 'Pauza, bez pohybu sa záznam sám uloží',
     _ when !enabled => 'Automatické sledovanie je vypnuté',
     _ when stoppedBySystem => 'Sledovanie zastavil systém',
     _ => 'Čakám na chôdzu',

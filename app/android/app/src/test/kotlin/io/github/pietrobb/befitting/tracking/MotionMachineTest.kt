@@ -85,6 +85,15 @@ class MotionMachineTest {
         assertEquals(State.RECORDING, s.m.state)
     }
 
+    @Test fun `po minute chodze a zastaveni sa zaznam nezacne`() {
+        val s = Sim()
+        s.add(s.m.onWalkingHint(s.t))
+        s.move(70_000, 0.0, 1.5)
+        s.still(70_000)
+        assertEquals(State.IDLE, s.m.state)
+        assertTrue(s.begins.isEmpty())
+    }
+
     @Test fun `plany poplach sa vrati do pokoja bez zaznamu`() {
         val s = Sim()
         s.add(s.m.onWalkingHint(s.t))

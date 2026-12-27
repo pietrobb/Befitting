@@ -9,6 +9,10 @@ double? parseWeight(String text) {
   return kg != null && kg >= 20 && kg <= 400 ? kg : null;
 }
 
+/// Opýta sa na dnešnú váhu, `null` = používateľ si to rozmyslel.
+Future<double?> askWeight(BuildContext context, double? kg) =>
+    showDialog<double>(context: context, builder: (_) => _WeightDialog(kg));
+
 /// Váha na výpočet energie, ťuknutím sa dá zadať.
 class WeightRow extends StatelessWidget {
   const WeightRow(this.kg, {required this.onChanged, super.key});
@@ -17,7 +21,7 @@ class WeightRow extends StatelessWidget {
   final ValueChanged<double> onChanged;
 
   Future<void> _ask(BuildContext context) async {
-    final entered = await showDialog<double>(context: context, builder: (_) => _WeightDialog(kg));
+    final entered = await askWeight(context, kg);
     if (entered != null) onChanged(entered);
   }
 

@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 
 import 'design.dart';
 import 'track_art.dart';
+import 'weight_row.dart';
 
 String number(double v, [int digits = 1]) => v.toStringAsFixed(digits).replaceAll('.', ',');
 
@@ -27,7 +28,14 @@ String _when(Track t) {
 String _length(Duration d) => d.inHours == 0 ? '${d.inMinutes} min' : '${d.inHours} h ${d.inMinutes % 60} min';
 
 class TrackDetail extends StatelessWidget {
-  const TrackDetail(this.track, {required this.onDelete, required this.onDecide, this.energyKcal, super.key});
+  const TrackDetail(
+    this.track, {
+    required this.onDelete,
+    required this.onDecide,
+    required this.onWeight,
+    this.energyKcal,
+    super.key,
+  });
 
   final Track track;
 
@@ -35,6 +43,14 @@ class TrackDetail extends StatelessWidget {
   final double? energyKcal;
   final VoidCallback onDelete;
   final void Function(bool keep) onDecide;
+
+  /// Váha zadaná ťuknutím na chýbajúcu energiu.
+  final ValueChanged<double> onWeight;
+
+  Future<void> _askWeight(BuildContext context) async {
+    final kg = await askWeight(context, null);
+    if (kg != null) onWeight(kg);
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -75,7 +91,8 @@ class TrackDetail extends StatelessWidget {
                 energyKcal == null ? null : grouped(energyKcal!.round()),
                 'kcal',
                 Palette.mustardTint,
-                missing: 'chýba váha',
+                missing: 'zadať váhu',
+                onTap: energyKcal == null ? () => _askWeight(context) : null,
               ),
             ],
             _Tile('Kroky', grouped(t.steps), '', Palette.skyTint),
@@ -187,7 +204,7 @@ class _Amount extends StatelessWidget {
 }
 
 class _Tile extends StatelessWidget {
-  const _Tile(this.label, this.value, this.unit, this.color, {this.missing = 'nezmerané'});
+  const _Tile(this.label, this.value, this.unit, this.color, {this.missing = 'nezmerané', this.onTap});
 
   final String label;
 
@@ -196,25 +213,41 @@ class _Tile extends StatelessWidget {
   final String unit;
   final Color color;
   final String missing;
+  final VoidCallback? onTap;
 
   @override
   Widget build(BuildContext context) => Expanded(
-    child: Container(
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-      decoration: BoxDecoration(color: color, borderRadius: BorderRadius.circular(16)),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(label, maxLines: 1, overflow: TextOverflow.ellipsis, style: body(13, weight: 600)),
-          SizedBox(
-            height: 30,
-            child: FittedBox(
-              fit: BoxFit.scaleDown,
-              alignment: Alignment.centerLeft,
-              child: value == null ? Text(missing, style: body(14)) : _Amount(value!, unit, 22),
-            ),
+    child: Material(
+      color: color,
+      borderRadius: BorderRadius.circular(16),
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        onTap: onTap,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(label, maxLines: 1, overflow: TextOverflow.ellipsis, style: body(13, weight: 600)),
+              SizedBox(
+                height: 30,
+                child: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  alignment: Alignment.centerLeft,
+                  child: value == null
+                      ? Row(
+                          spacing: 4,
+                          children: [
+                            Text(missing, style: body(14, weight: onTap == null ? 400 : 700)),
+                            if (onTap != null) const Icon(Icons.edit_outlined, size: 16, color: Palette.ink),
+                          ],
+                        )
+                      : _Amount(value!, unit, 22),
+                ),
+              ),
+            ],
           ),
-        ],
+        ),
       ),
     ),
   );

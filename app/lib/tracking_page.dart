@@ -227,6 +227,7 @@ class _TrackingPageState extends State<TrackingPage> with WidgetsBindingObserver
                               TrackDetail(
                                 shown,
                                 energyKcal: _energy[shown],
+                                onWeight: _setWeight,
                                 onDelete: () => _delete(shown),
                                 onDecide: (keep) => _do(() => Tracking.decide(shown.id, keep: keep)),
                               ),

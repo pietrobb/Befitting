@@ -19,9 +19,15 @@ const ok = {
   'barometer': true,
 };
 
-Widget tile(String text, {void Function(bool)? onDecide, double? kcal}) => MaterialApp(
+Widget tile(String text, {void Function(bool)? onDecide, ValueChanged<double>? onWeight, double? kcal}) => MaterialApp(
   home: Scaffold(
-    body: TrackDetail(Track.parse('x', text), energyKcal: kcal, onDelete: () {}, onDecide: onDecide ?? (_) {}),
+    body: TrackDetail(
+      Track.parse('x', text),
+      energyKcal: kcal,
+      onDelete: () {},
+      onDecide: onDecide ?? (_) {},
+      onWeight: onWeight ?? (_) {},
+    ),
   ),
 );
 
@@ -90,8 +96,21 @@ void main() {
     expect(find.text('1. 1. 1:00\n10 min'), findsOneWidget);
     expect(find.text('1,0 km', findRichText: true), findsOneWidget);
     expect(find.text('nezmerané'), findsOneWidget);
-    expect(find.text('chýba váha'), findsOneWidget);
+    expect(find.text('zadať váhu'), findsOneWidget);
     expect(find.text('Výškový profil'), findsNothing);
+  });
+
+  testWidgets('chýbajúca váha sa dá zadať ťuknutím na energiu', (tester) async {
+    const text = 'S;0;0;60\nP;0;10.0;20.0;5;;\nP;600000;10.009;20.0;5;;\nE;600000;WALK;still\n';
+    double? saved;
+    await tester.pumpWidget(tile(text, onWeight: (kg) => saved = kg));
+    await tester.tap(find.text('Energia'));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextField), '98,4');
+    await tester.pump();
+    await tester.tap(find.text('Uložiť'));
+    await tester.pumpAndSettle();
+    expect(saved, 98.4);
   });
 
   testWidgets('energia bez barometra prizná, že ráta rovinu', (tester) async {
