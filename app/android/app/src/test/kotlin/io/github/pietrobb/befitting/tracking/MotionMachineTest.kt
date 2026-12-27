@@ -266,6 +266,64 @@ class MotionMachineTest {
         assertEquals(TrackKind.WALK, s.end!!.kind)
     }
 
+    private fun ride(sport: Sport, m: MotionMachine = MotionMachine()) = Sim(m).apply { add(m.onManualStart(t, sport)) }
+
+    @Test fun `zvoleny bicykel sa zaznamena cely aj bez krokov`() {
+        val s = ride(Sport.BIKE)
+        s.move(30 * MIN, 7.0, 0.0)
+        assertEquals(State.RECORDING, s.m.state)
+        s.add(s.m.onVehicleHint(s.t))
+        assertEquals(State.RECORDING, s.m.state)
+        val stop = s.t
+        s.still(12 * MIN)
+        assertEquals(Sport.BIKE, s.begins.single().sport)
+        assertEquals("still", s.end!!.reason)
+        assertEquals(TrackKind.WALK, s.end!!.kind)
+        assertTrue(s.end!!.endMs - stop in 0..MIN)
+    }
+
+    @Test fun `jazda po pauze pokracuje v tom istom zazname`() {
+        val s = ride(Sport.SCOOTER)
+        s.move(5 * MIN, 4.0, 0.0)
+        s.still(8 * MIN)
+        assertEquals(State.PAUSED, s.m.state)
+        assertTrue(s.m.sensorsWanted)
+        s.move(2 * MIN, 4.0, 0.0)
+        assertEquals(State.RECORDING, s.m.state)
+        assertNull(s.end)
+    }
+
+    @Test fun `bicykel sa ukonci sam aj v telefone bez krokomera`() {
+        val s = ride(Sport.BIKE, MotionMachine(hasSteps = false))
+        s.move(5 * MIN, 5.0, 0.0)
+        s.still(12 * MIN)
+        assertNotNull(s.end)
+    }
+
+    @Test fun `rychla jazda autom zaznam bicykla ukonci`() {
+        val s = ride(Sport.BIKE)
+        s.move(10 * MIN, 6.0, 0.0)
+        val car = s.t
+        s.move(5 * MIN, 30.0, 0.0)
+        assertEquals("vehicle", s.end!!.reason)
+        assertTrue(s.end!!.endMs - car in -MIN..MIN)
+    }
+
+    @Test fun `skakanie GPS zaznam bicykla nepredlzi`() {
+        val s = ride(Sport.BIKE)
+        s.move(5 * MIN, 5.0, 0.0)
+        repeat(12) { s.still(MIN); s.add(s.m.onFix(s.fix(20f, atNorth = s.north + 80))) }
+        assertNotNull(s.end)
+    }
+
+    @Test fun `po bicykli sa chodza zas pozna z krokov`() {
+        val s = ride(Sport.BIKE)
+        s.move(5 * MIN, 5.0, 0.0)
+        s.add(s.m.onManualStop(s.t))
+        s.walk(3 * MIN)
+        assertEquals(listOf(Sport.BIKE, Sport.WALK), s.begins.map { it.sport })
+    }
+
     @Test fun `bez senzora krokov rucny zaznam sam neskonci`() {
         val s = Sim(MotionMachine(hasSteps = false))
         s.add(s.m.onManualStart(s.t))

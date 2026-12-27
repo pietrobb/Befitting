@@ -9,6 +9,7 @@ import 'package:flutter/services.dart';
 
 import 'day_map.dart';
 import 'design.dart';
+import 'sport.dart';
 import 'track_art.dart';
 import 'track_view.dart';
 import 'tracking.dart';
@@ -158,7 +159,9 @@ class _TrackingPageState extends State<TrackingPage> with WidgetsBindingObserver
   }
 
   Future<void> _goOut() async {
-    final started = await Tracking.goOut();
+    final sport = await askSport(context);
+    if (sport == null) return;
+    final started = await Tracking.goOut(sport);
     if (started && mounted) _show(null);
     if (!started && mounted) {
       ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Najprv povoľte polohu.')));
@@ -375,7 +378,7 @@ class _TrackingPageState extends State<TrackingPage> with WidgetsBindingObserver
           ),
           onPressed: s.recording ? () => _do(Tracking.stop) : _goOut,
           icon: Icon(s.recording ? Icons.stop_rounded : Icons.directions_walk, size: 24),
-          label: Text(s.recording ? 'Zaznamenávam, ukončiť' : 'Idem von', style: body(18, weight: 700)),
+          label: Text(s.recording ? 'Ukončiť zaznamenávanie' : 'Idem von', style: body(18, weight: 700)),
         ),
       ),
     ),

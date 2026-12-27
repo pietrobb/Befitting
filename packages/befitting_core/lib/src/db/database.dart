@@ -156,15 +156,16 @@ class BefittingDb extends _$BefittingDb {
 
   static String trackOrigin(String trackId) => 'track:$trackId';
 
-  /// Uloží ukončenú trasu a vráti jej energiu, `null` pri pohybe bez trasy alebo bez známej váhy.
+  /// Uloží ukončenú trasu a vráti jej energiu, `null` pri pohybe bez trasy, inom než chôdza
+  /// alebo bez známej váhy.
   ///
   /// Opakované volanie nič nezdvojí, len prepočíta energiu, ak sa zmenila váha. Bežiaci záznam
   /// a trasu, o ktorej má rozhodnúť používateľ, neukladá.
   Future<double?> saveTrack(Track t, {int dayEndHour = 4}) async {
     final weight = await weightAt(t.startMs);
-    final energy = weight == null || !t.hasRoute ? null : t.energyKcal(weight);
+    final energy = weight == null || !t.hasRoute || t.sport != Sport.walk ? null : t.energyKcal(weight);
     if (t.kind == null || t.kind == TrackKind.ask) return energy;
-    final walk = t.kind == TrackKind.walk;
+    final route = t.kind == TrackKind.walk;
     await transaction(() async {
       final origin = trackOrigin(t.id);
       final old = await (select(activities)..where((a) => a.origin.equals(origin))).getSingleOrNull();
@@ -176,7 +177,7 @@ class BefittingDb extends _$BefittingDb {
         }
         return;
       }
-      final climb = walk ? t.climbing : null;
+      final climb = route ? t.climbing : null;
       final row = await into(activities).insertReturning(
         ActivitiesCompanion.insert(
           at: t.startMs,
@@ -188,9 +189,9 @@ class BefittingDb extends _$BefittingDb {
           kind: switch (t.kind!) {
             TrackKind.indoor => ActivityKind.indoor,
             TrackKind.unplaced => ActivityKind.unplaced,
-            _ => ActivityKind.walk,
+            _ => ActivityKind.values.byName(t.sport.name),
           },
-          distanceM: Value(walk ? t.distanceM : null),
+          distanceM: Value(route ? t.distanceM : null),
           ascentM: Value(climb?.ascentM),
           descentM: Value(climb?.descentM),
           energyKcal: Value(energy),
@@ -199,7 +200,7 @@ class BefittingDb extends _$BefittingDb {
           origin: Value(origin),
         ),
       );
-      if (!walk) return;
+      if (!route) return;
       await batch(
         (b) => b.insertAll(trackPoints, [
           for (final p in t.points)

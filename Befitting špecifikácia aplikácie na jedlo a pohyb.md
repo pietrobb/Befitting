@@ -91,11 +91,11 @@ Telefón rozpozná chôdzu sám, zaznamená trasu aj stúpanie a po návrate zá
 + Pauza → Uložená trasa: 10 min bez pohybu
 + Uložená trasa → Pokoj: čaká na ďalší pohyb
 
-Tlačidlo „Idem von“ preskočí overenie a spustí záznam hneď.
+Tlačidlo „Idem von“ sa opýta, ako sa ide, preskočí overenie a spustí záznam hneď.
 
 ### Požiadavky
 
-- **P1 Rozpoznanie.** Chôdza a beh sa zaznamenávajú automaticky. Jazda autom, autobusom a na bicykli sa v tejto verzii ignoruje.
+- **P1 Rozpoznanie.** Chôdza a beh sa zaznamenávajú automaticky. Jazda autom, autobusom a na bicykli sa automaticky nezaznamenáva. Bicykel, kolobežku, korčule a iný pohyb na vlastný pohon možno zvoliť po ťuknutí na „Idem von“; pohyb sa vtedy pozná z GPS namiesto krokov a energia sa zatiaľ neráta.
 - **P2 Hustota bodov.** GPS každých 5 sekúnd alebo 10 metrov. Body s presnosťou horšou ako 30 m sa nepoužijú na vzdialenosť.
 - **P3 Stúpanie.** Barometer počas celého záznamu, výškový model ako kontrola a náhrada.
 - **P4 Známe trasy.** Po treťom podobnom prechode appka ponúkne pomenovanie trasy. Potom ukáže jej priemerné stúpanie, čas a energiu.

@@ -225,6 +225,26 @@ void main() {
       expect((a.kind, a.steps, a.distanceM, a.energyKcal), (ActivityKind.unplaced, 1300, null, null));
     });
 
+    test('bicykel má dĺžku, ale nie energiu chôdze', () async {
+      const t = 1777604400000;
+      final ride = Track.parse(
+        'b',
+        [
+          'S;$t;1;120',
+          'A;BIKE',
+          for (var i = 0; i <= 60; i++) 'P;${t + i * 5000};${10 + i * 0.0006};20.0;5;;', // asi 13 m/s
+          'E;${t + 300000};WALK;user',
+        ].join('\n'),
+      );
+      expect(ride.sport, Sport.bike);
+      expect(ride.path, hasLength(61));
+      await db.setWeight(100, DateTime(2026, 4, 1, 7));
+      expect(await db.saveTrack(ride), isNull);
+      final a = await db.select(db.activities).getSingle();
+      expect((a.kind, a.energyKcal), (ActivityKind.bike, null));
+      expect(a.distanceM, closeTo(4003, 5));
+    });
+
     test('bežiaca a nerozhodnutá trasa sa neuloží', () async {
       await db.saveTrack(track(''));
       await db.saveTrack(track('ASK'));

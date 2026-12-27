@@ -6,5 +6,5 @@
     <string name="state_recording">Zaznamenávam trasu</string>
     <string name="state_paused">Pauza, bez pohybu sa záznam sám uloží</string>
     <string name="action_go_out">Idem von</string>
-    <string name="action_stop">Ukončiť</string>
+    <string name="action_stop">Ukončiť zaznamenávanie</string>
 </resources>

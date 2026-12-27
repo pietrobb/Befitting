@@ -80,10 +80,10 @@ object Tracking {
         )
     }
 
-    fun start(context: Context, action: String): Boolean {
+    fun start(context: Context, action: String, sport: String? = null): Boolean {
         if (!granted(context, LOCATION) && !granted(context, ACTIVITY)) return false
         return try {
-            context.startForegroundService(TrackingService.intent(context, action))
+            context.startForegroundService(TrackingService.intent(context, action).putExtra(TrackingService.EXTRA_SPORT, sport))
             startedAtMs = SystemClock.elapsedRealtime()
             true
         } catch (e: IllegalStateException) { // Systém nedovolil spustenie z pozadia.

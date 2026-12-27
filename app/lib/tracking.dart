@@ -66,7 +66,8 @@ abstract final class Tracking {
       TrackingStatus(await _channel.invokeMapMethod<String, Object?>('status') ?? const {});
 
   static Future<void> setEnabled(bool on) => _channel.invokeMethod('setEnabled', on);
-  static Future<bool> goOut() async => await _channel.invokeMethod<bool>('goOut') ?? false;
+  static Future<bool> goOut(Sport sport) async =>
+      await _channel.invokeMethod<bool>('goOut', sport.name.toUpperCase()) ?? false;
   static Future<void> stop() => _channel.invokeMethod('stop');
   static Future<void> fix(String what) => _channel.invokeMethod('fix', what);
   static Future<void> share() => _channel.invokeMethod('share');

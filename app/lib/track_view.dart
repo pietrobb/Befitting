@@ -2,6 +2,7 @@ import 'package:befitting_core/befitting_core.dart';
 import 'package:flutter/material.dart';
 
 import 'design.dart';
+import 'sport.dart';
 import 'track_art.dart';
 import 'weight_row.dart';
 
@@ -11,11 +12,11 @@ String number(double v, [int digits = 1]) => v.toStringAsFixed(digits).replaceAl
 String grouped(int n) => '$n'.replaceAllMapped(RegExp(r'(?<=\d)(?=(\d{3})+$)'), (_) => '\u00A0');
 
 String trackTitle(Track t) => switch (t.kind) {
-  null => 'Práve teraz',
+  null => t.sport == Sport.walk ? 'Práve teraz' : sportTitle(t.sport),
   TrackKind.indoor => 'Pohyb doma',
   TrackKind.unplaced => 'Pohyb bez GPS',
   TrackKind.ask => 'Uložiť trasu?',
-  TrackKind.walk => 'Prechádzka',
+  TrackKind.walk => sportTitle(t.sport),
 };
 
 String _when(Track t) {
@@ -39,7 +40,7 @@ class TrackDetail extends StatelessWidget {
 
   final Track track;
 
-  /// `null`, kým nie je známa váha.
+  /// `null`, kým nie je známa váha, a pri inom pohybe než chôdza.
   final double? energyKcal;
   final VoidCallback onDelete;
   final void Function(bool keep) onDecide;
@@ -57,6 +58,7 @@ class TrackDetail extends StatelessWidget {
     final t = track;
     final bare = !t.hasRoute;
     final climb = t.climbing;
+    final walk = t.sport == Sport.walk;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       spacing: 14,
@@ -91,11 +93,11 @@ class TrackDetail extends StatelessWidget {
                 energyKcal == null ? null : grouped(energyKcal!.round()),
                 'kcal',
                 Palette.mustardTint,
-                missing: 'zadať váhu',
-                onTap: energyKcal == null ? () => _askWeight(context) : null,
+                missing: walk ? 'zadať váhu' : 'zatiaľ nerátam',
+                onTap: walk && energyKcal == null ? () => _askWeight(context) : null,
               ),
             ],
-            _Tile('Kroky', grouped(t.steps), '', Palette.skyTint),
+            if (bare || walk) _Tile('Kroky', grouped(t.steps), '', Palette.skyTint),
           ],
         ),
         if (!bare && climb != null) _Profile(t),
@@ -149,7 +151,7 @@ class TrackRow extends StatelessWidget {
             switch (t.kind) {
               TrackKind.indoor => Icons.home_rounded,
               TrackKind.unplaced => Icons.location_off_rounded,
-              _ => Icons.landscape_rounded,
+              _ => t.sport == Sport.walk ? Icons.landscape_rounded : sportIcon(t.sport),
             },
             size: 20,
             color: Palette.ink,

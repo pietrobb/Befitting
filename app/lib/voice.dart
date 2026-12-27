@@ -73,7 +73,7 @@ const _hillM = 30;
 /// Kým systém sledovanie zastavil, nič iné sa nehovorí.
 List<Cue> cuesFor(TrackingStatus s, Track? t, List<Track> all, DateTime now) {
   if (s.stoppedBySystem) return const [('tracking_stopped_by_system', {})];
-  if (t == null) return const [];
+  if (t == null || t.sport != Sport.walk) return const []; // Hlášky sú zatiaľ len o chôdzi.
   switch (t.kind) {
     case null:
       return [if (t.manual) const ('walk_start', {})];
@@ -87,7 +87,11 @@ List<Cue> cuesFor(TrackingStatus s, Track? t, List<Track> all, DateTime now) {
       final climb = t.climbing;
       final uphill = climb != null && climb.ascentM >= _hillM;
       final sameDay = all.where(
-        (o) => o.kind == TrackKind.walk && o.startMs <= t.startMs && _sameDay(o.localStart, t.localStart),
+        (o) =>
+            o.kind == TrackKind.walk &&
+            o.sport == Sport.walk &&
+            o.startMs <= t.startMs &&
+            _sameDay(o.localStart, t.localStart),
       );
       return [
         if (_sameDay(t.localStart, now) && sameDay.length == 2) const ('second_walk', {}),

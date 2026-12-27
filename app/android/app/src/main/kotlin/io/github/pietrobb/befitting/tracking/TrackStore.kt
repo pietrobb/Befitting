@@ -11,6 +11,7 @@ import java.util.UUID
  * Trasy v textových súboroch `<uuid>.track`, jeden riadok na udalosť, polia oddelené bodkočiarkou:
  *
  *     V;verzia            S;začiatok;ručne 0/1;posun od UTC v min
+ *     A;BIKE|SCOOTER|SKATES|OTHER    čím sa ide, pri chôdzi riadok chýba
  *     P;čas;šírka;dĺžka;presnosť m;výška GPS|;rýchlosť m/s|
  *     B;čas;tlak hPa      K;čas;počet nových krokov
  *     N;čas;šírka;dĺžka;presnosť m   približná poloha z Wi-Fi a sietí, nepatrí do trasy
@@ -30,6 +31,7 @@ class TrackStore(private val dir: File) {
             open(File(dir, "${UUID.randomUUID()}.track"))
             val offsetMin = TimeZone.getDefault().getOffset(e.startMs) / 60_000
             buffer.append("V;1\nS;${e.startMs};${if (e.manual) 1 else 0};$offsetMin\n")
+            if (!e.sport.bySteps) buffer.append("A;${e.sport}\n")
             flush()
             lastSyncMs = e.startMs
             return
@@ -130,15 +132,26 @@ class TrackStore(private val dir: File) {
         var startMs: Long? = null
         var manual = false
         var lastMotion = 0L
+        var sport = Sport.WALK
+        var anchor: Fix? = null
         val home = HomeRadius()
         for (line in lines) {
             val p = line.split(';')
             runCatching {
                 when (p[0]) {
                     "S" -> { startMs = p[1].toLong(); manual = p[2] == "1"; lastMotion = p[1].toLong() }
+                    "A" -> sport = Sport.of(p[1])
                     "K" -> lastMotion = p[1].toLong()
                     "P" -> if (p.size == 7) {
-                        home.add(Fix(p[1].toLong(), p[2].toDouble(), p[3].toDouble(), p[4].toFloat(), null, null))
+                        val fix = Fix(p[1].toLong(), p[2].toDouble(), p[3].toDouble(), p[4].toFloat(), null, null)
+                        home.add(fix)
+                        if (!sport.bySteps && fix.accuracyM <= MotionMachine.MAX_ACCURACY_M) {
+                            val from = anchor ?: fix.also { anchor = it }
+                            if (distanceM(from.lat, from.lon, fix.lat, fix.lon) >= MotionMachine.MIN_ROLL_M) {
+                                anchor = fix
+                                lastMotion = fix.timeMs
+                            }
+                        }
                     }
                     "N" -> if (p.size == 5) {
                         home.addRough(Fix(p[1].toLong(), p[2].toDouble(), p[3].toDouble(), p[4].toFloat(), null, null))
@@ -146,7 +159,7 @@ class TrackStore(private val dir: File) {
                 }
             }
         }
-        return startMs?.let { Snapshot(it, manual, home, lastMotion) }
+        return startMs?.let { Snapshot(it, manual, home, lastMotion, sport) }
     }
 
     companion object {

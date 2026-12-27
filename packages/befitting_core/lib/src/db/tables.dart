@@ -22,7 +22,7 @@ enum MeasureKind { weight, waist }
 /// Odkiaľ je miera alebo počet krokov.
 enum RecordSource { manual, phone, health, imported }
 
-enum ActivityKind { walk, run, indoor, exercise, unplaced }
+enum ActivityKind { walk, run, indoor, exercise, unplaced, bike, scooter, skates, other }
 
 enum HeightMethod { barometer, terrain }
 

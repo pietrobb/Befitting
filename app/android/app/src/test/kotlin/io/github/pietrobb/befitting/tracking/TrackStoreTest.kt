@@ -66,6 +66,16 @@ class TrackStoreTest {
         assertEquals(35_000L, s.home.leftMs)
     }
 
+    @Test fun `obnova jazdy na bicykli pozna posledny pohyb z GPS`() {
+        store.apply(Effect.TrackBegin(1_000, true, Sport.BIKE))
+        for (i in 0..4) store.apply(Effect.TrackPoint(fix(10_000L + i * 10_000, lat = 10.0 + minOf(i, 3) * 0.001)))
+        store.flush()
+        assertEquals("A;BIKE", file().readLines()[2])
+        val s = TrackStore(tmp.root).resume()!!
+        assertEquals(Sport.BIKE, s.sport)
+        assertEquals(40_000, s.lastMotionMs)
+    }
+
     @Test fun `obnova pozna aj zaciatok z Wi-Fi`() {
         begin()
         store.apply(Effect.TrackRough(fix(2_000, acc = 20f)))

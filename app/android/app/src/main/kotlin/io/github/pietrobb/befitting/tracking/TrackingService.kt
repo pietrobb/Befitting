@@ -97,7 +97,7 @@ class TrackingService : Service(), SensorEventListener, LocationListener {
         when (action) {
             ACTION_WALKING -> handle(machine.onWalkingHint(now()))
             ACTION_VEHICLE -> handle(machine.onVehicleHint(now()))
-            ACTION_MANUAL_START -> handle(machine.onManualStart(now()))
+            ACTION_MANUAL_START -> handle(machine.onManualStart(now(), Sport.of(intent.getStringExtra(EXTRA_SPORT))))
             ACTION_MANUAL_STOP -> handle(machine.onManualStop(now()))
             else -> syncHardware()
         }
@@ -335,6 +335,7 @@ class TrackingService : Service(), SensorEventListener, LocationListener {
         const val ACTION_VEHICLE = "befitting.VEHICLE"
         const val ACTION_MANUAL_START = "befitting.MANUAL_START"
         const val ACTION_MANUAL_STOP = "befitting.MANUAL_STOP"
+        const val EXTRA_SPORT = "sport"
 
         private const val CHANNEL = "tracking"
         private const val NOTIFICATION_ID = 1

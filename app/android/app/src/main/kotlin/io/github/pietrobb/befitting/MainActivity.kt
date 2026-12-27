@@ -34,7 +34,7 @@ class MainActivity : FlutterActivity() {
         when (call.method) {
             "status" -> result.success(Tracking.status(this))
             "setEnabled" -> { Tracking.setEnabled(this, call.arguments as Boolean); result.success(null) }
-            "goOut" -> result.success(Tracking.start(this, TrackingService.ACTION_MANUAL_START))
+            "goOut" -> result.success(Tracking.start(this, TrackingService.ACTION_MANUAL_START, call.arguments as String))
             "stop" -> result.success(Tracking.start(this, TrackingService.ACTION_MANUAL_STOP))
             "decide" -> {
                 Tracking.store(this).decide(call.argument<String>("id")!!, call.argument<Boolean>("keep")!!)

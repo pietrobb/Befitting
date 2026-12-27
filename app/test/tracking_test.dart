@@ -1,3 +1,4 @@
+import 'package:befitting/sport.dart';
 import 'package:befitting/tracking.dart';
 import 'package:befitting/track_view.dart';
 import 'package:befitting/weight_row.dart';
@@ -139,6 +140,37 @@ void main() {
     await tester.tap(find.text('Uložiť'));
     await tester.pumpAndSettle();
     expect(saved, 98.4);
+  });
+
+  testWidgets('bicykel nepýta váhu a neukazuje kroky ani energiu', (tester) async {
+    const text = 'S;0;1;60\nA;BIKE\nP;0;10.0;20.0;5;;\nP;600000;10.009;20.0;5;;\nE;600000;WALK;still\n';
+    expect(trackTitle(Track.parse('x', text)), 'Bicykel');
+    await tester.pumpWidget(tile(text));
+    expect(find.text('zatiaľ nerátam'), findsOneWidget);
+    expect(find.text('zadať váhu'), findsNothing);
+    expect(find.text('Kroky'), findsNothing);
+  });
+
+  testWidgets('pred záznamom sa dá zvoliť, ako sa ide', (tester) async {
+    tester.view.physicalSize = const Size(320, 560);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    Sport? chosen;
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Builder(
+          builder: (context) =>
+              TextButton(onPressed: () async => chosen = await askSport(context), child: const Text('von')),
+        ),
+      ),
+    );
+    await tester.tap(find.text('von'));
+    await tester.pumpAndSettle();
+    expect(find.text('Pešo'), findsOneWidget);
+    await tester.tap(find.text('Na kolobežke'));
+    await tester.pumpAndSettle();
+    expect(chosen, Sport.scooter);
+    expect(tester.takeException(), isNull);
   });
 
   test('tisícky oddelí medzera', () {

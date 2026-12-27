@@ -13,6 +13,20 @@ enum class State { IDLE, CANDIDATE, RECORDING, PAUSED }
  */
 enum class TrackKind { WALK, INDOOR, ASK, UNPLACED }
 
+/**
+ * Čím sa používateľ pohybuje. Všetko okrem chôdze sa vyberá ručne a pohyb sa pozná z GPS, nie z krokov.
+ * Nad [maxMps] v minútovom priemere ide o auto.
+ */
+enum class Sport(val maxMps: Double) {
+    WALK(2.5), BIKE(20.0), SCOOTER(12.0), SKATES(12.0), OTHER(12.0);
+
+    val bySteps get() = this == WALK
+
+    companion object {
+        fun of(name: String?) = entries.firstOrNull { it.name == name } ?: WALK
+    }
+}
+
 data class Fix(
     val timeMs: Long,
     val lat: Double,
@@ -28,11 +42,12 @@ data class Snapshot(
     val manual: Boolean,
     val home: HomeRadius,
     val lastMotionMs: Long,
+    val sport: Sport = Sport.WALK,
 )
 
 sealed interface Effect {
     data class StateChanged(val timeMs: Long, val state: State, val reason: String) : Effect
-    data class TrackBegin(val startMs: Long, val manual: Boolean) : Effect
+    data class TrackBegin(val startMs: Long, val manual: Boolean, val sport: Sport = Sport.WALK) : Effect
     data class TrackPoint(val fix: Fix) : Effect
     /** Približná poloha z Wi-Fi a mobilných sietí. Nepatrí do trasy ani do kilometrov. */
     data class TrackRough(val fix: Fix) : Effect
@@ -118,14 +133,15 @@ class HomeRadius {
  * Stavy sledovania pohybu zo špecifikácie, bez závislosti na Androide.
  *
  * Za pohyb sa považujú kroky, nie zmena polohy. Preto jazda ani skákanie GPS záznam nepredĺžia.
+ * Výnimkou je ručne zvolený [Sport] bez krokov, napríklad bicykel: tam rozhoduje posun podľa GPS.
  * Časy sú v milisekundách a nesmú sa vracať; volať z jedného vlákna.
  */
 class MotionMachine(private val hasSteps: Boolean = true) {
     var state = State.IDLE
         private set
 
-    /** GPS a barometer majú bežať. */
-    val sensorsWanted get() = state == State.CANDIDATE || state == State.RECORDING
+    /** GPS a barometer majú bežať. Bez krokov by sa pokračovanie po pauze inak než z GPS nezistilo. */
+    val sensorsWanted get() = state == State.CANDIDATE || state == State.RECORDING || state == State.PAUSED && !sport.bySteps
 
     private data class StepBatch(val timeMs: Long, val count: Int)
 
@@ -135,21 +151,24 @@ class MotionMachine(private val hasSteps: Boolean = true) {
     private var home = HomeRadius()
     private var startMs = 0L
     private var manual = false
+    private var sport = Sport.WALK
     private var lastMotionMs = 0L
     private var candidateSteps = 0
     private var vehicleHits = 0
+    private var rollingHits = 0
     private var ignoreStepsUntilMs = 0L
 
     fun onWalkingHint(t: Long): List<Effect> =
         if (state == State.IDLE) enterCandidate(t, "system") else emptyList()
 
     fun onVehicleHint(t: Long): List<Effect> =
-        if (state == State.IDLE || walkingNow(t)) emptyList() else leaveByVehicle(t)
+        if (state == State.IDLE || !sport.bySteps || walkingNow(t)) emptyList() else leaveByVehicle(t)
 
-    fun onManualStart(t: Long): List<Effect> {
+    fun onManualStart(t: Long, with: Sport = Sport.WALK): List<Effect> {
         if (state == State.RECORDING || state == State.PAUSED) return emptyList()
-        if (state == State.IDLE) reset(t)
+        if (state == State.IDLE || !with.bySteps) reset(t)
         manual = true
+        sport = with
         lastMotionMs = t
         return beginRecording(t, "user")
     }
@@ -190,13 +209,14 @@ class MotionMachine(private val hasSteps: Boolean = true) {
         val t = fix.timeMs
         val point = Effect.TrackPoint(fix)
         if (state == State.CANDIDATE) pending += point
-        val out = if (state == State.RECORDING) listOf(point) else emptyList()
+        val out = if (state == State.CANDIDATE) emptyList() else listOf(point)
         if (fix.accuracyM > MAX_ACCURACY_M) return out
         home.add(fix)
         fixWindow.addLast(fix)
         while (fixWindow.first().timeMs < t - WINDOW_MS) fixWindow.removeFirst()
         vehicleHits = if (looksLikeVehicle()) vehicleHits + 1 else 0
         if (vehicleHits >= 3) return out + leaveByVehicle(t)
+        if (!sport.bySteps) return out + roll(t)
         return out + confirmCandidate(t)
     }
 
@@ -205,7 +225,7 @@ class MotionMachine(private val hasSteps: Boolean = true) {
         if (!sensorsWanted || fix.timeMs < startMs - WINDOW_MS) return emptyList()
         home.addRough(fix)
         val rough = Effect.TrackRough(fix)
-        if (state == State.RECORDING) return listOf(rough)
+        if (state != State.CANDIDATE) return listOf(rough)
         pending += rough
         return emptyList()
     }
@@ -215,7 +235,8 @@ class MotionMachine(private val hasSteps: Boolean = true) {
         return when (state) {
             State.CANDIDATE -> { pending += p; emptyList() }
             State.RECORDING -> listOf(p)
-            else -> emptyList()
+            State.PAUSED -> if (sport.bySteps) emptyList() else listOf(p)
+            State.IDLE -> emptyList()
         }
     }
 
@@ -224,7 +245,7 @@ class MotionMachine(private val hasSteps: Boolean = true) {
             val lastStep = maxOf(startMs, stepWindow.lastOrNull()?.timeMs ?: 0)
             return if (t - lastStep >= FALSE_ALARM_MS) goIdle(t, "false_alarm") else confirmCandidate(t)
         }
-        if (!hasSteps || state == State.IDLE) return emptyList()
+        if (!hasSteps && sport.bySteps || state == State.IDLE) return emptyList()
         val quiet = t - lastMotionMs
         return when {
             quiet >= END_MS -> finish(t, lastMotionMs, "still")
@@ -236,6 +257,7 @@ class MotionMachine(private val hasSteps: Boolean = true) {
     fun restore(s: Snapshot, now: Long): List<Effect> {
         reset(s.startMs)
         manual = s.manual
+        sport = s.sport
         home = s.home
         lastMotionMs = s.lastMotionMs
         state = State.RECORDING
@@ -254,8 +276,10 @@ class MotionMachine(private val hasSteps: Boolean = true) {
         startMs = t
         lastMotionMs = t
         manual = false
+        sport = Sport.WALK
         candidateSteps = 0
         vehicleHits = 0
+        rollingHits = 0
         pending.clear()
         fixWindow.clear()
         home = HomeRadius()
@@ -277,9 +301,17 @@ class MotionMachine(private val hasSteps: Boolean = true) {
     }
 
     private fun beginRecording(t: Long, reason: String): List<Effect> {
-        val out = listOf(Effect.TrackBegin(startMs, manual)) + pending + changeState(t, State.RECORDING, reason)
+        val out = listOf(Effect.TrackBegin(startMs, manual, sport)) + pending + changeState(t, State.RECORDING, reason)
         pending.clear()
         return out
+    }
+
+    /** Posun za poslednú minútu predĺži záznam bez krokov. Tri body po sebe odfiltrujú skok GPS. */
+    private fun roll(t: Long): List<Effect> {
+        rollingHits = if (fixWindow.first().distanceTo(fixWindow.last()) >= MIN_ROLL_M) rollingHits + 1 else 0
+        if (rollingHits < 3) return emptyList()
+        lastMotionMs = t
+        return if (state == State.PAUSED) changeState(t, State.RECORDING, "moving") else emptyList()
     }
 
     /**
@@ -287,13 +319,13 @@ class MotionMachine(private val hasSteps: Boolean = true) {
      * auto nulu. Berie sa vzdušná vzdialenosť za poslednú minútu.
      */
     private fun looksLikeVehicle(): Boolean {
-        if (!hasSteps) return false
+        if (!hasSteps && sport.bySteps) return false
         val a = fixWindow.first()
         val b = fixWindow.last()
         val sec = (b.timeMs - a.timeMs) / 1000.0
         if (sec < 30) return false
         val d = a.distanceTo(b)
-        return d / sec > 2.5 && stepsSince(a.timeMs) < d * MIN_STEPS_PER_M
+        return d / sec > sport.maxMps && (!sport.bySteps || stepsSince(a.timeMs) < d * MIN_STEPS_PER_M)
     }
 
     private fun leaveByVehicle(t: Long): List<Effect> {
@@ -333,6 +365,7 @@ class MotionMachine(private val hasSteps: Boolean = true) {
         const val MAX_ACCURACY_M = 30f
         const val PAUSE_MS = 5 * 60_000L
         const val END_MS = 10 * 60_000L
+        const val MIN_ROLL_M = 50.0
         private const val CONFIRM_MS = 2 * 60_000L
         private const val FALSE_ALARM_MS = 60_000L
         private const val WINDOW_MS = 60_000L

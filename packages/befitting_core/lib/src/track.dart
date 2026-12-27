@@ -7,6 +7,9 @@ import 'energy.dart';
 /// [unplaced]: chýbala poloha z GPS, takže sa nevie, či sa chodilo doma alebo vonku.
 enum TrackKind { walk, indoor, ask, unplaced }
 
+/// Čím sa išlo. Okrem chôdze a behu to používateľ volí ručne.
+enum Sport { walk, bike, scooter, skates, other }
+
 class TrackPoint {
   const TrackPoint(this.timeMs, this.lat, this.lon, this.accuracyM);
 
@@ -30,6 +33,7 @@ class Track {
     required this.startMs,
     required this.endMs,
     required this.manual,
+    required this.sport,
     required this.utcOffset,
     required this.kind,
     required this.endReason,
@@ -45,6 +49,7 @@ class Track {
     TrackKind? kind;
     String? reason;
     var manual = false;
+    var sport = Sport.walk;
     var offset = Duration.zero;
     var last = 0;
     final points = <TrackPoint>[];
@@ -58,6 +63,8 @@ class Track {
             start = last = int.parse(t);
             manual = m == '1';
             offset = Duration(minutes: int.parse(o));
+          case ['A', final s]:
+            sport = Sport.values.byName(s.toLowerCase());
           case ['P', final t, final lat, final lon, final acc, _, _]:
             points.add(TrackPoint(last = int.parse(t), double.parse(lat), double.parse(lon), double.parse(acc)));
           case ['B', final t, final hPa]:
@@ -72,7 +79,7 @@ class Track {
       } on FormatException {
         continue;
       } on ArgumentError {
-        continue; // neznámy druh trasy
+        continue; // neznámy druh trasy alebo pohybu
       }
     }
     if (start == null) throw FormatException('Trasa $id nemá začiatok');
@@ -82,6 +89,7 @@ class Track {
       startMs: start,
       endMs: until,
       manual: manual,
+      sport: sport,
       utcOffset: offset,
       kind: kind,
       endReason: reason,
@@ -97,6 +105,7 @@ class Track {
   final int startMs;
   final int endMs;
   final bool manual;
+  final Sport sport;
   final Duration utcOffset;
 
   /// `null`, kým záznam beží.
@@ -114,13 +123,14 @@ class Track {
   /// Miestny čas začiatku v pásme, kde trasa vznikla.
   DateTime get localStart => DateTime.fromMillisecondsSinceEpoch(startMs, isUtc: true).add(utcOffset);
 
-  /// Dosť presné body bez skokov: rýchlejšie než 10 m/s sa pešo nikto nepohybuje.
+  /// Dosť presné body bez skokov: pešo sa nikto nepohybuje rýchlejšie než 10 m/s, na kolesách 25 m/s.
   late final List<TrackPoint> path = () {
+    final maxMps = sport == Sport.walk ? 10 : 25;
     final out = <TrackPoint>[];
     for (final p in points.where((p) => p.accuracyM <= maxAccuracyM)) {
       if (out.isNotEmpty) {
         final seconds = (p.timeMs - out.last.timeMs) / 1000;
-        if (distanceBetween(out.last, p) > 10 * seconds) continue;
+        if (distanceBetween(out.last, p) > maxMps * seconds) continue;
       }
       out.add(p);
     }
@@ -168,7 +178,7 @@ class Track {
     return out;
   }();
 
-  /// Energia navyše oproti pokoju.
+  /// Energia chôdze navyše oproti pokoju. Pre iný [sport] neplatí.
   double energyKcal(double weightKg) => walkingKcal(weightKg, segments);
 
   /// Tlak vo chvíli [timeMs], `null` bez barometra.
