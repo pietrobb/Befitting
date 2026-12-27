@@ -24,6 +24,7 @@ object Tracking {
     const val NOTIFICATIONS = "android.permission.POST_NOTIFICATIONS" // od Androidu 13
 
     private var sharedStore: TrackStore? = null
+    private var startedAtMs = Long.MIN_VALUE / 2
 
     fun tracksDir(context: Context) = File(context.filesDir, "tracks")
 
@@ -64,7 +65,7 @@ object Tracking {
         if (unfinished) start(context, TrackingService.ACTION_WATCH)
         if (!isEnabled(context) || !granted(context, ACTIVITY)) return
         WalkDetector.start(context)
-        if (WalkDetector.NEEDS_SERVICE && TrackingService.instance == null && !unfinished) {
+        if (TrackingService.instance == null && !unfinished) {
             start(context, TrackingService.ACTION_WATCH)
         }
         alarms(context).setInexactRepeating(
@@ -79,6 +80,7 @@ object Tracking {
         if (!granted(context, LOCATION) && !granted(context, ACTIVITY)) return false
         return try {
             context.startForegroundService(TrackingService.intent(context, action))
+            startedAtMs = SystemClock.elapsedRealtime()
             true
         } catch (e: IllegalStateException) { // Systém nedovolil spustenie z pozadia.
             Diag.log(context, "start_blocked", e.toString())
@@ -98,8 +100,8 @@ object Tracking {
         return mapOf(
             "flavor" to BuildConfig.FLAVOR,
             "enabled" to isEnabled(context),
-            "serviceRunning" to (service != null),
-            "needsService" to WalkDetector.NEEDS_SERVICE,
+            // Práve spustená služba chvíľu ešte neexistuje, obrazovka ju nesmie hlásiť ako zastavenú.
+            "serviceRunning" to (service != null || SystemClock.elapsedRealtime() - startedAtMs < 5_000),
             "state" to (service?.state ?: State.IDLE).name,
             "error" to (TrackingService.lastError ?: WalkDetector.error),
             "location" to granted(context, LOCATION),

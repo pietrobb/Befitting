@@ -31,7 +31,8 @@ import io.github.pietrobb.befitting.R
 /**
  * Služba v popredí: spája senzory telefónu so stavovým automatom a zapisuje trasu.
  *
- * V zostave play beží len počas chôdze a chvíľu po nej, vo foss stále, lebo sama čaká na kroky.
+ * Pri zapnutej automatike beží stále a na kroky čaká sama. Služby Google Play (zostava play) chôdzu
+ * po dome nemusia ohlásiť vôbec, sú preto len druhý signál.
  * Všetko beží na hlavnom vlákne, automat ani súbor preto nepotrebujú zámky.
  */
 class TrackingService : Service(), SensorEventListener, LocationListener {
@@ -141,7 +142,7 @@ class TrackingService : Service(), SensorEventListener, LocationListener {
             if (wakeLock.isHeld) wakeLock.release()
             clockOffsetMs = System.currentTimeMillis() - SystemClock.elapsedRealtime()
             armMotionTrigger()
-            if (!WalkDetector.NEEDS_SERVICE || !Tracking.isEnabled(this)) handler.postDelayed(linger, LINGER_MS)
+            if (!Tracking.isEnabled(this)) handler.postDelayed(linger, LINGER_MS)
         } else {
             // Aj v pauze: trvá najviac 5 min a bez budenia by sa záznam neuzavrel načas.
             wakeLock.acquire(MAX_WAKE_MS)
@@ -164,7 +165,7 @@ class TrackingService : Service(), SensorEventListener, LocationListener {
         }
     }
 
-    /** Play: po skončení ešte chvíľu čaká na kroky, lebo systém tú istú chôdzu druhýkrát nehlási. */
+    /** Bez automatiky službu spustilo len tlačidlo „Idem von“, po skončení ju netreba. */
     private val linger = Runnable { stopSelf() }
 
     private fun startGps() {
@@ -199,12 +200,15 @@ class TrackingService : Service(), SensorEventListener, LocationListener {
         when (event.sensor.type) {
             Sensor.TYPE_STEP_COUNTER -> {
                 val total = event.values[0].toLong()
-                val t = now()
+                val now = now()
                 val fresh = if (lastStepTotal in 0..total) (total - lastStepTotal).toInt() else 0
-                val gap = t - lastStepEventMs
+                val stepped = minOf(event.timestamp / 1_000_000 + clockOffsetMs, now)
+                val gap = stepped - lastStepEventMs
                 lastStepTotal = total
-                lastStepEventMs = t
-                if (fresh > 0) addSteps(t, if (machine.state == State.IDLE) recentSteps(fresh, gap) else fresh)
+                lastStepEventMs = stepped
+                if (fresh == 0) return
+                // V pokoji platí skutočný čas kroku, chôdza sa tak začne tam, kde naozaj začala.
+                if (machine.state == State.IDLE) addSteps(stepped, recentSteps(fresh, gap, now - stepped)) else addSteps(now, fresh)
             }
             Sensor.TYPE_PRESSURE -> {
                 val t = now()
@@ -337,9 +341,12 @@ class TrackingService : Service(), SensorEventListener, LocationListener {
 
         /**
          * Kým telefón spal, krokomer kroky sčítal a po zobudení ich ohlási naraz.
-         * Vráti, koľko z nich zhruba pripadá na posledných 30 sekúnd.
+         * Vráti, koľko z nich zhruba pripadá na posledných 30 sekúnd pred krokom; staré kroky neráta.
          */
-        fun recentSteps(count: Int, gapMs: Long): Int =
-            if (gapMs <= 30_000) count else (count * 30_000L / gapMs).toInt()
+        fun recentSteps(count: Int, gapMs: Long, ageMs: Long): Int = when {
+            ageMs > 60_000 -> 0
+            gapMs <= 30_000 -> count
+            else -> (count * 30_000L / gapMs).toInt()
+        }
     }
 }

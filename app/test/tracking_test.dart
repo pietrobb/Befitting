@@ -7,8 +7,7 @@ import 'package:flutter_test/flutter_test.dart';
 
 const ok = {
   'enabled': true,
-  'needsService': false,
-  'serviceRunning': false,
+  'serviceRunning': true,
   'state': 'IDLE',
   'location': true,
   'background': true,
@@ -39,7 +38,7 @@ void main() {
   });
 
   test('zastavenie systémom je viditeľné (P6)', () {
-    expect(TrackingStatus({...ok, 'needsService': true}).headline, 'Sledovanie zastavil systém');
+    expect(TrackingStatus({...ok, 'serviceRunning': false}).headline, 'Sledovanie zastavil systém');
     expect(TrackingStatus({...ok, 'enabled': false}).headline, 'Automatické sledovanie je vypnuté');
   });
 

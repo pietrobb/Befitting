@@ -4,7 +4,6 @@ import android.content.Context
 
 /** Bez služieb Googlu: na kroky čaká samotná TrackingService. */
 object WalkDetector {
-    const val NEEDS_SERVICE = true
     val error: String? = null
 
     fun start(context: Context) = Unit

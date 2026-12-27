@@ -27,7 +27,7 @@ class TrackingStatus {
   String get phone => '${_raw['phone']} · zostava ${_raw['flavor']}';
 
   /// Systém zastavil službu, ktorá mala bežať.
-  bool get stoppedBySystem => enabled && _is('needsService') && !_is('serviceRunning');
+  bool get stoppedBySystem => enabled && !_is('serviceRunning');
 
   String get headline => switch (state) {
     'CANDIDATE' => 'Overujem chôdzu',

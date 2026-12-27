@@ -7,8 +7,8 @@ import 'package:befitting_core/befitting_core.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 final pack = File('assets/voices/komornik.json').readAsStringSync();
-const running = TrackingStatus({'enabled': true});
-const stopped = TrackingStatus({'enabled': true, 'needsService': true});
+const running = TrackingStatus({'enabled': true, 'serviceRunning': true});
+const stopped = TrackingStatus({'enabled': true});
 final now = DateTime(2026, 12, 27, 18);
 
 /// Okruh dlhý asi [km], v polovici [topM] metrov nad štartom.

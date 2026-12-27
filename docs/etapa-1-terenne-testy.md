@@ -6,7 +6,7 @@ Prototyp zaznamenáva chôdzu sám na pozadí. Emulátor overil logiku, tieto š
 
 1. Skopírujte do telefónu `dist/befitting-play.apk` a nainštalujte ju. Je to hlavná zostava.
 2. Otvorte appku a pri každom upozornení ťuknite na **Opraviť**, kým nezmiznú. Poloha musí byť **Povoliť vždy** a **presná**.
-3. Zapnite **Automaticky zaznamenávať chôdzu**.
+3. Zapnite **Zaznamenávať chôdzu automaticky**. V lište zostane stále upozornenie „Čakám na chôdzu“, bez neho by systém appku uspal.
 
 `dist/befitting-foss.apk` funguje bez služieb Googlu a dá sa nainštalovať vedľa prvej. Batériu merajte vždy len s jednou zapnutou.
 

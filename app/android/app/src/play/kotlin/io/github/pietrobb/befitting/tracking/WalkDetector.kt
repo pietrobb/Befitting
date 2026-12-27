@@ -12,9 +12,8 @@ import com.google.android.gms.location.ActivityTransitionRequest
 import com.google.android.gms.location.ActivityTransitionResult
 import com.google.android.gms.location.DetectedActivity
 
-/** Služby Google Play zobudia appku, keď sa začne chôdza. Dovtedy nemusí bežať nič. */
+/** Služby Google Play hlásia začiatok chôdze a jazdy. Hlásenie môže meškať aj neprísť, kroky preto počíta aj TrackingService. */
 object WalkDetector {
-    const val NEEDS_SERVICE = false
     var error: String? = null
         private set
 
