@@ -1,5 +1,5 @@
 import 'package:befitting/tracking.dart';
-import 'package:befitting/tracking_page.dart';
+import 'package:befitting/track_view.dart';
 import 'package:befitting_core/befitting_core.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -11,7 +11,7 @@ const ok = {
 };
 
 Widget tile(String text, {void Function(bool)? onDecide}) => MaterialApp(
-  home: Scaffold(body: TrackTile(Track.parse('x', text), onDelete: () {}, onDecide: onDecide ?? (_) {})),
+  home: Scaffold(body: TrackDetail(Track.parse('x', text), onDelete: () {}, onDecide: onDecide ?? (_) {})),
 );
 
 void main() {
@@ -33,8 +33,10 @@ void main() {
 
   testWidgets('pohyb doma neukazuje vzdialenosť ani stúpanie (P12)', (tester) async {
     await tester.pumpWidget(tile('S;0;0;60\nK;5000;700\nE;600000;INDOOR;still\n'));
-    expect(find.textContaining('Pohyb doma'), findsOneWidget);
-    expect(find.text('10 min · 700 krokov'), findsOneWidget);
+    expect(find.text('10 min', findRichText: true), findsOneWidget);
+    expect(find.text('700', findRichText: true), findsOneWidget);
+    expect(find.textContaining('km', findRichText: true), findsNothing);
+    expect(find.text('Stúpanie'), findsNothing);
   });
 
   testWidgets('ručný záznam bez opustenia domu sa pýta (P12)', (tester) async {
@@ -46,7 +48,21 @@ void main() {
 
   testWidgets('trasa ukáže miestny čas, kilometre a chýbajúci barometer', (tester) async {
     await tester.pumpWidget(tile('S;0;0;60\nP;0;10.0;20.0;5;;\nP;600000;10.009;20.0;5;;\nE;600000;WALK;still\n'));
-    expect(find.text('1. 1. 01:00 · Trasa'), findsOneWidget);
-    expect(find.text('10 min · 1,00 km · stúpanie nezmerané · 0 krokov'), findsOneWidget);
+    expect(find.text('1. 1. 1:00\n10 min'), findsOneWidget);
+    expect(find.text('1,0 km', findRichText: true), findsOneWidget);
+    expect(find.text('nezmerané'), findsNWidgets(2));
+    expect(find.text('Výškový profil'), findsNothing);
+  });
+
+  test('tisícky oddelí medzera', () {
+    expect(grouped(700), '700');
+    expect(grouped(7140), '7\u00A0140');
+    expect(grouped(1234567), '1\u00A0234\u00A0567');
+  });
+
+  test('zastavenie systémom má prednosť pred pochvalou', () {
+    final walk = Track.parse('x', 'S;0;0;60\nE;600000;WALK;still\n');
+    expect(butlerLine(const TrackingStatus(ok), walk), startsWith('Nanajvýš'));
+    expect(butlerLine(TrackingStatus({...ok, 'needsService': true}), walk), startsWith('Telefón ma prepustil'));
   });
 }

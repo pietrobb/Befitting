@@ -111,7 +111,7 @@ class Track {
   DateTime get localStart => DateTime.fromMillisecondsSinceEpoch(startMs, isUtc: true).add(utcOffset);
 
   /// Dosť presné body bez skokov: rýchlejšie než 10 m/s sa pešo nikto nepohybuje.
-  late final List<TrackPoint> _accurate = () {
+  late final List<TrackPoint> path = () {
     final out = <TrackPoint>[];
     for (final p in points.where((p) => p.accuracyM <= maxAccuracyM)) {
       if (out.isNotEmpty) {
@@ -125,20 +125,23 @@ class Track {
 
   /// Posun sa pripočíta až po 10 m, aby chvenie GPS na mieste nevyrábalo metre.
   late final double distanceM = () {
-    if (_accurate.isEmpty) return 0.0;
+    if (path.isEmpty) return 0.0;
     var sum = 0.0;
-    var anchor = _accurate.first;
-    for (final p in _accurate.skip(1)) {
+    var anchor = path.first;
+    for (final p in path.skip(1)) {
       final d = distanceBetween(anchor, p);
-      if (d < 10 && p != _accurate.last) continue;
+      if (d < 10 && p != path.last) continue;
       sum += d;
       anchor = p;
     }
     return sum;
   }();
 
-  bool get closedLoop => _accurate.length > 1 && distanceBetween(_accurate.first, _accurate.last) <= 30;
+  bool get closedLoop => path.length > 1 && distanceBetween(path.first, path.last) <= 30;
+
+  /// Výška nad začiatkom pre každú vzorku z [pressures], `null` bez barometra.
+  late final List<double>? heights = relief(pressures, closedLoop: closedLoop);
 
   /// `null` bez barometra.
-  late final Climb? climbing = climb(pressures, closedLoop: closedLoop);
+  late final Climb? climbing = heights == null ? null : climb(heights!);
 }

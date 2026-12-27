@@ -17,11 +17,11 @@ class Climb {
 /// Výška podľa tlaku. Na stúpanie stačí štandardný [p0], záleží len na rozdieloch.
 double altitudeM(double hPa, [double p0 = 1013.25]) => 44330 * (1 - pow(hPa / p0, 0.1903).toDouble());
 
-/// Stúpanie a klesanie z barometra: medián z 5 sekúnd, započíta sa až zmena aspoň 2 m.
+/// Výška nad začiatkom trasy v metroch pre každú vzorku tlaku: medián z 5 sekúnd.
 ///
 /// Pri uzavretom okruhu je výška na začiatku a na konci rovnaká, rozdiel je teda zmena počasia
 /// a rozpočíta sa rovnomerne. Výškový model, ktorý opraví aj ostatné trasy, zatiaľ nie je.
-Climb? climb(List<PressureSample> samples, {required bool closedLoop}) {
+List<double>? relief(List<PressureSample> samples, {required bool closedLoop}) {
   if (samples.length < 10) return null;
   final heights = _smoothedHeights(samples);
   final t0 = samples.first.timeMs;
@@ -34,12 +34,18 @@ Climb? climb(List<PressureSample> samples, {required bool closedLoop}) {
     // Rýchla zmena počasia je asi 2 hPa, teda 15 m za hodinu. Viac už nie je počasie.
     if (d.abs() <= 5 + 15 * span / 3600000) drift = d;
   }
+  return [
+    for (var i = 0; i < heights.length; i++)
+      heights[i] - heights.first - drift * (samples[i].timeMs - t0) / span,
+  ];
+}
 
+/// Stúpanie a klesanie z výšok [relief], započíta sa až zmena aspoň 2 m.
+Climb climb(List<double> relief) {
   var up = 0.0;
   var down = 0.0;
-  var ref = heights.first;
-  for (var i = 1; i < heights.length; i++) {
-    final h = heights[i] - drift * (samples[i].timeMs - t0) / span;
+  var ref = relief.first;
+  for (final h in relief.skip(1)) {
     if ((h - ref).abs() < 2) continue;
     h > ref ? up += h - ref : down += ref - h;
     ref = h;

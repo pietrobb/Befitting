@@ -1,0 +1,240 @@
+import 'package:befitting_core/befitting_core.dart';
+import 'package:flutter/material.dart';
+
+import 'design.dart';
+import 'track_art.dart';
+import 'tracking.dart';
+
+String number(double v, [int digits = 1]) => v.toStringAsFixed(digits).replaceAll('.', ',');
+
+/// Celé číslo s medzerou medzi tisíckami.
+String grouped(int n) => '$n'.replaceAllMapped(RegExp(r'(?<=\d)(?=(\d{3})+$)'), (_) => '\u00A0');
+
+String trackTitle(Track t) => switch (t.kind) {
+  null => 'Práve teraz',
+  TrackKind.indoor => 'Pohyb doma',
+  TrackKind.ask => 'Uložiť trasu?',
+  TrackKind.walk => 'Prechádzka',
+};
+
+/// Najviac jedna hláška komorníka na obrazovke, `null` = nemá čo povedať.
+String? butlerLine(TrackingStatus s, Track? t) => switch (t) {
+  _ when s.stoppedBySystem => 'Telefón ma prepustil. Ráčite ma vziať späť?',
+  Track(kind: null, manual: true) => 'Odchádzame. Tvárte sa prirodzene.',
+  Track(kind: TrackKind.walk) => 'Nanajvýš náležitá prechádzka, pane.',
+  _ => null,
+};
+
+String _when(Track t) {
+  final d = t.localStart;
+  final now = DateTime.now();
+  final today = d.year == now.year && d.month == now.month && d.day == now.day;
+  return '${today ? 'dnes' : '${d.day}. ${d.month}.'} ${d.hour}:${'${d.minute}'.padLeft(2, '0')}';
+}
+
+String _length(Duration d) => d.inHours == 0 ? '${d.inMinutes} min' : '${d.inHours} h ${d.inMinutes % 60} min';
+
+class TrackDetail extends StatelessWidget {
+  const TrackDetail(this.track, {required this.onDelete, required this.onDecide, super.key});
+
+  final Track track;
+  final VoidCallback onDelete;
+  final void Function(bool keep) onDecide;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = track;
+    final indoor = t.kind == TrackKind.indoor;
+    final climb = t.climbing;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      spacing: 14,
+      children: [
+        Row(
+          children: [
+            Expanded(
+              child: FittedBox(
+                alignment: Alignment.centerLeft,
+                fit: BoxFit.scaleDown,
+                child: indoor
+                    ? _Amount('${t.duration.inMinutes}', 'min', 56)
+                    : _Amount(number(t.distanceM / 1000, t.distanceM < 1000 ? 2 : 1), 'km', 56),
+              ),
+            ),
+            Text(
+              indoor ? _when(t) : '${_when(t)}\n${_length(t.duration)}',
+              textAlign: TextAlign.right,
+              style: body(15, weight: 600).copyWith(height: 1.4),
+            ),
+            if (t.kind != null)
+              IconButton(onPressed: onDelete, tooltip: 'Zmazať', icon: const Icon(Icons.delete_outline)),
+          ],
+        ),
+        Row(
+          spacing: 8,
+          children: [
+            if (!indoor) ...[
+              _Tile('Stúpanie', climb == null ? null : '${climb.ascentM.round()}', 'm', Palette.mintTint),
+              _Tile('Klesanie', climb == null ? null : '${climb.descentM.round()}', 'm', Palette.mustardTint),
+            ],
+            _Tile('Kroky', grouped(t.steps), '', Palette.skyTint),
+          ],
+        ),
+        if (!indoor && climb != null) _Profile(t),
+        if (t.kind == TrackKind.ask) ...[
+          Text('Nevzdialili ste sa ani 50 m od začiatku.', style: body(15)),
+          Row(
+            spacing: 8,
+            children: [
+              Expanded(child: _Choice('Uložiť trasu', Palette.mint, () => onDecide(true))),
+              Expanded(child: _Choice('Len čas a kroky', Palette.field, () => onDecide(false))),
+            ],
+          ),
+        ],
+      ],
+    );
+  }
+}
+
+class TrackRow extends StatelessWidget {
+  const TrackRow(this.track, {required this.selected, required this.onTap, super.key});
+
+  final Track track;
+  final bool selected;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = track;
+    final indoor = t.kind == TrackKind.indoor;
+    return Material(
+      color: switch (t.kind) {
+        TrackKind.indoor => Palette.skyTint,
+        TrackKind.ask => Palette.mustardTint,
+        _ => Palette.mintTint,
+      },
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(20),
+        side: selected ? const BorderSide(color: Palette.ink, width: 2) : BorderSide.none,
+      ),
+      clipBehavior: Clip.antiAlias,
+      child: ListTile(
+        minTileHeight: 70,
+        selected: selected,
+        onTap: onTap,
+        leading: CircleAvatar(
+          radius: 16,
+          backgroundColor: indoor ? const Color(0xFF8CC8FF) : Palette.mint,
+          child: Icon(indoor ? Icons.home_rounded : Icons.landscape_rounded, size: 20, color: Palette.ink),
+        ),
+        title: Text(trackTitle(t), style: body(16, weight: 700)),
+        subtitle: Text(_when(t), style: body(13)),
+        trailing: Text(
+          indoor ? _length(t.duration) : '${number(t.distanceM / 1000, t.distanceM < 1000 ? 2 : 1)} km',
+          style: display(20),
+        ),
+      ),
+    );
+  }
+}
+
+class _Amount extends StatelessWidget {
+  const _Amount(this.value, this.unit, this.size);
+
+  final String value;
+  final String unit;
+  final double size;
+
+  @override
+  Widget build(BuildContext context) => Text.rich(
+    TextSpan(
+      text: value,
+      style: display(size, weight: size > 40 ? 800 : 700),
+      children: [if (unit.isNotEmpty) TextSpan(text: ' $unit', style: display(size > 40 ? 25 : 14))],
+    ),
+    maxLines: 1,
+  );
+}
+
+class _Tile extends StatelessWidget {
+  const _Tile(this.label, this.value, this.unit, this.color);
+
+  final String label;
+
+  /// `null` = nedalo sa zmerať.
+  final String? value;
+  final String unit;
+  final Color color;
+
+  @override
+  Widget build(BuildContext context) => Expanded(
+    child: Container(
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+      decoration: BoxDecoration(color: color, borderRadius: BorderRadius.circular(16)),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(label, maxLines: 1, overflow: TextOverflow.ellipsis, style: body(13, weight: 600)),
+          SizedBox(
+            height: 30,
+            child: FittedBox(
+              fit: BoxFit.scaleDown,
+              alignment: Alignment.centerLeft,
+              child: value == null ? Text('nezmerané', style: body(14)) : _Amount(value!, unit, 22),
+            ),
+          ),
+        ],
+      ),
+    ),
+  );
+}
+
+class _Profile extends StatelessWidget {
+  const _Profile(this.track);
+
+  final Track track;
+
+  @override
+  Widget build(BuildContext context) => ClipRRect(
+    borderRadius: BorderRadius.circular(18),
+    child: Container(
+      height: 118,
+      color: Palette.mintTint,
+      child: CustomPaint(
+        painter: ProfilePainter(track),
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(14, 10, 14, 0),
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Text('Výškový profil', style: body(14, weight: 600)),
+              if (summit(track) case final s?)
+                Text('najviac ${s.heightM.round()} m nad štartom', style: body(14, weight: 700)),
+            ],
+          ),
+        ),
+      ),
+    ),
+  );
+}
+
+class _Choice extends StatelessWidget {
+  const _Choice(this.label, this.color, this.onPressed);
+
+  final String label;
+  final Color color;
+  final VoidCallback onPressed;
+
+  @override
+  Widget build(BuildContext context) => FilledButton(
+    style: FilledButton.styleFrom(
+      minimumSize: const Size.fromHeight(50),
+      padding: const EdgeInsets.symmetric(horizontal: 8),
+      backgroundColor: color,
+      foregroundColor: Palette.ink,
+    ),
+    onPressed: onPressed,
+    child: Text(label, style: body(15, weight: 700)),
+  );
+}
