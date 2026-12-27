@@ -46,6 +46,17 @@ void main() {
     expect(Track.parse('x', 'S;1000;0;0\n$jitter\n').distanceM, lessThan(10));
   });
 
+  test('skok GPS s dobrou presnosťou nepridá metre', () {
+    final jump = [for (var i = 11; i < 13; i++) 'P;${1000 + i * 5000};10.01;20.0;5.0;;'].join('\n');
+    final t = Track.parse('x', 'S;1000;0;0\n${points(11, 7)}\n$jump\n${points(11, 7, from: 13)}\n');
+    expect(t.distanceM, closeTo(161, 1));
+  });
+
+  test('po dlhšom výpadku GPS sa priama vzdialenosť započíta', () {
+    final t = Track.parse('x', 'S;1000;0;0\n${points(11, 7)}\n${points(11, 7, from: 100)}\n');
+    expect(t.distanceM, closeTo(770, 1));
+  });
+
   test('body, tlak a kroky po konci trasy sa ignorujú', () {
     final t = Track.parse('x', 'S;1000;0;0\n${points(11, 10)}\nP;90000;11.0;20.0;5.0;;\nB;90000;900.0\nK;90000;50\nE;60000;WALK;vehicle\n');
     expect(t.distanceM, closeTo(100, 1));

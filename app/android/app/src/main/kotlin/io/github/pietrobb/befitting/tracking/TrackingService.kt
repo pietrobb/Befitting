@@ -189,7 +189,8 @@ class TrackingService : Service(), SensorEventListener, LocationListener {
     private val motionTrigger = object : TriggerEventListener() {
         override fun onTrigger(event: TriggerEvent?) {
             if (machine.state != State.IDLE) return
-            wakeLock.acquire(MOTION_CHECK_MS)
+            // O chvíľu dlhšie než kontrola: keby telefón zaspal skôr, snímač by sa už nenastražil.
+            wakeLock.acquire(MOTION_CHECK_MS + 5_000)
             handler.postDelayed({ if (machine.state == State.IDLE) armMotionTrigger() }, MOTION_CHECK_MS)
         }
     }

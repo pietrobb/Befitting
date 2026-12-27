@@ -45,7 +45,7 @@ void main() {
   });
 
   testWidgets('trasa ukáže miestny čas, kilometre a chýbajúci barometer', (tester) async {
-    await tester.pumpWidget(tile('S;0;0;60\nP;0;10.0;20.0;5;;\nP;60000;10.009;20.0;5;;\nE;600000;WALK;still\n'));
+    await tester.pumpWidget(tile('S;0;0;60\nP;0;10.0;20.0;5;;\nP;600000;10.009;20.0;5;;\nE;600000;WALK;still\n'));
     expect(find.text('1. 1. 01:00 · Trasa'), findsOneWidget);
     expect(find.text('10 min · 1,00 km · stúpanie nezmerané · 0 krokov'), findsOneWidget);
   });

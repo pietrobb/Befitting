@@ -110,7 +110,18 @@ class Track {
   /// Miestny čas začiatku v pásme, kde trasa vznikla.
   DateTime get localStart => DateTime.fromMillisecondsSinceEpoch(startMs, isUtc: true).add(utcOffset);
 
-  late final List<TrackPoint> _accurate = [...points.where((p) => p.accuracyM <= maxAccuracyM)];
+  /// Dosť presné body bez skokov: rýchlejšie než 10 m/s sa pešo nikto nepohybuje.
+  late final List<TrackPoint> _accurate = () {
+    final out = <TrackPoint>[];
+    for (final p in points.where((p) => p.accuracyM <= maxAccuracyM)) {
+      if (out.isNotEmpty) {
+        final seconds = (p.timeMs - out.last.timeMs) / 1000;
+        if (distanceBetween(out.last, p) > 10 * seconds) continue;
+      }
+      out.add(p);
+    }
+    return out;
+  }();
 
   /// Posun sa pripočíta až po 10 m, aby chvenie GPS na mieste nevyrábalo metre.
   late final double distanceM = () {
