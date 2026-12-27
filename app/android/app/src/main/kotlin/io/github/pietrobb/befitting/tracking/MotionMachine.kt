@@ -7,8 +7,11 @@ import kotlin.math.sqrt
 
 enum class State { IDLE, CANDIDATE, RECORDING, PAUSED }
 
-/** ASK: trasa spustená tlačidlom „Idem von“ neopustila okolie začiatku, rozhodne používateľ (P12). */
-enum class TrackKind { WALK, INDOOR, ASK }
+/**
+ * ASK: trasa spustená tlačidlom „Idem von“ neopustila okolie začiatku, rozhodne používateľ (P12).
+ * UNPLACED: chýbala poloha z GPS, takže nemožno tvrdiť, že sa chodilo doma, ani ukázať trasu.
+ */
+enum class TrackKind { WALK, INDOOR, ASK, UNPLACED }
 
 data class Fix(
     val timeMs: Long,
@@ -23,8 +26,7 @@ data class Fix(
 data class Snapshot(
     val startMs: Long,
     val manual: Boolean,
-    val start: Fix?,
-    val leftHomeMs: Long?,
+    val home: HomeRadius,
     val lastMotionMs: Long,
 )
 
@@ -32,6 +34,8 @@ sealed interface Effect {
     data class StateChanged(val timeMs: Long, val state: State, val reason: String) : Effect
     data class TrackBegin(val startMs: Long, val manual: Boolean) : Effect
     data class TrackPoint(val fix: Fix) : Effect
+    /** Približná poloha z Wi-Fi a mobilných sietí. Nepatrí do trasy ani do kilometrov. */
+    data class TrackRough(val fix: Fix) : Effect
     data class TrackPressure(val timeMs: Long, val hPa: Float) : Effect
     data class TrackSteps(val timeMs: Long, val count: Int) : Effect
     data class TrackEnd(val endMs: Long, val kind: TrackKind, val reason: String) : Effect
@@ -47,19 +51,66 @@ fun distanceM(aLat: Double, aLon: Double, bLat: Double, bLon: Double): Double {
 
 private fun Fix.distanceTo(o: Fix) = distanceM(lat, lon, o.lat, o.lon)
 
-/** Sleduje, či sa používateľ vzdialil od začiatku (P12). Tri body po sebe odfiltrujú skok GPS v budove. */
-class HomeRadius(var start: Fix? = null, var leftMs: Long? = null) {
+/**
+ * Sleduje, či sa používateľ vzdialil od začiatku (P12). Tri body po sebe odfiltrujú skok GPS v budove.
+ *
+ * Začiatok určí prvá poloha, aj približná z Wi-Fi: tá býva k dispozícii skôr než GPS. Opustenie domu
+ * však potvrdí len GPS, približná poloha po čase bez GPS prezradí iba to, že doma sa nechodilo.
+ */
+class HomeRadius {
+    var start: Fix? = null
+        private set
+    var leftMs: Long? = null
+        private set
+    var roughLeftMs: Long? = null
+        private set
+    var firstGpsMs: Long? = null
+        private set
+
+    private var roughStart = false
+    private var lastGpsMs: Long? = null
     private var beyond = 0
+    private var roughBeyond = 0
 
     fun add(fix: Fix) {
         if (fix.accuracyM > MotionMachine.MAX_ACCURACY_M) return
-        val s = start ?: fix.also { start = it }
-        beyond = if (s.distanceTo(fix) >= RADIUS_M) beyond + 1 else 0
+        val known = start
+        if (known == null || roughStart && firstGpsMs == null && !reachable(known, fix)) {
+            start = fix
+            roughStart = false
+        }
+        if (firstGpsMs == null) firstGpsMs = fix.timeMs
+        lastGpsMs = fix.timeMs
+        roughBeyond = 0
+        beyond = if (isBeyond(fix, 0f)) beyond + 1 else 0
         if (beyond >= 3 && leftMs == null) leftMs = fix.timeMs
     }
 
+    fun addRough(fix: Fix) {
+        if (fix.accuracyM > MAX_ROUGH_M) return
+        if (start == null) {
+            start = fix
+            roughStart = true
+        }
+        if (lastGpsMs?.let { fix.timeMs - it < GPS_FRESH_MS } == true) return
+        roughBeyond = if (isBeyond(fix, fix.accuracyM)) roughBeyond + 1 else 0
+        if (roughBeyond >= 3 && roughLeftMs == null) roughLeftMs = fix.timeMs
+    }
+
+    private fun isBeyond(fix: Fix, slackM: Float): Boolean {
+        val s = start ?: return false
+        return s.distanceTo(fix) >= RADIUS_M + slackM + if (roughStart) s.accuracyM else 0f
+    }
+
+    /** Presťahovaný router sa hlási zo starej adresy. Kam by sa pešo nedalo dôjsť, tam začiatok nebol. */
+    private fun reachable(from: Fix, to: Fix) =
+        from.distanceTo(to) <= RADIUS_M + from.accuracyM + to.accuracyM + (to.timeMs - from.timeMs) / 1000.0 * MAX_ON_FOOT_MPS
+
     companion object {
         const val RADIUS_M = 50.0
+        const val MAX_ROUGH_M = 60f
+        private const val GPS_FRESH_MS = 60_000L
+        private const val MAX_ON_FOOT_MPS = 5.0
     }
 }
 
@@ -149,6 +200,16 @@ class MotionMachine(private val hasSteps: Boolean = true) {
         return out + confirmCandidate(t)
     }
 
+    fun onRoughFix(fix: Fix): List<Effect> {
+        // Systém môže najprv vrátiť staršiu zapamätanú polohu, ešte spred cesty autom.
+        if (!sensorsWanted || fix.timeMs < startMs - WINDOW_MS) return emptyList()
+        home.addRough(fix)
+        val rough = Effect.TrackRough(fix)
+        if (state == State.RECORDING) return listOf(rough)
+        pending += rough
+        return emptyList()
+    }
+
     fun onPressure(t: Long, hPa: Float): List<Effect> {
         val p = Effect.TrackPressure(t, hPa)
         return when (state) {
@@ -175,7 +236,7 @@ class MotionMachine(private val hasSteps: Boolean = true) {
     fun restore(s: Snapshot, now: Long): List<Effect> {
         reset(s.startMs)
         manual = s.manual
-        home = HomeRadius(s.start, s.leftHomeMs)
+        home = s.home
         lastMotionMs = s.lastMotionMs
         state = State.RECORDING
         return if (now - lastMotionMs >= END_MS) {
@@ -243,10 +304,12 @@ class MotionMachine(private val hasSteps: Boolean = true) {
     }
 
     private fun finish(t: Long, endMs: Long, reason: String): List<Effect> {
-        val left = home.leftMs
+        // Poloha, ktorá prišla až po dochodení, o chôdzi nič nehovorí.
+        fun before(ms: Long?) = ms != null && ms <= endMs
         val kind = when {
-            left != null && left <= endMs -> TrackKind.WALK
-            manual -> TrackKind.ASK
+            before(home.leftMs) -> TrackKind.WALK
+            manual && before(home.firstGpsMs) -> TrackKind.ASK
+            manual || !before(home.start?.timeMs) || before(home.roughLeftMs) -> TrackKind.UNPLACED
             else -> TrackKind.INDOOR
         }
         return listOf(Effect.TrackEnd(endMs, kind, reason)) + goIdle(t, reason)

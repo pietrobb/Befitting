@@ -13,7 +13,8 @@ import java.util.UUID
  *     V;verzia            S;začiatok;ručne 0/1;posun od UTC v min
  *     P;čas;šírka;dĺžka;presnosť m;výška GPS|;rýchlosť m/s|
  *     B;čas;tlak hPa      K;čas;počet nových krokov
- *     M;čas;stav;dôvod    E;koniec;WALK|INDOOR|ASK;dôvod
+ *     N;čas;šírka;dĺžka;presnosť m   približná poloha z Wi-Fi a sietí, nepatrí do trasy
+ *     M;čas;stav;dôvod    E;koniec;WALK|INDOOR|ASK|UNPLACED;dôvod
  *
  * Časy sú UTC v ms. Do súboru sa len pripisuje, takže pád poškodí nanajvýš posledný riadok.
  */
@@ -39,6 +40,7 @@ class TrackStore(private val dir: File) {
                 buffer.append("P;$timeMs;$lat;$lon;$accuracyM;${altitudeM ?: ""};${speedMps ?: ""}\n")
                 timeMs
             }
+            is Effect.TrackRough -> e.fix.run { buffer.append("N;$timeMs;$lat;$lon;$accuracyM\n"); timeMs }
             is Effect.TrackPressure -> { buffer.append("B;${e.timeMs};${e.hPa}\n"); e.timeMs }
             is Effect.TrackSteps -> { buffer.append("K;${e.timeMs};${e.count}\n"); e.timeMs }
             is Effect.StateChanged -> { buffer.append("M;${e.timeMs};${e.state};${e.reason}\n"); flush(); e.timeMs }
@@ -108,7 +110,7 @@ class TrackStore(private val dir: File) {
         out = null
         val f = file
         file = null
-        if (e.kind == TrackKind.INDOOR && f != null) rewrite(f, keepRoute = false, endLine = line)
+        if ((e.kind == TrackKind.INDOOR || e.kind == TrackKind.UNPLACED) && f != null) rewrite(f, keepRoute = false, endLine = line)
     }
 
     /** Prepíše súbor cez dočasný, aby pád uprostred nezničil pôvodný. */
@@ -116,7 +118,7 @@ class TrackStore(private val dir: File) {
         val tmp = File(dir, "${f.name}.tmp")
         FileOutputStream(tmp).use { o ->
             val text = f.readLines()
-                .filter { !it.startsWith("E;") && (keepRoute || !(it.startsWith("P;") || it.startsWith("B;"))) }
+                .filter { !it.startsWith("E;") && (keepRoute || it.take(2) !in ROUTE_LINES) }
                 .plus(endLine).joinToString("\n", postfix = "\n")
             o.write(text.toByteArray())
             o.fd.sync()
@@ -138,14 +140,18 @@ class TrackStore(private val dir: File) {
                     "P" -> if (p.size == 7) {
                         home.add(Fix(p[1].toLong(), p[2].toDouble(), p[3].toDouble(), p[4].toFloat(), null, null))
                     }
+                    "N" -> if (p.size == 5) {
+                        home.addRough(Fix(p[1].toLong(), p[2].toDouble(), p[3].toDouble(), p[4].toFloat(), null, null))
+                    }
                 }
             }
         }
-        return startMs?.let { Snapshot(it, manual, home.start, home.leftMs, lastMotion) }
+        return startMs?.let { Snapshot(it, manual, home, lastMotion) }
     }
 
     companion object {
         private const val EXT = "track"
+        private val ROUTE_LINES = setOf("P;", "N;", "B;")
         private const val SYNC_MS = 15_000L
     }
 }

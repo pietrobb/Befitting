@@ -156,13 +156,13 @@ class BefittingDb extends _$BefittingDb {
 
   static String trackOrigin(String trackId) => 'track:$trackId';
 
-  /// Uloží ukončenú trasu a vráti jej energiu, `null` pri pohybe doma alebo bez známej váhy.
+  /// Uloží ukončenú trasu a vráti jej energiu, `null` pri pohybe bez trasy alebo bez známej váhy.
   ///
   /// Opakované volanie nič nezdvojí, len prepočíta energiu, ak sa zmenila váha. Bežiaci záznam
   /// a trasu, o ktorej má rozhodnúť používateľ, neukladá.
   Future<double?> saveTrack(Track t, {int dayEndHour = 4}) async {
     final weight = await weightAt(t.startMs);
-    final energy = weight == null || t.kind == TrackKind.indoor ? null : t.energyKcal(weight);
+    final energy = weight == null || !t.hasRoute ? null : t.energyKcal(weight);
     if (t.kind == null || t.kind == TrackKind.ask) return energy;
     final walk = t.kind == TrackKind.walk;
     await transaction(() async {
@@ -185,7 +185,11 @@ class BefittingDb extends _$BefittingDb {
           day: dayKey(
             dayOf(DateTime.fromMillisecondsSinceEpoch(t.startMs, isUtc: true), t.utcOffset, endHour: dayEndHour),
           ),
-          kind: walk ? ActivityKind.walk : ActivityKind.indoor,
+          kind: switch (t.kind!) {
+            TrackKind.indoor => ActivityKind.indoor,
+            TrackKind.unplaced => ActivityKind.unplaced,
+            _ => ActivityKind.walk,
+          },
           distanceM: Value(walk ? t.distanceM : null),
           ascentM: Value(climb?.ascentM),
           descentM: Value(climb?.descentM),

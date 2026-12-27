@@ -4,7 +4,8 @@ import 'ascent.dart';
 import 'energy.dart';
 
 /// [ask]: záznam z tlačidla „Idem von“ neopustil okolie začiatku, rozhodne používateľ.
-enum TrackKind { walk, indoor, ask }
+/// [unplaced]: chýbala poloha z GPS, takže sa nevie, či sa chodilo doma alebo vonku.
+enum TrackKind { walk, indoor, ask, unplaced }
 
 class TrackPoint {
   const TrackPoint(this.timeMs, this.lat, this.lon, this.accuracyM);
@@ -100,6 +101,9 @@ class Track {
 
   /// `null`, kým záznam beží.
   final TrackKind? kind;
+
+  /// Bez trasy ostáva len čas a kroky.
+  bool get hasRoute => kind != TrackKind.indoor && kind != TrackKind.unplaced;
   final String? endReason;
   final List<TrackPoint> points;
   final List<PressureSample> pressures;

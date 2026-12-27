@@ -54,6 +54,7 @@ class TrackingService : Service(), SensorEventListener, LocationListener {
     private var lastPressureMs = 0L
     private var lastFlushMs = 0L
     private var sensorsOn = false
+    private val located = mutableSetOf<String>()
     private var savingSteps = false
     private var foregroundTypes = -1
 
@@ -177,10 +178,13 @@ class TrackingService : Service(), SensorEventListener, LocationListener {
             Diag.log(this, "gps_error", "no_permission")
             return
         }
-        try {
-            locations.requestLocationUpdates(LocationManager.GPS_PROVIDER, GPS_PERIOD_MS, 0f, this, Looper.getMainLooper())
-        } catch (e: RuntimeException) { // SecurityException alebo telefón bez GPS
-            Diag.log(this, "gps_error", e.toString())
+        located.clear()
+        for ((provider, period) in listOf(LocationManager.GPS_PROVIDER to GPS_PERIOD_MS, LocationManager.NETWORK_PROVIDER to ROUGH_PERIOD_MS)) {
+            try {
+                locations.requestLocationUpdates(provider, period, 0f, this, Looper.getMainLooper())
+            } catch (e: RuntimeException) { // SecurityException alebo telefón bez tohto zdroja polohy
+                Diag.log(this, "gps_error", "$provider $e")
+            }
         }
     }
 
@@ -238,18 +242,18 @@ class TrackingService : Service(), SensorEventListener, LocationListener {
 
     override fun onLocationChanged(l: Location) {
         if (!l.hasAccuracy()) return
-        handle(
-            machine.onFix(
-                Fix(
-                    timeMs = l.elapsedRealtimeNanos / 1_000_000 + clockOffsetMs,
-                    lat = l.latitude,
-                    lon = l.longitude,
-                    accuracyM = l.accuracy,
-                    altitudeM = if (l.hasAltitude()) l.altitude else null,
-                    speedMps = if (l.hasSpeed()) l.speed else null,
-                ),
-            ),
+        val source = l.provider ?: LocationManager.GPS_PROVIDER
+        // Do denníka len zdroj a presnosť, nie samotná poloha.
+        if (located.add(source)) Diag.log(this, "first_fix", "$source ${l.accuracy.toInt()} m")
+        val fix = Fix(
+            timeMs = l.elapsedRealtimeNanos / 1_000_000 + clockOffsetMs,
+            lat = l.latitude,
+            lon = l.longitude,
+            accuracyM = l.accuracy,
+            altitudeM = if (l.hasAltitude()) l.altitude else null,
+            speedMps = if (l.hasSpeed()) l.speed else null,
         )
+        handle(if (source == LocationManager.NETWORK_PROVIDER) machine.onRoughFix(fix) else machine.onFix(fix))
     }
 
     override fun onProviderDisabled(provider: String) = Diag.log(this, "gps_disabled", provider)
@@ -337,6 +341,7 @@ class TrackingService : Service(), SensorEventListener, LocationListener {
         private const val TICK_MS = 5_000L
         private const val FLUSH_MS = 15_000L
         private const val GPS_PERIOD_MS = 5_000L
+        private const val ROUGH_PERIOD_MS = 30_000L
         private const val PRESSURE_PERIOD_US = 1_000_000
         private const val LINGER_MS = 5 * 60_000L
         private const val MOTION_CHECK_MS = 60_000L

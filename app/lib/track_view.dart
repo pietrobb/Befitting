@@ -12,6 +12,7 @@ String grouped(int n) => '$n'.replaceAllMapped(RegExp(r'(?<=\d)(?=(\d{3})+$)'), 
 String trackTitle(Track t) => switch (t.kind) {
   null => 'Práve teraz',
   TrackKind.indoor => 'Pohyb doma',
+  TrackKind.unplaced => 'Pohyb bez GPS',
   TrackKind.ask => 'Uložiť trasu?',
   TrackKind.walk => 'Prechádzka',
 };
@@ -38,7 +39,7 @@ class TrackDetail extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final t = track;
-    final indoor = t.kind == TrackKind.indoor;
+    final bare = !t.hasRoute;
     final climb = t.climbing;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -50,13 +51,13 @@ class TrackDetail extends StatelessWidget {
               child: FittedBox(
                 alignment: Alignment.centerLeft,
                 fit: BoxFit.scaleDown,
-                child: indoor
+                child: bare
                     ? _Amount('${t.duration.inMinutes}', 'min', 56)
                     : _Amount(number(t.distanceM / 1000, t.distanceM < 1000 ? 2 : 1), 'km', 56),
               ),
             ),
             Text(
-              indoor ? _when(t) : '${_when(t)}\n${_length(t.duration)}',
+              bare ? _when(t) : '${_when(t)}\n${_length(t.duration)}',
               textAlign: TextAlign.right,
               style: body(15, weight: 600).copyWith(height: 1.4),
             ),
@@ -67,7 +68,7 @@ class TrackDetail extends StatelessWidget {
         Row(
           spacing: 8,
           children: [
-            if (!indoor) ...[
+            if (!bare) ...[
               _Tile('Stúpanie', climb == null ? null : '${climb.ascentM.round()}', 'm', Palette.mintTint),
               _Tile(
                 'Energia',
@@ -80,8 +81,8 @@ class TrackDetail extends StatelessWidget {
             _Tile('Kroky', grouped(t.steps), '', Palette.skyTint),
           ],
         ),
-        if (!indoor && climb != null) _Profile(t),
-        if (!indoor && climb == null && energyKcal != null)
+        if (!bare && climb != null) _Profile(t),
+        if (!bare && climb == null && energyKcal != null)
           Text('Bez barometra sa energia ráta ako po rovine.', style: body(13)),
         if (t.kind == TrackKind.ask) ...[
           Text('Nevzdialili ste sa ani 50 m od začiatku.', style: body(15)),
@@ -108,10 +109,10 @@ class TrackRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final t = track;
-    final indoor = t.kind == TrackKind.indoor;
+    final bare = !t.hasRoute;
     return Material(
       color: switch (t.kind) {
-        TrackKind.indoor => Palette.skyTint,
+        TrackKind.indoor || TrackKind.unplaced => Palette.skyTint,
         TrackKind.ask => Palette.mustardTint,
         _ => Palette.mintTint,
       },
@@ -126,13 +127,21 @@ class TrackRow extends StatelessWidget {
         onTap: onTap,
         leading: CircleAvatar(
           radius: 16,
-          backgroundColor: indoor ? const Color(0xFF8CC8FF) : Palette.mint,
-          child: Icon(indoor ? Icons.home_rounded : Icons.landscape_rounded, size: 20, color: Palette.ink),
+          backgroundColor: bare ? const Color(0xFF8CC8FF) : Palette.mint,
+          child: Icon(
+            switch (t.kind) {
+              TrackKind.indoor => Icons.home_rounded,
+              TrackKind.unplaced => Icons.location_off_rounded,
+              _ => Icons.landscape_rounded,
+            },
+            size: 20,
+            color: Palette.ink,
+          ),
         ),
         title: Text(trackTitle(t), style: body(16, weight: 700)),
         subtitle: Text(_when(t), style: body(13)),
         trailing: Text(
-          indoor ? _length(t.duration) : '${number(t.distanceM / 1000, t.distanceM < 1000 ? 2 : 1)} km',
+          bare ? _length(t.duration) : '${number(t.distanceM / 1000, t.distanceM < 1000 ? 2 : 1)} km',
           style: display(20),
         ),
       ),

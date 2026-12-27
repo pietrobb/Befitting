@@ -61,9 +61,28 @@ class TrackStoreTest {
         val s = TrackStore(tmp.root).resume()!!
         assertEquals(1_000, s.startMs)
         assertTrue(s.manual)
-        assertEquals(2_000, s.start!!.timeMs)
+        assertEquals(2_000, s.home.start!!.timeMs)
         assertEquals(20_000, s.lastMotionMs)
-        assertEquals(35_000L, s.leftHomeMs)
+        assertEquals(35_000L, s.home.leftMs)
+    }
+
+    @Test fun `obnova pozna aj zaciatok z Wi-Fi`() {
+        begin()
+        store.apply(Effect.TrackRough(fix(2_000, acc = 20f)))
+        store.flush()
+        assertTrue(file().readLines().contains("N;2000;10.0;20.0;20.0"))
+        val home = TrackStore(tmp.root).resume()!!.home
+        assertEquals(2_000, home.start!!.timeMs)
+        assertNull(home.firstGpsMs)
+    }
+
+    @Test fun `pohyb bez GPS nema v subore ziadnu polohu`() {
+        begin()
+        store.apply(Effect.TrackPoint(fix(2_000, acc = 90f)))
+        store.apply(Effect.TrackRough(fix(2_500)))
+        store.apply(Effect.TrackSteps(3_000, 12))
+        store.apply(Effect.TrackEnd(5_000, TrackKind.UNPLACED, "still"))
+        assertEquals("VSKE", file().readLines().map { it.first() }.joinToString(""))
     }
 
     @Test fun `obnova pokracuje v tom istom subore aj po useknutom riadku`() {

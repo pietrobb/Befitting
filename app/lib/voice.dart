@@ -77,7 +77,7 @@ List<Cue> cuesFor(TrackingStatus s, Track? t, List<Track> all, DateTime now) {
   switch (t.kind) {
     case null:
       return [if (t.manual) const ('walk_start', {})];
-    case TrackKind.ask:
+    case TrackKind.ask || TrackKind.unplaced:
       return const [];
     case TrackKind.indoor:
       return [

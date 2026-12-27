@@ -70,6 +70,14 @@ void main() {
     expect(find.text('Stúpanie'), findsNothing);
   });
 
+  testWidgets('pohyb bez GPS ukáže len čas a kroky', (tester) async {
+    const text = 'S;0;0;60\nK;5000;700\nE;600000;UNPLACED;still\n';
+    expect(trackTitle(Track.parse('x', text)), 'Pohyb bez GPS');
+    await tester.pumpWidget(tile(text));
+    expect(find.text('10 min', findRichText: true), findsOneWidget);
+    expect(find.textContaining('km', findRichText: true), findsNothing);
+  });
+
   testWidgets('ručný záznam bez opustenia domu sa pýta (P12)', (tester) async {
     bool? kept;
     await tester.pumpWidget(tile('S;0;1;60\nE;600000;ASK;user\n', onDecide: (k) => kept = k));

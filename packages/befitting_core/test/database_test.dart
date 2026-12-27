@@ -219,6 +219,12 @@ void main() {
       expect(await db.select(db.trackPoints).get(), isEmpty);
     });
 
+    test('pohyb bez GPS sa nevydáva za pohyb doma', () async {
+      await db.saveTrack(track('UNPLACED'));
+      final a = await db.select(db.activities).getSingle();
+      expect((a.kind, a.steps, a.distanceM, a.energyKcal), (ActivityKind.unplaced, 1300, null, null));
+    });
+
     test('bežiaca a nerozhodnutá trasa sa neuloží', () async {
       await db.saveTrack(track(''));
       await db.saveTrack(track('ASK'));

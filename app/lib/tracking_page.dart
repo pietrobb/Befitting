@@ -249,7 +249,7 @@ class _TrackingPageState extends State<TrackingPage> with WidgetsBindingObserver
   Widget _hero(TrackingStatus s, Track? shown, double top) => ClipRect(
     child: Stack(
       children: [
-        if (shown != null && shown.kind != TrackKind.indoor)
+        if (shown != null && shown.hasRoute)
           Positioned(
             left: 50,
             right: 50,

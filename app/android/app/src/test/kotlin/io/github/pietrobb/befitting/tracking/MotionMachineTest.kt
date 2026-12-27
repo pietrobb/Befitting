@@ -266,7 +266,8 @@ class MotionMachineTest {
 
     @Test fun `obnova po pade pokracuje v zazname`() {
         val s = Sim()
-        val snap = Snapshot(startMs = s.t - 20 * MIN, manual = false, start = s.fix(), leftHomeMs = s.t - 15 * MIN, lastMotionMs = s.t - 30_000)
+        val home = HomeRadius().apply { add(s.fix()); repeat(3) { add(s.fix(atNorth = 200.0).copy(timeMs = s.t - 15 * MIN)) } }
+        val snap = Snapshot(startMs = s.t - 20 * MIN, manual = false, home = home, lastMotionMs = s.t - 30_000)
         s.add(s.m.restore(snap, s.t))
         assertEquals(State.RECORDING, s.m.state)
         assertTrue(s.begins.isEmpty())
@@ -277,9 +278,84 @@ class MotionMachineTest {
     @Test fun `obnova po dlhom vypadku zaznam uzavrie`() {
         val s = Sim()
         val last = s.t - 60 * MIN
-        s.add(s.m.restore(Snapshot(last - 20 * MIN, false, null, null, last), s.t))
+        s.add(s.m.restore(Snapshot(last - 20 * MIN, false, HomeRadius(), last), s.t))
         assertEquals(State.IDLE, s.m.state)
         assertEquals(last, s.end!!.endMs)
+        assertEquals(TrackKind.UNPLACED, s.end!!.kind)
+    }
+
+    /** Chôdza bez GPS, približná poloha príde každých 30 s. */
+    private fun Sim.roughWalk(ms: Long, speed: Double, accuracy: Float = 20f) = repeat((ms / 30_000).toInt()) {
+        move(30_000, speed, 1.8, gps = false)
+        add(m.onRoughFix(fix(accuracy)))
+    }
+
+    @Test fun `bez akejkolvek polohy sa netvrdi, ze to bolo doma`() {
+        val s = Sim()
+        s.move(12 * MIN, 1.4, 1.8, gps = false)
+        s.still(11 * MIN)
+        assertEquals(TrackKind.UNPLACED, s.end!!.kind)
+    }
+
+    @Test fun `poloha len z Wi-Fi na jednom mieste je pohyb doma`() {
+        val s = Sim()
+        s.roughWalk(12 * MIN, 0.0)
+        s.still(11 * MIN)
         assertEquals(TrackKind.INDOOR, s.end!!.kind)
+    }
+
+    @Test fun `prechadzka s polohou len zo sieti je pohyb bez GPS, nie trasa`() {
+        val s = Sim()
+        s.roughWalk(12 * MIN, 1.4)
+        s.still(11 * MIN)
+        assertEquals(TrackKind.UNPLACED, s.end!!.kind)
+        assertTrue(s.effects.none { it is Effect.TrackPoint && it.fix.accuracyM == 20f })
+    }
+
+    @Test fun `zaciatok z Wi-Fi odhali odchod, aj ked GPS chyti az na ulici`() {
+        val s = Sim()
+        s.roughWalk(3 * MIN, 0.0)
+        s.move(90_000, 1.4, 1.8, gps = false)
+        s.move(30_000, 0.0, 1.8) // Ďalej sa už od miesta, kde GPS chytilo, nevzdiali.
+        s.still(11 * MIN)
+        assertEquals(TrackKind.WALK, s.end!!.kind)
+    }
+
+    @Test fun `nepresna Wi-Fi poloha doma neurobi prechadzku`() {
+        val s = Sim()
+        s.roughWalk(3 * MIN, 0.0, accuracy = 40f)
+        s.north += 60 // GPS ukazuje inde, ale v rámci odchýlky Wi-Fi.
+        s.move(5 * MIN, 0.0, 1.5, accuracy = 20f)
+        s.still(11 * MIN)
+        assertEquals(TrackKind.INDOOR, s.end!!.kind)
+    }
+
+    @Test fun `presťahovany router so starou adresou neurobi prechadzku`() {
+        val s = Sim()
+        s.move(20_000, 0.0, 1.8, gps = false)
+        s.add(s.m.onRoughFix(s.fix(20f, atNorth = 40_000.0)))
+        s.move(8 * MIN, 0.0, 1.5)
+        s.still(11 * MIN)
+        assertEquals(TrackKind.INDOOR, s.end!!.kind)
+    }
+
+    @Test fun `stara a hruba poloha zo sieti sa nepouzije`() {
+        val s = Sim()
+        s.move(20_000, 0.0, 1.8, gps = false)
+        assertEquals(State.CANDIDATE, s.m.state)
+        val old = s.fix(20f).copy(timeMs = s.t - 10 * MIN)
+        s.add(s.m.onRoughFix(old))
+        s.add(s.m.onRoughFix(s.fix(800f)))
+        s.move(8 * MIN, 0.0, 1.5, gps = false)
+        s.still(11 * MIN)
+        assertEquals(TrackKind.UNPLACED, s.end!!.kind)
+    }
+
+    @Test fun `idem von bez GPS sa nepyta na trasu, ktora nie je`() {
+        val s = Sim()
+        s.add(s.m.onManualStart(s.t))
+        s.roughWalk(5 * MIN, 0.0)
+        s.still(11 * MIN)
+        assertEquals(TrackKind.UNPLACED, s.end!!.kind)
     }
 }
