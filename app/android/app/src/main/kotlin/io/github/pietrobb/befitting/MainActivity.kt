@@ -1,0 +1,86 @@
+package io.github.pietrobb.befitting
+
+import android.annotation.SuppressLint
+import android.content.Intent
+import android.net.Uri
+import android.os.Build
+import android.provider.Settings
+import androidx.core.content.FileProvider
+import io.flutter.embedding.android.FlutterActivity
+import io.flutter.embedding.engine.FlutterEngine
+import io.flutter.plugin.common.MethodCall
+import io.flutter.plugin.common.MethodChannel
+import io.github.pietrobb.befitting.tracking.Diag
+import io.github.pietrobb.befitting.tracking.Tracking
+import io.github.pietrobb.befitting.tracking.TrackingService
+import java.io.File
+import java.util.zip.ZipEntry
+import java.util.zip.ZipOutputStream
+
+class MainActivity : FlutterActivity() {
+    override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
+        super.configureFlutterEngine(flutterEngine)
+        MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "befitting/tracking")
+            .setMethodCallHandler(::onCall)
+    }
+
+    override fun onResume() {
+        super.onResume()
+        Diag.log(this, "app_open", "")
+        Tracking.arm(this) // Napraví sledovanie, ktoré systém medzitým zastavil.
+    }
+
+    private fun onCall(call: MethodCall, result: MethodChannel.Result) {
+        when (call.method) {
+            "status" -> result.success(Tracking.status(this))
+            "setEnabled" -> { Tracking.setEnabled(this, call.arguments as Boolean); result.success(null) }
+            "goOut" -> result.success(Tracking.start(this, TrackingService.ACTION_MANUAL_START))
+            "stop" -> result.success(Tracking.start(this, TrackingService.ACTION_MANUAL_STOP))
+            "decide" -> {
+                Tracking.store(this).decide(call.argument<String>("id")!!, call.argument<Boolean>("keep")!!)
+                result.success(null)
+            }
+            "delete" -> { Tracking.store(this).delete(call.arguments as String); result.success(null) }
+            "fix" -> { fix(call.arguments as String); result.success(null) }
+            "share" -> { share(); result.success(null) }
+            else -> result.notImplemented()
+        }
+    }
+
+    /** Otvorí systémovú otázku alebo nastavenie, ktoré chýba. */
+    @SuppressLint("BatteryLife") // Dlhodobé sledovanie trasy je povolený dôvod, pred vydaním na Play overiť.
+    private fun fix(what: String) {
+        val app = Uri.fromParts("package", packageName, null)
+        when (what) {
+            "location" -> ask(Tracking.LOCATION, "android.permission.ACCESS_COARSE_LOCATION")
+            "background" -> ask(Tracking.BACKGROUND)
+            "activity" -> ask(Tracking.ACTIVITY)
+            "notifications" -> ask(Tracking.NOTIFICATIONS)
+            "battery" -> startActivity(Intent(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS, app))
+            "gpsOn" -> startActivity(Intent(Settings.ACTION_LOCATION_SOURCE_SETTINGS))
+            "settings" -> startActivity(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, app))
+        }
+    }
+
+    private fun ask(vararg permissions: String) {
+        if (Build.VERSION.SDK_INT >= 23) requestPermissions(permissions, 1)
+    }
+
+    private fun share() {
+        val dir = File(cacheDir, "export").apply { deleteRecursively(); mkdirs() }
+        val zip = File(dir, "befitting-trasy.zip")
+        ZipOutputStream(zip.outputStream()).use { z ->
+            val tracks = Tracking.tracksDir(this).listFiles().orEmpty().filter { it.extension == "track" }
+            for (f in tracks + Diag.file(this)) {
+                if (!f.exists()) continue
+                z.putNextEntry(ZipEntry(f.name))
+                f.inputStream().use { it.copyTo(z) }
+            }
+        }
+        val uri = FileProvider.getUriForFile(this, "$packageName.files", zip)
+        val send = Intent(Intent.ACTION_SEND).setType("application/zip")
+            .putExtra(Intent.EXTRA_STREAM, uri)
+            .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+        startActivity(Intent.createChooser(send, null))
+    }
+}

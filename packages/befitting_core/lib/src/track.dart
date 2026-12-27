@@ -1,0 +1,133 @@
+import 'dart:math';
+
+import 'ascent.dart';
+
+/// [ask]: záznam z tlačidla „Idem von“ neopustil okolie začiatku, rozhodne používateľ.
+enum TrackKind { walk, indoor, ask }
+
+class TrackPoint {
+  const TrackPoint(this.timeMs, this.lat, this.lon, this.accuracyM);
+
+  final int timeMs;
+  final double lat;
+  final double lon;
+  final double accuracyM;
+}
+
+double distanceBetween(TrackPoint a, TrackPoint b) {
+  double rad(double d) => d * pi / 180;
+  final h =
+      pow(sin(rad(b.lat - a.lat) / 2), 2) +
+      cos(rad(a.lat)) * cos(rad(b.lat)) * pow(sin(rad(b.lon - a.lon) / 2), 2);
+  return 2 * 6371000 * asin(sqrt(min(1, h)));
+}
+
+/// Trasa prečítaná zo súboru `.track`. Formát opisuje TrackStore.kt.
+class Track {
+  Track._({
+    required this.id,
+    required this.startMs,
+    required this.endMs,
+    required this.manual,
+    required this.utcOffset,
+    required this.kind,
+    required this.endReason,
+    required this.points,
+    required this.pressures,
+    required this.steps,
+  });
+
+  /// Nečitateľné riadky preskočí: pád telefónu môže posledný useknúť.
+  factory Track.parse(String id, String text) {
+    int? start;
+    int? end;
+    TrackKind? kind;
+    String? reason;
+    var manual = false;
+    var offset = Duration.zero;
+    var last = 0;
+    final points = <TrackPoint>[];
+    final pressures = <PressureSample>[];
+    final steps = <(int, int)>[];
+    for (final line in text.split('\n')) {
+      final p = line.split(';');
+      try {
+        switch (p) {
+          case ['S', final t, final m, final o]:
+            start = last = int.parse(t);
+            manual = m == '1';
+            offset = Duration(minutes: int.parse(o));
+          case ['P', final t, final lat, final lon, final acc, _, _]:
+            points.add(TrackPoint(last = int.parse(t), double.parse(lat), double.parse(lon), double.parse(acc)));
+          case ['B', final t, final hPa]:
+            pressures.add(PressureSample(last = int.parse(t), double.parse(hPa)));
+          case ['K', final t, final n]:
+            steps.add((last = int.parse(t), int.parse(n)));
+          case ['E', final t, final k, final r]:
+            kind = TrackKind.values.byName(k.toLowerCase());
+            end = int.parse(t);
+            reason = r;
+        }
+      } on FormatException {
+        continue;
+      } on ArgumentError {
+        continue; // neznámy druh trasy
+      }
+    }
+    if (start == null) throw FormatException('Trasa $id nemá začiatok');
+    final until = end ?? last;
+    return Track._(
+      id: id,
+      startMs: start,
+      endMs: until,
+      manual: manual,
+      utcOffset: offset,
+      kind: kind,
+      endReason: reason,
+      points: [...points.where((p) => p.timeMs <= until)],
+      pressures: [...pressures.where((p) => p.timeMs <= until)],
+      steps: steps.where((s) => s.$1 <= until).fold(0, (sum, s) => sum + s.$2),
+    );
+  }
+
+  static const maxAccuracyM = 30.0;
+
+  final String id;
+  final int startMs;
+  final int endMs;
+  final bool manual;
+  final Duration utcOffset;
+
+  /// `null`, kým záznam beží.
+  final TrackKind? kind;
+  final String? endReason;
+  final List<TrackPoint> points;
+  final List<PressureSample> pressures;
+  final int steps;
+
+  Duration get duration => Duration(milliseconds: endMs - startMs);
+
+  /// Miestny čas začiatku v pásme, kde trasa vznikla.
+  DateTime get localStart => DateTime.fromMillisecondsSinceEpoch(startMs, isUtc: true).add(utcOffset);
+
+  late final List<TrackPoint> _accurate = [...points.where((p) => p.accuracyM <= maxAccuracyM)];
+
+  /// Posun sa pripočíta až po 10 m, aby chvenie GPS na mieste nevyrábalo metre.
+  late final double distanceM = () {
+    if (_accurate.isEmpty) return 0.0;
+    var sum = 0.0;
+    var anchor = _accurate.first;
+    for (final p in _accurate.skip(1)) {
+      final d = distanceBetween(anchor, p);
+      if (d < 10 && p != _accurate.last) continue;
+      sum += d;
+      anchor = p;
+    }
+    return sum;
+  }();
+
+  bool get closedLoop => _accurate.length > 1 && distanceBetween(_accurate.first, _accurate.last) <= 30;
+
+  /// `null` bez barometra.
+  late final Climb? climbing = climb(pressures, closedLoop: closedLoop);
+}

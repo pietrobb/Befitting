@@ -1,0 +1,17 @@
+# Súkromné dáta (export z Google Fit). Nikdy necommitovať.
+/secret/
+
+# Supervisor (nástroj na riadenie práce, nie súčasť appky)
+/.claude/
+/skills/
+/*.exe
+/*.log
+/models.yaml
+/.worktrees/
+
+# Zostavenie
+build/
+.dart_tool/
+*.iml
+.idea/
+/dist/

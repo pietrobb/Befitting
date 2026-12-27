@@ -1,0 +1,344 @@
+package io.github.pietrobb.befitting.tracking
+
+import android.app.Notification
+import android.app.NotificationChannel
+import android.app.NotificationManager
+import android.app.PendingIntent
+import android.app.Service
+import android.content.Context
+import android.content.Intent
+import android.content.pm.ApplicationInfo
+import android.content.pm.ServiceInfo
+import android.hardware.Sensor
+import android.hardware.SensorEvent
+import android.hardware.SensorEventListener
+import android.hardware.SensorManager
+import android.hardware.TriggerEvent
+import android.hardware.TriggerEventListener
+import android.location.Location
+import android.location.LocationListener
+import android.location.LocationManager
+import android.os.Build
+import android.os.Bundle
+import android.os.Handler
+import android.os.IBinder
+import android.os.Looper
+import android.os.PowerManager
+import android.os.SystemClock
+import io.github.pietrobb.befitting.MainActivity
+import io.github.pietrobb.befitting.R
+
+/**
+ * Služba v popredí: spája senzory telefónu so stavovým automatom a zapisuje trasu.
+ *
+ * V zostave play beží len počas chôdze a chvíľu po nej, vo foss stále, lebo sama čaká na kroky.
+ * Všetko beží na hlavnom vlákne, automat ani súbor preto nepotrebujú zámky.
+ */
+class TrackingService : Service(), SensorEventListener, LocationListener {
+    private val handler = Handler(Looper.getMainLooper())
+    private lateinit var sensors: SensorManager
+    private lateinit var locations: LocationManager
+    private lateinit var wakeLock: PowerManager.WakeLock
+    private lateinit var store: TrackStore
+    private lateinit var machine: MotionMachine
+
+    private var stepCounter: Sensor? = null
+    private var pressure: Sensor? = null
+    private var significantMotion: Sensor? = null
+
+    private var clockOffsetMs = 0L
+    private var lastStepTotal = -1L
+    private var lastStepEventMs = 0L
+    private var lastPressureMs = 0L
+    private var lastFlushMs = 0L
+    private var sensorsOn = false
+    private var foregroundTypes = -1
+
+    /** Čas, ktorý sa počas záznamu nevráti ani pri zmene hodín v telefóne. */
+    private fun now() = SystemClock.elapsedRealtime() + clockOffsetMs
+
+    override fun onBind(intent: Intent?): IBinder? = null
+
+    override fun onCreate() {
+        super.onCreate()
+        instance = this
+        sensors = getSystemService(SensorManager::class.java)
+        locations = getSystemService(LocationManager::class.java)
+        wakeLock = getSystemService(PowerManager::class.java)
+            .newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "befitting:tracking")
+            .apply { setReferenceCounted(false) }
+        if (Tracking.granted(this, Tracking.ACTIVITY)) {
+            // Krokomer, ktorý telefón sám budí, je len záloha za senzor výrazného pohybu.
+            significantMotion = sensors.getDefaultSensor(Sensor.TYPE_SIGNIFICANT_MOTION)
+            stepCounter = (if (significantMotion == null) sensors.getDefaultSensor(Sensor.TYPE_STEP_COUNTER, true) else null)
+                ?: sensors.getDefaultSensor(Sensor.TYPE_STEP_COUNTER)
+        }
+        pressure = sensors.getDefaultSensor(Sensor.TYPE_PRESSURE)
+        clockOffsetMs = System.currentTimeMillis() - SystemClock.elapsedRealtime()
+        store = Tracking.store(this)
+        val debuggable = applicationInfo.flags and ApplicationInfo.FLAG_DEBUGGABLE != 0
+        machine = MotionMachine(hasSteps = stepCounter != null || debuggable)
+        Diag.log(this, "service_create", Diag.lastExit(this))
+        goForeground()
+        stepCounter?.let { sensors.registerListener(this, it, SensorManager.SENSOR_DELAY_NORMAL, 0, handler) }
+        store.resume()?.let { handle(machine.restore(it, now())) } ?: syncHardware()
+    }
+
+    override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
+        foregroundTypes = -1 // Po každom startForegroundService() treba znova zavolať startForeground().
+        goForeground()
+        val action = intent?.action
+        Diag.log(this, "service_start", action ?: "restart")
+        when (action) {
+            ACTION_WALKING -> handle(machine.onWalkingHint(now()))
+            ACTION_VEHICLE -> handle(machine.onVehicleHint(now()))
+            ACTION_MANUAL_START -> handle(machine.onManualStart(now()))
+            ACTION_MANUAL_STOP -> handle(machine.onManualStop(now()))
+            else -> syncHardware()
+        }
+        return START_STICKY
+    }
+
+    override fun onDestroy() {
+        handler.removeCallbacksAndMessages(null)
+        store.flush()
+        sensors.unregisterListener(this)
+        significantMotion?.let { sensors.cancelTriggerSensor(motionTrigger, it) }
+        locations.removeUpdates(this)
+        if (wakeLock.isHeld) wakeLock.release()
+        Diag.log(this, "service_destroy", machine.state.name)
+        instance = null
+        super.onDestroy()
+    }
+
+    private fun handle(effects: List<Effect>) {
+        for (e in effects) {
+            store.apply(e)
+            when (e) {
+                is Effect.StateChanged -> Diag.log(this, "state", "${e.state} ${e.reason}")
+                is Effect.TrackEnd -> Diag.log(this, "track_end", "${e.kind} ${e.reason}")
+                else -> Unit
+            }
+        }
+        if (effects.any { it is Effect.StateChanged }) syncHardware()
+    }
+
+    /** Zosúladí GPS, barometer, budenie a upozornenie so stavom automatu. */
+    private fun syncHardware() {
+        goForeground()
+        if (machine.sensorsWanted && !sensorsOn) {
+            sensorsOn = true
+            startGps()
+            pressure?.let { sensors.registerListener(this, it, PRESSURE_PERIOD_US, 0, handler) }
+        } else if (!machine.sensorsWanted && sensorsOn) {
+            sensorsOn = false
+            locations.removeUpdates(this)
+            pressure?.let { sensors.unregisterListener(this, it) }
+        }
+        handler.removeCallbacks(tick)
+        handler.removeCallbacks(linger)
+        if (machine.state == State.IDLE) {
+            if (wakeLock.isHeld) wakeLock.release()
+            clockOffsetMs = System.currentTimeMillis() - SystemClock.elapsedRealtime()
+            armMotionTrigger()
+            if (!WalkDetector.NEEDS_SERVICE || !Tracking.isEnabled(this)) handler.postDelayed(linger, LINGER_MS)
+        } else {
+            // Aj v pauze: trvá najviac 5 min a bez budenia by sa záznam neuzavrel načas.
+            wakeLock.acquire(MAX_WAKE_MS)
+            handler.postDelayed(tick, TICK_MS)
+        }
+    }
+
+    private val tick = object : Runnable {
+        override fun run() {
+            handle(machine.onTick(now()))
+            if (now() - lastFlushMs >= FLUSH_MS) {
+                lastFlushMs = now()
+                store.flush()
+            }
+            handler.removeCallbacks(this)
+            if (machine.state != State.IDLE) {
+                wakeLock.acquire(MAX_WAKE_MS)
+                handler.postDelayed(this, TICK_MS)
+            }
+        }
+    }
+
+    /** Play: po skončení ešte chvíľu čaká na kroky, lebo systém tú istú chôdzu druhýkrát nehlási. */
+    private val linger = Runnable { stopSelf() }
+
+    private fun startGps() {
+        if (!Tracking.granted(this, Tracking.LOCATION)) {
+            Diag.log(this, "gps_error", "no_permission")
+            return
+        }
+        try {
+            locations.requestLocationUpdates(LocationManager.GPS_PROVIDER, GPS_PERIOD_MS, 0f, this, Looper.getMainLooper())
+        } catch (e: RuntimeException) { // SecurityException alebo telefón bez GPS
+            Diag.log(this, "gps_error", e.toString())
+        }
+    }
+
+    private fun armMotionTrigger() {
+        val s = significantMotion ?: return
+        sensors.cancelTriggerSensor(motionTrigger, s)
+        sensors.requestTriggerSensor(motionTrigger, s)
+    }
+
+    /** Telefón sa pohol: na chvíľu ostane hore, aby krokomer stihol povedať, či ide o chôdzu. */
+    private val motionTrigger = object : TriggerEventListener() {
+        override fun onTrigger(event: TriggerEvent?) {
+            if (machine.state != State.IDLE) return
+            wakeLock.acquire(MOTION_CHECK_MS)
+            handler.postDelayed({ if (machine.state == State.IDLE) armMotionTrigger() }, MOTION_CHECK_MS)
+        }
+    }
+
+    override fun onSensorChanged(event: SensorEvent) {
+        when (event.sensor.type) {
+            Sensor.TYPE_STEP_COUNTER -> {
+                val total = event.values[0].toLong()
+                val t = now()
+                val fresh = if (lastStepTotal in 0..total) (total - lastStepTotal).toInt() else 0
+                val gap = t - lastStepEventMs
+                lastStepTotal = total
+                lastStepEventMs = t
+                if (fresh > 0) addSteps(t, if (machine.state == State.IDLE) recentSteps(fresh, gap) else fresh)
+            }
+            Sensor.TYPE_PRESSURE -> {
+                val t = now()
+                if (t - lastPressureMs < 950) return
+                lastPressureMs = t
+                handle(machine.onPressure(t, event.values[0]))
+            }
+        }
+    }
+
+    private fun addSteps(t: Long, count: Int) {
+        if (count > 0) handle(machine.onSteps(t, count))
+    }
+
+    override fun onAccuracyChanged(sensor: Sensor?, accuracy: Int) = Unit
+
+    override fun onLocationChanged(l: Location) {
+        if (!l.hasAccuracy()) return
+        handle(
+            machine.onFix(
+                Fix(
+                    timeMs = l.elapsedRealtimeNanos / 1_000_000 + clockOffsetMs,
+                    lat = l.latitude,
+                    lon = l.longitude,
+                    accuracyM = l.accuracy,
+                    altitudeM = if (l.hasAltitude()) l.altitude else null,
+                    speedMps = if (l.hasSpeed()) l.speed else null,
+                ),
+            ),
+        )
+    }
+
+    override fun onProviderDisabled(provider: String) = Diag.log(this, "gps_disabled", provider)
+    override fun onProviderEnabled(provider: String) = Diag.log(this, "gps_enabled", provider)
+
+    @Deprecated("Volá ju len Android 9 a starší")
+    override fun onStatusChanged(provider: String?, status: Int, extras: Bundle?) = Unit
+
+    private fun goForeground() {
+        val types = wantedTypes()
+        try {
+            if (types != foregroundTypes) {
+                if (Build.VERSION.SDK_INT >= 29 && types != 0) {
+                    startForeground(NOTIFICATION_ID, notification(), types)
+                } else {
+                    startForeground(NOTIFICATION_ID, notification())
+                }
+                foregroundTypes = types
+            } else {
+                getSystemService(NotificationManager::class.java).notify(NOTIFICATION_ID, notification())
+            }
+            lastError = null
+        } catch (e: RuntimeException) {
+            // Najčastejšie: záznam z pozadia bez povolenia polohy „vždy“.
+            lastError = e.toString()
+            Diag.log(this, "foreground_error", e.toString())
+        }
+    }
+
+    private fun wantedTypes(): Int {
+        if (Build.VERSION.SDK_INT < 29) return 0
+        var types = 0
+        val recording = machineReady && machine.state != State.IDLE
+        if (Tracking.granted(this, Tracking.LOCATION) && (recording || Build.VERSION.SDK_INT < 34)) {
+            types = types or ServiceInfo.FOREGROUND_SERVICE_TYPE_LOCATION
+        }
+        if (Build.VERSION.SDK_INT >= 34 && Tracking.granted(this, Tracking.ACTIVITY)) {
+            types = types or ServiceInfo.FOREGROUND_SERVICE_TYPE_HEALTH
+        }
+        if (types == 0 && Tracking.granted(this, Tracking.LOCATION)) types = ServiceInfo.FOREGROUND_SERVICE_TYPE_LOCATION
+        return types
+    }
+
+    private val machineReady get() = ::machine.isInitialized
+
+    private fun notification(): Notification {
+        val manager = getSystemService(NotificationManager::class.java)
+        manager.createNotificationChannel(
+            NotificationChannel(CHANNEL, getString(R.string.channel_tracking), NotificationManager.IMPORTANCE_LOW),
+        )
+        val state = if (machineReady) machine.state else State.IDLE
+        val text = when (state) {
+            State.IDLE -> R.string.state_idle
+            State.CANDIDATE -> R.string.state_candidate
+            State.RECORDING -> R.string.state_recording
+            State.PAUSED -> R.string.state_paused
+        }
+        val open = PendingIntent.getActivity(this, 0, Intent(this, MainActivity::class.java), PendingIntent.FLAG_IMMUTABLE)
+        val manual = if (state == State.IDLE || state == State.CANDIDATE) ACTION_MANUAL_START else ACTION_MANUAL_STOP
+        val label = if (manual == ACTION_MANUAL_START) R.string.action_go_out else R.string.action_stop
+        val button = PendingIntent.getForegroundService(this, 1, intent(this, manual), PendingIntent.FLAG_IMMUTABLE)
+        return Notification.Builder(this, CHANNEL)
+            .setSmallIcon(android.R.drawable.ic_menu_mylocation)
+            .setContentTitle(getString(text))
+            .setContentIntent(open)
+            .setOngoing(true)
+            .addAction(Notification.Action.Builder(null, getString(label), button).build())
+            .build()
+    }
+
+    /** Len pre ladiacu zostavu: emulátor nemá krokomer. */
+    fun debugSteps(count: Int) = addSteps(now(), count)
+
+    val state get() = machine.state
+
+    companion object {
+        const val ACTION_WATCH = "befitting.WATCH"
+        const val ACTION_WALKING = "befitting.WALKING"
+        const val ACTION_VEHICLE = "befitting.VEHICLE"
+        const val ACTION_MANUAL_START = "befitting.MANUAL_START"
+        const val ACTION_MANUAL_STOP = "befitting.MANUAL_STOP"
+
+        private const val CHANNEL = "tracking"
+        private const val NOTIFICATION_ID = 1
+        private const val TICK_MS = 5_000L
+        private const val FLUSH_MS = 15_000L
+        private const val GPS_PERIOD_MS = 5_000L
+        private const val PRESSURE_PERIOD_US = 1_000_000
+        private const val LINGER_MS = 5 * 60_000L
+        private const val MOTION_CHECK_MS = 60_000L
+        private const val MAX_WAKE_MS = 60_000L
+
+        var instance: TrackingService? = null
+            private set
+        var lastError: String? = null
+            private set
+
+        fun intent(context: Context, action: String): Intent =
+            Intent(context, TrackingService::class.java).setAction(action)
+
+        /**
+         * Kým telefón spal, krokomer kroky sčítal a po zobudení ich ohlási naraz.
+         * Vráti, koľko z nich zhruba pripadá na posledných 30 sekúnd.
+         */
+        fun recentSteps(count: Int, gapMs: Long): Int =
+            if (gapMs <= 30_000) count else (count * 30_000L / gapMs).toInt()
+    }
+}

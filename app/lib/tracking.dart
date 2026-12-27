@@ -1,0 +1,89 @@
+import 'dart:io';
+
+import 'package:befitting_core/befitting_core.dart';
+import 'package:flutter/services.dart';
+
+const _channel = MethodChannel('befitting/tracking');
+
+/// Čo sledovaniu bráni a ako sa to napraví ([fix] je kľúč pre natívnu časť, `null` = nedá sa).
+class TrackingProblem {
+  const TrackingProblem(this.text, [this.fix]);
+
+  final String text;
+  final String? fix;
+}
+
+class TrackingStatus {
+  const TrackingStatus(this._raw);
+
+  final Map<String, Object?> _raw;
+
+  bool _is(String key) => _raw[key] == true;
+
+  bool get enabled => _is('enabled');
+  bool get recording => state == 'RECORDING' || state == 'PAUSED';
+  String get state => _raw['state'] as String? ?? 'IDLE';
+  String get tracksDir => _raw['tracksDir'] as String? ?? '';
+  String get phone => '${_raw['phone']} · zostava ${_raw['flavor']}';
+
+  /// Systém zastavil službu, ktorá mala bežať.
+  bool get stoppedBySystem => enabled && _is('needsService') && !_is('serviceRunning');
+
+  String get headline => switch (state) {
+    'CANDIDATE' => 'Overujem chôdzu',
+    'RECORDING' => 'Zaznamenávam trasu',
+    'PAUSED' => 'Pauza, čakám na ďalší pohyb',
+    _ when !enabled => 'Automatické sledovanie je vypnuté',
+    _ when stoppedBySystem => 'Sledovanie zastavil systém',
+    _ => 'Čakám na chôdzu',
+  };
+
+  /// Poradie je dôležité: poloha „vždy“ sa dá povoliť až po bežnej polohe.
+  List<TrackingProblem> get problems => [
+    if (!_is('location'))
+      const TrackingProblem('Chýba povolenie presnej polohy.', 'location')
+    else if (!_is('background'))
+      const TrackingProblem('Poloha musí byť povolená „Vždy“, inak sa záznam nespustí sám.', 'background'),
+    if (!_is('activity')) const TrackingProblem('Chýba povolenie fyzickej aktivity (kroky).', 'activity'),
+    if (!_is('notifications')) const TrackingProblem('Bez upozornení nevidno, že záznam beží.', 'notifications'),
+    if (!_is('battery')) const TrackingProblem('Šetrenie batérie môže sledovanie zastaviť.', 'battery'),
+    if (!_is('gpsOn')) const TrackingProblem('Poloha je v telefóne vypnutá.', 'gpsOn'),
+    if (!_is('stepCounter')) const TrackingProblem('Telefón nemá krokomer, chôdzu sám nerozpozná.'),
+    if (!_is('barometer')) const TrackingProblem('Telefón nemá barometer, stúpanie sa zatiaľ nezmeria.'),
+    if (_raw['error'] case final String e) TrackingProblem('Chyba systému: $e', 'settings'),
+  ];
+}
+
+abstract final class Tracking {
+  static Future<TrackingStatus> status() async =>
+      TrackingStatus(await _channel.invokeMapMethod<String, Object?>('status') ?? const {});
+
+  static Future<void> setEnabled(bool on) => _channel.invokeMethod('setEnabled', on);
+  static Future<bool> goOut() async => await _channel.invokeMethod<bool>('goOut') ?? false;
+  static Future<void> stop() => _channel.invokeMethod('stop');
+  static Future<void> fix(String what) => _channel.invokeMethod('fix', what);
+  static Future<void> share() => _channel.invokeMethod('share');
+  static Future<void> delete(String id) => _channel.invokeMethod('delete', id);
+  static Future<void> decide(String id, {required bool keep}) =>
+      _channel.invokeMethod('decide', {'id': id, 'keep': keep});
+
+  /// Trasy od najnovšej. Nečitateľný súbor nesmie skryť ostatné.
+  static Future<List<Track>> tracks(String dir) async {
+    final d = Directory(dir);
+    if (!d.existsSync()) return [];
+    final out = <Track>[];
+    for (final f in d.listSync().whereType<File>().where((f) => f.path.endsWith('.track'))) {
+      try {
+        out.add(Track.parse(f.uri.pathSegments.last.replaceAll('.track', ''), await f.readAsString()));
+      } on FormatException {
+        continue;
+      }
+    }
+    return out..sort((a, b) => b.startMs.compareTo(a.startMs));
+  }
+
+  static Future<BatteryReport> battery(String tracksDir) async {
+    final f = File('${Directory(tracksDir).parent.path}/diag.csv');
+    return BatteryReport.parse(f.existsSync() ? await f.readAsString() : '');
+  }
+}

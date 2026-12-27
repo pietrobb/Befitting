@@ -1,0 +1,285 @@
+package io.github.pietrobb.befitting.tracking
+
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
+import org.junit.Test
+
+private const val MIN = 60_000L
+
+/** Simulovaný svet: čas, poloha na vymyslenej priamke a kroky. */
+private class Sim(val m: MotionMachine = MotionMachine()) {
+    var t = 1_000_000L
+    var north = 0.0
+    val effects = mutableListOf<Effect>()
+
+    fun add(e: List<Effect>) { effects += e }
+    fun fix(accuracy: Float = 5f, atNorth: Double = north) =
+        Fix(t, 10.0 + atNorth / 111_195.0, 20.0, accuracy, null, null)
+
+    /** Pohyb danou rýchlosťou a kadenciou; krokomer hlási každých 5 s, GPS každých 5 s. */
+    fun move(ms: Long, speed: Double, stepsPerSec: Double, accuracy: Float = 5f, gps: Boolean = true) {
+        var carry = 0.0
+        val end = t + ms
+        while (t < end) {
+            t += 5_000
+            north += speed * 5
+            carry += stepsPerSec * 5
+            val n = carry.toInt()
+            carry -= n
+            if (n > 0) add(m.onSteps(t, n))
+            if (gps && m.sensorsWanted) add(m.onFix(fix(accuracy)))
+            add(m.onTick(t))
+        }
+    }
+
+    fun walk(ms: Long) = move(ms, 1.4, 1.8)
+    fun still(ms: Long) = move(ms, 0.0, 0.0)
+    val end get() = effects.filterIsInstance<Effect.TrackEnd>().singleOrNull()
+    val begins get() = effects.filterIsInstance<Effect.TrackBegin>()
+}
+
+class MotionMachineTest {
+    @Test fun `v pokoji je GPS vypnute a jednotlive kroky nic nespustia`() {
+        val s = Sim()
+        s.m.onSteps(s.t, 5)
+        s.still(10 * MIN)
+        assertEquals(State.IDLE, s.m.state)
+        assertFalse(s.m.sensorsWanted)
+        assertTrue(s.effects.isEmpty())
+    }
+
+    @Test fun `hlasenie chodze zapne overenie`() {
+        val s = Sim()
+        s.add(s.m.onWalkingHint(s.t))
+        assertEquals(State.CANDIDATE, s.m.state)
+        assertTrue(s.m.sensorsWanted)
+        assertTrue(s.begins.isEmpty())
+    }
+
+    @Test fun `samotne kroky zapnu overenie aj bez hlasenia systemu`() {
+        val s = Sim()
+        s.walk(20_000)
+        assertEquals(State.CANDIDATE, s.m.state)
+    }
+
+    @Test fun `zaznam zacne po 100 m a obsahuje aj body z overovania`() {
+        val s = Sim()
+        val t0 = s.t
+        s.add(s.m.onWalkingHint(t0))
+        s.walk(90_000) // 126 m za 90 s, teda skôr než 2 min
+        assertEquals(State.RECORDING, s.m.state)
+        assertEquals(t0, s.begins.single().startMs)
+        val first = s.effects.filterIsInstance<Effect.TrackPoint>().first()
+        assertEquals(t0 + 5_000, first.fix.timeMs)
+    }
+
+    @Test fun `zaznam zacne po 2 minutach aj bez vzdialenosti`() {
+        val s = Sim()
+        s.add(s.m.onWalkingHint(s.t))
+        s.move(115_000, 0.0, 1.5)
+        assertEquals(State.CANDIDATE, s.m.state)
+        s.move(10_000, 0.0, 1.5)
+        assertEquals(State.RECORDING, s.m.state)
+    }
+
+    @Test fun `plany poplach sa vrati do pokoja bez zaznamu`() {
+        val s = Sim()
+        s.add(s.m.onWalkingHint(s.t))
+        s.walk(20_000)
+        s.still(70_000)
+        assertEquals(State.IDLE, s.m.state)
+        assertFalse(s.m.sensorsWanted)
+        assertTrue(s.begins.isEmpty())
+    }
+
+    @Test fun `po planom poplachu sa chodza znova rozpozna z krokov`() {
+        val s = Sim()
+        s.add(s.m.onWalkingHint(s.t))
+        s.walk(20_000)
+        s.still(2 * MIN)
+        assertEquals(State.IDLE, s.m.state)
+        s.walk(3 * MIN)
+        assertEquals(State.RECORDING, s.m.state)
+    }
+
+    @Test fun `po 5 min bez pohybu pauza a GPS vypnute`() {
+        val s = Sim()
+        s.walk(10 * MIN)
+        s.still(5 * MIN - 10_000)
+        assertEquals(State.RECORDING, s.m.state)
+        s.still(20_000)
+        assertEquals(State.PAUSED, s.m.state)
+        assertFalse(s.m.sensorsWanted)
+    }
+
+    @Test fun `z pauzy pokracuje ten isty zaznam`() {
+        val s = Sim()
+        s.walk(10 * MIN)
+        s.still(7 * MIN)
+        s.walk(MIN)
+        assertEquals(State.RECORDING, s.m.state)
+        assertTrue(s.m.sensorsWanted)
+        assertEquals(1, s.begins.size)
+        assertNull(s.end)
+    }
+
+    @Test fun `po 10 min bez pohybu sa trasa ulozi s koncom pri poslednom kroku`() {
+        val s = Sim()
+        s.walk(12 * MIN)
+        val lastStep = s.t
+        s.still(11 * MIN)
+        assertEquals(State.IDLE, s.m.state)
+        assertEquals(TrackKind.WALK, s.end!!.kind)
+        assertEquals(lastStep, s.end!!.endMs)
+    }
+
+    @Test fun `oneskoreny tik ukonci zaznam aj bez medzistavu pauzy`() {
+        val s = Sim()
+        s.walk(12 * MIN)
+        s.t += 30 * MIN
+        s.add(s.m.onTick(s.t))
+        assertEquals(State.IDLE, s.m.state)
+        assertNotNull(s.end)
+    }
+
+    @Test fun `beh sa zaznamena`() {
+        val s = Sim()
+        s.move(12 * MIN, 5.0, 2.9)
+        s.still(11 * MIN)
+        assertEquals(TrackKind.WALK, s.end!!.kind)
+    }
+
+    @Test fun `jazda autom nie je chodza ani po mylnom hlaseni`() {
+        val s = Sim()
+        s.add(s.m.onWalkingHint(s.t))
+        s.move(20 * MIN, 14.0, 0.0)
+        assertEquals(State.IDLE, s.m.state)
+        assertTrue(s.begins.isEmpty())
+    }
+
+    @Test fun `autobus s obcasnymi falosnymi krokmi nie je chodza`() {
+        val s = Sim()
+        s.move(20 * MIN, 8.0, 0.8)
+        assertTrue(s.begins.isEmpty())
+    }
+
+    @Test fun `bicykel nie je chodza`() {
+        val s = Sim()
+        s.move(20 * MIN, 5.0, 1.0)
+        assertTrue(s.begins.isEmpty())
+    }
+
+    @Test fun `chodza k autu sa ulozi a jazda sa odreze`() {
+        val s = Sim()
+        s.walk(12 * MIN)
+        val lastStep = s.t
+        s.move(5 * MIN, 14.0, 0.0)
+        assertEquals("vehicle", s.end!!.reason)
+        assertEquals(lastStep, s.end!!.endMs)
+        assertEquals(TrackKind.WALK, s.end!!.kind)
+        assertEquals(State.IDLE, s.m.state)
+    }
+
+    @Test fun `hlasenie vozidla pocas skutocnej chodze zaznam neukonci`() {
+        val s = Sim()
+        s.walk(5 * MIN)
+        s.add(s.m.onVehicleHint(s.t))
+        assertEquals(State.RECORDING, s.m.state)
+    }
+
+    @Test fun `hlasenie vozidla bez krokov zaznam ukonci`() {
+        val s = Sim()
+        s.walk(5 * MIN)
+        s.still(MIN)
+        s.add(s.m.onVehicleHint(s.t))
+        assertNotNull(s.end)
+    }
+
+    @Test fun `jednorazovy skok GPS zaznam neukonci`() {
+        val s = Sim()
+        s.walk(5 * MIN)
+        s.t += 5_000
+        s.add(s.m.onFix(s.fix(atNorth = s.north + 900)))
+        s.walk(5 * MIN)
+        assertEquals(State.RECORDING, s.m.state)
+        assertNull(s.end)
+    }
+
+    @Test fun `10 min po dome je pohyb doma bez trasy`() {
+        val s = Sim()
+        repeat(60) { i -> s.move(10_000, if (i % 2 == 0) 0.8 else -0.8, 1.5, accuracy = 20f) }
+        s.still(11 * MIN)
+        assertEquals(TrackKind.INDOOR, s.end!!.kind)
+    }
+
+    @Test fun `nepresne body a kratky skok neurobia z pohybu doma prechadzku`() {
+        val s = Sim()
+        s.move(5 * MIN, 0.0, 1.5, accuracy = 20f)
+        repeat(20) { s.t += 5_000; s.add(s.m.onFix(s.fix(accuracy = 80f, atNorth = 300.0))) }
+        repeat(2) { s.t += 5_000; s.add(s.m.onFix(s.fix(accuracy = 20f, atNorth = 70.0))) }
+        s.move(5 * MIN, 0.0, 1.5, accuracy = 20f)
+        s.still(11 * MIN)
+        assertEquals(TrackKind.INDOOR, s.end!!.kind)
+    }
+
+    @Test fun `vzdialenost prejdena az autom nerobi z pohybu doma prechadzku`() {
+        val s = Sim()
+        s.move(4 * MIN, 0.0, 1.5)
+        s.move(5 * MIN, 14.0, 0.0)
+        assertEquals(TrackKind.INDOOR, s.end!!.kind)
+    }
+
+    @Test fun `idem von zaznamenava hned`() {
+        val s = Sim()
+        s.add(s.m.onManualStart(s.t))
+        assertEquals(State.RECORDING, s.m.state)
+        assertTrue(s.begins.single().manual)
+    }
+
+    @Test fun `idem von bez opustenia domu sa pred zahodenim pyta`() {
+        val s = Sim()
+        s.add(s.m.onManualStart(s.t))
+        s.move(5 * MIN, 0.0, 1.5)
+        s.still(11 * MIN)
+        assertEquals(TrackKind.ASK, s.end!!.kind)
+    }
+
+    @Test fun `rucne ukoncenie`() {
+        val s = Sim()
+        s.add(s.m.onManualStart(s.t))
+        s.walk(5 * MIN)
+        s.add(s.m.onManualStop(s.t))
+        assertEquals("user", s.end!!.reason)
+        assertEquals(s.t, s.end!!.endMs)
+        assertEquals(TrackKind.WALK, s.end!!.kind)
+    }
+
+    @Test fun `bez senzora krokov rucny zaznam sam neskonci`() {
+        val s = Sim(MotionMachine(hasSteps = false))
+        s.add(s.m.onManualStart(s.t))
+        s.move(30 * MIN, 1.4, 0.0)
+        assertEquals(State.RECORDING, s.m.state)
+    }
+
+    @Test fun `obnova po pade pokracuje v zazname`() {
+        val s = Sim()
+        val snap = Snapshot(startMs = s.t - 20 * MIN, manual = false, start = s.fix(), leftHomeMs = s.t - 15 * MIN, lastMotionMs = s.t - 30_000)
+        s.add(s.m.restore(snap, s.t))
+        assertEquals(State.RECORDING, s.m.state)
+        assertTrue(s.begins.isEmpty())
+        s.still(11 * MIN)
+        assertEquals(TrackKind.WALK, s.end!!.kind)
+    }
+
+    @Test fun `obnova po dlhom vypadku zaznam uzavrie`() {
+        val s = Sim()
+        val last = s.t - 60 * MIN
+        s.add(s.m.restore(Snapshot(last - 20 * MIN, false, null, null, last), s.t))
+        assertEquals(State.IDLE, s.m.state)
+        assertEquals(last, s.end!!.endMs)
+        assertEquals(TrackKind.INDOOR, s.end!!.kind)
+    }
+}
