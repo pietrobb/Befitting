@@ -32,6 +32,10 @@ object Tracking {
     fun store(context: Context) =
         sharedStore ?: TrackStore(tracksDir(context)).also { sharedStore = it }
 
+    private var sharedSteps: StepDays? = null
+
+    fun stepDays(context: Context) = sharedSteps ?: StepDays.load(context).also { sharedSteps = it }
+
     fun granted(context: Context, permission: String): Boolean {
         val since = when (permission) {
             BACKGROUND, ACTIVITY -> 29
@@ -115,6 +119,8 @@ object Tracking {
             "barometer" to (sensors.getDefaultSensor(Sensor.TYPE_PRESSURE) != null),
             "stepCounter" to (sensors.getDefaultSensor(Sensor.TYPE_STEP_COUNTER) != null),
             "significantMotion" to (sensors.getDefaultSensor(Sensor.TYPE_SIGNIFICANT_MOTION) != null),
+            "today" to StepDays.dayOf(System.currentTimeMillis()).toString(),
+            "stepDays" to stepDays(context).days.mapKeys { it.key.toString() },
             "phone" to "${Build.MANUFACTURER} ${Build.MODEL}, Android ${Build.VERSION.RELEASE}",
             "tracksDir" to tracksDir(context).path,
         )

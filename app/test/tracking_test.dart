@@ -37,9 +37,29 @@ void main() {
     expect(TrackingStatus({...ok, 'background': false}).problems.map((p) => p.fix), ['background']);
   });
 
+  test('kroky dnes sú len z dneška, bez sledovania sa neukážu (P10)', () {
+    const steps = {
+      ...ok,
+      'today': '2026-12-27',
+      'stepDays': {'2026-12-26': 9000, '2026-12-27': 1240},
+    };
+    expect(const TrackingStatus(steps).stepsToday, 1240);
+    expect(TrackingStatus({...steps, 'today': '2026-12-28'}).stepsToday, 0);
+    expect(TrackingStatus({...steps, 'enabled': false}).stepsToday, isNull);
+  });
+
   test('zastavenie systémom je viditeľné (P6)', () {
     expect(TrackingStatus({...ok, 'serviceRunning': false}).headline, 'Sledovanie zastavil systém');
     expect(TrackingStatus({...ok, 'enabled': false}).headline, 'Automatické sledovanie je vypnuté');
+  });
+
+  testWidgets('kroky dnes sa zmestia aj na úzky displej', (tester) async {
+    tester.view.physicalSize = const Size(320, 640);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(const MaterialApp(home: Scaffold(body: StepsToday(123456))));
+    expect(find.text('123\u00A0456'), findsOneWidget);
+    expect(tester.takeException(), isNull);
   });
 
   testWidgets('pohyb doma neukazuje vzdialenosť ani stúpanie (P12)', (tester) async {

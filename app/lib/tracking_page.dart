@@ -97,6 +97,7 @@ class _TrackingPageState extends State<TrackingPage> with WidgetsBindingObserver
   static Future<BefittingDb> _openDb(TrackingStatus s) async {
     final db = BefittingDb.file(File('${Directory(s.tracksDir).parent.path}/befitting.db'));
     await db.purge(DateTime.now());
+    await db.saveSteps({...s.stepDays}..remove(s.today)); // Dnešok sa ešte mení.
     return db;
   }
 
@@ -203,6 +204,7 @@ class _TrackingPageState extends State<TrackingPage> with WidgetsBindingObserver
                           spacing: 14,
                           children: [
                             for (final p in s.problems) _problem(p),
+                            if (s.stepsToday case final steps?) StepsToday(steps),
                             if (shown == null)
                               Text('Zatiaľ žiadna trasa. Vyjdite von, zapíše sa sama.', style: body(17))
                             else

@@ -54,6 +54,14 @@ void main() {
     expect(ids, everyElement(matches(r'^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$')));
   });
 
+  test('kroky skončených dní sa opakovaním nezdvoja', () async {
+    await db.saveSteps({'2026-04-29': 5000, '2026-04-30': 700});
+    await db.saveSteps({'2026-04-29': 5000, '2026-04-30': 720});
+    final rows = await db.select(db.stepDays).get();
+    expect({for (final r in rows) r.day: r.steps}, {'2026-04-29': 5000, '2026-04-30': 720});
+    expect(await db.select(db.changeLogs).get(), hasLength(1));
+  });
+
   group('história zmien', () {
     test('oprava položky nechá pôvodné hodnoty', () async {
       final i = await item((await meal()).id);

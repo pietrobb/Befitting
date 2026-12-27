@@ -146,6 +146,14 @@ class BefittingDb extends _$BefittingDb {
     );
   });
 
+  /// Zapíše kroky skončených dní z krokomera telefónu. Opakované volanie nič nezmení.
+  Future<void> saveSteps(Map<String, int> days) => batch(
+    (b) => b.insertAllOnConflictUpdate(stepDays, [
+      for (final MapEntry(:key, :value) in days.entries)
+        StepDaysCompanion.insert(day: key, steps: value, source: RecordSource.phone),
+    ]),
+  );
+
   static String trackOrigin(String trackId) => 'track:$trackId';
 
   /// Uloží ukončenú trasu a vráti jej energiu, `null` pri pohybe doma alebo bez známej váhy.

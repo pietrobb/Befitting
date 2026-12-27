@@ -26,6 +26,13 @@ class TrackingStatus {
   String get tracksDir => _raw['tracksDir'] as String? ?? '';
   String get phone => '${_raw['phone']} · zostava ${_raw['flavor']}';
 
+  /// Kroky podľa dní vrátane dneška, kľúč je RRRR-MM-DD. Deň sa končí o 4:00.
+  Map<String, int> get stepDays => (_raw['stepDays'] as Map?)?.cast<String, int>() ?? const {};
+  String get today => _raw['today'] as String? ?? '';
+
+  /// `null`, keď kroky nemá kto rátať.
+  int? get stepsToday => enabled && _is('activity') && _is('stepCounter') ? stepDays[today] ?? 0 : null;
+
   /// Systém zastavil službu, ktorá mala bežať.
   bool get stoppedBySystem => enabled && !_is('serviceRunning');
 

@@ -140,6 +140,25 @@ class TrackRow extends StatelessWidget {
   }
 }
 
+/// Všetky dnešné kroky, aj tie mimo trás.
+class StepsToday extends StatelessWidget {
+  const StepsToday(this.steps, {super.key});
+
+  final int steps;
+
+  @override
+  Widget build(BuildContext context) => Container(
+    padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+    decoration: BoxDecoration(color: Palette.skyTint, borderRadius: BorderRadius.circular(20)),
+    child: Row(
+      children: [
+        Expanded(child: Text('Kroky dnes', style: body(15, weight: 600))),
+        Text(grouped(steps), style: display(26, weight: 800)),
+      ],
+    ),
+  );
+}
+
 class _Amount extends StatelessWidget {
   const _Amount(this.value, this.unit, this.size);
 

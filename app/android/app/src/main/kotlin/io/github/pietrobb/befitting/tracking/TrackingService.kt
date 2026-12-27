@@ -42,6 +42,7 @@ class TrackingService : Service(), SensorEventListener, LocationListener {
     private lateinit var wakeLock: PowerManager.WakeLock
     private lateinit var store: TrackStore
     private lateinit var machine: MotionMachine
+    private lateinit var stepDays: StepDays
 
     private var stepCounter: Sensor? = null
     private var pressure: Sensor? = null
@@ -53,6 +54,7 @@ class TrackingService : Service(), SensorEventListener, LocationListener {
     private var lastPressureMs = 0L
     private var lastFlushMs = 0L
     private var sensorsOn = false
+    private var savingSteps = false
     private var foregroundTypes = -1
 
     /** Čas, ktorý sa počas záznamu nevráti ani pri zmene hodín v telefóne. */
@@ -77,6 +79,7 @@ class TrackingService : Service(), SensorEventListener, LocationListener {
         pressure = sensors.getDefaultSensor(Sensor.TYPE_PRESSURE)
         clockOffsetMs = System.currentTimeMillis() - SystemClock.elapsedRealtime()
         store = Tracking.store(this)
+        stepDays = Tracking.stepDays(this)
         val debuggable = applicationInfo.flags and ApplicationInfo.FLAG_DEBUGGABLE != 0
         machine = MotionMachine(hasSteps = stepCounter != null || debuggable)
         Diag.log(this, "service_create", Diag.lastExit(this))
@@ -103,6 +106,7 @@ class TrackingService : Service(), SensorEventListener, LocationListener {
     override fun onDestroy() {
         handler.removeCallbacksAndMessages(null)
         store.flush()
+        stepDays.save(this)
         sensors.unregisterListener(this)
         significantMotion?.let { sensors.cancelTriggerSensor(motionTrigger, it) }
         locations.removeUpdates(this)
@@ -206,6 +210,8 @@ class TrackingService : Service(), SensorEventListener, LocationListener {
                 val gap = stepped - lastStepEventMs
                 lastStepTotal = total
                 lastStepEventMs = stepped
+                stepDays.add(total, stepped)
+                if (!savingSteps) savingSteps = handler.postDelayed(saveSteps, FLUSH_MS)
                 if (fresh == 0) return
                 // V pokoji platí skutočný čas kroku, chôdza sa tak začne tam, kde naozaj začala.
                 if (machine.state == State.IDLE) addSteps(stepped, recentSteps(fresh, gap, now - stepped)) else addSteps(now, fresh)
@@ -217,6 +223,11 @@ class TrackingService : Service(), SensorEventListener, LocationListener {
                 handle(machine.onPressure(t, event.values[0]))
             }
         }
+    }
+
+    private val saveSteps = Runnable {
+        savingSteps = false
+        stepDays.save(this)
     }
 
     private fun addSteps(t: Long, count: Int) {
