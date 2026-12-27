@@ -112,21 +112,27 @@ Tlačidlo „Idem von“ sa opýta, ako sa ide, preskočí overenie a spustí z�
 
 Všetky vzorce sú v jednom module bez závislosti na obrazovkách a každý má jednotkové testy.
 
-### Energia chôdze so stúpaním
+### Energia chôdze a behu so stúpaním
 
-Trasa sa rozdelí na úseky po 20 až 50 m. Každý úsek má dĺžku *d* v metroch a sklon *i* (stúpanie delené dĺžkou), orezaný na rozsah −0,45 až 0,45. Hmotnosť *m* je v kilogramoch.
+Trasa sa rozdelí na úseky po 20 až 50 m. Každý úsek má dĺžku *d* v metroch po svahu, teda preponu z vodorovnej dĺžky a prevýšenia, a sklon *i* (prevýšenie delené vodorovnou dĺžkou), orezaný na rozsah −0,45 až 0,45. Hmotnosť *m* je v kilogramoch.
 
 ```latex
-E_{kcal} = \frac{m}{4184} \sum_k d_k \, C_w(i_k)
+E_{kcal} = \frac{m}{4184} \sum_k d_k \, \big((1 - r_k)\,C_w(i_k) + r_k\,C_r(i_k)\big)
 ```
 
 ```latex
 C_w(i) = 280.5\,i^5 - 58.7\,i^4 - 76.8\,i^3 + 51.9\,i^2 + 19.6\,i + 2.5
 ```
 
-Vzorec pochádza z [meraní Minettiho a kol. (2002)](https://iris.unibs.it/retrieve/ddc633e4-3c03-4e2e-e053-3705fe0a4c80/Minetti%20JAP%202002.pdf). Výsledok je energia navyše oproti pokoju, preto sa dá pripočítať k pokojovej spotrebe. Merali sa bežci na páse, na lesnej ceste bude skutočnosť zrejme vyššia.
+```latex
+C_r(i) = 155.4\,i^5 - 30.4\,i^4 - 43.3\,i^3 + 46.3\,i^2 + 19.5\,i + 3.6
+```
 
-Príklad pre 100 kg a 5 km:
+*C_w* platí pre chôdzu, *C_r* pre beh a *r* je časť úseku, ktorá sa bežala. Beh je od 7,5 km/h alebo od 140 krokov za minútu. Zobrazená vzdialenosť trasy je súčet dĺžok *d*.
+
+Vzorce pochádzajú z [meraní Minettiho a kol. (2002)](https://iris.unibs.it/retrieve/ddc633e4-3c03-4e2e-e053-3705fe0a4c80/Minetti%20JAP%202002.pdf). Výsledok je energia navyše oproti pokoju, preto sa dá pripočítať k pokojovej spotrebe. Merali sa bežci na páse, na lesnej ceste bude skutočnosť zrejme vyššia.
+
+Príklad chôdze pre 100 kg a 5 km:
 
 | Trasa | Energia |
 | --- | --- |

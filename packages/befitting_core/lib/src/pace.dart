@@ -29,6 +29,9 @@ class Pace {
   /// Zastávky medzi prvým a posledným bodom, státie po príchode sa neráta.
   final List<Stop> stops = [];
 
+  /// Tempo medzi každým bodom trasy a nasledujúcim.
+  final List<Band> bands = [];
+
   /// Súvislé úseky rovnakého tempa, susedné zdieľajú krajný bod.
   final List<({Band band, List<TrackPoint> points})> runs = [];
 
@@ -100,6 +103,7 @@ class Pace {
     for (var i = 1; i < _path.length; i++) {
       final (a, b) = (_path[i - 1], _path[i]);
       final band = _band((speeds[i - 1] + speeds[i]) / 2, (a.timeMs + b.timeMs) ~/ 2);
+      bands.add(band);
       if (runs.isEmpty || runs.last.band != band) runs.add((band: band, points: [a]));
       runs.last.points.add(b);
       var ms = b.timeMs - a.timeMs;

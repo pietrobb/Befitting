@@ -216,6 +216,14 @@ void main() {
       expect(points.last.heightM, closeTo(44, 2));
     });
 
+    test('dĺžka uložená starým výpočtom sa opraví', () async {
+      final t = track('WALK');
+      await db.saveTrack(t);
+      await db.update(db.activities).write(const ActivitiesCompanion(distanceM: Value(1)));
+      await db.saveTrack(t);
+      expect((await db.select(db.activities).getSingle()).distanceM, t.distanceM);
+    });
+
     test('zmazaná trasa sa zo súboru nevráti', () async {
       await db.saveTrack(track('WALK'));
       await db.trashTrack('a', now);

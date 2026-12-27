@@ -159,7 +159,7 @@ class BefittingDb extends _$BefittingDb {
   /// Uloží ukončenú trasu a vráti jej energiu, `null` pri pohybe bez trasy, inom než chôdza
   /// alebo bez známej váhy.
   ///
-  /// Opakované volanie nič nezdvojí, len prepočíta energiu a výšky, ak sa zmenila váha alebo výpočet. Bežiaci záznam
+  /// Opakované volanie nič nezdvojí, len prepočíta dĺžku, energiu a výšky, ak sa zmenila váha alebo výpočet. Bežiaci záznam
   /// a trasu, o ktorej má rozhodnúť používateľ, neukladá.
   Future<double?> saveTrack(Track t, {int dayEndHour = 4}) async {
     final weight = await weightAt(t.startMs);
@@ -172,9 +172,11 @@ class BefittingDb extends _$BefittingDb {
       final climb = route ? t.climbing : null;
       if (old != null) {
         final sameHeights = old.ascentM == climb?.ascentM && old.descentM == climb?.descentM;
-        if (old.energyKcal == energy && sameHeights) return;
+        final distance = route ? t.distanceM : null;
+        if (old.energyKcal == energy && old.distanceM == distance && sameHeights) return;
         await (update(activities)..where((a) => a.id.equals(old.id))).write(
           ActivitiesCompanion(
+            distanceM: Value(distance),
             energyKcal: Value(energy),
             ascentM: Value(climb?.ascentM),
             descentM: Value(climb?.descentM),

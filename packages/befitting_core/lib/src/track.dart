@@ -153,20 +153,30 @@ class Track {
   }();
 
   /// Posun sa pripočíta až po 10 m, aby chvenie GPS na mieste nevyrábalo metre.
-  late final List<({TrackPoint from, TrackPoint to, double meters})> _legs = () {
-    final out = <({TrackPoint from, TrackPoint to, double meters})>[];
+  ///
+  /// Metre sú vodorovné, ako na mape. `running` je časť, ktorá sa bežala.
+  late final List<({TrackPoint from, TrackPoint to, double meters, double running})> _legs = () {
+    final out = <({TrackPoint from, TrackPoint to, double meters, double running})>[];
     if (path.isEmpty) return out;
     var anchor = path.first;
-    for (final p in path.skip(1)) {
+    var all = 0.0;
+    var run = 0.0;
+    for (var i = 1; i < path.length; i++) {
+      final p = path[i];
+      final step = distanceBetween(path[i - 1], p);
+      all += step;
+      if (pace.bands[i - 1] == Band.fast) run += step;
       final d = distanceBetween(anchor, p);
       if (d < 10 && p != path.last) continue;
-      out.add((from: anchor, to: p, meters: d));
+      out.add((from: anchor, to: p, meters: d, running: all == 0 ? 0 : run / all));
       anchor = p;
+      all = run = 0;
     }
     return out;
   }();
 
-  late final double distanceM = _legs.fold(0.0, (sum, l) => sum + l.meters);
+  /// Prejdená dĺžka po svahu, nie vodorovná dĺžka z mapy. Bez barometra sú rovnaké.
+  late final double distanceM = segments.fold(0.0, (sum, s) => sum + s.meters);
 
   late final Pace pace = Pace(this);
 
@@ -184,19 +194,22 @@ class Track {
     if (_legs.isEmpty) return out;
     var from = heightAt(_legs.first.from.timeMs) ?? 0;
     var meters = 0.0;
+    var run = 0.0;
     for (final leg in _legs) {
       meters += leg.meters;
+      run += leg.meters * leg.running;
       if (meters == 0 || meters < 25 && leg != _legs.last) continue;
       final to = heightAt(leg.to.timeMs) ?? 0;
-      out.add((meters: meters, slope: (to - from) / meters));
+      final rise = to - from;
+      out.add((meters: sqrt(meters * meters + rise * rise), slope: rise / meters, running: run / meters));
       from = to;
-      meters = 0;
+      meters = run = 0;
     }
     return out;
   }();
 
-  /// Energia chôdze navyše oproti pokoju. Pre iný [sport] neplatí.
-  double energyKcal(double weightKg) => walkingKcal(weightKg, segments);
+  /// Energia chôdze a behu navyše oproti pokoju. Pre iný [sport] neplatí.
+  double energyKcal(double weightKg) => onFootKcal(weightKg, segments);
 
   /// Tlak vo chvíli [timeMs], `null` bez barometra.
   double? pressureAt(int timeMs) => pressures.isEmpty ? null : pressures[_sampleAt(timeMs)].hPa;
