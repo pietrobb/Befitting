@@ -23,10 +23,10 @@ void main() {
     final p = route([(120, 1.3, 110), (30, 0, 0), (60, 3, 165), (60, 1.3, 110)]).pace;
     expect(p.topMps, 3);
     expect(p.stops, hasLength(1));
-    expect(p.stopped.inSeconds, closeTo(30, 2));
+    expect(p.standing.inSeconds, closeTo(30, 2));
     expect(p.runs.where((r) => r.band == Band.fast), hasLength(1));
     expect(p.time[Band.fast]!.inSeconds, closeTo(60, 10));
-    expect(p.time.values.reduce((a, b) => a + b) + p.stopped, const Duration(seconds: 270));
+    expect(p.moving + p.standing, const Duration(seconds: 270));
     expect(p.movingMps, closeTo((180 * 1.3 + 60 * 3) / 240, 0.05));
   });
 
@@ -59,6 +59,47 @@ void main() {
   test('státie po príchode nie je zastávka', () {
     expect(route([(60, 1.3, 110), (60, 0, 0)]).pace.stops, isEmpty);
     expect(route([(60, 5, 1), (60, 0, 1)], sport: 'BIKE').pace.stops, isEmpty);
+  });
+
+  test('každá sekunda záznamu je buď tempo, alebo státie', () {
+    // Ako skutočná prechádzka: pred domom sa stojí, GPS nabehne neskoro a stíchne pred koncom.
+    final t = Track.parse(
+      'x',
+      [
+        'S;0;0;60',
+        for (var k = 0; k <= 20; k++) 'K;${k * 500};1', // 10 s chôdze, potom 50 s státia
+        for (var k = 0; k <= 480; k++) 'K;${60000 + k * 500};1', // chôdza od 60. do 300. s
+        for (var k = 0; k <= 60; k++) 'K;${350000 + k * 500};1', // 50 s státia, chôdza do 380. s
+        for (var s = 100; s <= 330; s += 5)
+          'P;${s * 1000};${10 + (s < 300 ? s : 300) * 1.4 / 111194.93};20.0;5;;${s < 300 ? 1.4 : 0.0}',
+        'E;380000;WALK;still',
+      ].join('\n'),
+    );
+    final p = t.pace;
+    expect(p.moving.inSeconds, closeTo(10 + 240 + 30, 1));
+    expect(p.standing.inSeconds, closeTo(100, 1));
+    expect(p.moving + p.standing, t.duration);
+    expect(p.time.values.reduce((a, b) => a + b), p.moving);
+    expect(p.stops, hasLength(1)); // čakanie pred prvou polohou nie je zastávka na trase
+    expect(p.movingMps! * 3.6, closeTo(5.04, 0.1));
+  });
+
+  test('státie po príchode sa neráta do pohybu', () {
+    expect(route([(60, 1.3, 110), (60, 0, 0)]).pace.standing.inSeconds, closeTo(60, 2));
+    expect(route([(60, 5, 1), (60, 0, 1)], sport: 'BIKE').pace.standing.inSeconds, closeTo(60, 6));
+  });
+
+  test('na bicykli je čas bez GPS neznámy, nie státie', () {
+    final p = Track.parse(
+      'x',
+      [
+        'S;0;1;60',
+        'A;BIKE',
+        for (var s = 30; s <= 90; s += 5) 'P;${s * 1000};${10 + s * 5 / 111194.93};20.0;5;;5',
+        'E;90000;WALK;user',
+      ].join('\n'),
+    ).pace;
+    expect((p.moving.inSeconds, p.standing.inSeconds, p.unmeasured.inSeconds), (60, 0, 30));
   });
 
   test('bicykel má vlastné hranice a zastávku podľa GPS', () {

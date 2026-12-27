@@ -80,7 +80,7 @@ void main() {
     final steps = [for (var k = 0; k <= 700; k++) 'K;${k * 600};1'].join('\n');
     await tester.pumpWidget(tile('S;0;0;60\n$steps\nE;600000;INDOOR;still\n'));
     expect(find.text('7 min', findRichText: true), findsOneWidget);
-    expect(find.textContaining('celkovo 10 min', findRichText: true), findsOneWidget);
+    expect(find.textContaining('celkovo 10:00 min', findRichText: true), findsOneWidget);
     expect(find.text('701', findRichText: true), findsOneWidget);
     expect(find.textContaining('km', findRichText: true), findsNothing);
     expect(find.text('Stúpanie'), findsNothing);
@@ -103,7 +103,7 @@ void main() {
 
   testWidgets('trasa ukáže miestny čas, kilometre a chýbajúci barometer', (tester) async {
     await tester.pumpWidget(tile('S;0;0;60\nP;0;10.0;20.0;5;;\nP;600000;10.009;20.0;5;;\nE;600000;WALK;still\n'));
-    expect(find.text('1:00 – 1:10\n10 min v pohybe\ncelkovo 10 min', findRichText: true), findsOneWidget);
+    expect(find.text('1:00 – 1:10\n10:00 min v pohybe\ncelkovo 10:00 min', findRichText: true), findsOneWidget);
     expect(find.text('1,0 km', findRichText: true), findsOneWidget);
     expect(find.text('nezmerané'), findsOneWidget);
     expect(find.text('zadať váhu'), findsOneWidget);
@@ -203,7 +203,9 @@ void main() {
     await tester.pumpWidget(tile(text));
     expect(find.text('5 km/h', findRichText: true), findsOneWidget);
     expect(find.text('5,5 km/h', findRichText: true), findsOneWidget);
-    expect(find.textContaining('1 · 1:0', findRichText: true), findsOneWidget);
+    expect(find.text('Státie'), findsOneWidget);
+    expect(find.textContaining(RegExp(r'^1:0\d min$'), findRichText: true), findsOneWidget);
+    expect(find.text('1 zastávka'), findsOneWidget);
     expect(find.textContaining('chôdza'), findsOneWidget);
     expect(find.textContaining('beh'), findsNothing);
     expect(tester.takeException(), isNull);

@@ -29,7 +29,13 @@ String clock(Duration d) {
   return d.inHours == 0 ? '$tail min' : '${d.inHours}:${tail.padLeft(5, '0')} h';
 }
 
-/// Čo znamenajú farby čiary a koľko času sa tak išlo.
+String _stops(int n) => switch (n) {
+  1 => '1 zastávka',
+  2 || 3 || 4 => '$n zastávky',
+  _ => '$n zastávok',
+};
+
+/// Čo znamenajú farby čiary a koľko času sa tak išlo. Súčet časov je čas v pohybe.
 class PaceLegend extends StatelessWidget {
   const PaceLegend(this.tracks, {super.key});
 
@@ -37,6 +43,8 @@ class PaceLegend extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final stops = tracks.fold(0, (n, t) => n + t.pace.stops.length);
+    final unmeasured = tracks.fold(Duration.zero, (sum, t) => sum + t.pace.unmeasured);
     Widget entry(Widget mark, String text) => Row(
       mainAxisSize: MainAxisSize.min,
       spacing: 6,
@@ -59,7 +67,7 @@ class PaceLegend extends StatelessWidget {
               ),
               '${bandLabel(b, tracks.map((t) => t.sport))} ${clock(time)}',
             ),
-        if (tracks.any((t) => t.pace.stops.isNotEmpty))
+        if (stops > 0)
           entry(
             Container(
               width: 12,
@@ -70,8 +78,9 @@ class PaceLegend extends StatelessWidget {
                 border: Border.all(color: Palette.ink, width: 2),
               ),
             ),
-            'zastávka',
+            _stops(stops),
           ),
+        if (unmeasured > Duration.zero) Text('bez GPS ${clock(unmeasured)}', style: body(13, weight: 600)),
       ],
     );
   }

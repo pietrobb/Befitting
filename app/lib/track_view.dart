@@ -86,8 +86,8 @@ class TrackDetail extends StatelessWidget {
               TextSpan(
                 text:
                     '${hourMinute(t.localStart)} – ${hourMinute(t.localStart.add(t.duration))}\n'
-                    '${bare ? 'v pohybe' : '${_length(t.pace.moving)} v pohybe'}',
-                children: [TextSpan(text: '\ncelkovo ${_length(t.duration)}', style: body(13))],
+                    '${bare ? 'v pohybe' : '${clock(t.pace.moving)} v pohybe'}',
+                children: [TextSpan(text: '\ncelkovo ${clock(t.duration)}', style: body(13))],
               ),
               textAlign: TextAlign.right,
               style: body(15, weight: 600).copyWith(height: 1.4),
@@ -127,12 +127,8 @@ class TrackDetail extends StatelessWidget {
             children: [
               _Tile('Najrýchlejšie', '${(top * 3.6).round()}', 'km/h', Palette.field),
               _Tile('Priemer', number(t.pace.movingMps! * 3.6), 'km/h', Palette.field),
-              _Tile(
-                'Zastávky',
-                '${t.pace.stops.length}',
-                t.pace.stops.isEmpty ? '' : '· ${clock(t.pace.stopped)}',
-                Palette.field,
-              ),
+              if (clock(t.pace.standing).split(' ') case [final time, final unit])
+                _Tile('Státie', time, unit, Palette.field),
             ],
           ),
           PaceLegend([t]),
@@ -245,7 +241,7 @@ class DaySummary extends StatelessWidget {
             ),
             Text(
               [
-                if (outside) '${_length(sum.moving)} v pohybe' else 'v pohybe',
+                if (outside) '${clock(sum.moving)} v pohybe' else 'v pohybe',
                 if (sum.footM > 0 && sum.otherM > 0) 'z toho pešo ${kmText(sum.footM)}',
               ].join('\n'),
               textAlign: TextAlign.right,

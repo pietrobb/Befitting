@@ -10,9 +10,11 @@ typedef Stop = ({int fromMs, int toMs, TrackPoint at});
 /// Tempo trasy: rýchlosť, zastávky a úseky podľa [Band].
 class Pace {
   Pace(this._track) {
-    if (_path.length < 2) return;
-    _findStops();
-    _findRuns();
+    if (_path.length > 1) {
+      _findStands();
+      _findRuns();
+    }
+    _findTime();
   }
 
   /// Zastávka pešo je aspoň 8 s bez kroku, inak aspoň 10 s na mieste.
@@ -26,7 +28,10 @@ class Pace {
   final Track _track;
   List<TrackPoint> get _path => _track.path;
 
-  /// Zastávky medzi prvým a posledným bodom, státie po príchode sa neráta.
+  /// Všetko státie medzi prvým a posledným bodom.
+  final List<Stop> _stands = [];
+
+  /// Státie, pred ktorým aj po ktorom sa išlo. Čakanie na začiatku a po príchode zastávka nie je.
   final List<Stop> stops = [];
 
   /// Tempo medzi každým bodom trasy a nasledujúcim.
@@ -35,7 +40,7 @@ class Pace {
   /// Súvislé úseky rovnakého tempa, susedné zdieľajú krajný bod.
   final List<({Band band, List<TrackPoint> points})> runs = [];
 
-  /// Čas v pohybe podľa tempa.
+  /// Čas v pohybe podľa tempa v celých sekundách, súčet je presne [moving].
   final Map<Band, Duration> time = {for (final b in Band.values) b: Duration.zero};
 
   /// Rýchlosť v m/s pre každý bod trasy, stredná z troch meraní, aby jeden skok GPS nespravil rekord.
@@ -50,30 +55,33 @@ class Pace {
   /// Najvyššia rýchlosť, ktorá vydržala aspoň dve merania. `null` bez trasy.
   double? get topMps => _path.length < 2 ? null : speeds.reduce(max);
 
-  Duration get stopped => Duration(milliseconds: stops.fold(0, (sum, s) => sum + s.toMs - s.fromMs));
-
   /// Státie medzi [fromMs] a [toMs].
   int stoppedMs(int fromMs, int toMs) =>
-      stops.fold(0, (sum, s) => sum + max(0, min(toMs, s.toMs) - max(fromMs, s.fromMs)));
+      _stands.fold(0, (sum, s) => sum + max(0, min(toMs, s.toMs) - max(fromMs, s.fromMs)));
 
-  /// Čas skutočného pohybu. Kým GPS nemá polohu a pri pohybe bez trasy ho určia kroky.
-  late final Duration moving = () {
-    final t = _track;
-    final route = t.hasRoute && _path.length > 1;
-    var ms = route ? time.values.fold(0, (sum, d) => sum + d.inMilliseconds) : 0;
-    if (t.sport != Sport.walk) return Duration(milliseconds: ms);
-    for (var i = 1; i < t.stepTimes.length; i++) {
-      final (a, b) = (t.stepTimes[i - 1], t.stepTimes[i]);
-      if (b - a < _stepGapMs && (!route || b <= _path.first.timeMs || a >= _path.last.timeMs)) ms += b - a;
-    }
-    return Duration(milliseconds: ms);
-  }();
+  /// Čas skutočného pohybu.
+  late final Duration moving = time.values.fold(Duration.zero, (sum, d) => sum + d);
 
-  /// Priemer bez zastávok, `null` bez trasy.
-  double? get movingMps {
-    final ms = time.values.fold(0, (sum, d) => sum + d.inMilliseconds);
-    return ms == 0 ? null : _track.distanceM * 1000 / ms;
+  /// Čas, o ktorom sa bez krokov a polohy nevie, či sa išlo. Pešo s krokomerom je nulový.
+  Duration get unmeasured {
+    if (_bySteps) return Duration.zero;
+    final known = _onRoute ? _path.last.timeMs - _path.first.timeMs : 0;
+    return Duration(seconds: (_track.duration.inMilliseconds - known) ~/ 1000);
   }
+
+  /// Zvyšok záznamu, takže [moving], [standing] a [unmeasured] dajú spolu celý čas.
+  Duration get standing =>
+      Duration(seconds: max(0, _track.duration.inSeconds - moving.inSeconds - unmeasured.inSeconds));
+
+  /// Priemer bez státia, `null` bez trasy. Pohyb bez polohy sa neráta, lebo nemá metre.
+  double? get movingMps {
+    if (_path.length < 2) return null;
+    final (a, b) = (_path.first.timeMs, _path.last.timeMs);
+    final ms = b - a - stoppedMs(a, b);
+    return ms <= 0 ? null : _track.distanceM * 1000 / ms;
+  }
+
+  bool get _onRoute => _track.hasRoute && _path.length > 1;
 
   double _raw(int i) {
     if (_path[i].speedMps case final v?) return v;
@@ -83,7 +91,7 @@ class Pace {
 
   bool get _bySteps => _track.sport == Sport.walk && _track.stepTimes.isNotEmpty;
 
-  void _findStops() {
+  void _findStands() {
     if (!_bySteps) {
       int? from;
       for (var i = 0; i <= _path.length; i++) {
@@ -91,17 +99,21 @@ class Pace {
           from ??= i;
         } else if (from != null) {
           final (a, b) = (_path[from], _path[i - 1]);
-          if (b.timeMs - a.timeMs >= _standMs && i < _path.length) stops.add((fromMs: a.timeMs, toMs: b.timeMs, at: a));
+          if (b.timeMs - a.timeMs >= _standMs) {
+            _stand((fromMs: a.timeMs, toMs: b.timeMs, at: a), stop: from > 0 && i < _path.length);
+          }
           from = null;
         }
       }
       return;
     }
     final steps = _track.stepTimes;
+    final (first, last) = (_path.first.timeMs, _path.last.timeMs);
+    final marks = [first, ...steps.where((s) => s > first && s < last), last];
     var p = 0;
-    for (var i = 1; i < steps.length; i++) {
-      final (from, to) = (steps[i - 1], steps[i]);
-      if (to - from < _stepGapMs || from < _path.first.timeMs || to > _path.last.timeMs) continue;
+    for (var i = 1; i < marks.length; i++) {
+      final (from, to) = (marks[i - 1], marks[i]);
+      if (to - from < _stepGapMs) continue;
       while (_path[p].timeMs < from) {
         p++;
       }
@@ -112,8 +124,13 @@ class Pace {
         stood |= _raw(end) < _standMps;
       }
       if (end > p && !stood) continue;
-      stops.add((fromMs: from, toMs: to, at: _path[(p + end) ~/ 2]));
+      _stand((fromMs: from, toMs: to, at: _path[(p + end) ~/ 2]), stop: i > 1 && steps.last >= to);
     }
+  }
+
+  void _stand(Stop s, {required bool stop}) {
+    _stands.add(s);
+    if (stop) stops.add(s);
   }
 
   void _findRuns() {
@@ -123,8 +140,31 @@ class Pace {
       bands.add(band);
       if (runs.isEmpty || runs.last.band != band) runs.add((band: band, points: [a]));
       runs.last.points.add(b);
-      final ms = b.timeMs - a.timeMs - stoppedMs(a.timeMs, b.timeMs);
-      time[band] = time[band]! + Duration(milliseconds: ms);
+    }
+  }
+
+  void _findTime() {
+    final ms = {for (final b in Band.values) b: 0};
+    void add(Band band, int n) => ms[band] = ms[band]! + n;
+    if (_onRoute) {
+      for (var i = 1; i < _path.length; i++) {
+        final (a, b) = (_path[i - 1].timeMs, _path[i].timeMs);
+        add(bands[i - 1], b - a - stoppedMs(a, b));
+      }
+    }
+    if (_bySteps) {
+      // Pred prvou polohou z GPS a po poslednej určia pohyb kroky, beh spozná ich frekvencia.
+      final steps = _track.stepTimes;
+      final (first, last) = _onRoute ? (_path.first.timeMs, _path.last.timeMs) : (_track.endMs, _track.endMs);
+      for (var i = 1; i < steps.length; i++) {
+        final (a, b) = (steps[i - 1], steps[i]);
+        if (b - a >= _stepGapMs) continue;
+        final int outside = max(0, min(b, first) - a) + max(0, b - max(a, last));
+        if (outside > 0) add(_cadence((a + b) ~/ 2) >= _runCadence ? Band.fast : Band.medium, outside);
+      }
+    }
+    for (final MapEntry(:key, :value) in ms.entries) {
+      time[key] = Duration(seconds: (value / 1000).round());
     }
   }
 

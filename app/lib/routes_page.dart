@@ -131,7 +131,7 @@ class _RoutesPageState extends State<RoutesPage> {
   List<Widget> _wholeDay(List<Track> tracks, List<Track> walks) => [
     DaySummary(tracks, energy: _movement.energy, steps: _movement.stepsOn(widget.day), onWeight: _movement.setWeight),
     const SizedBox(height: 14),
-    if (walks.isNotEmpty) PaceLegend(walks),
+    if (walks.isNotEmpty) PaceLegend([...tracks.where((t) => t.kind != TrackKind.ask)]),
     for (final t in tracks)
       Padding(
         padding: const EdgeInsets.only(top: 10),
