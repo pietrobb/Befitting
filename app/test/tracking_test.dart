@@ -59,10 +59,4 @@ void main() {
     expect(grouped(7140), '7\u00A0140');
     expect(grouped(1234567), '1\u00A0234\u00A0567');
   });
-
-  test('zastavenie systémom má prednosť pred pochvalou', () {
-    final walk = Track.parse('x', 'S;0;0;60\nE;600000;WALK;still\n');
-    expect(butlerLine(const TrackingStatus(ok), walk), startsWith('Nanajvýš'));
-    expect(butlerLine(TrackingStatus({...ok, 'needsService': true}), walk), startsWith('Telefón ma prepustil'));
-  });
 }

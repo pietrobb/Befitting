@@ -20,6 +20,7 @@ dev_dependencies:
 flutter:
   uses-material-design: true
   assets:
+    - assets/voices/komornik.json
     - assets/fonts/OFL-BricolageGrotesque.txt
     - assets/fonts/OFL-Figtree.txt
     - assets/fonts/OFL-PlayfairDisplay.txt

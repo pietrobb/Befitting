@@ -1,0 +1,329 @@
+{
+  "format": 1,
+  "id": "komornik",
+  "name_sk": "Komorník",
+  "name_en": "The Butler",
+  "version_1_0": true,
+  "lines": [
+    {
+      "situation": "morning_weigh_in",
+      "situation_sk": "Ranné váženie",
+      "en": "Shall we step on it, sir?",
+      "sk": "Ráčite sa postaviť na váhu?",
+      "strong_language": false
+    },
+    {
+      "situation": "walk_saved",
+      "situation_sk": "Uložená prechádzka",
+      "en": "A most befitting walk. {km} km, uphill.",
+      "sk": "Nanajvýš náležitá prechádzka. {km} km, do kopca.",
+      "strong_language": false
+    },
+    {
+      "situation": "fat_missing",
+      "situation_sk": "Chýba tuk v zázname",
+      "en": "One suspects the olive oil.",
+      "sk": "Dovolím si upozorniť na olivový olej.",
+      "strong_language": false
+    },
+    {
+      "situation": "third_dessert",
+      "situation_sk": "Tretí koláč",
+      "en": "A third slice. Noted with admiration.",
+      "sk": "Tretí kúsok. Zapisujem s obdivom.",
+      "strong_language": false
+    },
+    {
+      "situation": "indoor_movement",
+      "situation_sk": "Pohyb doma",
+      "en": "{minutes} around the drawing room.",
+      "sk": "{minutes} okolo salónu.",
+      "strong_language": false
+    },
+    {
+      "situation": "day_closed",
+      "situation_sk": "Uzavretý deň",
+      "en": "The day is closed. The kitchen likewise.",
+      "sk": "Deň je uzavretý. Kuchyňa taktiež.",
+      "strong_language": false
+    },
+    {
+      "situation": "week_completed",
+      "situation_sk": "Splnený týždeň",
+      "en": "Fit happens, sir.",
+      "sk": "Fit happens, pane.",
+      "strong_language": false
+    },
+    {
+      "situation": "tracking_stopped_by_system",
+      "situation_sk": "Systém vypol sledovanie",
+      "en": "The telephone has dismissed me. Might one be reinstated?",
+      "sk": "Telefón ma prepustil. Ráčite ma vziať späť?",
+      "strong_language": false
+    },
+    {
+      "situation": "monthly_overview_intro",
+      "situation_sk": "Mesačný prehľad najväčších zdrojov kalórií",
+      "en": "Shall I release the hounds?",
+      "sk": "Mám na to pustiť psy?",
+      "strong_language": false
+    },
+    {
+      "situation": "fat_added",
+      "situation_sk": "Doplnený olej",
+      "en": "The oil talked. Eighty-eight calories. It took one spoon.",
+      "sk": "Olej prehovoril. Osemdesiatosem kalórií. Stačila jedna lyžica.",
+      "strong_language": false
+    },
+    {
+      "situation": "grams_missing_cheese",
+      "situation_sk": "Chýbajú gramy syra",
+      "en": "The cheese says it was never there. I have a witness.",
+      "sk": "Syr tvrdí, že tam nebol. Mám svedka.",
+      "strong_language": false
+    },
+    {
+      "situation": "vague_amount",
+      "situation_sk": "„Trochu“ masla",
+      "en": "A “bit” of butter. In my former trade, a “bit” started wars.",
+      "sk": "„Trochu“ masla. V mojom bývalom povolaní sa pre „trochu“ začínali vojny.",
+      "strong_language": false
+    },
+    {
+      "situation": "label_read",
+      "situation_sk": "Prečítaný obal",
+      "en": "The packet has signed a full confession.",
+      "sk": "Obal podpísal úplné priznanie.",
+      "strong_language": false
+    },
+    {
+      "situation": "barcode_found",
+      "situation_sk": "Nájdený čiarový kód",
+      "en": "I know a man who knows this yoghurt.",
+      "sk": "Poznám človeka, ktorý pozná tento jogurt.",
+      "strong_language": false
+    },
+    {
+      "situation": "barcode_unknown",
+      "situation_sk": "Neznámy čiarový kód",
+      "en": "Nobody on the street has heard of this biscuit.",
+      "sk": "O tejto sušienke nikto na ulici nepočul.",
+      "strong_language": false
+    },
+    {
+      "situation": "offline",
+      "situation_sk": "Bez internetu",
+      "en": "No signal. Splendid. Nobody can trace the sandwich.",
+      "sk": "Bez signálu. Výborne. Ten sendvič nikto nevystopuje.",
+      "strong_language": false
+    },
+    {
+      "situation": "walk_start",
+      "situation_sk": "Tlačidlo „Idem von“",
+      "en": "We leave now. Act natural.",
+      "sk": "Odchádzame. Tvárte sa prirodzene.",
+      "strong_language": false
+    },
+    {
+      "situation": "monthly_overview",
+      "situation_sk": "Mesačný prehľad",
+      "en": "Three suspects. One of them is a pastry.",
+      "sk": "Traja podozriví. Jeden z nich je koláč.",
+      "strong_language": false
+    },
+    {
+      "situation": "backup_done",
+      "situation_sk": "Hotová záloha",
+      "en": "Everything is in the safe. You know nothing.",
+      "sk": "Všetko je v trezore. Vy o ničom neviete.",
+      "strong_language": false
+    },
+    {
+      "situation": "export_done",
+      "situation_sk": "Export",
+      "en": "The books, sir. The real ones.",
+      "sk": "Účtovné knihy, pane. Tie pravé.",
+      "strong_language": false
+    },
+    {
+      "situation": "import_google_fit",
+      "situation_sk": "Import z Google Fit",
+      "en": "Survivors from Google Fit. I have found them a room.",
+      "sk": "Preživší z Google Fit. Našiel som im izbu.",
+      "strong_language": false
+    },
+    {
+      "situation": "shortbread_logged",
+      "situation_sk": "Zapísané linecké alebo iné maslové pečivo",
+      "en": "Shhh… shortbread, sir. One hundred calories apiece.",
+      "sk": "Do pr… do presného záznamu, pane. Sto kalórií kus.",
+      "strong_language": false
+    },
+    {
+      "situation": "cookie_box",
+      "situation_sk": "Koláčiky zapísané druhýkrát za deň",
+      "en": "The tin was closed, sir. The dog was inside it.",
+      "sk": "Škatuľa bola zatvorená, pane. Pes bol v nej.",
+      "strong_language": false,
+      "needs_dog": true
+    },
+    {
+      "situation": "cheese_corrected",
+      "situation_sk": "Znížené množstvo syra v zázname",
+      "en": "Fifty grams of cheese are missing. The dog declines to comment.",
+      "sk": "Chýba päťdesiat gramov syra. Pes sa odmieta vyjadriť.",
+      "strong_language": false,
+      "needs_dog": true
+    },
+    {
+      "situation": "amount_corrected_up",
+      "situation_sk": "Odvážené množstvo je vyššie než odhad",
+      "en": "Twenty grams by eye. Forty by scale. The eye has been dismissed.",
+      "sk": "Od oka dvadsať gramov. Na váhe štyridsať. Oko dostalo výpoveď.",
+      "strong_language": false
+    },
+    {
+      "situation": "recipe_changed",
+      "situation_sk": "Upravený recept s malým rozdielom",
+      "en": "More milk than instructed. Ten calories. We shall survive.",
+      "sk": "Viac mlieka, než káže návod. Desať kalórií. Prežijeme.",
+      "strong_language": false
+    },
+    {
+      "situation": "macros_mismatch",
+      "situation_sk": "Kalórie nesedia s makrami",
+      "en": "The macros do not add up. Someone is lying, and it is not the oats.",
+      "sk": "Makrá nesedia. Niekto klame a vločky to nie sú.",
+      "strong_language": false
+    },
+    {
+      "situation": "late_lunch",
+      "situation_sk": "Prvé hlavné jedlo po 16:00",
+      "en": "Luncheon at five. How very continental.",
+      "sk": "Obed o piatej. Veľmi svetácke, pane.",
+      "strong_language": false
+    },
+    {
+      "situation": "meal_repeated",
+      "situation_sk": "Rovnaké jedlo ako včera",
+      "en": "The same breakfast. Tradition is repetition with good manners.",
+      "sk": "Rovnaké raňajky. Tradícia je opakovanie s dobrými spôsobmi.",
+      "strong_language": false
+    },
+    {
+      "situation": "meatless_day",
+      "situation_sk": "Uzavretý deň bez mäsa",
+      "en": "An entirely meatless day. The dog is concerned.",
+      "sk": "Celý deň bez mäsa. Pes má obavy.",
+      "strong_language": false,
+      "needs_dog": true
+    },
+    {
+      "situation": "evening_missing",
+      "situation_sk": "Po 21:00 chýba večerný záznam",
+      "en": "The evening is missing from the record. Evenings usually have the most to say.",
+      "sk": "V zázname chýba večer. A večery mávajú najviac čo povedať.",
+      "strong_language": false
+    },
+    {
+      "situation": "first_entry",
+      "situation_sk": "Úplne prvý záznam",
+      "en": "The first entry. Every great scandal begins with bookkeeping.",
+      "sk": "Prvý záznam. Každý veľký škandál sa začína účtovníctvom.",
+      "strong_language": false
+    },
+    {
+      "situation": "daily_fluctuation",
+      "situation_sk": "Denný výkyv váhy bez zmeny trendu",
+      "en": "One morning is gossip. Twenty-eight are evidence.",
+      "sk": "Jedno ráno je klebeta. Dvadsaťosem rán je dôkaz.",
+      "strong_language": false
+    },
+    {
+      "situation": "water_after_salt",
+      "situation_sk": "Váha vyššia deň po slanom jedle",
+      "en": "Water, sir. It came with the soup.",
+      "sk": "Voda, pane. Prišla s polievkou.",
+      "strong_language": false
+    },
+    {
+      "situation": "waist_measure",
+      "situation_sk": "Meranie pása",
+      "en": "The tape measure is neutral, sir. Like Switzerland.",
+      "sk": "Krajčírsky meter je neutrálny, pane. Ako Švajčiarsko.",
+      "strong_language": false
+    },
+    {
+      "situation": "burn_calculated",
+      "situation_sk": "Prvý výpočet skutočnej spotreby",
+      "en": "We no longer suppose, sir. We know.",
+      "sk": "Už sa nedomnievame, pane. Vieme.",
+      "strong_language": false
+    },
+    {
+      "situation": "hilly_loop",
+      "situation_sk": "Okruh so stúpaním aj klesaním",
+      "en": "What goes up, sir, comes down at a discount.",
+      "sk": "Čo ide hore, pane, ide dole so zľavou.",
+      "strong_language": false
+    },
+    {
+      "situation": "elevation_found",
+      "situation_sk": "Barometer našiel stúpanie",
+      "en": "The satellites insist it was flat. The knees disagree.",
+      "sk": "Satelity tvrdia, že to bola rovina. Kolená nesúhlasia.",
+      "strong_language": false
+    },
+    {
+      "situation": "known_route",
+      "situation_sk": "Desiaty a ďalší prechod známej trasy",
+      "en": "Fourteenth ascent. The hill has begun to recognise us.",
+      "sk": "Štrnásty výstup. Kopec nás už spoznáva.",
+      "strong_language": false
+    },
+    {
+      "situation": "second_walk",
+      "situation_sk": "Druhá prechádzka za deň",
+      "en": "A second walk today. The dog submitted the request in writing.",
+      "sk": "Druhá prechádzka dnes. Pes podal žiadosť písomne.",
+      "strong_language": false,
+      "needs_dog": true
+    },
+    {
+      "situation": "cold_walk",
+      "situation_sk": "Prechádzka pod nulou, teplotu zadal používateľ",
+      "en": "Minus two, in shorts. A bold choice, sir. The dog wore fur.",
+      "sk": "Mínus dva, v kraťasoch. Odvážna voľba, pane. Pes mal kožuch.",
+      "strong_language": false,
+      "needs_dog": true
+    },
+    {
+      "situation": "rest_day",
+      "situation_sk": "Uzavretý deň takmer bez pohybu",
+      "en": "A day of distinguished stillness. The heart worked regardless.",
+      "sk": "Deň vznešeného nič. Srdce pracovalo aj tak.",
+      "strong_language": false
+    },
+    {
+      "situation": "long_sitting",
+      "situation_sk": "Voliteľná pripomienka po hodine sedenia",
+      "en": "The chair has asked for a moment alone.",
+      "sk": "Stolička prosí o chvíľu osamote.",
+      "strong_language": false
+    },
+    {
+      "situation": "dictated_walking",
+      "situation_sk": "Jedlo nadiktované počas chôdze",
+      "en": "Dictating on the move. Caesar did the same, with poorer reception.",
+      "sk": "Diktovať za pochodu vedel aj Caesar. Len mal horší signál.",
+      "strong_language": false
+    },
+    {
+      "situation": "google_fit_imported",
+      "situation_sk": "Dokončený import z Google Fit",
+      "en": "Google Fit has left the building. We kept the silver.",
+      "sk": "Google Fit odišiel. Striebro sme si nechali.",
+      "strong_language": false
+    }
+  ]
+}

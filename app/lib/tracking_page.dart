@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:io';
 import 'dart:math';
 
 import 'package:befitting_core/befitting_core.dart';
@@ -9,6 +10,7 @@ import 'design.dart';
 import 'track_art.dart';
 import 'track_view.dart';
 import 'tracking.dart';
+import 'voice.dart';
 
 /// Obrazovka Pohyb: vybraná trasa, stav sledovania a zoznam trás.
 class TrackingPage extends StatefulWidget {
@@ -23,6 +25,10 @@ class _TrackingPageState extends State<TrackingPage> with WidgetsBindingObserver
   List<Track> _tracks = const [];
   BatteryReport _battery = const BatteryReport();
   Timer? _timer;
+  Voice? _voice;
+
+  /// Najviac jedna hláška na obrazovke, `null` = ticho.
+  String? _line;
 
   /// Trasa vybraná v zozname, `null` = najnovšia.
   String? _selected;
@@ -57,17 +63,54 @@ class _TrackingPageState extends State<TrackingPage> with WidgetsBindingObserver
     final status = await Tracking.status();
     final tracks = await Tracking.tracks(status.tracksDir);
     final battery = await Tracking.battery(status.tracksDir);
+    final voice = _voice ?? await _loadVoice(status);
     if (!mounted) return;
     setState(() {
       _status = status;
       _tracks = tracks;
       _battery = battery;
+      _voice ??= voice;
+      _speak();
     });
   }
 
+  Track? get _shown => _tracks.where((t) => t.id == _selected).firstOrNull ?? _tracks.firstOrNull;
+
+  static File _voiceMemory(TrackingStatus s) => File('${Directory(s.tracksDir).parent.path}/voice.json');
+
+  static Future<Voice> _loadVoice(TrackingStatus s) async {
+    final voice = Voice(await rootBundle.loadString('assets/voices/komornik.json'));
+    final f = _voiceMemory(s);
+    if (f.existsSync()) voice.restore(await f.readAsString());
+    return voice;
+  }
+
+  /// Novú hlášku dostane len najnovšia trasa, prezeranie starých ich nemíňa.
+  void _speak() {
+    final (s, voice, shown) = (_status!, _voice!, _shown);
+    final now = DateTime.now();
+    final before = voice.memory;
+    _line = voice.say(
+      s.stoppedBySystem ? 'stopped ${now.year}-${now.month}-${now.day}' : shown?.id ?? '',
+      cuesFor(s, shown, _tracks, now),
+      now,
+      fresh: s.stoppedBySystem || shown == _tracks.firstOrNull,
+    );
+    if (voice.memory != before) _voiceMemory(s).writeAsStringSync(voice.memory);
+  }
+
+  void _setDog(bool on) => setState(() {
+    _voice!.hasDog = on;
+    _voiceMemory(_status!).writeAsStringSync(_voice!.memory);
+    _speak();
+  });
+
   void _show(String? id) {
     _scroll.jumpTo(0);
-    setState(() => _selected = id);
+    setState(() {
+      _selected = id;
+      _speak();
+    });
   }
 
   Future<void> _do(Future<void> Function() action) async {
@@ -103,8 +146,7 @@ class _TrackingPageState extends State<TrackingPage> with WidgetsBindingObserver
   Widget build(BuildContext context) {
     final s = _status;
     if (s == null) return const Scaffold(backgroundColor: Palette.mint);
-    final shown = _tracks.where((t) => t.id == _selected).firstOrNull ?? _tracks.firstOrNull;
-    final line = butlerLine(s, shown);
+    final shown = _shown;
     final top = MediaQuery.paddingOf(context).top;
     return AnnotatedRegion<SystemUiOverlayStyle>(
       value: SystemUiOverlayStyle.dark,
@@ -141,12 +183,16 @@ class _TrackingPageState extends State<TrackingPage> with WidgetsBindingObserver
                                 onDelete: () => _delete(shown),
                                 onDecide: (keep) => _do(() => Tracking.decide(shown.id, keep: keep)),
                               ),
-                            if (line != null) Text(line, style: voice),
-                            _automatic(s),
+                            if (_line case final line?) Text(line, style: voice),
+                            _switch(
+                              'Zaznamenávať chôdzu automaticky',
+                              s.enabled,
+                              (on) => _do(() => Tracking.setEnabled(on)),
+                            ),
+                            _switch('Mám psa (komorník ho smie spomenúť)', _voice!.hasDog, _setDog),
                             if (_tracks.length > 1) ...[
                               Text('Všetky trasy', style: display(20)),
-                              for (final t in _tracks)
-                                TrackRow(t, selected: t == shown, onTap: () => _show(t.id)),
+                              for (final t in _tracks) TrackRow(t, selected: t == shown, onTap: () => _show(t.id)),
                             ],
                             Text(
                               'Batéria: záznam ${_percent(_battery.activePercentPerHour, 'za hodinu')}, '
@@ -177,7 +223,10 @@ class _TrackingPageState extends State<TrackingPage> with WidgetsBindingObserver
             right: 50,
             top: top + 142,
             bottom: 56,
-            child: Semantics(label: 'Tvar trasy', child: CustomPaint(painter: RoutePainter(shown))),
+            child: Semantics(
+              label: 'Tvar trasy',
+              child: CustomPaint(painter: RoutePainter(shown)),
+            ),
           ),
         Positioned(
           left: 20,
@@ -250,16 +299,16 @@ class _TrackingPageState extends State<TrackingPage> with WidgetsBindingObserver
     ),
   );
 
-  Widget _automatic(TrackingStatus s) => Material(
+  Widget _switch(String label, bool value, ValueChanged<bool> onChanged) => Material(
     color: Palette.field,
     borderRadius: BorderRadius.circular(20),
     clipBehavior: Clip.antiAlias,
     child: SwitchListTile(
       contentPadding: const EdgeInsets.symmetric(horizontal: 16),
       activeTrackColor: Palette.hillGreen,
-      title: Text('Zaznamenávať chôdzu automaticky', style: body(15, weight: 600)),
-      value: s.enabled,
-      onChanged: (on) => _do(() => Tracking.setEnabled(on)),
+      title: Text(label, style: body(15, weight: 600)),
+      value: value,
+      onChanged: onChanged,
     ),
   );
 

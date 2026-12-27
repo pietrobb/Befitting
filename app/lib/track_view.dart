@@ -3,7 +3,6 @@ import 'package:flutter/material.dart';
 
 import 'design.dart';
 import 'track_art.dart';
-import 'tracking.dart';
 
 String number(double v, [int digits = 1]) => v.toStringAsFixed(digits).replaceAll('.', ',');
 
@@ -15,14 +14,6 @@ String trackTitle(Track t) => switch (t.kind) {
   TrackKind.indoor => 'Pohyb doma',
   TrackKind.ask => 'Uložiť trasu?',
   TrackKind.walk => 'Prechádzka',
-};
-
-/// Najviac jedna hláška komorníka na obrazovke, `null` = nemá čo povedať.
-String? butlerLine(TrackingStatus s, Track? t) => switch (t) {
-  _ when s.stoppedBySystem => 'Telefón ma prepustil. Ráčite ma vziať späť?',
-  Track(kind: null, manual: true) => 'Odchádzame. Tvárte sa prirodzene.',
-  Track(kind: TrackKind.walk) => 'Nanajvýš náležitá prechádzka, pane.',
-  _ => null,
 };
 
 String _when(Track t) {
