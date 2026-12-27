@@ -2,6 +2,7 @@ import 'package:befitting_core/befitting_core.dart';
 import 'package:flutter/material.dart';
 
 import 'design.dart';
+import 'pace_view.dart';
 import 'sport.dart';
 import 'track_art.dart';
 import 'weight_row.dart';
@@ -100,6 +101,22 @@ class TrackDetail extends StatelessWidget {
             if (bare || walk) _Tile('Kroky', grouped(t.steps), '', Palette.skyTint),
           ],
         ),
+        if ((bare ? null : t.pace.topMps) case final top?) ...[
+          Row(
+            spacing: 8,
+            children: [
+              _Tile('Najrýchlejšie', '${(top * 3.6).round()}', 'km/h', Palette.tomatoTint),
+              _Tile('Priemer', number(t.pace.movingMps! * 3.6), 'km/h', Palette.field),
+              _Tile(
+                'Zastávky',
+                '${t.pace.stops.length}',
+                t.pace.stops.isEmpty ? '' : '· ${clock(t.pace.stopped)}',
+                Palette.field,
+              ),
+            ],
+          ),
+          PaceLegend([t]),
+        ],
         if (!bare && climb != null) _Profile(t),
         if (!bare && climb == null && energyKcal != null)
           Text('Bez barometra sa energia ráta ako po rovine.', style: body(13)),

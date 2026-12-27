@@ -43,7 +43,8 @@ void main() {
       [20.0, 10.0],
       [20.0, 10.009],
     ]);
-    expect(features[1]['geometry'], {
+    expect(features[1]['properties'], {'part': 'run', 'color': '#1f8f66'});
+    expect(features.last['geometry'], {
       'type': 'Point',
       'coordinates': [20.0, 10.0],
     });

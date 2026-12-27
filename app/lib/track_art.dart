@@ -4,6 +4,7 @@ import 'package:befitting_core/befitting_core.dart';
 import 'package:flutter/material.dart';
 
 import 'design.dart';
+import 'pace_view.dart';
 
 /// Najvyššie miesto trasy, `null` na rovine alebo bez barometra.
 ({int timeMs, double heightM})? summit(Track t) {
@@ -42,8 +43,8 @@ class RoutePainter extends CustomPainter {
     final line = [for (final p in flat) (p - middle) * scale + size.center(Offset.zero)];
 
     final path = Path()..addPolygon(line, false);
-    void stroke(double width, Color color) => canvas.drawPath(
-      path,
+    void stroke(double width, Color color, [Path? part]) => canvas.drawPath(
+      part ?? path,
       Paint()
         ..style = PaintingStyle.stroke
         ..strokeWidth = width
@@ -55,9 +56,19 @@ class RoutePainter extends CustomPainter {
     stroke(96, const Color(0xFFA5EDCE));
     stroke(46, const Color(0xFFD6F8E9));
     stroke(11, Colors.white);
-    stroke(6, Palette.tomato);
+    var from = 0;
+    for (final r in track.pace.runs) {
+      final to = from + r.points.length - 1;
+      stroke(6, bandColor(r.band), Path()..addPolygon(line.sublist(from, to + 1), false));
+      from = to;
+    }
 
     final ink = Paint()..color = Palette.ink;
+    for (final s in track.pace.stops) {
+      final at = line[points.indexOf(s.at)];
+      canvas.drawCircle(at, 6, ink);
+      canvas.drawCircle(at, 4, Paint()..color = Palette.mustard);
+    }
     canvas.drawCircle(line.first, 11, ink);
     canvas.drawCircle(line.first, 4, Paint()..color = Colors.white);
 

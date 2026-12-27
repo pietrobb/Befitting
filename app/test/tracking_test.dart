@@ -1,3 +1,4 @@
+import 'package:befitting/pace_view.dart';
 import 'package:befitting/sport.dart';
 import 'package:befitting/track_art.dart';
 import 'package:befitting/tracking.dart';
@@ -186,6 +187,41 @@ void main() {
     await tester.pumpAndSettle();
     expect(chosen, Sport.scooter);
     expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('trasa ukáže rýchlosť, priemer a zastávky', (tester) async {
+    tester.view.physicalSize = const Size(320, 900);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    final text = [
+      'S;0;0;60',
+      // 10 min chôdze rýchlosťou 5,4 km/h, uprostred minúta státia
+      for (var s = 0, north = 0; s <= 600; s += 5) ...[
+        'P;${s * 1000};${10 + (s > 300 && s <= 360 ? north : north += 1) * 7.5 / 111194.93};20.0;5;;'
+            '${s > 300 && s <= 360 ? 0.0 : 1.5}',
+        if (s < 300 || s > 360)
+          for (var k = 0; k < 9; k++) 'K;${s * 1000 + k * 550};1',
+      ],
+      'E;600000;WALK;still',
+    ].join('\n');
+    await tester.pumpWidget(tile(text));
+    expect(find.text('5 km/h', findRichText: true), findsOneWidget);
+    expect(find.text('5,5 km/h', findRichText: true), findsOneWidget);
+    expect(find.textContaining('1 · 1:0', findRichText: true), findsOneWidget);
+    expect(find.textContaining('chôdza'), findsOneWidget);
+    expect(find.textContaining('beh'), findsNothing);
+    expect(tester.takeException(), isNull);
+  });
+
+  test('čas s hodinami aj bez nich', () {
+    expect(clock(const Duration(seconds: 62)), '1:02 min');
+    expect(clock(const Duration(hours: 1, minutes: 2, seconds: 5)), '1:02:05 h');
+  });
+
+  test('legenda: na kolesách sú hranice, zmiešaný deň má všeobecné slová', () {
+    expect(bandLabel(Band.fast, [Sport.walk]), 'beh');
+    expect(bandLabel(Band.fast, [Sport.bike]), 'nad 20 km/h');
+    expect(bandLabel(Band.fast, [Sport.bike, Sport.walk]), 'rýchlo');
   });
 
   test('tisícky oddelí medzera', () {

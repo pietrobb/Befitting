@@ -2,6 +2,7 @@ import 'dart:math';
 
 import 'ascent.dart';
 import 'energy.dart';
+import 'pace.dart';
 
 /// [ask]: záznam z tlačidla „Idem von“ neopustil okolie začiatku, rozhodne používateľ.
 /// [unplaced]: chýbala poloha z GPS, takže sa nevie, či sa chodilo doma alebo vonku.
@@ -11,12 +12,15 @@ enum TrackKind { walk, indoor, ask, unplaced }
 enum Sport { walk, bike, scooter, skates, other }
 
 class TrackPoint {
-  const TrackPoint(this.timeMs, this.lat, this.lon, this.accuracyM);
+  const TrackPoint(this.timeMs, this.lat, this.lon, this.accuracyM, [this.speedMps]);
 
   final int timeMs;
   final double lat;
   final double lon;
   final double accuracyM;
+
+  /// Rýchlosť, ktorú zmeralo GPS, `null` keď ju nedalo.
+  final double? speedMps;
 }
 
 double distanceBetween(TrackPoint a, TrackPoint b) {
@@ -39,7 +43,7 @@ class Track {
     required this.endReason,
     required this.points,
     required this.pressures,
-    required this.steps,
+    required this.stepTimes,
   });
 
   /// Nečitateľné riadky preskočí: pád telefónu môže posledný useknúť.
@@ -54,7 +58,7 @@ class Track {
     var last = 0;
     final points = <TrackPoint>[];
     final pressures = <PressureSample>[];
-    final steps = <(int, int)>[];
+    final steps = <int>[];
     for (final line in text.split('\n')) {
       final p = line.split(';');
       try {
@@ -65,12 +69,20 @@ class Track {
             offset = Duration(minutes: int.parse(o));
           case ['A', final s]:
             sport = Sport.values.byName(s.toLowerCase());
-          case ['P', final t, final lat, final lon, final acc, _, _]:
-            points.add(TrackPoint(last = int.parse(t), double.parse(lat), double.parse(lon), double.parse(acc)));
+          case ['P', final t, final lat, final lon, final acc, _, final speed]:
+            points.add(
+              TrackPoint(
+                last = int.parse(t),
+                double.parse(lat),
+                double.parse(lon),
+                double.parse(acc),
+                double.tryParse(speed),
+              ),
+            );
           case ['B', final t, final hPa]:
             pressures.add(PressureSample(last = int.parse(t), double.parse(hPa)));
           case ['K', final t, final n]:
-            steps.add((last = int.parse(t), int.parse(n)));
+            steps.addAll(List.filled(int.parse(n), last = int.parse(t)));
           case ['E', final t, final k, final r]:
             kind = TrackKind.values.byName(k.toLowerCase());
             end = int.parse(t);
@@ -95,7 +107,7 @@ class Track {
       endReason: reason,
       points: [...points.where((p) => p.timeMs <= until)],
       pressures: [...pressures.where((p) => p.timeMs <= until)],
-      steps: steps.where((s) => s.$1 <= until).fold(0, (sum, s) => sum + s.$2),
+      stepTimes: [...steps.where((s) => s <= until)]..sort(),
     );
   }
 
@@ -116,7 +128,10 @@ class Track {
   final String? endReason;
   final List<TrackPoint> points;
   final List<PressureSample> pressures;
-  final int steps;
+
+  /// Čas každého kroku.
+  final List<int> stepTimes;
+  int get steps => stepTimes.length;
 
   Duration get duration => Duration(milliseconds: endMs - startMs);
 
@@ -152,6 +167,8 @@ class Track {
   }();
 
   late final double distanceM = _legs.fold(0.0, (sum, l) => sum + l.meters);
+
+  late final Pace pace = Pace(this);
 
   bool get closedLoop => path.length > 1 && distanceBetween(path.first, path.last) <= 30;
 

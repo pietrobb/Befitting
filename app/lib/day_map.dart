@@ -7,6 +7,7 @@ import 'package:flutter/material.dart';
 import 'package:maplibre_gl/maplibre_gl.dart';
 
 import 'design.dart';
+import 'pace_view.dart';
 import 'track_view.dart';
 
 /// Prechádzky dňa [day] (RRRR-MM-DD). Bežiaci záznam až vtedy, keď opustil okolie začiatku (P12).
@@ -29,25 +30,28 @@ String walksSummary(List<Track> walks) {
   return '$count, ${number(km, km < 1 ? 2 : 1)} km';
 }
 
-/// Čiary trás a body, kde sa začali.
+/// Čiary trás, ich úseky zafarbené podľa tempa, zastávky a začiatky.
 Map<String, dynamic> walksGeoJson(List<Track> walks) {
-  Map<String, dynamic> feature(String type, Object coordinates) => {
+  Map<String, dynamic> feature(String part, String type, Object coordinates, [Color? color]) => {
     'type': 'Feature',
-    'properties': <String, dynamic>{},
+    'properties': {'part': part, 'color': ?(color == null ? null : _hex(color))},
     'geometry': {'type': type, 'coordinates': coordinates},
   };
+  List<double> at(TrackPoint p) => [p.lon, p.lat];
   return {
     'type': 'FeatureCollection',
     'features': [
       for (final t in walks) ...[
-        feature('LineString', [
-          for (final p in t.path) [p.lon, p.lat],
-        ]),
-        feature('Point', [t.path.first.lon, t.path.first.lat]),
+        feature('route', 'LineString', [...t.path.map(at)]),
+        for (final r in t.pace.runs) feature('run', 'LineString', [...r.points.map(at)], bandColor(r.band)),
+        for (final s in t.pace.stops) feature('stop', 'Point', at(s.at)),
+        feature('start', 'Point', at(t.path.first)),
       ],
     ],
   };
 }
+
+String _hex(Color c) => '#${(c.toARGB32() & 0xFFFFFF).toRadixString(16).padLeft(6, '0')}';
 
 LatLngBounds walksBounds(List<Track> walks) {
   final points = [for (final t in walks) ...t.path];
@@ -115,27 +119,29 @@ class _DayMapPageState extends State<DayMapPage> {
   Future<void> _draw() async {
     final map = _map!;
     await map.addGeoJsonSource('walks', walksGeoJson(widget.walks));
-    Future<void> line(String id, String color, double width) => map.addLineLayer(
+    Future<void> line(String part, Object color, double width) => map.addLineLayer(
       'walks',
-      id,
+      'walks-$part',
       LineLayerProperties(lineColor: color, lineWidth: width, lineCap: 'round', lineJoin: 'round'),
-      filter: ['==', r'$type', 'LineString'],
+      filter: ['==', 'part', part],
       enableInteraction: false,
     );
-    await line('walks-edge', '#FFFFFF', 9);
-    await line('walks-line', '#FF6A48', 5);
-    await map.addCircleLayer(
+    Future<void> dot(String part, Color color, double radius, double stroke) => map.addCircleLayer(
       'walks',
-      'walks-start',
-      const CircleLayerProperties(
-        circleRadius: 6,
-        circleColor: '#FFFFFF',
-        circleStrokeColor: '#23112F',
-        circleStrokeWidth: 4,
+      'walks-$part',
+      CircleLayerProperties(
+        circleRadius: radius,
+        circleColor: _hex(color),
+        circleStrokeColor: _hex(Palette.ink),
+        circleStrokeWidth: stroke,
       ),
-      filter: ['==', r'$type', 'Point'],
+      filter: ['==', 'part', part],
       enableInteraction: false,
     );
+    await line('route', '#FFFFFF', 9);
+    await line('run', ['get', 'color'], 5);
+    await dot('stop', Palette.mustard, 5, 2);
+    await dot('start', Colors.white, 6, 4);
   }
 
   @override
@@ -185,6 +191,7 @@ class _DayMapPageState extends State<DayMapPage> {
                 spacing: 8,
                 children: [
                   Text(walksSummary(widget.walks), style: display(26, weight: 800)),
+                  PaceLegend(widget.walks),
                   if (widget.steps case final steps?)
                     Text('Kroky za celý deň: ${grouped(steps)}', style: body(15, weight: 600)),
                   SwitchListTile(
