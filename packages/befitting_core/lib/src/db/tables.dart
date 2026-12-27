@@ -1,0 +1,203 @@
+import 'package:drift/drift.dart';
+
+import '../expenditure.dart';
+import 'ids.dart';
+
+/// Odkiaľ je hodnota jedla.
+enum ValueSource { packaging, own, database, table, aiEstimate, manual }
+
+/// Stav, v akom sa jedlo vážilo.
+enum FoodState { raw, cooked, asEaten }
+
+enum FoodUnit { g, ml }
+
+enum DayPart { breakfast, lunch, dinner, snack }
+
+enum MealStatus { waiting, toConfirm, confirmed }
+
+enum PhotoKind { packaging, plate }
+
+enum MeasureKind { weight, waist }
+
+/// Odkiaľ je miera alebo počet krokov.
+enum RecordSource { manual, phone, health, imported }
+
+enum ActivityKind { walk, run, indoor, exercise }
+
+enum HeightMethod { barometer, terrain }
+
+/// Spoločné pre všetky záznamy, ktoré používateľ vidí a môže zmazať.
+///
+/// Kľúč je UUID, aby sa dali neskôr spojiť dáta z viacerých zariadení. Časy sú v ms UTC.
+mixin Record on Table {
+  TextColumn get id => text().clientDefault(newId)();
+  IntColumn get deletedAt => integer().nullable()();
+
+  @override
+  Set<Column> get primaryKey => {id};
+}
+
+/// Okamih s posunom pásma a dňom, do ktorého patrí (`2026-03-09`, deň sa končí o 4:00).
+mixin Moment on Table {
+  IntColumn get at => integer()();
+  IntColumn get utcOffsetMin => integer()();
+  TextColumn get day => text()();
+}
+
+/// Kalórie a živiny. Sacharidy sú bez vlákniny.
+mixin NutrientColumns on Table {
+  RealColumn get kcal => real()();
+  RealColumn get protein => real()();
+  RealColumn get carbs => real()();
+  RealColumn get fat => real()();
+  RealColumn get fiber => real().withDefault(const Constant(0))();
+  RealColumn get alcohol => real().withDefault(const Constant(0))();
+}
+
+class Profiles extends Table with Record {
+  RealColumn get heightCm => real().nullable()();
+  IntColumn get birthYear => integer().nullable()();
+  TextColumn get sex => textEnum<Sex>().nullable()();
+  RealColumn get targetWeightKg => real().nullable()();
+  RealColumn get goalKcal => real().nullable()();
+  RealColumn get goalProteinG => real().nullable()();
+  RealColumn get activityFactor => real().withDefault(const Constant(1.375))();
+  IntColumn get dayEndHour => integer().withDefault(const Constant(4))();
+}
+
+/// Potravina s hodnotami na 100 g alebo 100 ml.
+@TableIndex(name: 'foods_barcode', columns: {#barcode})
+class Foods extends Table with Record, NutrientColumns {
+  TextColumn get name => text()();
+  TextColumn get brand => text().nullable()();
+  TextColumn get barcode => text().nullable()();
+  TextColumn get unit => textEnum<FoodUnit>().withDefault(const Constant('g'))();
+  TextColumn get state => textEnum<FoodState>().withDefault(const Constant('asEaten'))();
+  TextColumn get source => textEnum<ValueSource>()();
+}
+
+class Recipes extends Table with Record {
+  TextColumn get name => text()();
+  RealColumn get cookedGrams => real()();
+}
+
+@TableIndex(name: 'recipe_items_recipe', columns: {#recipe})
+@TableIndex(name: 'recipe_items_food', columns: {#food})
+class RecipeItems extends Table with Record {
+  TextColumn get recipe => text().references(Recipes, #id, onDelete: KeyAction.cascade)();
+  TextColumn get food => text().references(Foods, #id)();
+  RealColumn get grams => real()();
+}
+
+@TableIndex(name: 'meals_day', columns: {#day})
+class Meals extends Table with Record, Moment {
+  TextColumn get part => textEnum<DayPart>()();
+  TextColumn get originalText => text().nullable()();
+  TextColumn get status => textEnum<MealStatus>()();
+}
+
+/// Hodnoty sú uložené priamo tu, takže oprava potraviny nezmení históriu.
+@TableIndex(name: 'meal_items_meal', columns: {#meal})
+class MealItems extends Table with Record, NutrientColumns {
+  TextColumn get meal => text().references(Meals, #id, onDelete: KeyAction.cascade)();
+  TextColumn get name => text()();
+  RealColumn get grams => real()();
+  RealColumn get gramsMin => real().nullable()();
+  RealColumn get gramsMax => real().nullable()();
+  TextColumn get state => textEnum<FoodState>().withDefault(const Constant('asEaten'))();
+  TextColumn get source => textEnum<ValueSource>()();
+  RealColumn get confidence => real().nullable()();
+}
+
+@TableIndex(name: 'photos_meal', columns: {#meal})
+class Photos extends Table with Record {
+  TextColumn get meal => text().references(Meals, #id, onDelete: KeyAction.cascade)();
+  TextColumn get path => text()();
+  TextColumn get kind => textEnum<PhotoKind>()();
+}
+
+/// Váha v kg alebo pás v cm.
+@TableIndex(name: 'body_measures_day', columns: {#kind, #day})
+class BodyMeasures extends Table with Record, Moment {
+  TextColumn get kind => textEnum<MeasureKind>()();
+  RealColumn get value => real()();
+  TextColumn get source => textEnum<RecordSource>()();
+}
+
+/// Uzavretie dňa a poznámky k nemu.
+class Days extends Table {
+  TextColumn get day => text()();
+  BoolColumn get closed => boolean().withDefault(const Constant(false))();
+  TextColumn get sleep => text().nullable()();
+  TextColumn get mood => text().nullable()();
+  TextColumn get note => text().nullable()();
+
+  @override
+  Set<Column> get primaryKey => {day};
+}
+
+/// [at] je začiatok aktivity.
+@TableIndex(name: 'activities_day', columns: {#day})
+@TableIndex(name: 'activities_route', columns: {#route})
+class Activities extends Table with Record, Moment {
+  IntColumn get endAt => integer()();
+  TextColumn get kind => textEnum<ActivityKind>()();
+  RealColumn get distanceM => real().nullable()();
+  RealColumn get ascentM => real().nullable()();
+  RealColumn get descentM => real().nullable()();
+  RealColumn get energyKcal => real().nullable()();
+  IntColumn get steps => integer().nullable()();
+
+  /// `null` = výška sa nezmerala.
+  TextColumn get heightMethod => textEnum<HeightMethod>().nullable()();
+  TextColumn get route => text().nullable().references(KnownRoutes, #id, onDelete: KeyAction.setNull)();
+
+  /// Záznam v pôvodnom zdroji, napríklad `track:1798355400000`. Ten istý sa nevloží dvakrát.
+  TextColumn get origin => text().nullable().unique()();
+}
+
+/// Body nemajú vlastné UUID, je ich veľa a samostatne sa nemenia.
+class TrackPoints extends Table {
+  TextColumn get activity => text().references(Activities, #id, onDelete: KeyAction.cascade)();
+  IntColumn get at => integer()();
+  RealColumn get lat => real()();
+  RealColumn get lon => real()();
+  RealColumn get accuracyM => real()();
+  RealColumn get pressureHpa => real().nullable()();
+
+  /// Výška nad začiatkom trasy.
+  RealColumn get heightM => real().nullable()();
+
+  @override
+  Set<Column> get primaryKey => {activity, at};
+
+  @override
+  bool get withoutRowId => true;
+}
+
+class KnownRoutes extends Table with Record {
+  TextColumn get name => text()();
+
+  /// Vzorová trasa, zakódovaná poloha bodov.
+  TextColumn get shape => text()();
+  RealColumn get averageAscentM => real().nullable()();
+}
+
+class StepDays extends Table {
+  TextColumn get day => text()();
+  IntColumn get steps => integer()();
+  TextColumn get source => textEnum<RecordSource>()();
+
+  @override
+  Set<Column> get primaryKey => {day};
+}
+
+/// Pôvodné hodnoty zmenených záznamov ako JSON. Zapisujú ich spúšťače v databáze.
+@TableIndex(name: 'change_logs_record', columns: {#changedTable, #record})
+class ChangeLogs extends Table {
+  IntColumn get id => integer().autoIncrement()();
+  TextColumn get changedTable => text()();
+  TextColumn get record => text()();
+  IntColumn get at => integer()();
+  TextColumn get oldValue => text()();
+}

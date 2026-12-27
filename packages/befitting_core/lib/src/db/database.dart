@@ -1,0 +1,214 @@
+import 'dart:io';
+
+import 'package:drift/drift.dart';
+import 'package:drift/native.dart';
+
+import '../day.dart';
+import '../expenditure.dart';
+import '../track.dart';
+import 'ids.dart';
+import 'tables.dart';
+
+part 'database.g.dart';
+
+@DriftDatabase(
+  tables: [
+    Profiles,
+    Foods,
+    Recipes,
+    RecipeItems,
+    Meals,
+    MealItems,
+    Photos,
+    BodyMeasures,
+    Days,
+    Activities,
+    TrackPoints,
+    KnownRoutes,
+    StepDays,
+    ChangeLogs,
+  ],
+)
+class BefittingDb extends _$BefittingDb {
+  BefittingDb(super.executor);
+
+  BefittingDb.file(File file) : super(NativeDatabase.createInBackground(file));
+
+  static const trashDays = 30;
+
+  @override
+  int get schemaVersion => 1;
+
+  @override
+  MigrationStrategy get migration => MigrationStrategy(
+    beforeOpen: (details) async {
+      await customStatement('PRAGMA foreign_keys = ON');
+      await _createHistoryTriggers();
+    },
+  );
+
+  Iterable<TableInfo> get _records => allTables.where((t) => t.columnsByName.containsKey('deleted_at'));
+
+  /// Spúšťače sú dočasné a vznikajú pri každom otvorení zo skutočných stĺpcov, preto ich
+  /// migrácie nemusia udržiavať.
+  Future<void> _createHistoryTriggers() async {
+    for (final t in [..._records, days, stepDays]) {
+      final name = t.actualTableName;
+      final key = t.primaryKey.single.name;
+      final columns = t.$columns.map((c) => c.name);
+      await customStatement('''
+        CREATE TEMP TRIGGER IF NOT EXISTS history_$name AFTER UPDATE ON main.$name
+        WHEN ${columns.map((c) => 'OLD."$c" IS NOT NEW."$c"').join(' OR ')}
+        BEGIN
+          INSERT INTO change_logs (changed_table, record, at, old_value)
+          VALUES ('$name', OLD."$key", CAST(unixepoch('subsec') * 1000 AS INTEGER),
+                  json_object(${columns.map((c) => "'$c', OLD.\"$c\"").join(', ')}));
+        END''');
+    }
+  }
+
+  /// Presunie záznam do koša, po [trashDays] dňoch ho odstráni [purge].
+  ///
+  /// Položky jedla, fotky a body trasy sa neoznačujú, zmiznú so svojím rodičom.
+  Future<void> trash<T extends Record, D>(TableInfo<T, D> table, String id, DateTime now) =>
+      _setDeleted(table, id, now.millisecondsSinceEpoch);
+
+  Future<void> restore<T extends Record, D>(TableInfo<T, D> table, String id) => _setDeleted(table, id, null);
+
+  Future<void> _setDeleted(TableInfo table, String id, int? at) => customUpdate(
+    'UPDATE ${table.actualTableName} SET deleted_at = ? WHERE id = ?',
+    variables: [Variable<int>(at), Variable<String>(id)],
+    updates: {table},
+  );
+
+  /// Natrvalo odstráni staré záznamy z koša aj s ich históriou. Vráti cesty fotiek na zmazanie.
+  Future<List<String>> purge(DateTime now) => transaction(() async {
+    final limit = now.subtract(const Duration(days: trashDays)).millisecondsSinceEpoch;
+    Future<Set<String>> photoPaths() async => {for (final p in await select(photos).get()) p.path};
+    final before = await photoPaths();
+    // Recepty pred potravinami: potravina z platného receptu zostane.
+    final order = <TableInfo>[recipeItems, recipes, ..._records.where((t) => t != recipeItems && t != recipes)];
+    for (final t in order) {
+      final used = t == foods ? 'AND id NOT IN (SELECT food FROM recipe_items)' : '';
+      await customUpdate(
+        'DELETE FROM ${t.actualTableName} WHERE deleted_at <= ? $used',
+        variables: [Variable<int>(limit)],
+        updates: {t},
+        updateKind: UpdateKind.delete,
+      );
+    }
+    for (final t in _records) {
+      final name = t.actualTableName;
+      await customStatement(
+        "DELETE FROM change_logs WHERE changed_table = '$name' AND record NOT IN (SELECT id FROM $name)",
+      );
+    }
+    return before.difference(await photoPaths()).toList();
+  });
+
+  SimpleSelectStatement<$BodyMeasuresTable, BodyMeasure> _weights() =>
+      select(bodyMeasures)..where((m) => m.kind.equalsValue(MeasureKind.weight) & m.deletedAt.isNull());
+
+  /// Váha platná vo chvíli [ms]: posledná dovtedy zapísaná, inak prvá neskoršia.
+  Future<double?> weightAt(int ms) async {
+    final before = _weights()
+      ..where((m) => m.at.isSmallerOrEqualValue(ms))
+      ..orderBy([(m) => OrderingTerm.desc(m.at)])
+      ..limit(1);
+    final after = _weights()
+      ..orderBy([(m) => OrderingTerm.asc(m.at)])
+      ..limit(1);
+    return (await before.getSingleOrNull() ?? await after.getSingleOrNull())?.value;
+  }
+
+  /// Zapíše dnešnú váhu. Druhý zápis v ten istý deň je oprava prvého.
+  Future<void> setWeight(double kg, DateTime now, {int dayEndHour = 4}) => transaction(() async {
+    final day = dayKey(dayOf(now.toUtc(), now.timeZoneOffset, endHour: dayEndHour));
+    final fixed =
+        await (update(bodyMeasures)..where(
+              (m) =>
+                  m.kind.equalsValue(MeasureKind.weight) &
+                  m.source.equalsValue(RecordSource.manual) &
+                  m.day.equals(day) &
+                  m.deletedAt.isNull(),
+            ))
+            .write(BodyMeasuresCompanion(value: Value(kg)));
+    if (fixed > 0) return;
+    await into(bodyMeasures).insert(
+      BodyMeasuresCompanion.insert(
+        at: now.millisecondsSinceEpoch,
+        utcOffsetMin: now.timeZoneOffset.inMinutes,
+        day: day,
+        kind: MeasureKind.weight,
+        value: kg,
+        source: RecordSource.manual,
+      ),
+    );
+  });
+
+  static String trackOrigin(String trackId) => 'track:$trackId';
+
+  /// Uloží ukončenú trasu a vráti jej energiu, `null` pri pohybe doma alebo bez známej váhy.
+  ///
+  /// Opakované volanie nič nezdvojí, len prepočíta energiu, ak sa zmenila váha. Bežiaci záznam
+  /// a trasu, o ktorej má rozhodnúť používateľ, neukladá.
+  Future<double?> saveTrack(Track t, {int dayEndHour = 4}) async {
+    final weight = await weightAt(t.startMs);
+    final energy = weight == null || t.kind == TrackKind.indoor ? null : t.energyKcal(weight);
+    if (t.kind == null || t.kind == TrackKind.ask) return energy;
+    final walk = t.kind == TrackKind.walk;
+    await transaction(() async {
+      final origin = trackOrigin(t.id);
+      final old = await (select(activities)..where((a) => a.origin.equals(origin))).getSingleOrNull();
+      if (old != null) {
+        if (old.energyKcal != energy) {
+          await (update(
+            activities,
+          )..where((a) => a.id.equals(old.id))).write(ActivitiesCompanion(energyKcal: Value(energy)));
+        }
+        return;
+      }
+      final climb = walk ? t.climbing : null;
+      final row = await into(activities).insertReturning(
+        ActivitiesCompanion.insert(
+          at: t.startMs,
+          endAt: t.endMs,
+          utcOffsetMin: t.utcOffset.inMinutes,
+          day: dayKey(
+            dayOf(DateTime.fromMillisecondsSinceEpoch(t.startMs, isUtc: true), t.utcOffset, endHour: dayEndHour),
+          ),
+          kind: walk ? ActivityKind.walk : ActivityKind.indoor,
+          distanceM: Value(walk ? t.distanceM : null),
+          ascentM: Value(climb?.ascentM),
+          descentM: Value(climb?.descentM),
+          energyKcal: Value(energy),
+          steps: Value(t.steps),
+          heightMethod: Value(climb == null ? null : HeightMethod.barometer),
+          origin: Value(origin),
+        ),
+      );
+      if (!walk) return;
+      await batch(
+        (b) => b.insertAll(trackPoints, [
+          for (final p in t.points)
+            TrackPointsCompanion.insert(
+              activity: row.id,
+              at: p.timeMs,
+              lat: p.lat,
+              lon: p.lon,
+              accuracyM: p.accuracyM,
+              pressureHpa: Value(t.pressureAt(p.timeMs)),
+              heightM: Value(t.heightAt(p.timeMs)),
+            ),
+        ], mode: InsertMode.insertOrReplace),
+      );
+    });
+    return energy;
+  }
+
+  /// Presunie do koša trasu uloženú zo záznamu [trackId], ak v databáze je.
+  Future<void> trashTrack(String trackId, DateTime now) async {
+    final q = select(activities)..where((a) => a.origin.equals(trackOrigin(trackId)));
+    if (await q.getSingleOrNull() case final a?) await trash(activities, a.id, now);
+  }
+}

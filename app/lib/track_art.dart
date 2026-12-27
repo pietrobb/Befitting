@@ -58,7 +58,13 @@ class RoutePainter extends CustomPainter {
       if (i < 0) i = points.length - 1;
       final foot = line[i];
       final tip = foot - const Offset(0, 36);
-      canvas.drawLine(foot, tip, ink..strokeWidth = 3..strokeCap = StrokeCap.round);
+      canvas.drawLine(
+        foot,
+        tip,
+        ink
+          ..strokeWidth = 3
+          ..strokeCap = StrokeCap.round,
+      );
       canvas.drawPath(
         Path()..addPolygon([
           tip,
@@ -90,10 +96,8 @@ class ProfilePainter extends CustomPainter {
     final range = max(h.reduce(max) - low, 20);
     final t0 = track.pressures.first.timeMs;
     final span = track.pressures.last.timeMs - t0;
-    Offset at(int timeMs, double height) => Offset(
-      size.width * (timeMs - t0) / span,
-      size.height - 18 - (size.height - 58) * (height - low) / range,
-    );
+    Offset at(int timeMs, double height) =>
+        Offset(size.width * (timeMs - t0) / span, size.height - 18 - (size.height - 58) * (height - low) / range);
 
     final line = [for (var i = 0; i < h.length; i++) at(track.pressures[i].timeMs, h[i])];
     canvas.drawPath(

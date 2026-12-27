@@ -151,12 +151,12 @@ class Track {
   late final List<Segment> segments = () {
     final out = <Segment>[];
     if (_legs.isEmpty) return out;
-    var from = _heightAt(_legs.first.from.timeMs);
+    var from = heightAt(_legs.first.from.timeMs) ?? 0;
     var meters = 0.0;
     for (final leg in _legs) {
       meters += leg.meters;
       if (meters == 0 || meters < 25 && leg != _legs.last) continue;
-      final to = _heightAt(leg.to.timeMs);
+      final to = heightAt(leg.to.timeMs) ?? 0;
       out.add((meters: meters, slope: (to - from) / meters));
       from = to;
       meters = 0;
@@ -167,15 +167,20 @@ class Track {
   /// Energia navyše oproti pokoju.
   double energyKcal(double weightKg) => walkingKcal(weightKg, segments);
 
-  double _heightAt(int timeMs) {
-    final h = heights;
-    if (h == null) return 0;
+  /// Tlak vo chvíli [timeMs], `null` bez barometra.
+  double? pressureAt(int timeMs) => pressures.isEmpty ? null : pressures[_sampleAt(timeMs)].hPa;
+
+  /// Výška nad začiatkom vo chvíli [timeMs], `null` bez barometra.
+  double? heightAt(int timeMs) => heights?[_sampleAt(timeMs)];
+
+  /// Prvá vzorka tlaku od [timeMs], inak posledná.
+  int _sampleAt(int timeMs) {
     var lo = 0;
     var hi = pressures.length - 1;
     while (lo < hi) {
       final mid = (lo + hi) ~/ 2;
       pressures[mid].timeMs < timeMs ? lo = mid + 1 : hi = mid;
     }
-    return h[lo];
+    return lo;
   }
 }

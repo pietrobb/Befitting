@@ -3,6 +3,7 @@ import 'dart:io';
 import 'dart:math';
 
 import 'package:befitting_core/befitting_core.dart';
+import 'package:befitting_core/database.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
@@ -11,6 +12,7 @@ import 'track_art.dart';
 import 'track_view.dart';
 import 'tracking.dart';
 import 'voice.dart';
+import 'weight_row.dart';
 
 /// Obrazovka Pohyb: vybraná trasa, stav sledovania a zoznam trás.
 class TrackingPage extends StatefulWidget {
@@ -26,6 +28,11 @@ class _TrackingPageState extends State<TrackingPage> with WidgetsBindingObserver
   BatteryReport _battery = const BatteryReport();
   Timer? _timer;
   Voice? _voice;
+  Future<BefittingDb>? _db;
+  double? _weight;
+
+  /// Energia trás, ktoré už sú v databáze.
+  Map<Track, double?> _energy = const {};
 
   /// Najviac jedna hláška na obrazovke, `null` = ticho.
   String? _line;
@@ -46,6 +53,7 @@ class _TrackingPageState extends State<TrackingPage> with WidgetsBindingObserver
     WidgetsBinding.instance.removeObserver(this);
     _timer?.cancel();
     _scroll.dispose();
+    _db?.then((db) => db.close());
     super.dispose();
   }
 
@@ -64,12 +72,20 @@ class _TrackingPageState extends State<TrackingPage> with WidgetsBindingObserver
     final tracks = await Tracking.tracks(status.tracksDir);
     final battery = await Tracking.battery(status.tracksDir);
     final voice = _voice ?? await _loadVoice(status);
+    final db = await (_db ??= _openDb(status));
+    final weight = await db.weightAt(DateTime.now().millisecondsSinceEpoch);
+    final known = weight == _weight ? _energy : const <Track, double?>{};
+    final energy = {
+      for (final t in tracks) t: known.containsKey(t) && t.kind != null ? known[t] : await db.saveTrack(t),
+    };
     if (!mounted) return;
     setState(() {
       _status = status;
       _tracks = tracks;
       _battery = battery;
       _voice ??= voice;
+      _energy = energy;
+      _weight = weight;
       _speak();
     });
   }
@@ -77,6 +93,14 @@ class _TrackingPageState extends State<TrackingPage> with WidgetsBindingObserver
   Track? get _shown => _tracks.where((t) => t.id == _selected).firstOrNull ?? _tracks.firstOrNull;
 
   static File _voiceMemory(TrackingStatus s) => File('${Directory(s.tracksDir).parent.path}/voice.json');
+
+  static Future<BefittingDb> _openDb(TrackingStatus s) async {
+    final db = BefittingDb.file(File('${Directory(s.tracksDir).parent.path}/befitting.db'));
+    await db.purge(DateTime.now());
+    return db;
+  }
+
+  Future<void> _setWeight(double kg) => _do(() async => (await _db!).setWeight(kg, DateTime.now()));
 
   static Future<Voice> _loadVoice(TrackingStatus s) async {
     final voice = Voice(await rootBundle.loadString('assets/voices/komornik.json'));
@@ -132,14 +156,18 @@ class _TrackingPageState extends State<TrackingPage> with WidgetsBindingObserver
       context: context,
       builder: (context) => AlertDialog(
         title: const Text('Zmazať trasu?'),
-        content: const Text('Trasa sa zmaže natrvalo.'),
+        content: const Text('Zo zoznamu zmizne hneď, z telefónu natrvalo do 30 dní.'),
         actions: [
           TextButton(onPressed: () => Navigator.pop(context, false), child: const Text('Nechať')),
           TextButton(onPressed: () => Navigator.pop(context, true), child: const Text('Zmazať')),
         ],
       ),
     );
-    if (yes ?? false) await _do(() => Tracking.delete(t.id));
+    if (!(yes ?? false)) return;
+    await _do(() async {
+      await (await _db!).trashTrack(t.id, DateTime.now());
+      await Tracking.delete(t.id);
+    });
   }
 
   @override
@@ -180,6 +208,7 @@ class _TrackingPageState extends State<TrackingPage> with WidgetsBindingObserver
                             else
                               TrackDetail(
                                 shown,
+                                energyKcal: _energy[shown],
                                 onDelete: () => _delete(shown),
                                 onDecide: (keep) => _do(() => Tracking.decide(shown.id, keep: keep)),
                               ),
@@ -189,6 +218,7 @@ class _TrackingPageState extends State<TrackingPage> with WidgetsBindingObserver
                               s.enabled,
                               (on) => _do(() => Tracking.setEnabled(on)),
                             ),
+                            WeightRow(_weight, onChanged: _setWeight),
                             _switch('Mám psa (komorník ho smie spomenúť)', _voice!.hasDog, _setDog),
                             if (_tracks.length > 1) ...[
                               Text('Všetky trasy', style: display(20)),

@@ -1,0 +1,43 @@
+import 'package:befitting_core/database.dart';
+import 'package:drift/drift.dart' show driftRuntimeOptions;
+import 'package:drift/native.dart';
+import 'package:drift_dev/api/migrations_native.dart';
+import 'package:test/test.dart';
+
+import 'generated_migrations/schema.dart';
+
+/// Snímky schém sú v `drift_schemas`. Pri zmene tabuliek: zvýšiť `schemaVersion`, spustiť
+/// `drift_dev make-migrations` a `drift_dev schema generate`, napísať migráciu.
+void main() {
+  driftRuntimeOptions.dontWarnAboutMultipleDatabases = true;
+  final verifier = SchemaVerifier(GeneratedHelper());
+
+  test('tabuľky v kóde sedia so snímkou aktuálnej verzie', () async {
+    final db = BefittingDb(NativeDatabase.memory());
+    expect(GeneratedHelper.versions.last, db.schemaVersion);
+    await verifier.migrateAndValidate(db, db.schemaVersion);
+    await db.close();
+  });
+
+  for (final version in GeneratedHelper.versions) {
+    test('databáza verzie $version sa otvorí a nestratí dáta', () async {
+      final old = await verifier.schemaAt(version);
+      // Stĺpce verzie 1. Migrácie ich musia previesť, tento zápis sa nemení.
+      old.rawDatabase.execute('''
+        INSERT INTO meals (id, at, utc_offset_min, day, part, status)
+        VALUES ('m1', 1777604400000, 120, '2026-05-01', 'lunch', 'confirmed');
+        INSERT INTO meal_items (id, meal, name, grams, kcal, protein, carbs, fat, source)
+        VALUES ('i1', 'm1', 'chlieb', 60, 150, 5, 29, 1, 'packaging');
+        INSERT INTO body_measures (id, at, utc_offset_min, day, kind, value, source)
+        VALUES ('b1', 1777604400000, 120, '2026-05-01', 'weight', 98.4, 'manual');
+      ''');
+      final db = BefittingDb(old.newConnection());
+      await verifier.migrateAndValidate(db, db.schemaVersion);
+      final item = await db.select(db.mealItems).getSingle();
+      expect((item.meal, item.name, item.kcal, item.source), ('m1', 'chlieb', 150, ValueSource.packaging));
+      expect((await db.select(db.meals).getSingle()).part, DayPart.lunch);
+      expect(await db.weightAt(1777604400000), 98.4);
+      await db.close();
+    });
+  }
+}

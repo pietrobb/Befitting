@@ -1,17 +1,29 @@
 import 'package:befitting/tracking.dart';
 import 'package:befitting/track_view.dart';
+import 'package:befitting/weight_row.dart';
 import 'package:befitting_core/befitting_core.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 const ok = {
-  'enabled': true, 'needsService': false, 'serviceRunning': false, 'state': 'IDLE',
-  'location': true, 'background': true, 'activity': true, 'notifications': true,
-  'battery': true, 'gpsOn': true, 'stepCounter': true, 'barometer': true,
+  'enabled': true,
+  'needsService': false,
+  'serviceRunning': false,
+  'state': 'IDLE',
+  'location': true,
+  'background': true,
+  'activity': true,
+  'notifications': true,
+  'battery': true,
+  'gpsOn': true,
+  'stepCounter': true,
+  'barometer': true,
 };
 
-Widget tile(String text, {void Function(bool)? onDecide}) => MaterialApp(
-  home: Scaffold(body: TrackDetail(Track.parse('x', text), onDelete: () {}, onDecide: onDecide ?? (_) {})),
+Widget tile(String text, {void Function(bool)? onDecide, double? kcal}) => MaterialApp(
+  home: Scaffold(
+    body: TrackDetail(Track.parse('x', text), energyKcal: kcal, onDelete: () {}, onDecide: onDecide ?? (_) {}),
+  ),
 );
 
 void main() {
@@ -50,8 +62,37 @@ void main() {
     await tester.pumpWidget(tile('S;0;0;60\nP;0;10.0;20.0;5;;\nP;600000;10.009;20.0;5;;\nE;600000;WALK;still\n'));
     expect(find.text('1. 1. 1:00\n10 min'), findsOneWidget);
     expect(find.text('1,0 km', findRichText: true), findsOneWidget);
-    expect(find.text('nezmerané'), findsNWidgets(2));
+    expect(find.text('nezmerané'), findsOneWidget);
+    expect(find.text('chýba váha'), findsOneWidget);
     expect(find.text('Výškový profil'), findsNothing);
+  });
+
+  testWidgets('energia bez barometra prizná, že ráta rovinu', (tester) async {
+    const text = 'S;0;0;60\nP;0;10.0;20.0;5;;\nP;600000;10.009;20.0;5;;\nE;600000;WALK;still\n';
+    await tester.pumpWidget(tile(text, kcal: 59.6));
+    expect(find.text('60 kcal', findRichText: true), findsOneWidget);
+    expect(find.textContaining('ako po rovine'), findsOneWidget);
+  });
+
+  testWidgets('váha sa dá zadať s čiarkou, nezmysel nie', (tester) async {
+    double? saved;
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(body: WeightRow(null, onChanged: (kg) => saved = kg)),
+      ),
+    );
+    await tester.tap(find.byType(WeightRow));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextField), '984');
+    await tester.pump();
+    await tester.tap(find.text('Uložiť'));
+    await tester.pumpAndSettle();
+    expect(saved, isNull);
+    await tester.enterText(find.byType(TextField), '98,4');
+    await tester.pump();
+    await tester.tap(find.text('Uložiť'));
+    await tester.pumpAndSettle();
+    expect(saved, 98.4);
   });
 
   test('tisícky oddelí medzera', () {

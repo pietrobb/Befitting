@@ -6,6 +6,12 @@ publish_to: none
 environment:
   sdk: ^3.10.7
 
+dependencies:
+  # Presná verzia: nástroj na migrácie v drift_dev 2.34.0 sa s drift 2.34.4 nedá zostaviť.
+  drift: 2.34.0
+
 dev_dependencies:
+  build_runner: ^2.15.1
+  drift_dev: 2.34.0
   lints: ^6.0.0
   test: ^1.25.6

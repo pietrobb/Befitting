@@ -67,14 +67,22 @@ abstract final class Tracking {
   static Future<void> decide(String id, {required bool keep}) =>
       _channel.invokeMethod('decide', {'id': id, 'keep': keep});
 
-  /// Trasy od najnovšej. Nečitateľný súbor nesmie skryť ostatné.
+  static final _read = <String, (DateTime, Track)>{};
+
+  /// Trasy od najnovšej, zo súborov sa čítajú len zmenené. Nečitateľný súbor nesmie skryť ostatné.
   static Future<List<Track>> tracks(String dir) async {
     final d = Directory(dir);
     if (!d.existsSync()) return [];
     final out = <Track>[];
     for (final f in d.listSync().whereType<File>().where((f) => f.path.endsWith('.track'))) {
       try {
-        out.add(Track.parse(f.uri.pathSegments.last.replaceAll('.track', ''), await f.readAsString()));
+        final changed = f.lastModifiedSync();
+        var known = _read[f.path];
+        if (known?.$1 != changed) {
+          final id = f.uri.pathSegments.last.replaceAll('.track', '');
+          known = _read[f.path] = (changed, Track.parse(id, await f.readAsString()));
+        }
+        out.add(known!.$2);
       } on FormatException {
         continue;
       }

@@ -26,9 +26,12 @@ String _when(Track t) {
 String _length(Duration d) => d.inHours == 0 ? '${d.inMinutes} min' : '${d.inHours} h ${d.inMinutes % 60} min';
 
 class TrackDetail extends StatelessWidget {
-  const TrackDetail(this.track, {required this.onDelete, required this.onDecide, super.key});
+  const TrackDetail(this.track, {required this.onDelete, required this.onDecide, this.energyKcal, super.key});
 
   final Track track;
+
+  /// `null`, kým nie je známa váha.
+  final double? energyKcal;
   final VoidCallback onDelete;
   final void Function(bool keep) onDecide;
 
@@ -66,12 +69,20 @@ class TrackDetail extends StatelessWidget {
           children: [
             if (!indoor) ...[
               _Tile('Stúpanie', climb == null ? null : '${climb.ascentM.round()}', 'm', Palette.mintTint),
-              _Tile('Klesanie', climb == null ? null : '${climb.descentM.round()}', 'm', Palette.mustardTint),
+              _Tile(
+                'Energia',
+                energyKcal == null ? null : grouped(energyKcal!.round()),
+                'kcal',
+                Palette.mustardTint,
+                missing: 'chýba váha',
+              ),
             ],
             _Tile('Kroky', grouped(t.steps), '', Palette.skyTint),
           ],
         ),
         if (!indoor && climb != null) _Profile(t),
+        if (!indoor && climb == null && energyKcal != null)
+          Text('Bez barometra sa energia ráta ako po rovine.', style: body(13)),
         if (t.kind == TrackKind.ask) ...[
           Text('Nevzdialili ste sa ani 50 m od začiatku.', style: body(15)),
           Row(
@@ -148,7 +159,7 @@ class _Amount extends StatelessWidget {
 }
 
 class _Tile extends StatelessWidget {
-  const _Tile(this.label, this.value, this.unit, this.color);
+  const _Tile(this.label, this.value, this.unit, this.color, {this.missing = 'nezmerané'});
 
   final String label;
 
@@ -156,6 +167,7 @@ class _Tile extends StatelessWidget {
   final String? value;
   final String unit;
   final Color color;
+  final String missing;
 
   @override
   Widget build(BuildContext context) => Expanded(
@@ -171,7 +183,7 @@ class _Tile extends StatelessWidget {
             child: FittedBox(
               fit: BoxFit.scaleDown,
               alignment: Alignment.centerLeft,
-              child: value == null ? Text('nezmerané', style: body(14)) : _Amount(value!, unit, 22),
+              child: value == null ? Text(missing, style: body(14)) : _Amount(value!, unit, 22),
             ),
           ),
         ],
