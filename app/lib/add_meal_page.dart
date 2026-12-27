@@ -7,7 +7,9 @@ import 'package:image_picker/image_picker.dart';
 
 import 'ai_page.dart';
 import 'app_data.dart';
+import 'barcode.dart';
 import 'design.dart';
+import 'inbox.dart';
 import 'meal_page.dart';
 import 'photos.dart';
 import 'track_view.dart';
@@ -15,9 +17,12 @@ import 'tracking.dart';
 
 /// Vstup jedla: písaný alebo nadiktovaný text, fotky, zopakovanie alebo ručný zápis.
 class AddMealPage extends StatefulWidget {
-  const AddMealPage(this.app, {super.key});
+  const AddMealPage(this.app, {this.shared, super.key});
 
   final AppData app;
+
+  /// Obsah z inej appky. Po odchode z obrazovky sa zahodí, uložené jedlo má vlastnú kópiu.
+  final Shared? shared;
 
   @override
   State<AddMealPage> createState() => _AddMealPageState();
@@ -36,8 +41,8 @@ class _AddMealPageState extends State<AddMealPage> {
     return _today ? now : DateTime(_day.year, _day.month, _day.day, now.hour < 4 ? 12 : now.hour, now.minute);
   }
 
-  final _text = TextEditingController();
-  final _photos = <String>[];
+  late final _text = TextEditingController(text: widget.shared?.text);
+  late final _photos = [...?widget.shared?.photos.take(_app.provider.maxImages)];
   List<MealEntry> _recent = const [];
   bool _working = false;
 
@@ -52,6 +57,7 @@ class _AddMealPageState extends State<AddMealPage> {
   @override
   void dispose() {
     _text.dispose();
+    widget.shared?.delete();
     super.dispose();
   }
 
@@ -113,6 +119,22 @@ class _AddMealPageState extends State<AddMealPage> {
       status: MealStatus.toConfirm,
       photoPaths: await _storePhotos(),
     );
+    if (mounted) await _open(meal);
+  }
+
+  /// Výrobok z čiarového kódu je hotová položka, AI netreba. Ďalšie sa pridajú v jedle.
+  Future<void> _scan() async {
+    final d = await scanFood(context, _app);
+    if (d == null) return;
+    final text = _text.text.trim();
+    final meal = await _app.db.addMeal(
+      _time,
+      text: text.isEmpty ? null : text,
+      status: MealStatus.toConfirm,
+      photoPaths: await _storePhotos(),
+    );
+    await _app.db.addItem(meal, d);
+    _app.changed();
     if (mounted) await _open(meal);
   }
 
@@ -196,7 +218,8 @@ class _AddMealPageState extends State<AddMealPage> {
             if (mounted) setState(() {});
           }),
           _tool(Icons.photo_camera_outlined, 'Odfotiť', () => _photo(ImageSource.camera)),
-          _tool(Icons.photo_library_outlined, 'Z galérie', () => _photo(ImageSource.gallery)),
+          _tool(Icons.photo_library_outlined, 'Galéria', () => _photo(ImageSource.gallery)),
+          _tool(Icons.qr_code_scanner_rounded, 'Kód', _scan),
         ],
       ),
       if (_photos.isNotEmpty)

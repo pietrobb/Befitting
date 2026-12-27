@@ -1,0 +1,123 @@
+import 'package:befitting_core/befitting_core.dart';
+import 'package:befitting_core/database.dart';
+import 'package:flutter/material.dart';
+
+import 'ask_number.dart';
+import 'design.dart';
+import 'food_picker.dart';
+
+/// Hodnoty potraviny na 100 g alebo 100 ml, ako sú na obale. Bez [askAmount] je množstvo vo výsledku 100.
+class FoodValuesDialog extends StatefulWidget {
+  const FoodValuesDialog({
+    this.title = 'Vlastné hodnoty',
+    this.message,
+    this.name = '',
+    this.per100,
+    this.drink = false,
+    this.askAmount = true,
+    super.key,
+  });
+
+  final String title;
+  final String? message;
+  final String name;
+  final Nutrients? per100;
+  final bool drink;
+  final bool askAmount;
+
+  @override
+  State<FoodValuesDialog> createState() => _FoodValuesDialogState();
+}
+
+class _FoodValuesDialogState extends State<FoodValuesDialog> {
+  static const _labels = ['Kalórie', 'Bielkoviny', 'Sacharidy', 'Tuky', 'Vláknina'];
+
+  late final _name = TextEditingController(text: widget.name);
+  final _amount = TextEditingController();
+  late final _values = [
+    for (final v in switch (widget.per100) {
+      null => const <double?>[null, null, null, null, null],
+      final n => [n.kcal, n.protein, n.carbs, n.fat, n.fiber],
+    })
+      TextEditingController(text: v == null ? '' : amountText(v)),
+  ];
+  late bool _drink = widget.drink;
+
+  @override
+  void dispose() {
+    for (final c in [_name, _amount, ..._values]) {
+      c.dispose();
+    }
+    super.dispose();
+  }
+
+  FoodDraft? get _draft {
+    final amount = widget.askAmount ? parseNumber(_amount.text, min: 0.1, max: 5000) : 100.0;
+    final v = [
+      for (final (i, c) in _values.indexed)
+        parseNumber(c.text.isEmpty && i > 0 ? '0' : c.text, min: 0, max: i == 0 ? 905 : 100),
+    ];
+    if (_name.text.trim().isEmpty || amount == null || v.contains(null)) return null;
+    if (v[1]! + v[2]! + v[3]! + v[4]! > 105) return null;
+    return FoodDraft(
+      name: _name.text.trim(),
+      amount: amount,
+      unit: _drink ? FoodUnit.ml : FoodUnit.g,
+      per100: Nutrients(
+        kcal: v[0]!,
+        protein: v[1]!,
+        carbs: v[2]!,
+        fat: v[3]!,
+        fiber: v[4]!,
+        alcohol: widget.per100?.alcohol ?? 0,
+      ),
+      source: ValueSource.manual,
+    );
+  }
+
+  Widget _number(TextEditingController c, String label, String unit) => TextField(
+    controller: c,
+    keyboardType: const TextInputType.numberWithOptions(decimal: true),
+    decoration: InputDecoration(labelText: label, suffixText: unit),
+    onChanged: (_) => setState(() {}),
+  );
+
+  @override
+  Widget build(BuildContext context) {
+    final d = _draft;
+    final unit = _drink ? 'ml' : 'g';
+    return AlertDialog(
+      title: Text(widget.title),
+      content: SingleChildScrollView(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            if (widget.message != null) Text(widget.message!, style: body(14)),
+            TextField(
+              controller: _name,
+              textCapitalization: TextCapitalization.sentences,
+              decoration: const InputDecoration(labelText: 'Názov'),
+              onChanged: (_) => setState(() {}),
+            ),
+            if (widget.askAmount) _number(_amount, 'Zjedené množstvo', unit),
+            for (final (i, label) in _labels.indexed) _number(_values[i], '$label na 100 $unit', i == 0 ? 'kcal' : 'g'),
+            SwitchListTile(
+              contentPadding: EdgeInsets.zero,
+              title: const Text('Nápoj'),
+              value: _drink,
+              onChanged: (on) => setState(() => _drink = on),
+            ),
+          ],
+        ),
+      ),
+      actions: [
+        TextButton(onPressed: () => Navigator.pop(context), child: const Text('Zrušiť')),
+        TextButton(
+          onPressed: d == null ? null : () => Navigator.pop(context, d),
+          child: Text(widget.askAmount ? 'Pridať' : 'Uložiť'),
+        ),
+      ],
+    );
+  }
+}

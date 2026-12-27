@@ -5,9 +5,11 @@ import 'package:befitting/add_meal_page.dart';
 import 'package:befitting/app_data.dart';
 import 'package:befitting/design.dart';
 import 'package:befitting/food_picker.dart';
+import 'package:befitting/inbox.dart';
 import 'package:befitting/meal_page.dart';
 import 'package:befitting/photos.dart';
 import 'package:befitting/profile_page.dart';
+import 'package:befitting/recipes_page.dart';
 import 'package:befitting/today_page.dart';
 import 'package:befitting/voice.dart';
 import 'package:befitting/weigh_page.dart';
@@ -50,6 +52,20 @@ class FakeLlm extends LlmClient {
       key == 'dobry' ? ['novy-model'] : throw const LlmException(LlmFailure.unauthorized);
 }
 
+class FakeFacts extends FoodFacts {
+  Object? answer;
+  final asked = <String>[];
+
+  @override
+  Future<Product?> product(String code) async {
+    asked.add(code);
+    return switch (answer) {
+      final LookupException e => throw e,
+      final a => a as Product?,
+    };
+  }
+}
+
 final eggs = jsonEncode({
   'eaten_at': null,
   'items': [
@@ -71,9 +87,11 @@ void main() {
   late Directory dir;
   late FakeKeys keys;
   late FakeLlm llm;
+  late FakeFacts facts;
+  String? scanned;
   late AppData app;
 
-  AppData open() => AppData(dir, BefittingDb(NativeDatabase.memory()), Voice(pack), keys: keys, llm: llm);
+  AppData open() => AppData(dir, BefittingDb(NativeDatabase.memory()), Voice(pack), keys: keys, llm: llm, facts: facts);
 
   // Skutočné písma: s náhradným písmom testov by šírka textov nič nedokazovala.
   setUpAll(() async {
@@ -91,6 +109,8 @@ void main() {
     dir = Directory.systemTemp.createTempSync('befitting');
     keys = FakeKeys('dobry');
     llm = FakeLlm(eggs);
+    facts = FakeFacts();
+    scanned = null;
     app = open();
     await app.loadKey();
     TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger.setMockMethodCallHandler(
@@ -104,6 +124,8 @@ void main() {
               'barometer': true,
               'tracksDir': '${dir.path}/tracks',
             }
+          : call.method == 'scan'
+          ? scanned
           : null,
     );
   });
@@ -127,6 +149,7 @@ void main() {
     addTearDown(tester.view.reset);
     await tester.pumpWidget(
       MaterialApp(
+        key: UniqueKey(),
         theme: befittingTheme(),
         home: Builder(
           builder: (context) => Scaffold(
@@ -292,6 +315,196 @@ void main() {
     await tester.tap(find.text('Potvrdiť jedlo'));
     await settle(tester);
     expect(await tester.runAsync(() => app.db.confirmedMeals()), 1);
+  });
+
+  group('čiarový kód', () {
+    const yogurt = Product(
+      '3017620422003',
+      name: 'Jogurt biely',
+      brand: 'Rajo',
+      pack: 150,
+      per100: Nutrients(kcal: 60, protein: 4, carbs: 5, fat: 3),
+    );
+
+    Future<void> scan(WidgetTester tester, String code) async {
+      scanned = code;
+      await show(tester, () => AddMealPage(app));
+      await tester.tap(find.text('Kód'));
+      await settle(tester);
+    }
+
+    testWidgets('od skenu po jedlo stačí ťuknúť na celé balenie, druhýkrát netreba internet', (tester) async {
+      facts.answer = yogurt;
+      await scan(tester, '3017620422003');
+      expect(find.textContaining('Open Food Facts'), findsOneWidget);
+      await tester.tap(find.text('Celé balenie, 150 g'));
+      await settle(tester);
+      expect(find.text('Jogurt biely, Rajo'), findsOneWidget);
+      expect(find.text('z databázy'), findsOneWidget);
+      expect(find.text('Poznám človeka, ktorý pozná tento jogurt.'), findsOneWidget);
+      await tester.tap(find.text('Potvrdiť jedlo'));
+      await settle(tester);
+      expect((await tester.runAsync(() => app.db.recentMeals()))!.single.total.kcal, 90);
+
+      facts.answer = const LookupException(LookupFailure.offline);
+      await tester.tap(find.text('otvoriť'));
+      await settle(tester);
+      await tester.tap(find.text('Kód'));
+      await settle(tester);
+      expect(find.text('Celé balenie, 150 g'), findsOneWidget);
+      expect(facts.asked, ['3017620422003']);
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('neznámy výrobok sa opíše z obalu a nabudúce sa spozná', (tester) async {
+      await scan(tester, '96385074');
+      expect(find.textContaining('v databáze nie je'), findsOneWidget);
+      expect(tester.takeException(), isNull);
+      for (final (label, text) in [('Názov', 'Sušienka'), ('Zjedené množstvo', '30'), ('Kalórie na 100 g', '480')]) {
+        await tester.enterText(find.widgetWithText(TextField, label), text);
+        await tester.pump();
+      }
+      await tester.tap(find.text('Pridať'));
+      await settle(tester);
+      expect(find.text('Sušienka'), findsOneWidget);
+      expect((await tester.runAsync(() => app.db.foodByBarcode('96385074')))!.kcal, 480);
+    });
+
+    testWidgets('kód predajne sa nehľadá a výpadok ponúkne ručný zápis', (tester) async {
+      await scan(tester, '2000000000008');
+      expect(find.textContaining('vlastný kód predajne'), findsOneWidget);
+      expect(facts.asked, isEmpty);
+      facts.answer = const LookupException(LookupFailure.offline);
+      scanned = '3017620422003';
+      await tester.tap(find.text('Kód'));
+      await settle(tester);
+      expect(find.textContaining('Bez internetu'), findsOneWidget);
+      await tester.tap(find.text('Zrušiť'));
+      await settle(tester);
+      expect(await tester.runAsync(() => app.db.mealsOn(AppData.dayKeyOf(DateTime.now()))), isEmpty);
+    });
+
+    testWidgets('číslo kódu sa dá napísať do hľadania', (tester) async {
+      facts.answer = yogurt;
+      final own = await tester.runAsync(() => ownChoices(app.db));
+      await show(tester, () => FoodPicker(app, own!));
+      await tester.enterText(find.byType(TextField), '3017620422003');
+      await tester.pump();
+      await tester.tap(find.text('Vyhľadať kód 3017620422003'));
+      await settle(tester);
+      expect(find.text('Jogurt biely, Rajo'), findsOneWidget);
+    });
+  });
+
+  testWidgets('zdieľaný text a fotka sa predvyplnia a po odchode zmiznú', (tester) async {
+    final share = Directory('${dir.path}/inbox/1')..createSync(recursive: true);
+    Directory('${dir.path}/inbox/2.part').createSync();
+    File('${share.path}/text.txt').writeAsStringSync('dve vajcia');
+    File('${share.path}/0.img').writeAsBytesSync(img.encodeJpg(img.Image(width: 8, height: 8)));
+    final inbox = readInbox(dir);
+    expect(inbox, hasLength(1), reason: 'nedokopírované zdieľanie sa ešte neukáže');
+    await show(tester, () => AddMealPage(app, shared: inbox.single));
+    expect(find.text('dve vajcia'), findsOneWidget);
+    expect(find.byTooltip('Odobrať fotku'), findsOneWidget);
+    await tester.tap(find.byTooltip('Späť'));
+    await settle(tester);
+    expect(share.existsSync(), isFalse);
+    expect(await tester.runAsync(() => app.db.waitingMeals()), isEmpty);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('alkohol v decilitroch a percentách, na Dnes aj týždenný súčet', (tester) async {
+    final own = await tester.runAsync(() => ownChoices(app.db));
+    FoodDraft? got;
+    await show(
+      tester,
+      () => Builder(
+        builder: (context) => TextButton(
+          onPressed: () async =>
+              got = await Navigator.push(context, MaterialPageRoute(builder: (_) => FoodPicker(app, own!))),
+          child: const Text('vybrať'),
+        ),
+      ),
+    );
+    await tester.tap(find.text('vybrať'));
+    await settle(tester);
+    await tester.tap(find.text('Alkohol'));
+    await settle(tester);
+    await tester.tap(find.text('Suché víno'));
+    await tester.pump();
+    await tester.enterText(find.widgetWithText(TextField, 'Množstvo'), '3');
+    await tester.enterText(find.widgetWithText(TextField, 'Cukor a iné sacharidy v 1 dl'), '0');
+    await tester.pump();
+    expect(find.text('207 kcal, 29,6 g čistého alkoholu'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+    await tester.tap(find.text('Pridať'));
+    await settle(tester);
+    expect((got!.name, got!.amount, got!.unit), ('Suché víno 12,5 %', 300, FoodUnit.ml));
+
+    await tester.runAsync(() async {
+      final id = await app.db.addMeal(DateTime.now(), status: MealStatus.toConfirm);
+      await app.db.addItem(id, got!);
+      await app.db.confirmMeal(id);
+    });
+    await show(
+      tester,
+      () => Scaffold(body: TodayPage(app, onMovement: () {})),
+      size: const Size(320, 900),
+    );
+    expect(find.text('Alkohol 30 g, od pondelka 30 g'), findsOneWidget);
+  });
+
+  testWidgets('hrniec: zo surovín vznikne recept a v jedle zostane porcia', (tester) async {
+    final id = await tester.runAsync(() async {
+      final id = await app.db.addMeal(
+        DateTime.now(),
+        text: '500 g zemiakov, 200 g mrkvy',
+        status: MealStatus.toConfirm,
+      );
+      for (final (name, grams, kcal) in [('Zemiaky', 500.0, 77.0), ('Mrkva', 200.0, 41.0)]) {
+        await app.db.addItem(
+          id,
+          FoodDraft(
+            name: name,
+            amount: grams,
+            per100: Nutrients(kcal: kcal),
+            source: ValueSource.table,
+          ),
+        );
+      }
+      return id;
+    });
+    await show(tester, () => MealPage(app, id!));
+    await tester.ensureVisible(find.text('Uvarené v hrnci, zjedená len časť'));
+    await tester.tap(find.text('Uvarené v hrnci, zjedená len časť'));
+    await settle(tester);
+    expect(find.textContaining('Suroviny mali spolu 700 g'), findsOneWidget);
+    for (final (label, text) in [
+      ('Názov jedla', 'Polievka'),
+      ('Hotové jedlo bez hrnca', '1000'),
+      ('Z toho zjedené', '1200'),
+    ]) {
+      await tester.enterText(find.widgetWithText(TextField, label), text);
+      await tester.pump();
+    }
+    expect(tester.widget<TextButton>(find.widgetWithText(TextButton, 'Uložiť')).onPressed, isNull);
+    await tester.enterText(find.widgetWithText(TextField, 'Z toho zjedené'), '300');
+    await tester.pump();
+    await tester.tap(find.text('Uložiť'));
+    await settle(tester);
+    expect(find.text('Polievka'), findsOneWidget);
+    expect(find.text('Zemiaky'), findsNothing);
+    expect(find.textContaining('v položkách to nie je'), findsNothing);
+    expect(tester.takeException(), isNull);
+
+    await show(tester, () => FoodsPage(app));
+    await tester.tap(find.text('Polievka'));
+    await settle(tester);
+    expect(find.textContaining('celý hrniec 467 kcal'), findsOneWidget);
+    await tester.tap(find.byTooltip('Odobrať Mrkva'));
+    await settle(tester);
+    expect(find.textContaining('celý hrniec 385 kcal'), findsOneWidget);
+    expect(tester.takeException(), isNull);
   });
 
   testWidgets('Dnes ráta len potvrdené jedlá a dá sa uzavrieť', (tester) async {

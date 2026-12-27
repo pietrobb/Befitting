@@ -33,6 +33,10 @@ class _ProfilePageState extends State<ProfilePage> {
   Profile? _profile;
   double? _weight;
 
+  /// Odhad zo vzorca platí, kým nie je dosť vážení a uzavretých dní na skutočnú spotrebu.
+  double? _estimate;
+  Expenditure? _measured;
+
   @override
   void initState() {
     super.initState();
@@ -42,17 +46,21 @@ class _ProfilePageState extends State<ProfilePage> {
   Future<void> _load() async {
     final p = await _app.db.profile();
     final w = await _app.db.weightAt(DateTime.now().millisecondsSinceEpoch);
+    final estimate = await _app.db.estimatedKcal(DateTime.now());
+    final measured = await _app.db.expenditureOn(_app.today);
     if (!mounted) return;
     setState(() {
       _profile = p;
       _weight = w;
+      _estimate = estimate;
+      _measured = measured;
     });
   }
 
   Future<void> _save(Profile p) async {
     await _app.db.saveProfile(p);
-    if (mounted) setState(() => _profile = p);
     _app.changed();
+    await _load();
   }
 
   Future<void> _weigh() async {
@@ -66,14 +74,6 @@ class _ProfilePageState extends State<ProfilePage> {
   Future<void> _measures() async {
     await Navigator.push(context, MaterialPageRoute<void>(builder: (_) => MeasuresPage(_app)));
     await _load();
-  }
-
-  /// Dočasný odhad, kým nie je dosť vážení a uzavretých dní na skutočnú spotrebu.
-  double? get _estimate {
-    final p = _profile!;
-    if (p.sex == null || p.birthYear == null || p.heightCm == null || _weight == null) return null;
-    final age = DateTime.now().year - p.birthYear!;
-    return restingKcal(p.sex!, weightKg: _weight!, heightCm: p.heightCm!, age: age) * p.activityFactor;
   }
 
   @override
@@ -93,11 +93,12 @@ class _ProfilePageState extends State<ProfilePage> {
       if (v != null) await _save(set(v));
     }
 
-    final estimate = _estimate;
+    final (estimate, measured) = (_estimate, _measured);
+    final spent = measured != null && measured.usable ? measured.kcal : estimate;
     final goal = p.goalKcal;
     final warnings = goal == null || p.sex == null || _weight == null
         ? const <GoalWarning>{}
-        : goalWarnings(p.sex!, goalKcal: goal, spentKcal: estimate ?? goal, weightKg: _weight!);
+        : goalWarnings(p.sex!, goalKcal: goal, spentKcal: spent ?? goal, weightKg: _weight!);
     return [
       const SettingsTitle('O mne'),
       SettingsValue('Váha', _weight == null ? null : '${number(_weight!)} kg', _weigh),
@@ -162,7 +163,10 @@ class _ProfilePageState extends State<ProfilePage> {
       ),
       const SizedBox(height: 10),
       Text(
-        estimate == null
+        measured != null && measured.usable
+            ? 'Z vašich údajov za ${measured.days} dní denne naozaj spálite '
+                  '${grouped((measured.low / 10).round() * 10)} až ${grouped((measured.high / 10).round() * 10)} kcal.'
+            : estimate == null
             ? 'Po vyplnení výšky, roku narodenia, pohlavia a váhy ukážem odhad dennej spotreby.'
             : 'Odhad dennej spotreby je ${grouped((estimate / 10).round() * 10)} kcal. '
                   'Je z tabuľkového vzorca, neskôr ho nahradí výpočet z vašich údajov.',

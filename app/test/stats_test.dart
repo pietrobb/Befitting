@@ -1,0 +1,199 @@
+import 'dart:io';
+import 'dart:math';
+import 'dart:ui' as ui;
+
+import 'package:befitting/app_data.dart';
+import 'package:befitting/charts.dart';
+import 'package:befitting/design.dart';
+import 'package:befitting/profile_page.dart';
+import 'package:befitting/stats_page.dart';
+import 'package:befitting/voice.dart';
+import 'package:befitting_core/befitting_core.dart';
+import 'package:befitting_core/database.dart';
+import 'package:drift/native.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+class NoKeys extends KeyStore {
+  @override
+  Future<String?> read(LlmProvider p) async => null;
+}
+
+void main() {
+  final pack = File('assets/voices/komornik.json').readAsStringSync();
+  late Directory dir;
+  late AppData app;
+  late DateTime today;
+
+  setUpAll(() async {
+    for (final (family, file) in [
+      ('Figtree', 'Figtree.ttf'),
+      ('Bricolage Grotesque', 'BricolageGrotesque.ttf'),
+      ('Playfair Display', 'PlayfairDisplay-Italic.ttf'),
+    ]) {
+      final bytes = File('assets/fonts/$file').readAsBytesSync();
+      await (FontLoader(family)..addFont(Future.value(ByteData.sublistView(bytes)))).load();
+    }
+  });
+
+  setUp(() {
+    dir = Directory.systemTemp.createTempSync('befitting');
+    Directory('${dir.path}/tracks').createSync();
+    app = AppData(dir, BefittingDb(NativeDatabase.memory()), Voice(pack), keys: NoKeys());
+    today = app.today;
+    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger.setMockMethodCallHandler(
+      const MethodChannel('befitting/tracking'),
+      (call) async => {'enabled': true, 'serviceRunning': true, 'tracksDir': '${dir.path}/tracks'},
+    );
+  });
+
+  tearDown(() async {
+    await app.db.close();
+    dir.deleteSync(recursive: true);
+  });
+
+  Future<void> settle(WidgetTester tester) async {
+    for (var i = 0; i < 20; i++) {
+      await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 15)));
+      await tester.pump(const Duration(milliseconds: 60));
+    }
+  }
+
+  final frame = GlobalKey();
+  Future<void> show(WidgetTester tester, Widget page, {double width = 320}) async {
+    tester.view.physicalSize = Size(width, 2600);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(
+      MaterialApp(
+        debugShowCheckedModeBanner: false,
+        theme: befittingTheme(),
+        home: RepaintBoundary(
+          key: frame,
+          child: Scaffold(body: page),
+        ),
+      ),
+    );
+    // Prvé načítanie trás a dní trvá dlhšie než jedno prekreslenie.
+    for (var i = 0; i < 10 && find.byType(TextButton).evaluate().isEmpty; i++) {
+      await settle(tester);
+    }
+    await settle(tester);
+    await settle(tester);
+    expect(tester.takeException(), isNull);
+  }
+
+  /// Obrázok na prezretie, len keď si ho niekto vypýta premennou BEFITTING_SHOTS.
+  Future<void> shot(WidgetTester tester, String name) async {
+    final to = Platform.environment['BEFITTING_SHOTS'];
+    if (to == null) return;
+    await tester.runAsync(() async {
+      final image = await (frame.currentContext!.findRenderObject()! as RenderRepaintBoundary).toImage(pixelRatio: 1.5);
+      final png = await image.toByteData(format: ui.ImageByteFormat.png);
+      File('$to/$name.png').writeAsBytesSync(png!.buffer.asUint8List());
+    });
+  }
+
+  /// Uzavreté dni od včera dozadu, príjem 2 350 kcal a váha klesá o 0,05 kg denne.
+  Future<void> diary(int days) async {
+    final r = Random(3);
+    for (var i = 1; i <= days; i++) {
+      final day = today.subtract(Duration(days: i));
+      DateTime at(int hour) => DateTime(day.year, day.month, day.day, hour);
+      await app.db.setWeight(95 + 0.05 * i + (r.nextDouble() - 0.5) * 0.8, at(7));
+      if (i % 7 == 0) await app.db.setMeasure(MeasureKind.waist, 100 + 0.1 * i, at(7));
+      for (final (name, kcal, hour) in [
+        ('Ovsené vločky', 450.0, 8),
+        ('Kuracie prsia', 600.0, 12),
+        ('Olivový olej', 500.0, 13),
+        ('Koláč', 300.0, 16),
+        ('Syr', 500.0, 19),
+      ]) {
+        final id = await app.db.addMeal(at(hour), status: MealStatus.toConfirm);
+        await app.db.addItem(
+          id,
+          FoodDraft(
+            name: name,
+            amount: 100,
+            per100: Nutrients(kcal: kcal),
+            source: ValueSource.table,
+          ),
+        );
+        if (i % 6 == 0 && hour == 19) {
+          await app.db.addItem(
+            id,
+            FoodDraft(name: 'Víno', amount: 200, per100: drinkPer100(percent: 12.5), source: ValueSource.manual),
+          );
+        }
+        await app.db.confirmMeal(id);
+      }
+      await app.db.setClosed(dayKey(day), closed: true);
+    }
+  }
+
+  void walk(int daysAgo, {int minutes = 40}) {
+    final start = today.subtract(Duration(days: daysAgo)).add(const Duration(hours: 9)).millisecondsSinceEpoch;
+    File('${dir.path}/tracks/$start.track').writeAsStringSync(
+      [
+        'S;$start;0;0',
+        for (var s = 0; s <= minutes * 60; s += 5) 'P;${start + s * 1000};${10 + s * 1.4 / 111194.93};20.0;5;;1.4',
+        for (var s = 0; s < minutes * 60; s += 5) 'K;${start + s * 1000};9',
+        'E;${start + minutes * 60000};WALK;still',
+      ].join('\n'),
+    );
+  }
+
+  testWidgets('prázdny denník povie, čo treba, a nič si nevymýšľa', (tester) async {
+    await show(tester, StatsPage(app));
+    expect(find.text('V tomto období nie je žiadne váženie.'), findsOneWidget);
+    expect(find.text('čoskoro'), findsOneWidget);
+    expect(find.textContaining('uzavretých dní 0 a vážení 0'), findsOneWidget);
+    expect(find.text('Príjem po dňoch'), findsNothing);
+    expect(find.text('0,0 km', findRichText: true), findsOneWidget);
+  });
+
+  testWidgets('mesiac: váha, príjem, skutočná spotreba, zdroje, alkohol, pás a trasy', (tester) async {
+    await tester.runAsync(() => diary(32));
+    for (final d in [1, 3, 4, 9, 15, 16, 22]) {
+      walk(d, minutes: 20 + 7 * d % 30);
+    }
+    await show(tester, StatsPage(app), width: 390);
+    expect(find.textContaining('kcal denne, uzavretých dní 27'), findsOneWidget);
+    expect(find.textContaining('za 32 dní'), findsOneWidget);
+    expect(find.text('Traja podozriví. Jeden z nich je koláč.'), findsNothing, reason: 'koláč nie je v prvej trojke');
+    expect(find.text('Najväčšie zdroje kalórií'), findsOneWidget);
+    expect(find.text('Mäso a údeniny'), findsOneWidget);
+    expect(find.text('Olej, maslo a iné tuky'), findsOneWidget);
+    expect(find.text('Pás'), findsOneWidget);
+    expect(find.text('Alkohol po týždňoch'), findsOneWidget);
+    expect(find.text('Pešo vonku po týždňoch'), findsOneWidget);
+    await shot(tester, 'mesiac');
+
+    for (final (label, bars) in [('Týždeň', 7), ('Rok', 52)]) {
+      await tester.tap(find.text(label));
+      await settle(tester);
+      expect(tester.takeException(), isNull);
+      expect(tester.widgetList<BarChart>(find.byType(BarChart)).first.bars, hasLength(bars));
+      await shot(tester, label);
+    }
+  });
+
+  testWidgets('úzky displej unesie rok aj veľké písmo', (tester) async {
+    await tester.runAsync(() => diary(20));
+    tester.platformDispatcher.textScaleFactorTestValue = 1.5;
+    addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+    await show(tester, StatsPage(app));
+    expect(find.textContaining('zatiaľ hrubý výsledok'), findsOneWidget);
+    await tester.tap(find.text('Rok'));
+    await settle(tester);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('po štyroch týždňoch nahradí odhad v profile meranie', (tester) async {
+    await tester.runAsync(() => diary(30));
+    await show(tester, ProfilePage(app));
+    expect(find.textContaining('Z vašich údajov za 30 dní denne naozaj spálite'), findsOneWidget);
+  });
+}

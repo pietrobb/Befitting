@@ -2,32 +2,61 @@ import 'package:befitting_core/befitting_core.dart';
 import 'package:befitting_core/database.dart';
 import 'package:flutter/material.dart';
 
-import 'design.dart';
-import 'meal_page.dart';
+import 'alcohol.dart';
+import 'app_data.dart';
 import 'ask_number.dart';
+import 'barcode.dart';
+import 'design.dart';
+import 'food_values.dart';
+import 'meal_page.dart';
 
 /// Množstvo bez zbytočnej desatiny: 50, 12,5.
 String amountText(double v) => v.toStringAsFixed(v == v.roundToDouble() || v >= 100 ? 0 : 1).replaceAll('.', ',');
 
-/// Text na hľadanie: bez diakritiky a veľkých písmen.
-String plain(String s) {
-  const from = 'áäčďéěíĺľňóôöŕřšťúůüýž';
-  const to = 'aacdeeillnooorrstuuuyz';
-  return s.toLowerCase().split('').map((c) {
-    final i = from.indexOf(c);
-    return i < 0 ? c : to[i];
-  }).join();
+typedef FoodChoice = ({
+  String name,
+  Nutrients per100,
+  FoodUnit unit,
+  FoodState state,
+  ValueSource source,
+  double? pack,
+});
+
+FoodChoice choiceOf(Food f) => (
+  name: f.name,
+  per100: f.per100,
+  unit: f.unit,
+  state: f.state,
+  source: f.source == ValueSource.database ? ValueSource.database : ValueSource.own,
+  pack: f.pack,
+);
+
+/// Recepty a potom vlastné potraviny. Recept zakryje potravinu s rovnakým názvom.
+Future<List<FoodChoice>> ownChoices(BefittingDb db) async {
+  final recipes = await db.recipeEntries();
+  final names = {for (final r in recipes) r.recipe.name};
+  return [
+    for (final r in recipes)
+      (
+        name: r.recipe.name,
+        per100: r.per100,
+        unit: FoodUnit.g,
+        state: FoodState.cooked,
+        source: ValueSource.own,
+        pack: null,
+      ),
+    for (final f in await db.ownFoods())
+      if (!names.contains(f.name)) choiceOf(f),
+  ];
 }
 
-typedef FoodChoice = ({String name, Nutrients per100, FoodUnit unit, FoodState state, ValueSource source});
-
 /// Vlastné potraviny pred tabuľkou. Každé slovo sa musí nachádzať v názve.
-List<FoodChoice> searchFoods(String query, List<Food> own) {
+List<FoodChoice> searchFoods(String query, List<FoodChoice> own) {
   final words = plain(query).split(RegExp(r'\s+')).where((w) => w.isNotEmpty);
   final all = <FoodChoice>[
-    for (final f in own) (name: f.name, per100: f.per100, unit: f.unit, state: f.state, source: ValueSource.own),
+    ...own,
     for (final f in foodTable)
-      (name: f.name, per100: f.per100, unit: FoodUnit.g, state: f.state, source: ValueSource.table),
+      (name: f.name, per100: f.per100, unit: FoodUnit.g, state: f.state, source: ValueSource.table, pack: null),
   ];
   return [
     for (final f in all)
@@ -35,17 +64,41 @@ List<FoodChoice> searchFoods(String query, List<Food> own) {
   ];
 }
 
-Future<FoodDraft?> pickFood(BuildContext context, BefittingDb db) async {
-  final own = await db.ownFoods();
-  if (!context.mounted) return null;
-  return Navigator.push(context, MaterialPageRoute<FoodDraft>(builder: (_) => FoodPicker(own)));
+/// Koľko sa z potraviny zjedlo, pri známom balení stačí ťuknúť.
+Future<FoodDraft?> askAmount(BuildContext context, FoodChoice f) async {
+  final unit = f.unit.name;
+  final amount = await askNumber(
+    context,
+    title: f.name,
+    unit: unit,
+    min: 0.1,
+    max: 5000,
+    note:
+        '${f.per100.kcal.round()} kcal na 100 $unit'
+        '${f.source == ValueSource.database ? ', údaj z Open Food Facts' : ''}',
+    quick: [
+      if (f.pack case final p?) ...[
+        ('Celé balenie, ${amountText(p)} $unit', p),
+        ('Polovica, ${amountText(p / 2)} $unit', p / 2),
+      ],
+    ],
+  );
+  if (amount == null) return null;
+  return FoodDraft(name: f.name, amount: amount, per100: f.per100, unit: f.unit, state: f.state, source: f.source);
 }
 
-/// Hľadanie potraviny bez AI a bez internetu, prípadne vlastné hodnoty.
-class FoodPicker extends StatefulWidget {
-  const FoodPicker(this.own, {super.key});
+Future<FoodDraft?> pickFood(BuildContext context, AppData app) async {
+  final own = await ownChoices(app.db);
+  if (!context.mounted) return null;
+  return Navigator.push(context, MaterialPageRoute<FoodDraft>(builder: (_) => FoodPicker(app, own)));
+}
 
-  final List<Food> own;
+/// Hľadanie potraviny bez AI a bez internetu, čiarový kód, alkohol alebo vlastné hodnoty.
+class FoodPicker extends StatefulWidget {
+  const FoodPicker(this.app, this.own, {super.key});
+
+  final AppData app;
+  final List<FoodChoice> own;
 
   @override
   State<FoodPicker> createState() => _FoodPickerState();
@@ -60,23 +113,17 @@ class _FoodPickerState extends State<FoodPicker> {
     super.dispose();
   }
 
-  Future<void> _choose(FoodChoice f) async {
-    final amount = await askNumber(context, title: f.name, unit: f.unit.name, min: 0.1, max: 5000);
-    if (amount == null || !mounted) return;
-    Navigator.pop(
-      context,
-      FoodDraft(name: f.name, amount: amount, per100: f.per100, unit: f.unit, state: f.state, source: f.source),
-    );
-  }
-
-  Future<void> _own() async {
-    final d = await showDialog<FoodDraft>(context: context, builder: (_) => _OwnFoodDialog(_query.text.trim()));
+  /// Výber sa zavrie, až keď je jasné, čo a koľko sa zjedlo.
+  Future<void> _finish(Future<FoodDraft?> choice) async {
+    final d = await choice;
     if (d != null && mounted) Navigator.pop(context, d);
   }
 
   @override
   Widget build(BuildContext context) {
-    final found = searchFoods(_query.text, widget.own);
+    final query = _query.text.trim();
+    final found = searchFoods(query, widget.own);
+    final code = productCode(query);
     return Scaffold(
       appBar: AppBar(
         backgroundColor: Palette.tomato,
@@ -90,12 +137,33 @@ class _FoodPickerState extends State<FoodPicker> {
       ),
       body: ListView(
         children: [
-          ListTile(
-            leading: const Icon(Icons.edit_outlined, color: Palette.ink),
-            title: Text('Zadať vlastné hodnoty', style: body(16, weight: 700)),
-            subtitle: Text('napríklad z obalu', style: body(13)),
-            onTap: _own,
-          ),
+          if (code != null)
+            _action(
+              Icons.search_rounded,
+              'Vyhľadať kód $query',
+              'v databáze výrobkov',
+              () => _finish(foodByCode(context, widget.app, code)),
+            )
+          else ...[
+            _action(
+              Icons.qr_code_scanner_rounded,
+              'Naskenovať čiarový kód',
+              'hodnoty z databázy Open Food Facts',
+              () => _finish(scanFood(context, widget.app)),
+            ),
+            _action(Icons.wine_bar_outlined, 'Alkohol', 'v decilitroch a percentách', () => _finish(askDrink(context))),
+            _action(
+              Icons.edit_outlined,
+              'Zadať vlastné hodnoty',
+              'napríklad z obalu',
+              () => _finish(
+                showDialog<FoodDraft>(
+                  context: context,
+                  builder: (_) => FoodValuesDialog(name: query),
+                ),
+              ),
+            ),
+          ],
           for (final f in found)
             ListTile(
               title: Text(f.name, style: body(16, weight: 600)),
@@ -104,96 +172,17 @@ class _FoodPickerState extends State<FoodPicker> {
                 '${sourceTag(f.source).$1}',
                 style: body(13),
               ),
-              onTap: () => _choose(f),
+              onTap: () => _finish(askAmount(context, f)),
             ),
         ],
       ),
     );
   }
-}
 
-class _OwnFoodDialog extends StatefulWidget {
-  const _OwnFoodDialog(this.name);
-
-  final String name;
-
-  @override
-  State<_OwnFoodDialog> createState() => _OwnFoodDialogState();
-}
-
-class _OwnFoodDialogState extends State<_OwnFoodDialog> {
-  static const _labels = ['Množstvo', 'Kalórie', 'Bielkoviny', 'Sacharidy', 'Tuky'];
-
-  late final _name = TextEditingController(text: widget.name);
-  final _values = [for (final _ in _labels) TextEditingController()];
-  bool _drink = false;
-
-  @override
-  void dispose() {
-    for (final c in [_name, ..._values]) {
-      c.dispose();
-    }
-    super.dispose();
-  }
-
-  FoodDraft? get _draft {
-    final v = [
-      for (final (i, max) in const [5000.0, 905.0, 100.0, 100.0, 100.0].indexed)
-        parseNumber(_values[i].text.isEmpty && i > 1 ? '0' : _values[i].text, min: i == 0 ? 0.1 : 0, max: max),
-    ];
-    if (_name.text.trim().isEmpty || v.contains(null)) return null;
-    return FoodDraft(
-      name: _name.text.trim(),
-      amount: v[0]!,
-      unit: _drink ? FoodUnit.ml : FoodUnit.g,
-      per100: Nutrients(kcal: v[1]!, protein: v[2]!, carbs: v[3]!, fat: v[4]!),
-      source: ValueSource.manual,
-    );
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final d = _draft;
-    final unit = _drink ? 'ml' : 'g';
-    return AlertDialog(
-      title: const Text('Vlastné hodnoty'),
-      content: SingleChildScrollView(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            TextField(
-              controller: _name,
-              textCapitalization: TextCapitalization.sentences,
-              decoration: const InputDecoration(labelText: 'Názov'),
-              onChanged: (_) => setState(() {}),
-            ),
-            for (final (i, label) in _labels.indexed)
-              TextField(
-                controller: _values[i],
-                keyboardType: const TextInputType.numberWithOptions(decimal: true),
-                decoration: InputDecoration(
-                  labelText: i == 0 ? label : '$label na 100 $unit',
-                  suffixText: switch (i) {
-                    0 => unit,
-                    1 => 'kcal',
-                    _ => 'g',
-                  },
-                ),
-                onChanged: (_) => setState(() {}),
-              ),
-            SwitchListTile(
-              contentPadding: EdgeInsets.zero,
-              title: const Text('Nápoj'),
-              value: _drink,
-              onChanged: (on) => setState(() => _drink = on),
-            ),
-          ],
-        ),
-      ),
-      actions: [
-        TextButton(onPressed: () => Navigator.pop(context), child: const Text('Zrušiť')),
-        TextButton(onPressed: d == null ? null : () => Navigator.pop(context, d), child: const Text('Pridať')),
-      ],
-    );
-  }
+  static Widget _action(IconData icon, String title, String note, VoidCallback onTap) => ListTile(
+    leading: Icon(icon, color: Palette.ink),
+    title: Text(title, style: body(16, weight: 700)),
+    subtitle: Text(note, style: body(13)),
+    onTap: onTap,
+  );
 }

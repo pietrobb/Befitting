@@ -46,7 +46,7 @@ class MealAnalysis {
 }
 
 /// Vlastná potravina používateľa, má prednosť pred tabuľkou.
-typedef OwnFood = ({String name, Nutrients per100});
+typedef OwnFood = ({String name, Nutrients per100, ValueSource source});
 
 /// Zadanie pre model. Posiela sa len jedlo a čas, nikdy váha, trasa ani meno.
 String mealPrompt(String text, {required DateTime now, required bool photos, List<OwnFood> own = const []}) =>
@@ -158,7 +158,7 @@ FoodDraft _item(Object? item, String at, List<OwnFood> own) {
     source: packaging
         ? ValueSource.packaging
         : mine != null
-        ? ValueSource.own
+        ? mine.source
         : table != null
         ? ValueSource.table
         : ValueSource.aiEstimate,

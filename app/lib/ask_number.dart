@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import 'design.dart';
 import 'track_view.dart';
 
 /// Číslo s čiarkou alebo bodkou, `null` ak to nie je číslo od [min] do [max].
@@ -16,19 +17,25 @@ Future<double?> askNumber(
   required double min,
   required double max,
   double? value,
-}) => showDialog<double>(context: context, builder: (_) => _NumberDialog(title, unit, value, min, max));
+  String? note,
+  List<(String, double)> quick = const [],
+}) => showDialog<double>(context: context, builder: (_) => _NumberDialog(title, unit, value, min, max, note, quick));
 
 Future<double?> askWeight(BuildContext context, double? kg) =>
     askNumber(context, title: 'Dnešná váha', unit: 'kg', value: kg, min: 20, max: 400);
 
 class _NumberDialog extends StatefulWidget {
-  const _NumberDialog(this.title, this.unit, this.value, this.min, this.max);
+  const _NumberDialog(this.title, this.unit, this.value, this.min, this.max, this.note, this.quick);
 
   final String title;
   final String unit;
   final double? value;
   final double min;
   final double max;
+  final String? note;
+
+  /// Voľby, ktoré stačí ťuknúť.
+  final List<(String, double)> quick;
 
   @override
   State<_NumberDialog> createState() => _NumberDialogState();
@@ -52,14 +59,29 @@ class _NumberDialogState extends State<_NumberDialog> {
       final v = parseNumber(_text.text, min: widget.min, max: widget.max);
       return AlertDialog(
         title: Text(widget.title),
-        content: TextField(
-          controller: _text,
-          autofocus: true,
-          keyboardType: const TextInputType.numberWithOptions(decimal: true),
-          decoration: InputDecoration(suffixText: widget.unit),
-          onSubmitted: (_) {
-            if (v != null) Navigator.pop(context, v);
-          },
+        content: SingleChildScrollView(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            spacing: 8,
+            children: [
+              if (widget.note != null) Text(widget.note!, style: body(14)),
+              for (final (label, amount) in widget.quick)
+                ActionChip(
+                  label: Text(label, style: body(14, weight: 600)),
+                  onPressed: () => Navigator.pop(context, amount),
+                ),
+              TextField(
+                controller: _text,
+                autofocus: true,
+                keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                decoration: InputDecoration(suffixText: widget.unit),
+                onSubmitted: (_) {
+                  if (v != null) Navigator.pop(context, v);
+                },
+              ),
+            ],
+          ),
         ),
         actions: [
           TextButton(onPressed: () => Navigator.pop(context), child: const Text('Zrušiť')),

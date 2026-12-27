@@ -1,0 +1,459 @@
+import 'dart:math';
+
+import 'package:befitting_core/befitting_core.dart';
+import 'package:befitting_core/database.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+
+import 'app_data.dart';
+import 'app_menu.dart';
+import 'charts.dart';
+import 'design.dart';
+import 'meal_page.dart';
+import 'track_view.dart';
+
+/// Obdobie končí prezeraným dneškom a má celé týždne, aby sa víkendy rátali rovnako.
+enum StatsPeriod {
+  week('Týždeň', 7),
+  month('Mesiac', 28),
+  year('Rok', 364);
+
+  const StatsPeriod(this.label, this.days);
+
+  final String label;
+  final int days;
+}
+
+typedef _Data = ({
+  StatsPeriod period,
+  DateTime from,
+  DateTime to,
+  Map<DateTime, DayIntake> intake,
+  Map<DateTime, double> weights,
+  Map<DateTime, double> trend,
+  Map<DateTime, double> waist,
+  List<({String name, double kcal})> sources,
+  Expenditure? spent,
+  double? estimate,
+  int recentClosed,
+  int recentWeighed,
+});
+
+class StatsPage extends StatefulWidget {
+  const StatsPage(this.app, {super.key});
+
+  final AppData app;
+
+  @override
+  State<StatsPage> createState() => _StatsPageState();
+}
+
+class _StatsPageState extends State<StatsPage> {
+  AppData get _app => widget.app;
+
+  var _period = StatsPeriod.month;
+  _Data? _data;
+
+  @override
+  void initState() {
+    super.initState();
+    _app.addListener(_load);
+    _load();
+  }
+
+  @override
+  void dispose() {
+    _app.removeListener(_load);
+    super.dispose();
+  }
+
+  Future<void> _load() async {
+    final (db, period, to) = (_app.db, _period, _app.today);
+    final from = to.subtract(Duration(days: period.days - 1));
+    // Priemer prvého dňa potrebuje aj týždeň pred ním.
+    final weights = await db.measuresByDay(MeasureKind.weight, from.subtract(const Duration(days: 6)), to);
+    final recent = to.subtract(const Duration(days: 28));
+    final lately = await db.intakeByDay(recent, to);
+    final weighed = await db.measuresByDay(MeasureKind.weight, recent, to);
+    bool inside(DateTime d) => !d.isBefore(from);
+    final data = (
+      period: period,
+      from: from,
+      to: to,
+      intake: await db.intakeByDay(from, to),
+      weights: {
+        for (final e in weights.entries)
+          if (inside(e.key)) e.key: e.value,
+      },
+      trend: {
+        for (final e in weightTrend(weights).entries)
+          if (inside(e.key)) e.key: e.value,
+      },
+      waist: await db.measuresByDay(MeasureKind.waist, from, to),
+      sources: await db.sources(from, to),
+      spent: await db.expenditureOn(to),
+      estimate: await db.estimatedKcal(DateTime.now()),
+      recentClosed: lately.values.where((d) => d.closed).length,
+      recentWeighed: weighed.length,
+    );
+    if (_app.movement.status == null) await _app.movement.refresh();
+    if (mounted && period == _period) setState(() => _data = data);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final d = _data;
+    return AnnotatedRegion<SystemUiOverlayStyle>(
+      value: SystemUiOverlayStyle.dark,
+      child: ColoredBox(
+        color: Palette.mustard,
+        child: SafeArea(
+          bottom: false,
+          child: ListView(
+            padding: const EdgeInsets.fromLTRB(20, 8, 20, 20),
+            children: [
+              Row(
+                children: [
+                  Expanded(child: Text('Štatistiky', style: display(26, weight: 800))),
+                  if (d != null)
+                    Text('od ${d.from.day}. ${d.from.month}. ${_year(d.from)}', style: body(14, weight: 600)),
+                  AppMenu(_app),
+                ],
+              ),
+              const SizedBox(height: 8),
+              _periods(),
+              if (d != null) ..._cards(d).expand((c) => [const SizedBox(height: 12), c]),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  String _year(DateTime t) => t.year == _app.today.year ? '' : '${t.year}';
+
+  Widget _periods() => Container(
+    padding: const EdgeInsets.all(4),
+    decoration: BoxDecoration(color: const Color(0xFFFFE29E), borderRadius: BorderRadius.circular(26)),
+    child: Row(
+      spacing: 4,
+      children: [
+        for (final p in StatsPeriod.values)
+          Expanded(
+            child: Semantics(
+              selected: p == _period,
+              child: TextButton(
+                style: TextButton.styleFrom(
+                  minimumSize: const Size(0, 44),
+                  backgroundColor: p == _period ? Palette.ink : null,
+                ),
+                onPressed: () {
+                  setState(() => _period = p);
+                  _load();
+                },
+                child: Text(p.label, style: body(15, weight: 700).copyWith(color: p == _period ? Colors.white : null)),
+              ),
+            ),
+          ),
+      ],
+    ),
+  );
+
+  List<Widget> _cards(_Data d) => [
+    _weight(d),
+    IntrinsicHeight(
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        spacing: 12,
+        children: [
+          Expanded(flex: 4, child: _eaten(d)),
+          Expanded(flex: 5, child: _spent(d)),
+        ],
+      ),
+    ),
+    if (d.sources.isNotEmpty) _suspects(d),
+    if (d.intake.values.any((i) => i.kcal > 0)) ...[_intake(d), _parts(d)],
+    if (d.intake.values.any((i) => i.alcoholG >= 1)) _alcohol(d),
+    if (d.waist.isNotEmpty) _waist(d),
+    _movement(d),
+  ];
+
+  static Widget _card(Color color, List<Widget> children) => Container(
+    padding: const EdgeInsets.all(16),
+    decoration: BoxDecoration(color: color, borderRadius: BorderRadius.circular(24)),
+    child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: children),
+  );
+
+  static Widget _big(String value, String unit, {double size = 38}) => FittedBox(
+    fit: BoxFit.scaleDown,
+    alignment: Alignment.centerLeft,
+    child: Text.rich(
+      TextSpan(
+        text: value,
+        style: display(size, weight: 800),
+        children: [TextSpan(text: ' $unit', style: display(18))],
+      ),
+    ),
+  );
+
+  static String _signed(double v, String unit) => '${v > 0 ? '+' : '−'}${number(v.abs())} $unit';
+
+  Widget _weight(_Data d) {
+    if (d.weights.isEmpty) {
+      return _card(Colors.white, [
+        Text('Váha', style: body(15, weight: 600)),
+        const SizedBox(height: 4),
+        Text('V tomto období nie je žiadne váženie.', style: body(15)),
+      ]);
+    }
+    final trend = d.trend.values.toList();
+    final change = trend.last - trend.first;
+    return _card(Colors.white, [
+      Text('Váha, 7-dňový priemer', style: body(15, weight: 600)),
+      Row(
+        children: [
+          Expanded(child: _big(number(trend.last), 'kg')),
+          if (trend.length > 1)
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 7),
+              decoration: BoxDecoration(color: Palette.labelTint, borderRadius: BorderRadius.circular(17)),
+              child: Text(change.abs() < 0.05 ? 'bez zmeny' : _signed(change, 'kg'), style: body(15, weight: 700)),
+            ),
+        ],
+      ),
+      const SizedBox(height: 8),
+      TrendChart(
+        from: d.from,
+        to: d.to,
+        dots: d.weights,
+        line: d.trend,
+        format: number,
+        label: 'Váha od ${number(trend.first)} do ${number(trend.last)} kg',
+      ),
+      const SizedBox(height: 8),
+      Wrap(
+        spacing: 16,
+        children: [_legend(Palette.sky, 9, 9, 'jednotlivé dni'), _legend(Palette.ink, 16, 4, '7-dňový priemer')],
+      ),
+    ]);
+  }
+
+  static Widget _legend(Color color, double width, double height, String text) => Row(
+    mainAxisSize: MainAxisSize.min,
+    spacing: 6,
+    children: [
+      Container(
+        width: width,
+        height: height,
+        decoration: BoxDecoration(color: color, borderRadius: BorderRadius.circular(5)),
+      ),
+      Text(text, style: body(13)),
+    ],
+  );
+
+  static double? _mean(Iterable<double> v) => v.isEmpty ? null : v.reduce((a, b) => a + b) / v.length;
+
+  static List<double> _closed(_Data d) => [
+    for (final i in d.intake.values)
+      if (i.closed) i.kcal,
+  ];
+
+  Widget _eaten(_Data d) {
+    final closed = _closed(d);
+    final mean = _mean(closed);
+    return _card(Palette.tomatoTint, [
+      Text('Priemerne zjete', style: body(14, weight: 600)),
+      if (mean != null) _big(grouped(mean.round()), '', size: 30),
+      Text(
+        mean == null
+            ? 'Ukáže sa po prvom uzavretom dni.'
+            : 'kcal denne, ${closed.length == 1 ? '1 uzavretý deň' : 'uzavretých dní ${closed.length}'}',
+        style: body(13),
+      ),
+    ]);
+  }
+
+  Widget _spent(_Data d) {
+    final e = d.spent;
+    final white = body(13).copyWith(color: Colors.white);
+    int tens(double v) => (v / 10).round() * 10;
+    return _card(Palette.ink, [
+      Text('Naozaj spálite', style: body(14, weight: 600).copyWith(color: Colors.white)),
+      if (e != null) ...[
+        FittedBox(
+          fit: BoxFit.scaleDown,
+          alignment: Alignment.centerLeft,
+          child: Text(
+            '${grouped(tens(e.low))} – ${grouped(tens(e.high))}',
+            style: display(28, weight: 800).copyWith(color: Palette.mustard),
+          ),
+        ),
+        Text(
+          'kcal denne, stred ${grouped(tens(e.kcal))}, za ${e.days} dní${e.usable ? '' : ', zatiaľ hrubý výsledok'}',
+          style: white,
+        ),
+      ] else ...[
+        Text('čoskoro', style: display(28, weight: 800).copyWith(color: Palette.mustard)),
+        Text(
+          'Treba 14 dní, z toho 80 % uzavretých, a 10 vážení. Za 4 týždne máte uzavretých dní '
+          '${d.recentClosed} a vážení ${d.recentWeighed}.',
+          style: white,
+        ),
+        if (d.estimate case final v?)
+          Padding(
+            padding: const EdgeInsets.only(top: 6),
+            child: Text('Zatiaľ odhad zo vzorca: ${grouped(tens(v))} kcal.', style: white),
+          ),
+      ],
+    ]);
+  }
+
+  Widget _suspects(_Data d) {
+    final all = d.sources.fold(0.0, (s, x) => s + x.kcal);
+    final top = d.sources.take(3).toList();
+    final line = top.length == 3 && top.any((s) => s.name == 'Sladké')
+        ? _app.say('stats ${_app.today.month}', const [('monthly_overview', {})])
+        : null;
+    const colors = [Palette.tomato, Palette.ink, Palette.proteinBlue];
+    return _card(Palette.pink, [
+      line == null
+          ? Text('Najväčšie zdroje kalórií', style: body(15, weight: 600))
+          : Text(line, style: voice.copyWith(fontSize: 18)),
+      const SizedBox(height: 8),
+      for (final (i, s) in top.indexed)
+        ShareBar(
+          s.name,
+          all == 0 ? 0 : s.kcal / all,
+          of: all == 0 ? 1 : top.first.kcal / all,
+          color: colors[i],
+          back: const Color(0xFFFFE6F0),
+        ),
+    ]);
+  }
+
+  /// Dni pri týždni a mesiaci, týždne pri roku. Hodnotu spočíta [value] zo zadaných dní.
+  static List<Bar> _bars(_Data d, {required int size, required double? Function(List<DateTime>) value}) => [
+    for (var i = 0; i < d.period.days; i += size)
+      if (d.from.add(Duration(days: i)) case final start)
+        (
+          label: size == 1 && d.period == StatsPeriod.week
+              ? const ['Po', 'Ut', 'St', 'Št', 'Pi', 'So', 'Ne'][start.weekday - 1]
+              : '${start.day}.${start.month}.',
+          value: value([for (var k = 0; k < size; k++) start.add(Duration(days: k))]),
+        ),
+  ];
+
+  Widget _intake(_Data d) {
+    final weekly = d.period == StatsPeriod.year;
+    return _card(Colors.white, [
+      Text(weekly ? 'Príjem, denný priemer po týždňoch' : 'Príjem po dňoch', style: body(15, weight: 600)),
+      const SizedBox(height: 10),
+      BarChart(
+        _bars(
+          d,
+          size: weekly ? 7 : 1,
+          value: (days) => _mean([
+            for (final day in days)
+              if (d.intake[day] case final i? when i.kcal > 0 && (!weekly || i.closed)) i.kcal,
+          ]),
+        ),
+        color: Palette.tomato,
+        unit: 'kcal',
+        line: _mean(_closed(d)),
+      ),
+      const SizedBox(height: 6),
+      if (_closed(d).isNotEmpty) _legend(Palette.ink, 16, 4, 'priemer uzavretých dní'),
+    ]);
+  }
+
+  Widget _parts(_Data d) {
+    final sums = {for (final p in DayPart.values) p: d.intake.values.fold(0.0, (s, i) => s + (i.parts[p] ?? 0))};
+    final all = sums.values.reduce((a, b) => a + b);
+    final most = sums.values.reduce(max);
+    return _card(Colors.white, [
+      Text('Príjem podľa častí dňa', style: body(15, weight: 600)),
+      const SizedBox(height: 6),
+      for (final MapEntry(:key, :value) in sums.entries)
+        ShareBar(partName(key), value / all, of: most / all, color: Palette.tomato, back: Palette.field),
+    ]);
+  }
+
+  Widget _alcohol(_Data d) {
+    final grams = d.intake.values.fold(0.0, (s, i) => s + i.alcoholG);
+    final all = d.intake.values.fold(0.0, (s, i) => s + i.kcal);
+    return _card(Colors.white, [
+      Text('Alkohol ${d.period == StatsPeriod.week ? 'po dňoch' : 'po týždňoch'}', style: body(15, weight: 600)),
+      _big('${grams.round()}', 'g', size: 30),
+      Text(
+        'čistého alkoholu, ${grouped((grams * 7).round())} kcal, ${all == 0 ? 0 : (grams * 700 / all).round()} % príjmu',
+        style: body(13),
+      ),
+      const SizedBox(height: 10),
+      BarChart(
+        _bars(
+          d,
+          size: d.period == StatsPeriod.week ? 1 : 7,
+          value: (days) => days.fold(0.0, (s, day) => s! + (d.intake[day]?.alcoholG ?? 0)),
+        ),
+        color: Palette.mustard,
+        unit: 'g',
+      ),
+    ]);
+  }
+
+  Widget _waist(_Data d) {
+    final v = d.waist.values.toList();
+    final change = v.last - v.first;
+    return _card(Colors.white, [
+      Text('Pás', style: body(15, weight: 600)),
+      Row(
+        children: [
+          Expanded(child: _big(number(v.last), 'cm', size: 30)),
+          if (v.length > 1 && change.abs() >= 0.05) Text(_signed(change, 'cm'), style: body(15, weight: 700)),
+        ],
+      ),
+      if (v.length > 1) ...[
+        const SizedBox(height: 8),
+        TrendChart(
+          from: d.from,
+          to: d.to,
+          dots: d.waist,
+          line: d.waist,
+          format: number,
+          label: 'Pás od ${number(v.first)} do ${number(v.last)} cm',
+        ),
+      ],
+    ]);
+  }
+
+  Widget _movement(_Data d) {
+    final byDay = <DateTime, List<Track>>{};
+    for (final t in _app.movement.tracks) {
+      if (!t.day.isBefore(d.from) && !t.day.isAfter(d.to)) (byDay[t.day] ??= []).add(t);
+    }
+    final sum = sumOf(byDay.values.expand((t) => t));
+    final size = d.period == StatsPeriod.week ? 1 : 7;
+    List<Track> of(List<DateTime> days) => [for (final day in days) ...?byDay[day]];
+    return _card(Colors.white, [
+      Text('Pešo vonku ${size == 1 ? 'po dňoch' : 'po týždňoch'}', style: body(15, weight: 600)),
+      _big(number(sum.footM / 1000), 'km', size: 30),
+      const SizedBox(height: 10),
+      BarChart(
+        _bars(d, size: size, value: (days) => sumOf(of(days)).footM / 1000),
+        color: Palette.mint,
+        unit: 'km',
+      ),
+      if (sum.ascentM case final up?) ...[
+        const SizedBox(height: 16),
+        Text('Stúpanie', style: body(15, weight: 600)),
+        _big(grouped(up.round()), 'm', size: 30),
+        const SizedBox(height: 10),
+        BarChart(
+          _bars(d, size: size, value: (days) => sumOf(of(days)).ascentM ?? 0),
+          color: Palette.hillGreen,
+          unit: 'm',
+        ),
+      ],
+    ]);
+  }
+}

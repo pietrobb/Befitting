@@ -3,12 +3,16 @@ import 'package:flutter/material.dart';
 import 'add_meal_page.dart';
 import 'app_data.dart';
 import 'design.dart';
+import 'inbox.dart';
+import 'stats_page.dart';
 import 'today_page.dart';
 import 'tracking.dart';
 import 'tracking_page.dart';
 import 'weigh_page.dart';
 
-/// Spodné menu: Dnes, Pridať, Pohyb. Štatistiky a Hlasy pribudnú, keď budú hotové.
+enum _Tab { today, movement, stats }
+
+/// Spodné menu: Dnes, Pohyb, Pridať, Štatistiky. Hlasy pribudnú s ďalšími postavami.
 class HomePage extends StatefulWidget {
   const HomePage({super.key});
 
@@ -18,7 +22,7 @@ class HomePage extends StatefulWidget {
 
 class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
   AppData? _app;
-  bool _movement = false;
+  var _tab = _Tab.today;
   bool _asking = false;
 
   /// Deň posledného otvorenia. Na druhý deň sa začína dneškom, nie dňom prezeraným včera.
@@ -55,6 +59,7 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
     if (_opened != app.today) app.showDay(null);
     _opened = app.today;
     app.processWaiting();
+    if (await _openShared(app)) return;
     if (_asking || !await app.weightDue(DateTime.now()) || !mounted) return;
     // Rozpísané jedlo ani inú otvorenú obrazovku otázka na váhu neprekryje.
     if (!(ModalRoute.of(context)?.isCurrent ?? true)) return;
@@ -63,9 +68,22 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
     _asking = false;
   }
 
+  final _shown = <String>{};
+
+  /// Zdieľaný obsah má prednosť pred otázkou na váhu, patrí k dnešku.
+  Future<bool> _openShared(AppData app) async {
+    final fresh = readInbox(app.dir).where((s) => _shown.add(s.dir.path)).toList();
+    if (fresh.isEmpty) return false;
+    app.showDay(null);
+    for (final s in fresh) {
+      if (!mounted) return true;
+      await Navigator.push(context, MaterialPageRoute<void>(builder: (_) => AddMealPage(app, shared: s)));
+    }
+    return true;
+  }
+
   /// Ťuknutie na už otvorenú záložku vráti na dnešok.
-  void _go({required bool movement}) =>
-      movement == _movement ? _app!.showDay(null) : setState(() => _movement = movement);
+  void _go(_Tab tab) => tab == _tab ? _app!.showDay(null) : setState(() => _tab = tab);
 
   @override
   Widget build(BuildContext context) {
@@ -73,7 +91,11 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
     if (app == null) return const Scaffold(backgroundColor: Palette.pink);
     return Scaffold(
       backgroundColor: Palette.ink,
-      body: _movement ? TrackingPage(app) : TodayPage(app, onMovement: () => setState(() => _movement = true)),
+      body: switch (_tab) {
+        _Tab.today => TodayPage(app, onMovement: () => _go(_Tab.movement)),
+        _Tab.movement => TrackingPage(app),
+        _Tab.stats => StatsPage(app),
+      },
       bottomNavigationBar: ColoredBox(
         color: Palette.ink,
         child: SafeArea(
@@ -82,7 +104,8 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
             height: 80,
             child: Row(
               children: [
-                _tab('Dnes', Icons.room_service_outlined, !_movement, () => _go(movement: false)),
+                _item(_Tab.today, 'Dnes', Icons.room_service_outlined, Palette.pink),
+                _item(_Tab.movement, 'Pohyb', Icons.landscape_outlined, Palette.mint),
                 Expanded(
                   child: Center(
                     child: SizedBox.square(
@@ -97,7 +120,7 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
                     ),
                   ),
                 ),
-                _tab('Pohyb', Icons.landscape_outlined, _movement, () => _go(movement: true)),
+                _item(_Tab.stats, 'Štatistiky', Icons.bar_chart_rounded, Palette.mustard),
               ],
             ),
           ),
@@ -106,14 +129,14 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
     );
   }
 
-  Widget _tab(String label, IconData icon, bool on, VoidCallback onTap) {
-    final color = on ? Palette.pink : Colors.white;
+  Widget _item(_Tab tab, String label, IconData icon, Color active) {
+    final color = tab == _tab ? active : Colors.white;
     return Expanded(
       child: Semantics(
-        selected: on,
+        selected: tab == _tab,
         button: true,
         child: InkResponse(
-          onTap: onTap,
+          onTap: () => _go(tab),
           child: Column(
             mainAxisAlignment: MainAxisAlignment.center,
             spacing: 4,

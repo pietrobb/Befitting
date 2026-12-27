@@ -663,6 +663,15 @@ class $FoodsTable extends Foods with TableInfo<$FoodsTable, Food> {
     type: DriftSqlType.string,
     requiredDuringInsert: true,
   ).withConverter<ValueSource>($FoodsTable.$convertersource);
+  static const VerificationMeta _packMeta = const VerificationMeta('pack');
+  @override
+  late final GeneratedColumn<double> pack = GeneratedColumn<double>(
+    'pack',
+    aliasedName,
+    true,
+    type: DriftSqlType.double,
+    requiredDuringInsert: false,
+  );
   @override
   List<GeneratedColumn> get $columns => [
     id,
@@ -679,6 +688,7 @@ class $FoodsTable extends Foods with TableInfo<$FoodsTable, Food> {
     unit,
     state,
     source,
+    pack,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -732,6 +742,9 @@ class $FoodsTable extends Foods with TableInfo<$FoodsTable, Food> {
     if (data.containsKey('barcode')) {
       context.handle(_barcodeMeta, barcode.isAcceptableOrUnknown(data['barcode']!, _barcodeMeta));
     }
+    if (data.containsKey('pack')) {
+      context.handle(_packMeta, pack.isAcceptableOrUnknown(data['pack']!, _packMeta));
+    }
     return context;
   }
 
@@ -761,6 +774,7 @@ class $FoodsTable extends Foods with TableInfo<$FoodsTable, Food> {
       source: $FoodsTable.$convertersource.fromSql(
         attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}source'])!,
       ),
+      pack: attachedDatabase.typeMapping.read(DriftSqlType.double, data['${effectivePrefix}pack']),
     );
   }
 
@@ -795,6 +809,9 @@ class Food extends DataClass implements Insertable<Food> {
   final FoodUnit unit;
   final FoodState state;
   final ValueSource source;
+
+  /// Obsah celého balenia v [unit].
+  final double? pack;
   const Food({
     required this.id,
     this.deletedAt,
@@ -810,6 +827,7 @@ class Food extends DataClass implements Insertable<Food> {
     required this.unit,
     required this.state,
     required this.source,
+    this.pack,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -840,6 +858,9 @@ class Food extends DataClass implements Insertable<Food> {
     {
       map['source'] = Variable<String>($FoodsTable.$convertersource.toSql(source));
     }
+    if (!nullToAbsent || pack != null) {
+      map['pack'] = Variable<double>(pack);
+    }
     return map;
   }
 
@@ -859,6 +880,7 @@ class Food extends DataClass implements Insertable<Food> {
       unit: Value(unit),
       state: Value(state),
       source: Value(source),
+      pack: pack == null && nullToAbsent ? const Value.absent() : Value(pack),
     );
   }
 
@@ -879,6 +901,7 @@ class Food extends DataClass implements Insertable<Food> {
       unit: $FoodsTable.$converterunit.fromJson(serializer.fromJson<String>(json['unit'])),
       state: $FoodsTable.$converterstate.fromJson(serializer.fromJson<String>(json['state'])),
       source: $FoodsTable.$convertersource.fromJson(serializer.fromJson<String>(json['source'])),
+      pack: serializer.fromJson<double?>(json['pack']),
     );
   }
   @override
@@ -899,6 +922,7 @@ class Food extends DataClass implements Insertable<Food> {
       'unit': serializer.toJson<String>($FoodsTable.$converterunit.toJson(unit)),
       'state': serializer.toJson<String>($FoodsTable.$converterstate.toJson(state)),
       'source': serializer.toJson<String>($FoodsTable.$convertersource.toJson(source)),
+      'pack': serializer.toJson<double?>(pack),
     };
   }
 
@@ -917,6 +941,7 @@ class Food extends DataClass implements Insertable<Food> {
     FoodUnit? unit,
     FoodState? state,
     ValueSource? source,
+    Value<double?> pack = const Value.absent(),
   }) => Food(
     id: id ?? this.id,
     deletedAt: deletedAt.present ? deletedAt.value : this.deletedAt,
@@ -932,6 +957,7 @@ class Food extends DataClass implements Insertable<Food> {
     unit: unit ?? this.unit,
     state: state ?? this.state,
     source: source ?? this.source,
+    pack: pack.present ? pack.value : this.pack,
   );
   Food copyWithCompanion(FoodsCompanion data) {
     return Food(
@@ -949,6 +975,7 @@ class Food extends DataClass implements Insertable<Food> {
       unit: data.unit.present ? data.unit.value : this.unit,
       state: data.state.present ? data.state.value : this.state,
       source: data.source.present ? data.source.value : this.source,
+      pack: data.pack.present ? data.pack.value : this.pack,
     );
   }
 
@@ -968,14 +995,30 @@ class Food extends DataClass implements Insertable<Food> {
           ..write('barcode: $barcode, ')
           ..write('unit: $unit, ')
           ..write('state: $state, ')
-          ..write('source: $source')
+          ..write('source: $source, ')
+          ..write('pack: $pack')
           ..write(')'))
         .toString();
   }
 
   @override
-  int get hashCode =>
-      Object.hash(id, deletedAt, kcal, protein, carbs, fat, fiber, alcohol, name, brand, barcode, unit, state, source);
+  int get hashCode => Object.hash(
+    id,
+    deletedAt,
+    kcal,
+    protein,
+    carbs,
+    fat,
+    fiber,
+    alcohol,
+    name,
+    brand,
+    barcode,
+    unit,
+    state,
+    source,
+    pack,
+  );
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
@@ -993,7 +1036,8 @@ class Food extends DataClass implements Insertable<Food> {
           other.barcode == this.barcode &&
           other.unit == this.unit &&
           other.state == this.state &&
-          other.source == this.source);
+          other.source == this.source &&
+          other.pack == this.pack);
 }
 
 class FoodsCompanion extends UpdateCompanion<Food> {
@@ -1011,6 +1055,7 @@ class FoodsCompanion extends UpdateCompanion<Food> {
   final Value<FoodUnit> unit;
   final Value<FoodState> state;
   final Value<ValueSource> source;
+  final Value<double?> pack;
   final Value<int> rowid;
   const FoodsCompanion({
     this.id = const Value.absent(),
@@ -1027,6 +1072,7 @@ class FoodsCompanion extends UpdateCompanion<Food> {
     this.unit = const Value.absent(),
     this.state = const Value.absent(),
     this.source = const Value.absent(),
+    this.pack = const Value.absent(),
     this.rowid = const Value.absent(),
   });
   FoodsCompanion.insert({
@@ -1044,6 +1090,7 @@ class FoodsCompanion extends UpdateCompanion<Food> {
     this.unit = const Value.absent(),
     this.state = const Value.absent(),
     required ValueSource source,
+    this.pack = const Value.absent(),
     this.rowid = const Value.absent(),
   }) : kcal = Value(kcal),
        protein = Value(protein),
@@ -1066,6 +1113,7 @@ class FoodsCompanion extends UpdateCompanion<Food> {
     Expression<String>? unit,
     Expression<String>? state,
     Expression<String>? source,
+    Expression<double>? pack,
     Expression<int>? rowid,
   }) {
     return RawValuesInsertable({
@@ -1083,6 +1131,7 @@ class FoodsCompanion extends UpdateCompanion<Food> {
       if (unit != null) 'unit': unit,
       if (state != null) 'state': state,
       if (source != null) 'source': source,
+      if (pack != null) 'pack': pack,
       if (rowid != null) 'rowid': rowid,
     });
   }
@@ -1102,6 +1151,7 @@ class FoodsCompanion extends UpdateCompanion<Food> {
     Value<FoodUnit>? unit,
     Value<FoodState>? state,
     Value<ValueSource>? source,
+    Value<double?>? pack,
     Value<int>? rowid,
   }) {
     return FoodsCompanion(
@@ -1119,6 +1169,7 @@ class FoodsCompanion extends UpdateCompanion<Food> {
       unit: unit ?? this.unit,
       state: state ?? this.state,
       source: source ?? this.source,
+      pack: pack ?? this.pack,
       rowid: rowid ?? this.rowid,
     );
   }
@@ -1168,6 +1219,9 @@ class FoodsCompanion extends UpdateCompanion<Food> {
     if (source.present) {
       map['source'] = Variable<String>($FoodsTable.$convertersource.toSql(source.value));
     }
+    if (pack.present) {
+      map['pack'] = Variable<double>(pack.value);
+    }
     if (rowid.present) {
       map['rowid'] = Variable<int>(rowid.value);
     }
@@ -1191,6 +1245,7 @@ class FoodsCompanion extends UpdateCompanion<Food> {
           ..write('unit: $unit, ')
           ..write('state: $state, ')
           ..write('source: $source, ')
+          ..write('pack: $pack, ')
           ..write('rowid: $rowid')
           ..write(')'))
         .toString();
@@ -6353,6 +6408,7 @@ typedef $$FoodsTableCreateCompanionBuilder =
       Value<FoodUnit> unit,
       Value<FoodState> state,
       required ValueSource source,
+      Value<double?> pack,
       Value<int> rowid,
     });
 typedef $$FoodsTableUpdateCompanionBuilder =
@@ -6371,6 +6427,7 @@ typedef $$FoodsTableUpdateCompanionBuilder =
       Value<FoodUnit> unit,
       Value<FoodState> state,
       Value<ValueSource> source,
+      Value<double?> pack,
       Value<int> rowid,
     });
 
@@ -6436,6 +6493,8 @@ class $$FoodsTableFilterComposer extends Composer<_$BefittingDb, $FoodsTable> {
 
   ColumnWithTypeConverterFilters<ValueSource, ValueSource, String> get source =>
       $composableBuilder(column: $table.source, builder: (column) => ColumnWithTypeConverterFilters(column));
+
+  ColumnFilters<double> get pack => $composableBuilder(column: $table.pack, builder: (column) => ColumnFilters(column));
 
   Expression<bool> recipeItemsRefs(Expression<bool> Function($$RecipeItemsTableFilterComposer f) f) {
     final $$RecipeItemsTableFilterComposer composer = $composerBuilder(
@@ -6504,6 +6563,9 @@ class $$FoodsTableOrderingComposer extends Composer<_$BefittingDb, $FoodsTable> 
 
   ColumnOrderings<String> get source =>
       $composableBuilder(column: $table.source, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<double> get pack =>
+      $composableBuilder(column: $table.pack, builder: (column) => ColumnOrderings(column));
 }
 
 class $$FoodsTableAnnotationComposer extends Composer<_$BefittingDb, $FoodsTable> {
@@ -6544,6 +6606,8 @@ class $$FoodsTableAnnotationComposer extends Composer<_$BefittingDb, $FoodsTable
 
   GeneratedColumnWithTypeConverter<ValueSource, String> get source =>
       $composableBuilder(column: $table.source, builder: (column) => column);
+
+  GeneratedColumn<double> get pack => $composableBuilder(column: $table.pack, builder: (column) => column);
 
   Expression<T> recipeItemsRefs<T extends Object>(Expression<T> Function($$RecipeItemsTableAnnotationComposer a) f) {
     final $$RecipeItemsTableAnnotationComposer composer = $composerBuilder(
@@ -6603,6 +6667,7 @@ class $$FoodsTableTableManager
                 Value<FoodUnit> unit = const Value.absent(),
                 Value<FoodState> state = const Value.absent(),
                 Value<ValueSource> source = const Value.absent(),
+                Value<double?> pack = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => FoodsCompanion(
                 id: id,
@@ -6619,6 +6684,7 @@ class $$FoodsTableTableManager
                 unit: unit,
                 state: state,
                 source: source,
+                pack: pack,
                 rowid: rowid,
               ),
           createCompanionCallback:
@@ -6637,6 +6703,7 @@ class $$FoodsTableTableManager
                 Value<FoodUnit> unit = const Value.absent(),
                 Value<FoodState> state = const Value.absent(),
                 required ValueSource source,
+                Value<double?> pack = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => FoodsCompanion.insert(
                 id: id,
@@ -6653,6 +6720,7 @@ class $$FoodsTableTableManager
                 unit: unit,
                 state: state,
                 source: source,
+                pack: pack,
                 rowid: rowid,
               ),
           withReferenceMapper: (p0) =>

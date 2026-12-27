@@ -64,6 +64,24 @@ Expenditure? measuredExpenditure({
   );
 }
 
+/// Spotreba z najdlhšieho obdobia do [to], najviac 6 týždňov, na ktoré je dosť údajov.
+///
+/// Dlhšie obdobie je presnejšie, ale spotreba spred pol roka už nemusí platiť.
+Expenditure? recentExpenditure({
+  required DateTime to,
+  required Map<DateTime, double> intake,
+  required Map<DateTime, double> weights,
+}) {
+  for (var days = 42; days >= 14; days--) {
+    final from = to.subtract(Duration(days: days - 1));
+    // Bez záznamov na začiatku by sa obdobie len tvárilo ako dlhé.
+    if (!intake.containsKey(from) && !weights.containsKey(from)) continue;
+    final e = measuredExpenditure(from: from, to: to, intake: intake, weights: weights);
+    if (e != null) return e;
+  }
+  return null;
+}
+
 /// Kĺzavý priemer za posledných 7 dní pre každý deň s vážením, zoradený podľa dňa.
 Map<DateTime, double> weightTrend(Map<DateTime, double> weights) {
   final days = weights.keys.toList()..sort();

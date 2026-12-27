@@ -74,6 +74,9 @@ class Foods extends Table with Record, NutrientColumns {
   TextColumn get unit => textEnum<FoodUnit>().withDefault(const Constant('g'))();
   TextColumn get state => textEnum<FoodState>().withDefault(const Constant('asEaten'))();
   TextColumn get source => textEnum<ValueSource>()();
+
+  /// Obsah celého balenia v [unit].
+  RealColumn get pack => real().nullable()();
 }
 
 class Recipes extends Table with Record {

@@ -56,7 +56,7 @@ void main() {
     });
 
     test('poradie zdrojov: obal, vlastné, tabuľka, odhad', () {
-      const own = [(name: 'Maslo', per100: Nutrients(kcal: 740, fat: 82))];
+      const own = [(name: 'Maslo', per100: Nutrients(kcal: 740, fat: 82), source: ValueSource.own)];
       FoodDraft one(Map<String, Object?> f) => parseMeal(answer([f]), own: own).items.single;
       final label = one(food('maslo', 10, list: 'Maslo', values: 'packaging'));
       final mine = one(food('maslo', 10, list: 'Maslo'));
@@ -131,7 +131,7 @@ void main() {
       'vločky "50 g"',
       now: noon,
       photos: false,
-      own: [(name: 'Môj chlieb', per100: const Nutrients())],
+      own: [(name: 'Môj chlieb', per100: const Nutrients(), source: ValueSource.own)],
     );
     expect(p, contains('2026-05-02T12:00'));
     expect(p, contains('Môj chlieb'));

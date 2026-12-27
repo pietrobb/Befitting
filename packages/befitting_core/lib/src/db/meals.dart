@@ -5,6 +5,7 @@ import '../llm.dart';
 import '../meal_ai.dart';
 import '../nutrition.dart';
 import 'database.dart';
+import 'foods.dart';
 import 'tables.dart';
 
 /// Jedlo so svojimi položkami.
@@ -195,29 +196,29 @@ extension MealsDb on BefittingDb {
     );
     for (final i in (await mealById(id))!.items) {
       if (i.source != ValueSource.packaging && i.source != ValueSource.manual) continue;
-      final n = i.nutrients.portion(100, of: i.grams);
-      final values = FoodsCompanion(
-        kcal: Value(n.kcal),
-        protein: Value(n.protein),
-        carbs: Value(n.carbs),
-        fat: Value(n.fat),
-        fiber: Value(n.fiber),
-        alcohol: Value(n.alcohol),
-        unit: Value(i.unit),
-        state: Value(i.state),
-        source: Value(i.source),
+      await saveFood(
+        name: i.name,
+        per100: i.nutrients.portion(100, of: i.grams),
+        source: i.source,
+        unit: i.unit,
+        state: i.state,
       );
-      final known = update(foods)..where((f) => f.name.equals(i.name) & f.deletedAt.isNull());
-      if (await known.write(values) == 0) await into(foods).insert(values.copyWith(name: Value(i.name)));
     }
   });
 
-  Future<List<Food>> ownFoods() =>
-      (select(foods)
-            ..where((f) => f.deletedAt.isNull())
-            ..orderBy([(f) => OrderingTerm.desc(f.rowId)])
-            ..limit(200))
-          .get();
+  /// Gramy čistého alkoholu v potvrdených jedlách od dňa [from] po [to] vrátane.
+  Future<double> alcoholBetween(String from, String to) async {
+    final sum = mealItems.alcohol.sum();
+    final q = selectOnly(mealItems).join([innerJoin(meals, meals.id.equalsExp(mealItems.meal))])
+      ..addColumns([sum])
+      ..where(
+        meals.day.isBetweenValues(from, to) &
+            meals.status.equalsValue(MealStatus.confirmed) &
+            meals.deletedAt.isNull() &
+            mealItems.deletedAt.isNull(),
+      );
+    return (await q.getSingle()).read(sum) ?? 0;
+  }
 
   /// Pošle čakajúce jedlo modelu a výsledok uloží na potvrdenie. Pri chybe jedlo čaká ďalej.
   Future<void> analyzeMeal(
@@ -228,7 +229,7 @@ extension MealsDb on BefittingDb {
     final m = await (select(meals)..where((m) => m.id.equals(id))).getSingle();
     final paths = [for (final p in await (select(photos)..where((p) => p.meal.equals(id))).get()) p.path];
     final jpegs = [for (final p in paths) await readPhoto(p)];
-    final own = [for (final f in await ownFoods()) (name: f.name, per100: f.per100)];
+    final own = await ownList();
     final recorded = DateTime.fromMillisecondsSinceEpoch(m.at);
     final prompt = mealPrompt(m.originalText ?? '', now: recorded, photos: jpegs.isNotEmpty, own: own);
 
@@ -272,9 +273,4 @@ extension MealsDb on BefittingDb {
     DaysCompanion.insert(day: day, closed: Value(closed)),
     onConflict: DoUpdate((_) => DaysCompanion(closed: Value(closed))),
   );
-}
-
-extension FoodValues on Food {
-  Nutrients get per100 =>
-      Nutrients(kcal: kcal, protein: protein, carbs: carbs, fat: fat, fiber: fiber, alcohol: alcohol);
 }

@@ -67,6 +67,8 @@ flutter {
 dependencies {
     // FileProvider na zdieľanie trás (Apache-2.0); Flutter ju aj tak pribaľuje.
     implementation("androidx.core:core-ktx:1.16.0")
+    // Čítanie čiarových kódov bez služieb Google (Apache-2.0).
+    implementation("com.journeyapps:zxing-android-embedded:4.3.0")
     // Activity Recognition Transition API, len v zostave play (Android SDK License).
     "playImplementation"("com.google.android.gms:play-services-location:21.4.0")
     // Len testy (EPL-1.0).

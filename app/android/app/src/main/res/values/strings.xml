@@ -7,4 +7,5 @@
     <string name="state_paused">Pauza, bez pohybu sa záznam sám uloží</string>
     <string name="action_go_out">Idem von</string>
     <string name="action_stop">Ukončiť zaznamenávanie</string>
+    <string name="share_label">Zapísať jedlo</string>
 </resources>

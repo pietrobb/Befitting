@@ -41,6 +41,9 @@ class _TodayPageState extends State<TodayPage> with WidgetsBindingObserver {
   double? _weight;
   bool _closed = false;
   int _allMeals = 0;
+
+  /// Gramy čistého alkoholu od pondelka po prezeraný deň.
+  double _weekAlcohol = 0;
   bool _loaded = false;
 
   DateTime get _day => _app.day;
@@ -72,6 +75,8 @@ class _TodayPageState extends State<TodayPage> with WidgetsBindingObserver {
     final profile = await _app.db.profile();
     final weight = (await _app.db.measures(MeasureKind.weight, limit: 1)).firstOrNull?.value;
     final all = await _app.db.confirmedMeals();
+    final monday = DateTime(_day.year, _day.month, _day.day - _day.weekday + 1);
+    final weekAlcohol = await _app.db.alcoholBetween(dayKey(monday), day);
     await _app.movement.refresh();
     if (!mounted || day != dayKey(_day)) return;
     setState(() {
@@ -80,6 +85,7 @@ class _TodayPageState extends State<TodayPage> with WidgetsBindingObserver {
       _profile = profile;
       _weight = weight;
       _allMeals = all;
+      _weekAlcohol = weekAlcohol;
       _status = _app.movement.status;
       _walks = _app.movement.tracksOn(_day);
       _loaded = true;
@@ -176,7 +182,11 @@ class _TodayPageState extends State<TodayPage> with WidgetsBindingObserver {
                               spacing: 8,
                               children: [
                                 _Protein(protein, _profile?.goalProteinG),
-                                if (alcohol >= 1) Text('Alkohol ${alcohol.round()} g', style: body(14)),
+                                if (_weekAlcohol >= 1)
+                                  Text(
+                                    'Alkohol ${alcohol.round()} g, od pondelka ${_weekAlcohol.round()} g',
+                                    style: body(14),
+                                  ),
                                 const SizedBox(height: 4),
                                 if (_status case final s?
                                     when s.stoppedBySystem || s.problems.any((p) => p.fix != null))

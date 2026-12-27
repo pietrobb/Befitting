@@ -38,3 +38,13 @@ class Nutrients {
 double alcoholGrams({required double ml, required double percent}) => ml * percent / 100 * 0.789;
 
 double alcoholKcal(double grams, {double sugarG = 0}) => 7 * grams + 4 * sugarG;
+
+/// Nápoj na 100 ml podľa percent alkoholu a gramov cukru alebo iných sacharidov.
+Nutrients drinkPer100({required double percent, double carbsG = 0}) {
+  final grams = alcoholGrams(ml: 100, percent: percent);
+  return Nutrients(
+    kcal: alcoholKcal(grams, sugarG: carbsG),
+    carbs: carbsG,
+    alcohol: grams,
+  );
+}

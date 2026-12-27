@@ -1,9 +1,11 @@
+import 'package:befitting_core/befitting_core.dart';
 import 'package:befitting_core/database.dart';
 import 'package:flutter/material.dart';
 
 import 'app_data.dart';
 import 'design.dart';
 import 'food_picker.dart';
+import 'recipes_page.dart';
 import 'today_page.dart';
 import 'track_view.dart';
 import 'ask_number.dart';
@@ -65,6 +67,7 @@ class _MealPageState extends State<MealPage> {
   bool get _asksFat =>
       _entry!.meal.status == MealStatus.toConfirm &&
       _fat == null &&
+      !_fromPot &&
       _entry!.items.isNotEmpty &&
       fatMissing(_entry!.meal.originalText ?? '', _entry!.items.map((i) => i.name));
 
@@ -81,9 +84,22 @@ class _MealPageState extends State<MealPage> {
   }
 
   Future<void> _add() async {
-    final d = await pickFood(context, _db);
+    final d = await pickFood(context, _app);
     if (d != null) await _do(() => _db.addItem(widget.id, d));
   }
+
+  /// Položky sú suroviny celého hrnca, zjedla sa len časť (J3).
+  Future<void> _pot() async {
+    final a = await showDialog<PotAnswer>(
+      context: context,
+      builder: (_) => PotDialog(raw: _entry!.items.fold<double>(0, (s, i) => s + i.grams), askEaten: true),
+    );
+    if (a == null) return;
+    await _do(() => _db.cookMeal(widget.id, name: a.name, cookedGrams: a.cooked, eatenGrams: a.eaten!));
+  }
+
+  /// Jedlo je porcia z receptu, suroviny zo správy už v ňom nie sú.
+  bool get _fromPot => _entry!.items.any((i) => i.source == ValueSource.own && i.state == FoodState.cooked);
 
   Future<void> _edit(MealItem i) async {
     final amount = await showModalBottomSheet<double>(
@@ -173,6 +189,8 @@ class _MealPageState extends State<MealPage> {
       if (fat) const ('fat_missing', {}),
       if (_fat == 10) const ('fat_added', {}),
       if (!confirmed && e.items.any((i) => i.source == ValueSource.packaging)) const ('label_read', {}),
+      if (!confirmed && e.items.any((i) => i.source == ValueSource.database && plain(i.name).contains('jogurt')))
+        const ('barcode_found', {}),
     ]);
     return PopScope(
       canPop: !_working,
@@ -279,7 +297,7 @@ class _MealPageState extends State<MealPage> {
   Widget _list(MealEntry e, bool fat, String? line) {
     final text = e.meal.originalText;
     final confirmed = e.meal.status == MealStatus.confirmed;
-    final lost = confirmed || text == null || e.items.isEmpty
+    final lost = confirmed || text == null || e.items.isEmpty || _fromPot
         ? const <String>[]
         : lostAmounts(text, e.items.map((i) => i.grams));
     return ListView(
@@ -309,6 +327,15 @@ class _MealPageState extends State<MealPage> {
             action: 'Odpovedať',
             onAction: () => _answer(q),
             onClose: () => _do(() => _db.clearQuestion(widget.id)),
+          ),
+        if (!confirmed && e.items.length > 1)
+          Align(
+            alignment: Alignment.centerLeft,
+            child: TextButton.icon(
+              onPressed: _pot,
+              icon: const Icon(Icons.soup_kitchen_outlined),
+              label: Text('Uvarené v hrnci, zjedená len časť', style: body(15, weight: 700)),
+            ),
           ),
         if (line != null)
           Padding(

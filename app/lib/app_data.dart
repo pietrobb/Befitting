@@ -23,7 +23,9 @@ class KeyStore {
 
 /// Spoločné dáta obrazoviek: databáza, hlas, nastavenia a AI.
 class AppData extends ChangeNotifier {
-  AppData(this.dir, this.db, this.voice, {this.keys = const KeyStore(), LlmClient? llm}) : llm = llm ?? LlmClient() {
+  AppData(this.dir, this.db, this.voice, {this.keys = const KeyStore(), LlmClient? llm, FoodFacts? facts})
+    : llm = llm ?? LlmClient(),
+      facts = facts ?? FoodFacts() {
     _readSettings();
   }
 
@@ -65,6 +67,7 @@ class AppData extends ChangeNotifier {
   final Voice voice;
   final KeyStore keys;
   final LlmClient llm;
+  final FoodFacts facts;
 
   late final movement = Movement(db);
 

@@ -61,15 +61,17 @@ Používateľ povie alebo odfotí, čo zjedol, appka to rozloží na položky a 
 
 - **J1 Voľný text.** Jedna správa môže obsahovať viac jedál, čas aj dátum. „Päť gramov ľanového, päť chia a dvadsať slnečnicových“ sú tri položky.
 - **J2 Fotky.** Appka rozlíši obal s tabuľkou od taniera. Hodnoty z obalu majú prednosť. Gramy z fotky taniera sú vždy označené ako odhad.
-- **J3 Varenie v hrnci.** Recept má suroviny a hmotnosť hotového jedla. Porcia sa ráta podľa odvážených gramov.
+- **J3 Varenie v hrnci.** Recept má suroviny a hmotnosť hotového jedla. Porcia sa ráta podľa odvážených gramov. Suroviny sa zapíšu ako bežné jedlo a voľba „Uvarené v hrnci“ z nich spraví recept; nové varenie s rovnakým názvom recept nahradí, zapísané jedlá sa nezmenia.
 - **J4 Surové a varené.** Pri mäse, ryži, cestovine a strukovinách sa ukladá stav, v akom sa jedlo vážilo.
 - **J5 Zabudnutý tuk.** Ak text hovorí o pečení, vyprážaní alebo šaláte a tuk chýba, appka sa spýta jednou otázkou.
 - **J6 Chýbajúce gramy.** Ponúkne typickú porciu a tri rýchle veľkosti. Neurčitosť sa premietne do rozsahu.
-- **J7 Alkohol.** Zadáva sa v decilitroch a percentách. Appka ráta kalórie aj gramy čistého alkoholu a ukazuje týždenný súčet.
+- **J7 Alkohol.** Zadáva sa v decilitroch a percentách. Appka ráta kalórie aj gramy čistého alkoholu a ukazuje súčet od pondelka. Sacharidy nápoja sú predvyplnené podľa druhu a dajú sa zmeniť.
 - **J8 Opakovanie.** Obľúbené jedlá, „to isté ako včera“ a kópia celého dňa.
 - **J9 Oprava.** Každý záznam sa dá kedykoľvek zmeniť. Pôvodná verzia zostane v histórii.
 - **J10 Bez internetu.** Vstup sa uloží do frontu a spracuje neskôr. Deň je dovtedy označený ako neúplný.
 - **J11 Uzavretý deň.** Používateľ večer potvrdí, že zapísal všetko. Len uzavreté dni vstupujú do výpočtu spotreby.
+- **J13 Čiarový kód.** Najprv sa hľadá medzi výrobkami uloženými v telefóne, potom v Open Food Facts. Pri známom balení stačí ťuknúť na celé alebo polovicu. Ak chýbajú kalórie alebo hlavná živina, hodnoty sa opíšu z obalu a nabudúce sa použijú; chýbajúci údaj sa nikdy nenahradí nulou. Kódy, ktoré si tlačí predajňa na vážený tovar (začínajú na 2, 02 alebo 04), sa nehľadajú.
+- **J14 Zdieľanie.** Text a najviac 6 fotiek z inej appky predvyplnia obrazovku Pridať. Bez potvrdenia sa nič neuloží.
 - **J12 Vláknina.** Sacharidy sa ukladajú bez vlákniny, ako na európskych obaloch. Zdroje, ktoré ju zahŕňajú, sa prepočítajú.
 
 ## Váha
@@ -216,8 +218,8 @@ Appka má šesť obrazoviek a tlačidlo Pridať dostupné odvšadiaľ.
 | Potvrdenie jedla | položky, gramy, pôvod hodnôt, súčet, otázka na chýbajúci tuk | potvrdiť alebo opraviť |
 | Pohyb | deň: tvar trás, súčet, zoznam trás, týždenný cieľ po dňoch | Idem von |
 | Mapa a podrobnosti | mapa dňa, prepínanie medzi trasami, výškový profil, čas po kilometroch, známe trasy | orezať, zmazať |
-| Štatistiky | grafy za týždeň, mesiac, rok | zmeniť obdobie, exportovať |
-| Menu s tromi bodkami | moje údaje a ciele, AI a kľúč, sledovanie pohybu, dáta a zálohy | opraviť staré meranie, zálohovať, obnoviť, exportovať, zmazať všetko |
+| Štatistiky | grafy za posledných 7, 28 alebo 364 dní, skutočná spotreba z najviac 6 týždňov | zmeniť obdobie |
+| Menu s tromi bodkami | moje údaje a ciele, potraviny a recepty, AI a kľúč, sledovanie pohybu, dáta a zálohy | opraviť staré meranie, zálohovať, obnoviť, exportovať, zmazať všetko |
 
 ### Grafy
 
@@ -383,7 +385,7 @@ Natívne moduly posielajú do jadra len hotové udalosti: začiatok, bod, tlak, 
 - **play:** na rozpoznanie chôdze používa služby Google Play. Je spoľahlivejšia.
 - **foss:** bez služieb Googlu, vhodná pre F-Droid. Chôdzu rozpoznáva zo senzora krokov a používateľ musí appke vypnúť šetrenie batérie.
 
-Podmienky zdrojov: [Open Food Facts](https://openfoodfacts.github.io/openfoodfacts-server/api) vyžaduje licenciu ODbL. [Výškové dáta ÚGKK SR](https://uge-share.science.upjs.sk/webshared/HACK_KOSICE_2022/KYSUCE/podmienky_poskytovania_pouzivania_produktov_lls.pdf) sa dajú použiť bezplatne s uvedením zdroja, ale pôvodné súbory sa nesmú šíriť ďalej, len upravené dielo.
+Podmienky zdrojov: [Open Food Facts](https://openfoodfacts.github.io/openfoodfacts-server/api) vyžaduje licenciu ODbL. Appka číta verziu API 3.4: od 3.5 je tvar živín iný a podľa dokumentácie sa ešte mení. Alkohol je v nej v objemových percentách. [Výškové dáta ÚGKK SR](https://uge-share.science.upjs.sk/webshared/HACK_KOSICE_2022/KYSUCE/podmienky_poskytovania_pouzivania_produktov_lls.pdf) sa dajú použiť bezplatne s uvedením zdroja, ale pôvodné súbory sa nesmú šíriť ďalej, len upravené dielo.
 
 ## Dátový model
 

@@ -9,6 +9,8 @@ import android.os.Build
 import android.provider.Settings
 import android.speech.RecognizerIntent
 import androidx.core.content.FileProvider
+import com.journeyapps.barcodescanner.ScanContract
+import com.journeyapps.barcodescanner.ScanOptions
 import io.flutter.embedding.android.FlutterActivity
 import io.flutter.embedding.engine.FlutterEngine
 import io.flutter.plugin.common.MethodCall
@@ -23,6 +25,7 @@ import kotlin.concurrent.thread
 
 class MainActivity : FlutterActivity() {
     private var dictation: MethodChannel.Result? = null
+    private var scanning: MethodChannel.Result? = null
 
     /** Čaká na miesto, ktoré používateľ vyberie: čo uložiť, alebo `null` pri otváraní súboru. */
     private var picking: Pair<File?, MethodChannel.Result>? = null
@@ -52,6 +55,7 @@ class MainActivity : FlutterActivity() {
             "delete" -> { Tracking.store(this).delete(call.arguments as String); result.success(null) }
             "fix" -> { fix(call.arguments as String); result.success(null) }
             "dictate" -> dictate(result)
+            "scan" -> scan(result)
             "share" -> { share(); result.success(null) }
             "exportDir" -> result.success(exportDir().path)
             "sendFile" -> { send(File(call.arguments as String)); result.success(null) }
@@ -102,10 +106,26 @@ class MainActivity : FlutterActivity() {
         }
     }
 
+    /** Povolenie na fotoaparát si obrazovka čítačky vypýta sama. */
+    private fun scan(result: MethodChannel.Result) {
+        val options = ScanOptions()
+            .setDesiredBarcodeFormats(ScanOptions.EAN_13, ScanOptions.EAN_8, ScanOptions.UPC_A)
+            .setPrompt("Namierte na čiarový kód.\nSvetlo zapnete tlačidlom hlasitosti hore.")
+            .setBeepEnabled(false)
+            .setOrientationLocked(false)
+        startActivityForResult(ScanContract().createIntent(this, options), SCAN)
+        scanning?.success(null)
+        scanning = result
+    }
+
     @Deprecated("FlutterActivity nemá novšiu náhradu")
     override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
         super.onActivityResult(requestCode, resultCode, data)
         if (requestCode == FILE) return picked(data?.data.takeIf { resultCode == Activity.RESULT_OK })
+        if (requestCode == SCAN) {
+            scanning?.success(ScanContract().parseResult(resultCode, data).contents)
+            scanning = null
+        }
         if (requestCode != DICTATION) return
         val said = data?.getStringArrayListExtra(RecognizerIntent.EXTRA_RESULTS)?.firstOrNull()
         dictation?.success(if (resultCode == Activity.RESULT_OK) said else null)
@@ -115,6 +135,7 @@ class MainActivity : FlutterActivity() {
     private companion object {
         const val DICTATION = 7301
         const val FILE = 7302
+        const val SCAN = 7303
     }
 
     private fun pick(intent: Intent, file: File?, result: MethodChannel.Result) {

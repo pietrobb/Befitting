@@ -73,6 +73,9 @@ abstract final class Tracking {
 
   /// Rozpoznanie reči telefónu, `null` = používateľ ho zavrel.
   static Future<String?> dictate() => _channel.invokeMethod<String>('dictate');
+
+  /// Čiarový kód z fotoaparátu, `null` = používateľ čítačku zavrel.
+  static Future<String?> scan() => _channel.invokeMethod<String>('scan');
   static Future<void> share() => _channel.invokeMethod('share');
 
   /// Prázdny priečinok, z ktorého sa dá súbor uložiť alebo poslať.
