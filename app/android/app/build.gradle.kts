@@ -42,6 +42,7 @@ android {
         create("foss") {
             dimension = "detector"
             applicationIdSuffix = ".foss"
+            proguardFile("foss-rules.pro")
             resValue("string", "app_name", "Befitting FOSS")
         }
     }
@@ -52,6 +53,11 @@ android {
             signingConfig = signingConfigs.getByName("debug")
         }
     }
+}
+
+// maplibre_gl pribaľuje služby Google len na bodku „tu som“, ktorú appka nepoužíva.
+configurations.configureEach {
+    if (name.startsWith("foss")) exclude(group = "com.google.android.gms")
 }
 
 flutter {

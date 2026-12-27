@@ -7,6 +7,7 @@ import 'package:befitting_core/database.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+import 'day_map.dart';
 import 'design.dart';
 import 'track_art.dart';
 import 'track_view.dart';
@@ -64,7 +65,13 @@ class _TrackingPageState extends State<TrackingPage> with WidgetsBindingObserver
   void _resume() {
     _timer?.cancel();
     _refresh();
-    _timer = Timer.periodic(const Duration(seconds: 3), (_) => _refresh());
+    _timer = Timer.periodic(const Duration(seconds: 1), (t) => t.tick % 3 == 0 ? _refresh() : _refreshSteps());
+  }
+
+  /// Kroky každú sekundu, súbory trás stačí čítať redšie.
+  Future<void> _refreshSteps() async {
+    final status = await Tracking.status();
+    if (mounted && _status != null) setState(() => _status = status);
   }
 
   Future<void> _refresh() async {
@@ -91,6 +98,13 @@ class _TrackingPageState extends State<TrackingPage> with WidgetsBindingObserver
   }
 
   Track? get _shown => _tracks.where((t) => t.id == _selected).firstOrNull ?? _tracks.firstOrNull;
+
+  void _openMap(TrackingStatus s, List<Track> walks) => Navigator.push(
+    context,
+    MaterialPageRoute<void>(
+      builder: (_) => DayMapPage(walks: walks, steps: s.stepsToday, base: MapBase(Directory(s.tracksDir).parent.path)),
+    ),
+  );
 
   static File _voiceMemory(TrackingStatus s) => File('${Directory(s.tracksDir).parent.path}/voice.json');
 
@@ -176,6 +190,7 @@ class _TrackingPageState extends State<TrackingPage> with WidgetsBindingObserver
     final s = _status;
     if (s == null) return const Scaffold(backgroundColor: Palette.mint);
     final shown = _shown;
+    final walks = walksOf(_tracks, s.today);
     final top = MediaQuery.paddingOf(context).top;
     return AnnotatedRegion<SystemUiOverlayStyle>(
       value: SystemUiOverlayStyle.dark,
@@ -205,6 +220,7 @@ class _TrackingPageState extends State<TrackingPage> with WidgetsBindingObserver
                           children: [
                             for (final p in s.problems) _problem(p),
                             if (s.stepsToday case final steps?) StepsToday(steps),
+                            WalksToday(walks, onTap: () => _openMap(s, walks)),
                             if (shown == null)
                               Text('Zatiaľ žiadna trasa. Vyjdite von, zapíše sa sama.', style: body(17))
                             else
