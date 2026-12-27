@@ -3,8 +3,7 @@ import 'package:test/test.dart';
 
 /// Body na sever od vymysleného miesta, vzdialené [stepM] metrov.
 String points(int n, double stepM, {int from = 0, double acc = 5}) => [
-  for (var i = 0; i < n; i++)
-    'P;${1000 + (from + i) * 5000};${10 + (from + i) * stepM / 111194.93};20.0;$acc;;',
+  for (var i = 0; i < n; i++) 'P;${1000 + (from + i) * 5000};${10 + (from + i) * stepM / 111194.93};20.0;$acc;;',
 ].join('\n');
 
 void main() {
@@ -35,7 +34,10 @@ void main() {
   });
 
   test('body horšie ako 30 m sa do vzdialenosti nerátajú', () {
-    final t = Track.parse('x', 'S;1000;0;0\n${points(11, 10)}\nP;60000;10.5;20.0;31.0;;\n${points(10, 10, from: 12)}\n');
+    final t = Track.parse(
+      'x',
+      'S;1000;0;0\n${points(11, 10)}\nP;60000;10.5;20.0;31.0;;\n${points(10, 10, from: 12)}\n',
+    );
     expect(t.distanceM, closeTo(210, 1));
   });
 
@@ -58,7 +60,10 @@ void main() {
   });
 
   test('body, tlak a kroky po konci trasy sa ignorujú', () {
-    final t = Track.parse('x', 'S;1000;0;0\n${points(11, 10)}\nP;90000;11.0;20.0;5.0;;\nB;90000;900.0\nK;90000;50\nE;60000;WALK;vehicle\n');
+    final t = Track.parse(
+      'x',
+      'S;1000;0;0\n${points(11, 10)}\nP;90000;11.0;20.0;5.0;;\nB;90000;900.0\nK;90000;50\nE;60000;WALK;vehicle\n',
+    );
     expect(t.distanceM, closeTo(100, 1));
     expect(t.pressures, isEmpty);
     expect(t.steps, 0);

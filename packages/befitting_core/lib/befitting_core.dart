@@ -3,4 +3,8 @@ library;
 
 export 'src/ascent.dart';
 export 'src/battery_report.dart';
+export 'src/day.dart';
+export 'src/energy.dart';
+export 'src/expenditure.dart';
+export 'src/nutrition.dart';
 export 'src/track.dart';

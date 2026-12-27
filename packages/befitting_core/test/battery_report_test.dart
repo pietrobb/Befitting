@@ -5,11 +5,13 @@ const h = 3600000;
 
 void main() {
   test('oddelí záznam od pokoja', () {
-    final r = BatteryReport.parse('0;state;IDLE still;80;0;0\n'
-        '${10 * h};state;RECORDING confirmed;79;0;0\n'
-        '${11 * h};track_end;WALK still;75;0;0\n'
-        '${11 * h};state;IDLE still;75;0;0\n'
-        '${25 * h};app_open;;74;0;0\n');
+    final r = BatteryReport.parse(
+      '0;state;IDLE still;80;0;0\n'
+      '${10 * h};state;RECORDING confirmed;79;0;0\n'
+      '${11 * h};track_end;WALK still;75;0;0\n'
+      '${11 * h};state;IDLE still;75;0;0\n'
+      '${25 * h};app_open;;74;0;0\n',
+    );
     expect(r.activePercentPerHour, closeTo(4, 0.001));
     expect(r.idlePercentPerDay, closeTo(2, 0.001));
   });

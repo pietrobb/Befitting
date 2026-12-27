@@ -1,0 +1,92 @@
+import 'dart:math';
+
+/// Energia kilogramu telesnej hmotnosti, zaužívané priblíženie.
+const kcalPerKg = 7700.0;
+
+/// Pohlavie na výpočet pokojovej spotreby.
+enum Sex { male, female }
+
+enum GoalWarning { lowIntake, fastLoss }
+
+/// Skutočná denná spotreba. Vždy sa ukazuje ako rozsah od [low] do [high].
+class Expenditure {
+  const Expenditure({required this.kcal, required this.errorKcal, required this.days});
+
+  final double kcal;
+
+  /// Jedna štandardná odchýlka, bez chýb v zápise jedla.
+  final double errorKcal;
+  final int days;
+
+  double get low => kcal - errorKcal;
+  double get high => kcal + errorKcal;
+
+  /// Od 28 dní je výsledok použiteľný, dovtedy len hrubý.
+  bool get usable => days >= 28;
+}
+
+/// Spotreba z príjmu a zmeny váhy za dni [from] až [to] vrátane, `null` pri nedostatku údajov.
+///
+/// [intake] obsahuje len uzavreté dni, [weights] priemernú váhu dňa. [skipDays] vynechá začiatok
+/// po väčšej zmene stravy, keď ubúda najmä voda.
+Expenditure? measuredExpenditure({
+  required DateTime from,
+  required DateTime to,
+  required Map<DateTime, double> intake,
+  required Map<DateTime, double> weights,
+  int skipDays = 0,
+}) {
+  final start = from.add(Duration(days: skipDays));
+  final days = to.difference(start).inDays + 1;
+  bool inside(DateTime d) => !d.isBefore(start) && !d.isAfter(to);
+  final eaten = [
+    for (final e in intake.entries)
+      if (inside(e.key)) e.value,
+  ];
+  final points = [
+    for (final e in weights.entries)
+      if (inside(e.key)) (x: e.key.difference(start).inDays.toDouble(), y: e.value),
+  ];
+  if (days < 14 || eaten.length < 0.8 * days || points.length < 10) return null;
+
+  final n = points.length;
+  final mx = points.fold(0.0, (s, p) => s + p.x) / n;
+  final my = points.fold(0.0, (s, p) => s + p.y) / n;
+  final sxx = points.fold(0.0, (s, p) => s + pow(p.x - mx, 2));
+  final slope = points.fold(0.0, (s, p) => s + (p.x - mx) * (p.y - my)) / sxx;
+  final residuals = points.fold(0.0, (s, p) => s + pow(p.y - my - slope * (p.x - mx), 2));
+  // Pod bežné denné kolísanie 0,7 kg neklesne: pokojná séria vážení je skôr náhoda než presnosť.
+  final sigma = max(0.7, sqrt(residuals / (n - 2)));
+  return Expenditure(
+    kcal: eaten.reduce((a, b) => a + b) / eaten.length - kcalPerKg * slope,
+    errorKcal: kcalPerKg * sigma / sqrt(sxx),
+    days: days,
+  );
+}
+
+/// Kĺzavý priemer za posledných 7 dní pre každý deň s vážením, zoradený podľa dňa.
+Map<DateTime, double> weightTrend(Map<DateTime, double> weights) {
+  final days = weights.keys.toList()..sort();
+  return {
+    for (final d in days)
+      d: () {
+        final week = days.where((o) => !o.isAfter(d) && d.difference(o).inDays < 7);
+        return week.fold(0.0, (s, o) => s + weights[o]!) / week.length;
+      }(),
+  };
+}
+
+/// Pokojová spotreba podľa Mifflina a St Jeora v kcal za deň.
+double restingKcal(Sex sex, {required double weightKg, required double heightCm, required int age}) =>
+    10 * weightKg + 6.25 * heightCm - 5 * age + (sex == Sex.male ? 5 : -161);
+
+/// [spentKcal] je denná spotreba, z nej a z cieľa vyplýva tempo chudnutia.
+Set<GoalWarning> goalWarnings(
+  Sex sex, {
+  required double goalKcal,
+  required double spentKcal,
+  required double weightKg,
+}) => {
+  if (goalKcal < (sex == Sex.male ? 1500 : 1200)) GoalWarning.lowIntake,
+  if ((spentKcal - goalKcal) * 7 / kcalPerKg > 0.01 * weightKg) GoalWarning.fastLoss,
+};

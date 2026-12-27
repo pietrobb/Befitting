@@ -35,8 +35,7 @@ List<double>? relief(List<PressureSample> samples, {required bool closedLoop}) {
     if (d.abs() <= 5 + 15 * span / 3600000) drift = d;
   }
   return [
-    for (var i = 0; i < heights.length; i++)
-      heights[i] - heights.first - drift * (samples[i].timeMs - t0) / span,
+    for (var i = 0; i < heights.length; i++) heights[i] - heights.first - drift * (samples[i].timeMs - t0) / span,
   ];
 }
 

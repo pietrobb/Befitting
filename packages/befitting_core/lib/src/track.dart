@@ -1,6 +1,7 @@
 import 'dart:math';
 
 import 'ascent.dart';
+import 'energy.dart';
 
 /// [ask]: záznam z tlačidla „Idem von“ neopustil okolie začiatku, rozhodne používateľ.
 enum TrackKind { walk, indoor, ask }
@@ -17,8 +18,7 @@ class TrackPoint {
 double distanceBetween(TrackPoint a, TrackPoint b) {
   double rad(double d) => d * pi / 180;
   final h =
-      pow(sin(rad(b.lat - a.lat) / 2), 2) +
-      cos(rad(a.lat)) * cos(rad(b.lat)) * pow(sin(rad(b.lon - a.lon) / 2), 2);
+      pow(sin(rad(b.lat - a.lat) / 2), 2) + cos(rad(a.lat)) * cos(rad(b.lat)) * pow(sin(rad(b.lon - a.lon) / 2), 2);
   return 2 * 6371000 * asin(sqrt(min(1, h)));
 }
 
@@ -124,18 +124,20 @@ class Track {
   }();
 
   /// Posun sa pripočíta až po 10 m, aby chvenie GPS na mieste nevyrábalo metre.
-  late final double distanceM = () {
-    if (path.isEmpty) return 0.0;
-    var sum = 0.0;
+  late final List<({TrackPoint from, TrackPoint to, double meters})> _legs = () {
+    final out = <({TrackPoint from, TrackPoint to, double meters})>[];
+    if (path.isEmpty) return out;
     var anchor = path.first;
     for (final p in path.skip(1)) {
       final d = distanceBetween(anchor, p);
       if (d < 10 && p != path.last) continue;
-      sum += d;
+      out.add((from: anchor, to: p, meters: d));
       anchor = p;
     }
-    return sum;
+    return out;
   }();
+
+  late final double distanceM = _legs.fold(0.0, (sum, l) => sum + l.meters);
 
   bool get closedLoop => path.length > 1 && distanceBetween(path.first, path.last) <= 30;
 
@@ -144,4 +146,36 @@ class Track {
 
   /// `null` bez barometra.
   late final Climb? climbing = heights == null ? null : climb(heights!);
+
+  /// Úseky na výpočet energie, dlhé aspoň 25 m. Bez barometra majú sklon nula.
+  late final List<Segment> segments = () {
+    final out = <Segment>[];
+    if (_legs.isEmpty) return out;
+    var from = _heightAt(_legs.first.from.timeMs);
+    var meters = 0.0;
+    for (final leg in _legs) {
+      meters += leg.meters;
+      if (meters == 0 || meters < 25 && leg != _legs.last) continue;
+      final to = _heightAt(leg.to.timeMs);
+      out.add((meters: meters, slope: (to - from) / meters));
+      from = to;
+      meters = 0;
+    }
+    return out;
+  }();
+
+  /// Energia navyše oproti pokoju.
+  double energyKcal(double weightKg) => walkingKcal(weightKg, segments);
+
+  double _heightAt(int timeMs) {
+    final h = heights;
+    if (h == null) return 0;
+    var lo = 0;
+    var hi = pressures.length - 1;
+    while (lo < hi) {
+      final mid = (lo + hi) ~/ 2;
+      pressures[mid].timeMs < timeMs ? lo = mid + 1 : hi = mid;
+    }
+    return h[lo];
+  }
 }
