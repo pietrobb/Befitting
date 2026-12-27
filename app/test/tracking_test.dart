@@ -3,7 +3,7 @@ import 'package:befitting/sport.dart';
 import 'package:befitting/track_art.dart';
 import 'package:befitting/tracking.dart';
 import 'package:befitting/track_view.dart';
-import 'package:befitting/weight_row.dart';
+import 'package:befitting/ask_number.dart';
 import 'package:befitting_core/befitting_core.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -134,10 +134,13 @@ void main() {
     double? saved;
     await tester.pumpWidget(
       MaterialApp(
-        home: Scaffold(body: WeightRow(null, onChanged: (kg) => saved = kg)),
+        home: Builder(
+          builder: (context) =>
+              TextButton(onPressed: () async => saved = await askWeight(context, null), child: const Text('váha')),
+        ),
       ),
     );
-    await tester.tap(find.byType(WeightRow));
+    await tester.tap(find.text('váha'));
     await tester.pumpAndSettle();
     await tester.enterText(find.byType(TextField), '984');
     await tester.pump();

@@ -1,0 +1,198 @@
+import 'package:befitting_core/befitting_core.dart';
+import 'package:befitting_core/database.dart';
+import 'package:flutter/material.dart';
+
+import 'app_data.dart';
+import 'design.dart';
+import 'measures_page.dart';
+import 'settings_ui.dart';
+import 'track_view.dart';
+import 'ask_number.dart';
+
+/// Násobok pokojovej spotreby podľa bežného dňa bez prechádzok navyše.
+const _activity = [
+  (1.2, 'Väčšinou sedím'),
+  (1.375, 'Sedím, denne sa prejdem'),
+  (1.55, 'Som veľa na nohách'),
+  (1.725, 'Fyzicky pracujem'),
+];
+
+/// Údaje o používateľovi a jeho ciele.
+class ProfilePage extends StatefulWidget {
+  const ProfilePage(this.app, {super.key});
+
+  final AppData app;
+
+  @override
+  State<ProfilePage> createState() => _ProfilePageState();
+}
+
+class _ProfilePageState extends State<ProfilePage> {
+  AppData get _app => widget.app;
+
+  Profile? _profile;
+  double? _weight;
+
+  @override
+  void initState() {
+    super.initState();
+    _load();
+  }
+
+  Future<void> _load() async {
+    final p = await _app.db.profile();
+    final w = await _app.db.weightAt(DateTime.now().millisecondsSinceEpoch);
+    if (!mounted) return;
+    setState(() {
+      _profile = p;
+      _weight = w;
+    });
+  }
+
+  Future<void> _save(Profile p) async {
+    await _app.db.saveProfile(p);
+    if (mounted) setState(() => _profile = p);
+    _app.changed();
+  }
+
+  Future<void> _weigh() async {
+    final kg = await askWeight(context, _weight);
+    if (kg == null) return;
+    await _app.db.setWeight(kg, DateTime.now());
+    _app.changed();
+    await _load();
+  }
+
+  Future<void> _measures() async {
+    await Navigator.push(context, MaterialPageRoute<void>(builder: (_) => MeasuresPage(_app)));
+    await _load();
+  }
+
+  /// Dočasný odhad, kým nie je dosť vážení a uzavretých dní na skutočnú spotrebu.
+  double? get _estimate {
+    final p = _profile!;
+    if (p.sex == null || p.birthYear == null || p.heightCm == null || _weight == null) return null;
+    final age = DateTime.now().year - p.birthYear!;
+    return restingKcal(p.sex!, weightKg: _weight!, heightCm: p.heightCm!, age: age) * p.activityFactor;
+  }
+
+  @override
+  Widget build(BuildContext context) => SettingsScaffold('Moje údaje a ciele', _profile == null ? null : _content());
+
+  List<Widget> _content() {
+    final p = _profile!;
+    Future<void> ask(
+      String title,
+      String unit,
+      double? value,
+      double min,
+      double max,
+      Profile Function(double) set,
+    ) async {
+      final v = await askNumber(context, title: title, unit: unit, value: value, min: min, max: max);
+      if (v != null) await _save(set(v));
+    }
+
+    final estimate = _estimate;
+    final goal = p.goalKcal;
+    final warnings = goal == null || p.sex == null || _weight == null
+        ? const <GoalWarning>{}
+        : goalWarnings(p.sex!, goalKcal: goal, spentKcal: estimate ?? goal, weightKg: _weight!);
+    return [
+      const SettingsTitle('O mne'),
+      SettingsValue('Váha', _weight == null ? null : '${number(_weight!)} kg', _weigh),
+      SettingsAction(Icons.history_rounded, 'Zapísané váhy a pás', 'Oprava alebo zmazanie starých meraní', _measures),
+      SettingsValue(
+        'Výška',
+        p.heightCm == null ? null : '${p.heightCm!.round()} cm',
+        () => ask('Výška', 'cm', p.heightCm, 100, 250, (v) => p.copyWith(heightCm: Value(v))),
+      ),
+      SettingsValue(
+        'Rok narodenia',
+        p.birthYear?.toString(),
+        () => ask(
+          'Rok narodenia',
+          '',
+          p.birthYear?.toDouble(),
+          1900,
+          DateTime.now().year - 10,
+          (v) => p.copyWith(birthYear: Value(v.round())),
+        ),
+      ),
+      Wrap(
+        alignment: WrapAlignment.spaceBetween,
+        crossAxisAlignment: WrapCrossAlignment.center,
+        children: [
+          Text('Pohlavie na výpočet', style: body(16, weight: 600)),
+          SegmentedButton<Sex>(
+            emptySelectionAllowed: true,
+            showSelectedIcon: false,
+            segments: const [
+              ButtonSegment(value: Sex.female, label: Text('žena')),
+              ButtonSegment(value: Sex.male, label: Text('muž')),
+            ],
+            selected: {?p.sex},
+            onSelectionChanged: (s) => _save(p.copyWith(sex: Value(s.firstOrNull))),
+          ),
+        ],
+      ),
+      const SizedBox(height: 14),
+      DropdownButtonFormField<double>(
+        initialValue: _activity.any((a) => a.$1 == p.activityFactor) ? p.activityFactor : null,
+        isExpanded: true,
+        decoration: const InputDecoration(labelText: 'Môj bežný deň'),
+        items: [for (final (factor, label) in _activity) DropdownMenuItem(value: factor, child: Text(label))],
+        onChanged: (v) => _save(p.copyWith(activityFactor: v)),
+      ),
+      const SettingsTitle('Denný cieľ'),
+      SettingsValue(
+        'Kalórie za deň',
+        goal == null ? null : '${grouped(goal.round())} kcal',
+        () => ask('Kalórie za deň', 'kcal', goal, 500, 10000, (v) => p.copyWith(goalKcal: Value(v))),
+      ),
+      SettingsValue(
+        'Bielkoviny za deň',
+        p.goalProteinG == null ? null : '${p.goalProteinG!.round()} g',
+        () => ask('Bielkoviny za deň', 'g', p.goalProteinG, 10, 500, (v) => p.copyWith(goalProteinG: Value(v))),
+      ),
+      SettingsValue(
+        'Cieľová váha',
+        p.targetWeightKg == null ? null : '${number(p.targetWeightKg!)} kg',
+        () => ask('Cieľová váha', 'kg', p.targetWeightKg, 30, 300, (v) => p.copyWith(targetWeightKg: Value(v))),
+      ),
+      const SizedBox(height: 10),
+      Text(
+        estimate == null
+            ? 'Po vyplnení výšky, roku narodenia, pohlavia a váhy ukážem odhad dennej spotreby.'
+            : 'Odhad dennej spotreby je ${grouped((estimate / 10).round() * 10)} kcal. '
+                  'Je z tabuľkového vzorca, neskôr ho nahradí výpočet z vašich údajov.',
+        style: body(14),
+      ),
+      if (warnings.isNotEmpty)
+        Padding(
+          padding: const EdgeInsets.only(top: 10),
+          child: Notice(
+            warnings.contains(GoalWarning.lowIntake)
+                ? 'Taký nízky príjem je bez dohľadu lekára rizikový.'
+                : 'Pri tomto cieli by ste chudli rýchlejšie než 1 % hmotnosti za týždeň.',
+          ),
+        ),
+      const SettingsTitle('Komorník'),
+      SettingsSwitch(
+        'Pýtať sa každý deň na váhu',
+        _app.askWeight,
+        (on) => setState(() => _app.askWeight = on),
+        note: 'Pri prvom otvorení dňa. Vypnite, ak chcete sledovať len pohyb.',
+      ),
+      SettingsSwitch(
+        'Mám psa',
+        _app.voice.hasDog,
+        (on) => setState(() {
+          _app.voice.hasDog = on;
+          _app.saveVoice();
+        }),
+        note: 'Komorník ho smie spomenúť.',
+      ),
+    ];
+  }
+}

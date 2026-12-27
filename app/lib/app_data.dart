@@ -24,13 +24,7 @@ class KeyStore {
 /// Spoločné dáta obrazoviek: databáza, hlas, nastavenia a AI.
 class AppData extends ChangeNotifier {
   AppData(this.dir, this.db, this.voice, {this.keys = const KeyStore(), LlmClient? llm}) : llm = llm ?? LlmClient() {
-    if (_settingsFile.existsSync()) {
-      try {
-        _settings = jsonDecode(_settingsFile.readAsStringSync()) as Map<String, dynamic>;
-      } on FormatException {
-        _settings = {}; // Pád pri zápise: platia predvolené hodnoty.
-      }
-    }
+    _readSettings();
   }
 
   static Future<AppData> open(TrackingStatus s) async {
@@ -41,12 +35,29 @@ class AppData extends ChangeNotifier {
       if (f.existsSync()) f.deleteSync();
     }
     await db.saveSteps({...s.stepDays}..remove(s.today)); // Dnešok sa ešte mení.
-    final voice = Voice(await rootBundle.loadString('assets/voices/komornik.json'));
-    final memory = File('${dir.path}/voice.json');
-    if (memory.existsSync()) voice.restore(await memory.readAsString());
-    final app = AppData(dir, db, voice);
-    await app.loadKey();
+    final app = AppData(dir, db, Voice(await rootBundle.loadString('assets/voices/komornik.json')));
+    await app.reload();
     return app;
+  }
+
+  void _readSettings() {
+    _settings = {};
+    if (!_settingsFile.existsSync()) return;
+    try {
+      _settings = jsonDecode(_settingsFile.readAsStringSync()) as Map<String, dynamic>;
+    } on FormatException {
+      return; // Pád pri zápise: platia predvolené hodnoty.
+    }
+  }
+
+  /// Prečíta nastavenia, pamäť hlások a kľúč zo súborov, aj po ich výmene pri obnove zálohy.
+  Future<void> reload() async {
+    _readSettings();
+    final memory = File('${dir.path}/voice.json');
+    voice.restore(memory.existsSync() ? memory.readAsStringSync() : '{"said":{}}');
+    failures.clear();
+    await loadKey();
+    notifyListeners();
   }
 
   final Directory dir;

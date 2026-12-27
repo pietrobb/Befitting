@@ -6,7 +6,7 @@ import 'package:flutter_svg/flutter_svg.dart';
 import 'app_data.dart';
 import 'design.dart';
 import 'track_view.dart';
-import 'weight_row.dart';
+import 'ask_number.dart';
 
 const _feet = '''
 <svg viewBox="40 170 270 162" xmlns="http://www.w3.org/2000/svg"><defs/><g fill="#FFC4DA"><path d="M92 212c26-6 46 10 46 38 0 20-9 26-9 44 0 20-8 34-26 34s-28-15-27-36c1-18-10-24-12-42-2-20 10-34 28-38z"/><circle cx="64" cy="194" r="7"/><circle cx="79" cy="186" r="8"/><circle cx="96" cy="183" r="9"/><circle cx="119" cy="187" r="13"/></g><g fill="#FFC4DA" transform="translate(350 0) scale(-1 1)"><path d="M92 212c26-6 46 10 46 38 0 20-9 26-9 44 0 20-8 34-26 34s-28-15-27-36c1-18-10-24-12-42-2-20 10-34 28-38z"/><circle cx="64" cy="194" r="7"/><circle cx="79" cy="186" r="8"/><circle cx="96" cy="183" r="9"/><circle cx="119" cy="187" r="13"/></g></svg>''';

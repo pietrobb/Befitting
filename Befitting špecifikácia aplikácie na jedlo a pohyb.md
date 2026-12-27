@@ -217,7 +217,7 @@ Appka má šesť obrazoviek a tlačidlo Pridať dostupné odvšadiaľ.
 | Pohyb | deň: tvar trás, súčet, zoznam trás, týždenný cieľ po dňoch | Idem von |
 | Mapa a podrobnosti | mapa dňa, prepínanie medzi trasami, výškový profil, čas po kilometroch, známe trasy | orezať, zmazať |
 | Štatistiky | grafy za týždeň, mesiac, rok | zmeniť obdobie, exportovať |
-| Nastavenia | profil, cieľ, AI, povolenia, záloha | skontrolovať sledovanie |
+| Menu s tromi bodkami | moje údaje a ciele, AI a kľúč, sledovanie pohybu, dáta a zálohy | opraviť staré meranie, zálohovať, obnoviť, exportovať, zmazať všetko |
 
 ### Grafy
 
@@ -470,8 +470,9 @@ Appka nemá vlastný server. Von ide len to, čo používateľ zapne.
 ### Export
 
 - CSV: dni, jedlá, položky, miery, aktivity.
-- JSON: úplná záloha so všetkými tabuľkami a číslom verzie formátu.
-- GPX: trasy. Okruh okolo domova sa dá z exportu vynechať.
+- Úplná záloha: ZIP so všetkými tabuľkami v JSON a číslom verzie formátu, trasami, fotkami a nastaveniami. Nepovinné heslo ju zašifruje. Kľúč AI v nej nie je.
+- Obnova nahradí obsah appky. Predošlý stav sa odloží a dá sa vrátiť.
+- GPX: trasy bez výšok. Okruh 200 m okolo začiatku a konca každej trasy sa predvolene vynechá.
 - Automatická týždenná záloha do zvoleného priečinka, šifrovaná heslom. Zabudnuté heslo sa nedá obnoviť a appka to povie pred zapnutím.
 
 ### Import

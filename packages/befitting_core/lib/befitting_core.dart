@@ -7,6 +7,7 @@ export 'src/day.dart';
 export 'src/effort.dart';
 export 'src/energy.dart';
 export 'src/expenditure.dart';
+export 'src/gpx.dart';
 export 'src/llm.dart';
 export 'src/nutrition.dart';
 export 'src/pace.dart';

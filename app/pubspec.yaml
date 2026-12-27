@@ -12,6 +12,8 @@ dependencies:
   befitting_core:
     path: ../packages/befitting_core
   maplibre_gl: ^0.27.1
+  # Zálohy a exporty v ZIP, aj s heslom (MIT).
+  archive: ^4.8.3
   # Zmenšenie fotiek a odstránenie polohy z nich (MIT).
   image: ^4.15.1
   # Fotoaparát a galéria (Apache-2.0, BSD-3).

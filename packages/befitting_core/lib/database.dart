@@ -3,6 +3,7 @@ library;
 
 export 'package:drift/drift.dart' show Value;
 
+export 'src/db/backup.dart';
 export 'src/db/database.dart';
 export 'src/db/ids.dart';
 export 'src/db/meals.dart';

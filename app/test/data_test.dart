@@ -1,0 +1,343 @@
+import 'dart:convert';
+import 'dart:io';
+
+import 'package:archive/archive.dart';
+import 'package:befitting/ai_page.dart';
+import 'package:befitting/app_data.dart';
+import 'package:befitting/app_menu.dart';
+import 'package:befitting/backup.dart';
+import 'package:befitting/data_page.dart';
+import 'package:befitting/design.dart';
+import 'package:befitting/measures_page.dart';
+import 'package:befitting/profile_page.dart';
+import 'package:befitting/tracking_page.dart';
+import 'package:befitting/tracking_settings_page.dart';
+import 'package:befitting/voice.dart';
+import 'package:befitting_core/befitting_core.dart';
+import 'package:befitting_core/database.dart';
+import 'package:drift/drift.dart' show driftRuntimeOptions;
+import 'package:drift/native.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+class MemoryKeys extends KeyStore {
+  final keys = <LlmProvider, String>{LlmProvider.gemini: 'tajny-kluc', LlmProvider.openai: 'druhy-kluc'};
+
+  @override
+  Future<String?> read(LlmProvider p) async => keys[p];
+  @override
+  Future<void> write(LlmProvider p, String? key) async => key == null ? keys.remove(p) : keys[p] = key;
+}
+
+void main() {
+  driftRuntimeOptions.dontWarnAboutMultipleDatabases = true;
+  TestWidgetsFlutterBinding.ensureInitialized();
+  final pack = File('assets/voices/komornik.json').readAsStringSync();
+  final start = DateTime.utc(2026, 5, 1, 8).millisecondsSinceEpoch;
+
+  late Directory root;
+  late AppData app;
+  late Map<String, Object?> status;
+  late List<(String, Object?)> calls;
+  String? picked;
+
+  AppData open(String name) {
+    final dir = Directory('${root.path}/$name');
+    Directory('${dir.path}/tracks').createSync(recursive: true);
+    return AppData(dir, BefittingDb(NativeDatabase.memory()), Voice(pack), keys: MemoryKeys());
+  }
+
+  void use(AppData a) => status = {
+    for (final k in ['enabled', 'serviceRunning', 'location', 'background', 'activity', 'notifications']) k: true,
+    for (final k in ['battery', 'gpsOn', 'stepCounter', 'barometer']) k: true,
+    'state': 'IDLE',
+    'stepDays': <String, int>{},
+    'tracksDir': '${a.dir.path}/tracks',
+  };
+
+  setUpAll(() async {
+    for (final (family, file) in [
+      ('Figtree', 'Figtree.ttf'),
+      ('Bricolage Grotesque', 'BricolageGrotesque.ttf'),
+      ('Playfair Display', 'PlayfairDisplay-Italic.ttf'),
+    ]) {
+      final bytes = File('assets/fonts/$file').readAsBytesSync();
+      await (FontLoader(family)..addFont(Future.value(ByteData.sublistView(bytes)))).load();
+    }
+  });
+
+  setUp(() async {
+    root = Directory.systemTemp.createTempSync('befitting');
+    app = open('stary');
+    use(app);
+    calls = [];
+    picked = null;
+    await app.loadKey();
+    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger.setMockMethodCallHandler(
+      const MethodChannel('befitting/tracking'),
+      (call) async {
+        if (call.method != 'status') calls.add((call.method, call.arguments));
+        return switch (call.method) {
+          'status' => status,
+          'exportDir' => (Directory('${root.path}/export')..createSync()).path,
+          'saveFile' => call.arguments,
+          'openFile' => picked,
+          _ => null,
+        };
+      },
+    );
+  });
+
+  tearDown(() async {
+    await app.db.close();
+    root.deleteSync(recursive: true);
+  });
+
+  /// Jedlo s fotkou, váha, trasa, nastavenia a pes.
+  Future<void> fill(AppData a) async {
+    Directory('${a.dir.path}/photos').createSync();
+    File('${a.dir.path}/photos/jedlo-1.jpg').writeAsBytesSync([1, 2, 3]);
+    File('${a.dir.path}/tracks/$start.track').writeAsStringSync(
+      [
+        'S;$start;0;120',
+        for (var s = 0; s <= 1200; s += 5) 'P;${start + s * 1000};${10 + s * 1.4 / 111194.93};20.0;5;;1.4',
+        for (var s = 0; s < 1200; s += 5) 'K;${start + s * 1000};9',
+        'E;${start + 1200000};WALK;still',
+      ].join('\n'),
+    );
+    final at = DateTime(2026, 5, 1, 12);
+    await a.db.setWeight(98.4, at);
+    await a.db.addMeal(at, text: 'chlieb', photoPaths: [('photos/jedlo-1.jpg', PhotoKind.plate)]);
+    a.askWeight = false;
+    a.voice.hasDog = true;
+    a.saveVoice();
+    await a.movement.refresh();
+  }
+
+  test('záloha prenesie všetko do novej appky, len kľúč nie (T13)', () async {
+    await fill(app);
+    final file = File('${root.path}/zaloha.zip');
+    await app.writeBackup(file);
+    final zip = ZipDecoder().decodeBytes(file.readAsBytesSync());
+    expect(zip.files.map((f) => f.name).toSet(), {
+      'befitting.json',
+      'settings.json',
+      'voice.json',
+      'tracks/$start.track',
+      'photos/jedlo-1.jpg',
+    });
+    for (final f in zip.files) {
+      expect(latin1.decode(f.content), isNot(contains('-kluc')));
+    }
+
+    final fresh = open('novy');
+    use(fresh);
+    final b = await readBackup(file.path);
+    expect((b.meals, b.tracks, b.measures), (1, 1, 1));
+    await fresh.restore(b);
+    expect(await fresh.db.counts(), await app.db.counts());
+    expect(await fresh.db.csvFiles(), await app.db.csvFiles());
+    expect(fresh.movement.tracks.single.distanceM, app.movement.tracks.single.distanceM);
+    expect(File('${fresh.dir.path}/photos/jedlo-1.jpg').readAsBytesSync(), [1, 2, 3]);
+    expect((fresh.askWeight, fresh.voice.hasDog, fresh.hasAi), (false, true, true));
+    await fresh.db.close();
+  });
+
+  test('obnova sa dá vrátiť', () async {
+    final empty = File('${root.path}/prazdna.zip');
+    await app.writeBackup(empty);
+    await fill(app);
+    final before = await app.db.dump();
+    await app.restore(await readBackup(empty.path));
+    expect((await app.db.counts()).meals, 0);
+    expect(app.movement.tracks, isEmpty);
+    expect((app.askWeight, app.voice.hasDog), (true, false));
+    expect(app.canUndoRestore, isTrue);
+    await app.undoRestore();
+    expect(await app.db.dump(), before);
+    expect(app.movement.tracks, hasLength(1));
+    expect(File('${app.dir.path}/photos/jedlo-1.jpg').existsSync(), isTrue);
+    expect((app.askWeight, app.voice.hasDog, app.canUndoRestore), (false, true, false));
+  });
+
+  test('heslo zálohu naozaj zamkne', () async {
+    await fill(app);
+    final file = File('${root.path}/zaloha.zip');
+    await app.writeBackup(file, password: 'žabacie nohy');
+    expect(latin1.decode(file.readAsBytesSync()), isNot(contains('chlieb')));
+    await expectLater(readBackup(file.path), throwsA(isA<WrongPassword>()));
+    await expectLater(readBackup(file.path, password: 'iné'), throwsA(isA<WrongPassword>()));
+    expect((await readBackup(file.path, password: 'žabacie nohy')).meals, 1);
+  });
+
+  test('cudzí alebo poškodený súbor sa odmietne, cudzia cesta sa nezapíše', () async {
+    final file = File('${root.path}/x.zip')..writeAsStringSync('toto nie je zip');
+    await expectLater(readBackup(file.path), throwsFormatException);
+    file.writeAsBytesSync(ZipEncoder().encodeBytes(Archive()..addFile(ArchiveFile.string('a.txt', 'a'))));
+    await expectLater(readBackup(file.path), throwsFormatException);
+    final data = jsonEncode(await app.db.dump());
+    file.writeAsBytesSync(
+      ZipEncoder().encodeBytes(
+        Archive()
+          ..addFile(ArchiveFile.string('befitting.json', data))
+          ..addFile(ArchiveFile.string('tracks/../../utok.track', 'x'))
+          ..addFile(ArchiveFile.string('befitting.db', 'x')),
+      ),
+    );
+    expect((await readBackup(file.path)).files, isEmpty);
+  });
+
+  test('zmazanie nenechá nič, ani kľúče', () async {
+    await fill(app);
+    await app.restore(await readBackup((await _backupOf(app, root)).path));
+    await app.wipe();
+    expect(await app.db.counts(), (meals: 0, tracks: 0, measures: 0, photos: 0));
+    expect((app.keys as MemoryKeys).keys, isEmpty);
+    expect((app.hasAi, app.askWeight, app.canUndoRestore), (false, true, false));
+    expect(calls.map((c) => c.$1), contains('forgetSteps'));
+    final left = app.dir.listSync(recursive: true).whereType<File>().map((f) => f.uri.pathSegments.last);
+    expect(left, isEmpty);
+  });
+
+  Future<void> settle(WidgetTester tester) async {
+    for (var i = 0; i < 15; i++) {
+      await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 20)));
+      await tester.pump(const Duration(milliseconds: 60));
+    }
+  }
+
+  Future<void> show(WidgetTester tester, Widget page, {double height = 1400}) async {
+    tester.view.physicalSize = Size(320, height);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(MaterialApp(theme: befittingTheme(), home: page));
+    await settle(tester);
+  }
+
+  testWidgets('menu s tromi bodkami otvorí každú obrazovku', (tester) async {
+    await show(tester, Scaffold(appBar: AppBar(actions: [AppMenu(app)])), height: 640);
+    for (final (label, page) in [
+      ('Moje údaje a ciele', ProfilePage),
+      ('AI a kľúč', AiPage),
+      ('Sledovanie pohybu', TrackingSettingsPage),
+      ('Dáta a zálohy', DataPage),
+    ]) {
+      await tester.tap(find.byTooltip('Menu'));
+      await settle(tester);
+      await tester.tap(find.text(label));
+      await settle(tester);
+      expect(find.byType(page), findsOneWidget);
+      expect(tester.takeException(), isNull);
+      await tester.pageBack();
+      await settle(tester);
+    }
+  });
+
+  testWidgets('vypnuté sledovanie sa dá zapnúť rovno z Pohybu', (tester) async {
+    status['enabled'] = false;
+    await show(tester, TrackingPage(app));
+    await tester.tap(find.text('Zapnúť automatické sledovanie'));
+    await settle(tester);
+    expect(calls.map((c) => '$c'), contains('(setEnabled, true)'));
+    await tester.pumpWidget(const SizedBox());
+    await settle(tester);
+  });
+
+  testWidgets('preklep v starej váhe sa opraví, zmazaná sa dá vrátiť', (tester) async {
+    await tester.runAsync(() async {
+      await app.db.setWeight(984 / 10, DateTime(2026, 5, 1, 7));
+      await app.db.setWeight(89, DateTime(2026, 5, 2, 7));
+    });
+    await show(tester, MeasuresPage(app), height: 640);
+    await tester.tap(find.text('2. 5. 2026'));
+    await settle(tester);
+    await tester.enterText(find.byType(TextField), '98');
+    await tester.pump();
+    await tester.tap(find.text('Uložiť'));
+    await settle(tester);
+    expect(find.text('98,0 kg'), findsOneWidget);
+    await tester.tap(find.byTooltip('Zmazať').first);
+    await settle(tester);
+    expect(find.text('98,0 kg'), findsNothing);
+    await tester.tap(find.text('Vrátiť'));
+    await settle(tester);
+    expect(find.text('98,0 kg'), findsOneWidget);
+    await tester.tap(find.text('Pás'));
+    await settle(tester);
+    expect(find.text('Zatiaľ žiadne meranie.'), findsOneWidget);
+  });
+
+  testWidgets('export pripraví súbor a uloží ho, GPX domov neprezradí', (tester) async {
+    await tester.runAsync(() => fill(app));
+    await show(tester, DataPage(app));
+    expect(find.textContaining('Jedlá 1, fotky 1, trasy a pohyb 1, merania 1.'), findsOneWidget);
+    await tester.tap(find.text('Trasy pre mapy (GPX)'));
+    await settle(tester);
+    await tester.tap(find.text('Uložiť'));
+    await settle(tester);
+    final path = calls.lastWhere((c) => c.$1 == 'saveFile').$2 as String;
+    expect(path, endsWith('.gpx'));
+    final saved = File(path).readAsStringSync();
+    expect(saved, contains('<trkpt'));
+    expect(saved, isNot(contains('lat="10.0"')));
+
+    await tester.tap(find.text('Tabuľky pre Excel (CSV)'));
+    await settle(tester);
+    await tester.tap(find.text('Poslať'));
+    await settle(tester);
+    final csv = ZipDecoder().decodeBytes(File(calls.last.$2 as String).readAsBytesSync());
+    expect((calls.last.$1, csv.files.length), ('sendFile', 5));
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('počas záznamu sa neobnovuje ani nemaže', (tester) async {
+    await tester.runAsync(() => fill(app));
+    status['state'] = 'RECORDING';
+    await show(tester, DataPage(app));
+    for (final action in ['Obnoviť zo zálohy', 'Zmazať všetky dáta']) {
+      await tester.tap(find.text(action));
+      await settle(tester);
+      expect(find.textContaining('Práve sa zaznamenáva'), findsOneWidget);
+    }
+    expect(find.byType(AlertDialog), findsNothing);
+    expect(calls, isEmpty);
+  });
+
+  testWidgets('obnova cez obrazovku: heslo, súhlas, výsledok', (tester) async {
+    await tester.runAsync(() async {
+      await fill(app);
+      picked = '${root.path}/z.zip';
+      await app.writeBackup(File(picked!), password: 'abc');
+      await app.db.clear();
+    });
+    await show(tester, DataPage(app));
+    await tester.tap(find.text('Obnoviť zo zálohy'));
+    await settle(tester);
+    await tester.enterText(find.byType(TextField), 'zle');
+    await tester.pump();
+    await tester.tap(find.text('Otvoriť'));
+    await settle(tester);
+    expect(find.textContaining('Heslo nesedí'), findsOneWidget);
+    await tester.enterText(find.byType(TextField), 'abc');
+    await tester.pump();
+    await tester.tap(find.text('Otvoriť'));
+    await settle(tester);
+    expect(find.textContaining('jedlá 1, trasy 1, merania 1'), findsOneWidget);
+    await tester.tap(find.text('Obnoviť'));
+    // Záloha doterajšieho stavu, databáza a súbory trvajú dlhšie než bežná obrazovka.
+    for (var i = 0; i < 10 && find.byType(SnackBar).evaluate().isEmpty; i++) {
+      await settle(tester);
+    }
+    expect(find.text('Záloha je obnovená.'), findsOneWidget);
+    expect(find.text('Vrátiť stav pred obnovou'), findsOneWidget);
+    expect((await tester.runAsync(app.db.counts))!.meals, 1);
+    expect(tester.takeException(), isNull);
+  });
+}
+
+Future<File> _backupOf(AppData app, Directory root) async {
+  final f = File('${root.path}/b.zip');
+  await app.writeBackup(f);
+  return f;
+}

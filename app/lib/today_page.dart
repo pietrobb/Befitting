@@ -8,12 +8,13 @@ import 'package:flutter/services.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 
 import 'app_data.dart';
+import 'app_menu.dart';
 import 'cloche.dart';
 import 'day_bar.dart';
 import 'design.dart';
 import 'meal_page.dart';
+import 'profile_page.dart';
 import 'routes_page.dart';
-import 'settings_page.dart';
 import 'track_view.dart';
 import 'tracking.dart';
 import 'voice.dart';
@@ -158,7 +159,7 @@ class _TodayPageState extends State<TodayPage> with WidgetsBindingObserver {
                               child: Cloche(
                                 meals: [for (final m in eaten) m.total.kcal],
                                 goal: _profile?.goalKcal,
-                                onGoal: () => _push(SettingsPage(_app)),
+                                onGoal: () => _push(ProfilePage(_app)),
                               ),
                             ),
                           ),
@@ -244,12 +245,7 @@ class _TodayPageState extends State<TodayPage> with WidgetsBindingObserver {
         onPressed: () => _push(WeighPage(_app)),
         child: Text(_weight == null ? 'Váha' : '${number(_weight!)} kg', style: body(15, weight: 700)),
       ),
-      IconButton(
-        tooltip: 'Nastavenia',
-        color: Palette.ink,
-        onPressed: () => _push(SettingsPage(_app)),
-        icon: const Icon(Icons.settings_outlined),
-      ),
+      AppMenu(_app),
     ],
   );
 

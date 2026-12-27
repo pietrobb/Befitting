@@ -74,11 +74,27 @@ abstract final class Tracking {
   /// Rozpoznanie reči telefónu, `null` = používateľ ho zavrel.
   static Future<String?> dictate() => _channel.invokeMethod<String>('dictate');
   static Future<void> share() => _channel.invokeMethod('share');
+
+  /// Prázdny priečinok, z ktorého sa dá súbor uložiť alebo poslať.
+  static Future<String> exportDir() async => (await _channel.invokeMethod<String>('exportDir'))!;
+
+  /// Uloží súbor tam, kde si používateľ vyberie, `false` = rozmyslel si to.
+  static Future<bool> saveFile(String path) async => await _channel.invokeMethod<String>('saveFile', path) != null;
+  static Future<void> sendFile(String path) => _channel.invokeMethod('sendFile', path);
+
+  /// Kópia súboru, ktorý používateľ vybral, `null` = žiadny.
+  static Future<String?> openFile() => _channel.invokeMethod<String>('openFile');
+
+  /// Zmaže napočítané kroky a denník batérie, ktoré vedie natívna časť.
+  static Future<void> forgetSteps() => _channel.invokeMethod('forgetSteps');
   static Future<void> delete(String id) => _channel.invokeMethod('delete', id);
   static Future<void> decide(String id, {required bool keep}) =>
       _channel.invokeMethod('decide', {'id': id, 'keep': keep});
 
   static final _read = <String, (DateTime, Track)>{};
+
+  /// Po výmene súborov trás.
+  static void reread() => _read.clear();
 
   /// Trasy od najnovšej, zo súborov sa čítajú len zmenené. Nečitateľný súbor nesmie skryť ostatné.
   static Future<List<Track>> tracks(String dir) async {

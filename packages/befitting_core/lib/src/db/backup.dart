@@ -1,0 +1,184 @@
+import 'package:drift/drift.dart';
+
+import 'database.dart';
+
+/// Verzia tvaru zálohy. Zvýši sa, keď ju staršia appka už neprečíta.
+const backupFormat = 1;
+
+extension BackupDb on BefittingDb {
+  /// Všetky tabuľky tak, ako sú v databáze: názvy stĺpcov raz, potom riadky.
+  Future<Map<String, Object?>> dump() => transaction(() async {
+    final tables = <String, Object?>{};
+    for (final t in allTables) {
+      final columns = [for (final c in t.$columns) c.name];
+      final rows = await customSelect('SELECT * FROM ${t.actualTableName}').get();
+      tables[t.actualTableName] = {
+        'columns': columns,
+        'rows': [
+          for (final r in rows) [for (final c in columns) r.data[c]],
+        ],
+      };
+    }
+    return {'format': backupFormat, 'schema': schemaVersion, 'tables': tables};
+  });
+
+  /// Nahradí celý obsah databázy obsahom z [dump]. Pri chybe zostane pôvodný obsah.
+  Future<void> load(Map<String, Object?> dump) async {
+    final insert = <(String, List<List<Object?>>)>[];
+    try {
+      if ((dump['format'] as int) > backupFormat || (dump['schema'] as int) > schemaVersion) {
+        throw const FormatException('Záloha je z novšej verzie appky.');
+      }
+      final tables = dump['tables'] as Map;
+      for (final t in allTables) {
+        // Tabuľka, ktorú staršia verzia nemala, zostane prázdna, chýbajúci stĺpec dostane predvolenú hodnotu.
+        if (tables[t.actualTableName] case {'columns': final List columns, 'rows': final List rows}) {
+          if (!columns.every(t.columnsByName.containsKey)) throw const FormatException('Neznámy údaj v zálohe.');
+          insert.add((
+            'INSERT INTO ${t.actualTableName} (${columns.join(', ')}) VALUES (${columns.map((_) => '?').join(', ')})',
+            [for (final r in rows) List<Object?>.from(r as List)],
+          ));
+        }
+      }
+    } on TypeError {
+      throw const FormatException('Toto nie je záloha appky Befitting.');
+    }
+    await transaction(() async {
+      await customStatement('PRAGMA defer_foreign_keys = ON');
+      await clear();
+      await batch((b) {
+        for (final (sql, rows) in insert) {
+          for (final r in rows) {
+            b.customStatement(sql, r);
+          }
+        }
+      });
+    });
+  }
+
+  /// Zmaže všetko, aj kôš a históriu zmien.
+  Future<void> clear() => transaction(() async {
+    await customStatement('PRAGMA defer_foreign_keys = ON');
+    for (final t in allTables) {
+      await customStatement('DELETE FROM ${t.actualTableName}');
+    }
+  });
+
+  /// [clear] a prepísanie súboru, aby v ňom zmazané údaje nezostali čitateľné.
+  Future<void> wipe() async {
+    await clear();
+    await customStatement('VACUUM');
+  }
+
+  /// Koľko záznamov používateľ má, bez koša.
+  Future<({int meals, int tracks, int measures, int photos})> counts() async {
+    final r = await customSelect('''
+      SELECT (SELECT count(*) FROM meals WHERE deleted_at IS NULL) AS meals,
+             (SELECT count(*) FROM activities WHERE deleted_at IS NULL) AS tracks,
+             (SELECT count(*) FROM body_measures WHERE deleted_at IS NULL) AS measures,
+             (SELECT count(*) FROM photos p JOIN meals m ON m.id = p.meal
+              WHERE p.deleted_at IS NULL AND m.deleted_at IS NULL) AS photos''').getSingle();
+    return (
+      meals: r.read<int>('meals'),
+      tracks: r.read<int>('tracks'),
+      measures: r.read<int>('measures'),
+      photos: r.read<int>('photos'),
+    );
+  }
+
+  /// Tabuľky pre Excel, kľúč je názov súboru. Rátajú sa potvrdené jedlá, kôš v nich nie je.
+  Future<Map<String, String>> csvFiles() async => {
+    for (final MapEntry(:key, :value) in _csv.entries) key: await _table(value),
+  };
+
+  Future<String> _table(String sql) async {
+    final rows = await customSelect(sql).get();
+    final names = rows.isEmpty ? await _columnsOf(sql) : [...rows.first.data.keys];
+    // Značka na začiatku povie Excelu, že diakritika je v UTF-8.
+    return '\uFEFF${[
+      names.join(';'),
+      for (final r in rows) [for (final n in names) csvCell(r.data[n])].join(';'),
+    ].join('\r\n')}\r\n';
+  }
+
+  /// Prázdna tabuľka má tiež hlavičku.
+  Future<List<String>> _columnsOf(String sql) async {
+    final r = await customSelect('SELECT * FROM (SELECT 1) LEFT JOIN ($sql) ON 1').getSingle();
+    return [...r.data.keys.skip(1)];
+  }
+
+  /// Oprava starého merania.
+  Future<void> fixMeasure(String id, double value) =>
+      (update(bodyMeasures)..where((m) => m.id.equals(id))).write(BodyMeasuresCompanion(value: Value(value)));
+}
+
+/// Bunka pre slovenský Excel: desatinná čiarka, oddeľovač je bodkočiarka.
+String csvCell(Object? v) {
+  if (v == null) return '';
+  if (v is double) return '${(v * 100).round() / 100}'.replaceAll('.', ',').replaceAll(RegExp(r',0$'), '');
+  if (v is! String) return '$v';
+  // Text z obalu alebo od AI sa v Exceli nesmie spustiť ako vzorec.
+  final safe = v.startsWith(RegExp(r'[=+\-@\t\r]')) ? "'$v" : v;
+  return safe.contains(RegExp('[;"\r\n]')) ? '"${safe.replaceAll('"', '""')}"' : safe;
+}
+
+String _time(String at) => "strftime('%Y-%m-%d %H:%M', $at / 1000 + utc_offset_min * 60, 'unixepoch')";
+
+const _parts =
+    "CASE m.part WHEN 'breakfast' THEN 'raňajky' WHEN 'lunch' THEN 'obed' WHEN 'dinner' THEN 'večera' "
+    "ELSE 'desiata alebo olovrant' END";
+
+final _csv = {
+  'dni.csv': '''
+    WITH eaten AS (
+      SELECT m.day, sum(i.kcal) kcal, sum(i.protein) protein, sum(i.carbs) carbs, sum(i.fat) fat,
+             sum(i.fiber) fiber, sum(i.alcohol) alcohol
+      FROM meals m JOIN meal_items i ON i.meal = m.id
+      WHERE m.status = 'confirmed' AND m.deleted_at IS NULL AND i.deleted_at IS NULL GROUP BY m.day),
+    moved AS (
+      SELECT day, sum(distance_m) m, sum(ascent_m) up, sum(energy_kcal) kcal
+      FROM activities WHERE deleted_at IS NULL GROUP BY day),
+    body AS (
+      SELECT day, avg(CASE kind WHEN 'weight' THEN value END) kg, avg(CASE kind WHEN 'waist' THEN value END) cm
+      FROM body_measures WHERE deleted_at IS NULL GROUP BY day),
+    every AS (
+      SELECT day FROM eaten UNION SELECT day FROM moved UNION SELECT day FROM body
+      UNION SELECT day FROM step_days UNION SELECT day FROM days)
+    SELECT e.day AS "deň", CASE d.closed WHEN 1 THEN 'áno' ELSE 'nie' END AS "uzavretý",
+           t.kcal AS "príjem kcal", t.protein AS "bielkoviny g", t.carbs AS "sacharidy g", t.fat AS "tuky g",
+           t.fiber AS "vláknina g", t.alcohol AS "alkohol g", b.kg AS "váha kg", b.cm AS "pás cm",
+           s.steps AS "kroky", v.m / 1000 AS "trasy km", v.up AS "stúpanie m", v.kcal AS "energia trás kcal"
+    FROM every e LEFT JOIN eaten t ON t.day = e.day LEFT JOIN moved v ON v.day = e.day
+         LEFT JOIN body b ON b.day = e.day LEFT JOIN step_days s ON s.day = e.day LEFT JOIN days d ON d.day = e.day
+    ORDER BY e.day''',
+  'jedla.csv':
+      '''
+    SELECT m.day AS "deň", ${_time('m.at')} AS "čas", $_parts AS "časť dňa", m.original_text AS "zápis",
+           sum(i.kcal) AS "kcal", sum(i.protein) AS "bielkoviny g", sum(i.carbs) AS "sacharidy g",
+           sum(i.fat) AS "tuky g", sum(i.fiber) AS "vláknina g", sum(i.alcohol) AS "alkohol g"
+    FROM meals m LEFT JOIN meal_items i ON i.meal = m.id AND i.deleted_at IS NULL
+    WHERE m.status = 'confirmed' AND m.deleted_at IS NULL GROUP BY m.id ORDER BY m.at''',
+  'polozky.csv':
+      '''
+    SELECT m.day AS "deň", ${_time('m.at')} AS "čas", i.name AS "názov", i.grams AS "množstvo", i.unit AS "jednotka",
+           i.kcal AS "kcal", i.protein AS "bielkoviny g", i.carbs AS "sacharidy g", i.fat AS "tuky g",
+           i.fiber AS "vláknina g", i.alcohol AS "alkohol g",
+           CASE i.source WHEN 'packaging' THEN 'obal' WHEN 'own' THEN 'vlastné' WHEN 'database' THEN 'databáza'
+                WHEN 'table' THEN 'tabuľka' WHEN 'aiEstimate' THEN 'odhad AI' ELSE 'ručne' END AS "zdroj"
+    FROM meal_items i JOIN meals m ON m.id = i.meal
+    WHERE m.status = 'confirmed' AND m.deleted_at IS NULL AND i.deleted_at IS NULL ORDER BY m.at, i.rowid''',
+  'miery.csv':
+      '''
+    SELECT day AS "deň", ${_time('at')} AS "čas", CASE kind WHEN 'weight' THEN 'váha' ELSE 'pás' END AS "miera",
+           value AS "hodnota", CASE kind WHEN 'weight' THEN 'kg' ELSE 'cm' END AS "jednotka"
+    FROM body_measures WHERE deleted_at IS NULL ORDER BY at''',
+  'aktivity.csv':
+      '''
+    SELECT day AS "deň", ${_time('at')} AS "začiatok", (end_at - at) / 60000 AS "trvanie min",
+           CASE kind WHEN 'walk' THEN 'chôdza' WHEN 'run' THEN 'beh' WHEN 'indoor' THEN 'pohyb doma'
+                WHEN 'bike' THEN 'bicykel' WHEN 'scooter' THEN 'kolobežka' WHEN 'skates' THEN 'korčule'
+                WHEN 'unplaced' THEN 'bez GPS' ELSE 'iné' END AS "druh",
+           distance_m / 1000 AS "km", ascent_m AS "stúpanie m", descent_m AS "klesanie m", steps AS "kroky",
+           energy_kcal AS "energia kcal"
+    FROM activities WHERE deleted_at IS NULL ORDER BY at''',
+};

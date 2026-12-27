@@ -48,6 +48,13 @@ class StepDays(
         e.apply()
     }
 
+    /** Zabudne napočítané dni. Súčet krokomera ostáva, inak by sa ďalšie hlásenie stratilo. */
+    fun forget(context: Context) {
+        days.clear()
+        prefs(context).edit().clear().apply()
+        save(context)
+    }
+
     companion object {
         private const val DAY_END_HOUR = 4
         private const val DAY = "day:"

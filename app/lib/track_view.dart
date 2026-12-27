@@ -8,7 +8,7 @@ import 'goal_card.dart';
 import 'pace_view.dart';
 import 'sport.dart';
 import 'track_art.dart';
-import 'weight_row.dart';
+import 'ask_number.dart';
 
 String number(double v, [int digits = 1]) => v.toStringAsFixed(digits).replaceAll('.', ',');
 

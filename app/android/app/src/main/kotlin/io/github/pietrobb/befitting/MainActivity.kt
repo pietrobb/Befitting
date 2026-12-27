@@ -19,9 +19,13 @@ import io.github.pietrobb.befitting.tracking.TrackingService
 import java.io.File
 import java.util.zip.ZipEntry
 import java.util.zip.ZipOutputStream
+import kotlin.concurrent.thread
 
 class MainActivity : FlutterActivity() {
     private var dictation: MethodChannel.Result? = null
+
+    /** Čaká na miesto, ktoré používateľ vyberie: čo uložiť, alebo `null` pri otváraní súboru. */
+    private var picking: Pair<File?, MethodChannel.Result>? = null
 
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
@@ -49,6 +53,22 @@ class MainActivity : FlutterActivity() {
             "fix" -> { fix(call.arguments as String); result.success(null) }
             "dictate" -> dictate(result)
             "share" -> { share(); result.success(null) }
+            "exportDir" -> result.success(exportDir().path)
+            "sendFile" -> { send(File(call.arguments as String)); result.success(null) }
+            "saveFile" -> {
+                val file = File(call.arguments as String)
+                val where = Intent(Intent.ACTION_CREATE_DOCUMENT).setType(typeOf(file)).putExtra(Intent.EXTRA_TITLE, file.name)
+                pick(where, file, result)
+            }
+            // Typ súboru ZIP hlási každý správca súborov inak, preto sa ponúkne všetko.
+            "openFile" -> pick(Intent(Intent.ACTION_OPEN_DOCUMENT).setType("*/*"), null, result)
+            "forgetSteps" -> {
+                Tracking.stepDays(this).forget(this)
+                Diag.file(this).delete()
+                File(filesDir, "diag-old.csv").delete()
+                exportDir()
+                result.success(null)
+            }
             else -> result.notImplemented()
         }
     }
@@ -85,6 +105,7 @@ class MainActivity : FlutterActivity() {
     @Deprecated("FlutterActivity nemá novšiu náhradu")
     override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
         super.onActivityResult(requestCode, resultCode, data)
+        if (requestCode == FILE) return picked(data?.data.takeIf { resultCode == Activity.RESULT_OK })
         if (requestCode != DICTATION) return
         val said = data?.getStringArrayListExtra(RecognizerIntent.EXTRA_RESULTS)?.firstOrNull()
         dictation?.success(if (resultCode == Activity.RESULT_OK) said else null)
@@ -93,6 +114,50 @@ class MainActivity : FlutterActivity() {
 
     private companion object {
         const val DICTATION = 7301
+        const val FILE = 7302
+    }
+
+    private fun pick(intent: Intent, file: File?, result: MethodChannel.Result) {
+        try {
+            startActivityForResult(intent.addCategory(Intent.CATEGORY_OPENABLE), FILE)
+            picking?.second?.success(null)
+            picking = file to result
+        } catch (e: ActivityNotFoundException) {
+            result.error("missing", e.message, null)
+        }
+    }
+
+    /** Skopíruje súbor na vybraté miesto alebo z neho. Môže to byť aj pomalý cloud, preto mimo hlavného vlákna. */
+    private fun picked(uri: Uri?) {
+        val (file, result) = picking ?: return
+        picking = null
+        if (uri == null) return result.success(null)
+        thread {
+            val done = runCatching {
+                if (file != null) {
+                    contentResolver.openOutputStream(uri, "wt")!!.use { o -> file.inputStream().use { it.copyTo(o) } }
+                    file.path
+                } else {
+                    val copy = File(exportDir(), "obnova.zip")
+                    contentResolver.openInputStream(uri)!!.use { i -> copy.outputStream().use { i.copyTo(it) } }
+                    copy.path
+                }
+            }
+            runOnUiThread { done.fold(result::success) { result.error("file", it.message, null) } }
+        }
+    }
+
+    /** Prázdny priečinok na jeden export. Súkromné súbory v ňom nezostávajú dlhšie než do ďalšieho. */
+    private fun exportDir() = File(cacheDir, "export").apply { deleteRecursively(); mkdirs() }
+
+    private fun typeOf(file: File) = if (file.extension == "gpx") "application/gpx+xml" else "application/zip"
+
+    private fun send(file: File) {
+        val uri = FileProvider.getUriForFile(this, "$packageName.files", file)
+        val send = Intent(Intent.ACTION_SEND).setType(typeOf(file))
+            .putExtra(Intent.EXTRA_STREAM, uri)
+            .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+        startActivity(Intent.createChooser(send, null))
     }
 
     private fun ask(vararg permissions: String) {
@@ -100,8 +165,7 @@ class MainActivity : FlutterActivity() {
     }
 
     private fun share() {
-        val dir = File(cacheDir, "export").apply { deleteRecursively(); mkdirs() }
-        val zip = File(dir, "befitting-trasy.zip")
+        val zip = File(exportDir(), "befitting-trasy.zip")
         ZipOutputStream(zip.outputStream()).use { z ->
             val tracks = Tracking.tracksDir(this).listFiles().orEmpty().filter { it.extension == "track" }
             for (f in tracks + Diag.file(this)) {
@@ -110,10 +174,6 @@ class MainActivity : FlutterActivity() {
                 f.inputStream().use { it.copyTo(z) }
             }
         }
-        val uri = FileProvider.getUriForFile(this, "$packageName.files", zip)
-        val send = Intent(Intent.ACTION_SEND).setType("application/zip")
-            .putExtra(Intent.EXTRA_STREAM, uri)
-            .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
-        startActivity(Intent.createChooser(send, null))
+        send(zip)
     }
 }

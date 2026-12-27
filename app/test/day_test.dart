@@ -191,14 +191,12 @@ void main() {
     expect(find.byType(TrackRow), findsNWidgets(2));
     expect(find.text('2,5 km', findRichText: true), findsOneWidget); // 840 + 1680 m
     expect(find.text('4\u00A0321', findRichText: true), findsOneWidget);
-    expect(find.text('Zaznamenávať chôdzu automaticky'), findsOneWidget);
 
     await tester.tap(find.byTooltip('Predchádzajúci deň'));
     await settle(tester);
     expect(find.text('Včera'), findsOneWidget);
     expect(find.byType(TrackRow), findsOneWidget);
     expect(find.text('9\u00A0876', findRichText: true), findsOneWidget);
-    expect(find.text('Zaznamenávať chôdzu automaticky'), findsNothing);
 
     await tester.fling(find.text('Kroky za deň'), const Offset(200, 0), 1000);
     await settle(tester);

@@ -28,6 +28,8 @@ class Voice {
 
   /// Poškodená pamäť (pád pri zápise) znamená len to, že sa hláška môže zopakovať skôr.
   void restore(String memory) {
+    hasDog = false;
+    _said.clear();
     try {
       final m = jsonDecode(memory) as Map;
       hasDog = m['dog'] == true;

@@ -4,7 +4,7 @@ import 'package:flutter/material.dart';
 
 import 'design.dart';
 import 'meal_page.dart';
-import 'weight_row.dart';
+import 'ask_number.dart';
 
 /// Množstvo bez zbytočnej desatiny: 50, 12,5.
 String amountText(double v) => v.toStringAsFixed(v == v.roundToDouble() || v >= 100 ? 0 : 1).replaceAll('.', ',');

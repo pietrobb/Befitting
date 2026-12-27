@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 
-import 'design.dart';
 import 'track_view.dart';
 
 /// Číslo s čiarkou alebo bodkou, `null` ak to nie je číslo od [min] do [max].
@@ -21,35 +20,6 @@ Future<double?> askNumber(
 
 Future<double?> askWeight(BuildContext context, double? kg) =>
     askNumber(context, title: 'Dnešná váha', unit: 'kg', value: kg, min: 20, max: 400);
-
-/// Váha na výpočet energie, ťuknutím sa dá zadať.
-class WeightRow extends StatelessWidget {
-  const WeightRow(this.kg, {required this.onChanged, super.key});
-
-  final double? kg;
-  final ValueChanged<double> onChanged;
-
-  Future<void> _ask(BuildContext context) async {
-    final entered = await askWeight(context, kg);
-    if (entered != null) onChanged(entered);
-  }
-
-  @override
-  Widget build(BuildContext context) => Material(
-    color: Palette.field,
-    borderRadius: BorderRadius.circular(20),
-    clipBehavior: Clip.antiAlias,
-    child: ListTile(
-      minTileHeight: 58,
-      contentPadding: const EdgeInsets.symmetric(horizontal: 16),
-      onTap: () => _ask(context),
-      title: Text(kg == null ? 'Zadajte váhu, treba ju na energiu' : 'Váha', style: body(15, weight: 600)),
-      trailing: kg == null
-          ? const Icon(Icons.edit_outlined, color: Palette.ink)
-          : Text('${number(kg!)} kg', style: display(20)),
-    ),
-  );
-}
 
 class _NumberDialog extends StatefulWidget {
   const _NumberDialog(this.title, this.unit, this.value, this.min, this.max);

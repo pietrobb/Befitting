@@ -6,6 +6,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import 'app_data.dart';
+import 'app_menu.dart';
 import 'day_bar.dart';
 import 'design.dart';
 import 'goal_card.dart';
@@ -16,10 +17,10 @@ import 'sport.dart';
 import 'track_art.dart';
 import 'track_view.dart';
 import 'tracking.dart';
+import 'tracking_settings_page.dart';
 import 'voice.dart';
-import 'weight_row.dart';
 
-/// Obrazovka Pohyb: jeden deň, jeho trasy a týždeň, do ktorého patrí. Nastavenie sledovania je len pri dnešku.
+/// Obrazovka Pohyb: jeden deň, jeho trasy a týždeň, do ktorého patrí.
 class TrackingPage extends StatefulWidget {
   const TrackingPage(this.app, {super.key});
 
@@ -85,11 +86,6 @@ class _TrackingPageState extends State<TrackingPage> with WidgetsBindingObserver
     return line;
   }
 
-  void _setDog(bool on) => setState(() {
-    _app.voice.hasDog = on;
-    _app.saveVoice();
-  });
-
   Future<void> _do(Future<void> Function() action) async {
     await action();
     await _movement.refresh();
@@ -152,7 +148,13 @@ class _TrackingPageState extends State<TrackingPage> with WidgetsBindingObserver
                               spacing: 14,
                               children: [
                                 if (today)
-                                  for (final p in s.problems) _problem(p),
+                                  for (final p in s.problems) ProblemRow(p, () => _do(() => Tracking.fix(p.fix!))),
+                                if (today && !s.enabled)
+                                  Notice(
+                                    'Chôdza sa nezaznamenáva sama a kroky sa nerátajú.',
+                                    action: 'Zapnúť automatické sledovanie',
+                                    onAction: () => _do(() => Tracking.setEnabled(true)),
+                                  ),
                                 if (tracks.isEmpty)
                                   Text(
                                     today
@@ -170,7 +172,6 @@ class _TrackingPageState extends State<TrackingPage> with WidgetsBindingObserver
                                 if (line != null) Text(line, style: voice),
                                 GoalCard(_movement.tracks, day: day, today: _app.today, onDay: _app.showDay),
                                 if (_movement.tracks.isNotEmpty) _all(),
-                                if (today) ..._setup(s),
                               ],
                             ),
                           ),
@@ -199,17 +200,6 @@ class _TrackingPageState extends State<TrackingPage> with WidgetsBindingObserver
       trailing: const Icon(Icons.chevron_right_rounded, color: Palette.ink),
     ),
   );
-
-  List<Widget> _setup(TrackingStatus s) => [
-    _switch('Zaznamenávať chôdzu automaticky', s.enabled, (on) => _do(() => Tracking.setEnabled(on))),
-    WeightRow(_movement.weight, onChanged: _movement.setWeight),
-    _switch('Mám psa (komorník ho smie spomenúť)', _app.voice.hasDog, _setDog),
-    Text(
-      'Batéria: záznam ${_percent(_movement.battery.activePercentPerHour, 'za hodinu')}, '
-      'pokoj ${_percent(_movement.battery.idlePercentPerDay, 'za deň')}\n${s.phone}',
-      style: body(13),
-    ),
-  ];
 
   /// Tvar všetkých trás dňa. Ťuknutím sa otvorí mapa s podrobnosťami.
   Widget _hero(TrackingStatus s, List<Track> walks, double top, {required bool today}) => ClipRect(
@@ -242,17 +232,7 @@ class _TrackingPageState extends State<TrackingPage> with WidgetsBindingObserver
           left: 8,
           right: 8,
           top: top + 8,
-          child: DayBar(
-            _app,
-            actions: [
-              IconButton(
-                onPressed: Tracking.share,
-                tooltip: 'Zdieľať trasy a denník',
-                color: Palette.ink,
-                icon: const Icon(Icons.share_outlined),
-              ),
-            ],
-          ),
+          child: DayBar(_app, actions: [AppMenu(_app)]),
         ),
         if (today)
           Positioned(
@@ -287,37 +267,6 @@ class _TrackingPageState extends State<TrackingPage> with WidgetsBindingObserver
     _ => Palette.hillGreen,
   };
 
-  Widget _problem(TrackingProblem p) => Container(
-    padding: const EdgeInsets.fromLTRB(16, 10, 10, 10),
-    constraints: const BoxConstraints(minHeight: 64),
-    decoration: BoxDecoration(color: Palette.tomatoTint, borderRadius: BorderRadius.circular(20)),
-    child: Row(
-      spacing: 10,
-      children: [
-        Expanded(child: Text(p.text, style: body(15, weight: 600))),
-        if (p.fix case final fix?)
-          FilledButton(
-            style: FilledButton.styleFrom(minimumSize: const Size(0, 44)),
-            onPressed: () => _do(() => Tracking.fix(fix)),
-            child: Text('Opraviť', style: body(15, weight: 700).copyWith(color: Colors.white)),
-          ),
-      ],
-    ),
-  );
-
-  Widget _switch(String label, bool value, ValueChanged<bool> onChanged) => Material(
-    color: Palette.field,
-    borderRadius: BorderRadius.circular(20),
-    clipBehavior: Clip.antiAlias,
-    child: SwitchListTile(
-      contentPadding: const EdgeInsets.symmetric(horizontal: 16),
-      activeTrackColor: Palette.hillGreen,
-      title: Text(label, style: body(15, weight: 600)),
-      value: value,
-      onChanged: onChanged,
-    ),
-  );
-
   Widget _goOutBar(TrackingStatus s) => ColoredBox(
     color: Colors.white,
     child: Padding(
@@ -334,6 +283,4 @@ class _TrackingPageState extends State<TrackingPage> with WidgetsBindingObserver
       ),
     ),
   );
-
-  static String _percent(double? v, String per) => v == null ? 'zatiaľ málo dát' : '${number(v)} % $per';
 }

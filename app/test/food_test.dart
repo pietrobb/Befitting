@@ -7,7 +7,7 @@ import 'package:befitting/design.dart';
 import 'package:befitting/food_picker.dart';
 import 'package:befitting/meal_page.dart';
 import 'package:befitting/photos.dart';
-import 'package:befitting/settings_page.dart';
+import 'package:befitting/profile_page.dart';
 import 'package:befitting/today_page.dart';
 import 'package:befitting/voice.dart';
 import 'package:befitting/weigh_page.dart';
@@ -332,9 +332,14 @@ void main() {
         ),
       );
     });
-    await show(tester, () => SettingsPage(app), size: const Size(320, 1600));
+    await show(tester, () => ProfilePage(app), size: const Size(320, 1600));
     expect(find.textContaining('Odhad dennej spotreby je 2\u00A0590 kcal'), findsOneWidget);
     expect(find.textContaining('rizikový'), findsOneWidget);
+    await tester.tap(find.text('Sedím, denne sa prejdem'));
+    await settle(tester);
+    await tester.tap(find.text('Som veľa na nohách').last);
+    await settle(tester);
+    expect(find.textContaining('Odhad dennej spotreby je 2\u00A0910 kcal'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 

@@ -5,11 +5,11 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:image_picker/image_picker.dart';
 
+import 'ai_page.dart';
 import 'app_data.dart';
 import 'design.dart';
 import 'meal_page.dart';
 import 'photos.dart';
-import 'settings_page.dart';
 import 'track_view.dart';
 import 'tracking.dart';
 
@@ -122,7 +122,7 @@ class _AddMealPageState extends State<AddMealPage> {
   }
 
   Future<void> _setUpAi() async {
-    await Navigator.push(context, MaterialPageRoute<void>(builder: (_) => SettingsPage(_app)));
+    await Navigator.push(context, MaterialPageRoute<void>(builder: (_) => AiPage(_app)));
     if (mounted) setState(() {});
   }
 

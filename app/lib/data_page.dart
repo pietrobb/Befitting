@@ -1,0 +1,339 @@
+import 'dart:io';
+
+import 'package:befitting_core/database.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+
+import 'app_data.dart';
+import 'backup.dart';
+import 'design.dart';
+import 'settings_ui.dart';
+import 'track_view.dart';
+import 'tracking.dart';
+
+/// Čo appka uchováva, export, záloha, obnova a zmazanie.
+class DataPage extends StatefulWidget {
+  const DataPage(this.app, {super.key});
+
+  final AppData app;
+
+  @override
+  State<DataPage> createState() => _DataPageState();
+}
+
+class _DataPageState extends State<DataPage> {
+  AppData get _app => widget.app;
+
+  ({int meals, int tracks, int measures, int photos})? _counts;
+  int _bytes = 0;
+  bool _hideHome = true;
+
+  /// Čo sa práve robí, medzitým sa nedá spustiť nič iné.
+  String? _busy;
+
+  @override
+  void initState() {
+    super.initState();
+    _load();
+  }
+
+  Future<void> _load() async {
+    final c = await _app.db.counts();
+    if (!mounted) return;
+    setState(() {
+      _counts = c;
+      _bytes = _app.storedBytes;
+    });
+  }
+
+  void _say(String text) => ScaffoldMessenger.of(context)
+    ..hideCurrentSnackBar()
+    ..showSnackBar(SnackBar(content: Text(text)));
+
+  Future<void> _run(String what, Future<void> Function() job) async {
+    setState(() => _busy = what);
+    try {
+      await job();
+    } on FormatException catch (e) {
+      if (mounted) _say(e.message);
+    } on FileSystemException {
+      if (mounted) _say('Nepodarilo sa zapísať súbor. Skontrolujte voľné miesto v telefóne.');
+    } on PlatformException {
+      if (mounted) _say('Súbor sa na vybrané miesto nepodarilo uložiť alebo prečítať.');
+    } finally {
+      if (mounted) setState(() => _busy = null);
+    }
+    if (mounted) await _load();
+  }
+
+  /// Pripraví súbor a opýta sa, kam s ním.
+  Future<void> _export(String name, Future<void> Function(File) write, {String note = ''}) =>
+      _run('Pripravujem súbor…', () async {
+        final file = File('${await Tracking.exportDir()}/$name');
+        await write(file);
+        if (!mounted) return;
+        final size = _size(file.lengthSync());
+        final save = await showDialog<bool>(
+          context: context,
+          builder: (context) => AlertDialog(
+            title: const Text('Súbor je pripravený'),
+            content: SingleChildScrollView(child: Text('$name, $size$note', style: body(15))),
+            actions: [
+              TextButton(onPressed: () => Navigator.pop(context, false), child: const Text('Poslať')),
+              TextButton(onPressed: () => Navigator.pop(context, true), child: const Text('Uložiť')),
+            ],
+          ),
+        );
+        if (save == null) return;
+        if (!save) return Tracking.sendFile(file.path);
+        if (await Tracking.saveFile(file.path) && mounted) _say('Uložené: $name');
+      });
+
+  static String get _today => AppData.dayKeyOf(DateTime.now());
+
+  static String _size(int bytes) => bytes < 1000000 ? '${(bytes / 1000).ceil()} kB' : '${number(bytes / 1000000)} MB';
+
+  Future<void> _backup() async {
+    final password = await _askPassword(
+      title: 'Úplná záloha',
+      text:
+          'Obsahuje jedlá, fotky, merania, trasy a nastavenia. Kľúč AI v nej nie je.\n\n'
+          'Heslo je nepovinné. Zabudnuté heslo sa nedá obnoviť.',
+      yes: 'Pokračovať',
+      optional: true,
+    );
+    if (password == null) return;
+    await _export(
+      'befitting-zaloha-$_today.zip',
+      (f) => _app.writeBackup(f, password: password.isEmpty ? null : password),
+      note: password.isEmpty ? '. Záloha nie je chránená heslom, uložte ju na súkromné miesto.' : '. Chránená heslom.',
+    );
+  }
+
+  Future<String?> _askPassword({
+    required String title,
+    required String text,
+    required String yes,
+    bool optional = false,
+  }) => showDialog<String>(context: context, builder: (_) => _PasswordDialog(title, text, yes, optional));
+
+  Future<bool> _recording() async {
+    final s = await Tracking.status();
+    if (s.state == 'IDLE') return false;
+    if (mounted) _say('Práve sa zaznamenáva pohyb. Skúste to po jeho skončení.');
+    return true;
+  }
+
+  Future<void> _restore() => _run('Čítam zálohu…', () async {
+    if (await _recording()) return;
+    final path = await Tracking.openFile();
+    if (path == null) return;
+    Backup? b;
+    String? password;
+    while (b == null) {
+      try {
+        b = await readBackup(path, password: password);
+      } on WrongPassword {
+        if (!mounted) return;
+        password = await _askPassword(
+          title: 'Záloha má heslo',
+          text: password == null ? 'Zadajte heslo, ktorým ste ju chránili.' : 'Heslo nesedí, skúste to znova.',
+          yes: 'Otvoriť',
+        );
+        if (password == null) return;
+      }
+    }
+    if (!mounted) return;
+    final d = b.created;
+    final yes = await confirm(
+      context,
+      title: 'Obnoviť zálohu z ${d.day}. ${d.month}. ${d.year}?',
+      text:
+          'V zálohe: jedlá ${b.meals}, trasy ${b.tracks}, merania ${b.measures}.\n\n'
+          'Nahradí všetko, čo je teraz v appke. Doterajší stav odložím, dá sa tu vrátiť.',
+      yes: 'Obnoviť',
+    );
+    if (!yes) return;
+    await _app.restore(b);
+    if (mounted) _say('Záloha je obnovená.');
+  });
+
+  Future<void> _undo() => _run('Vraciam pôvodný stav…', () async {
+    if (await _recording() || !mounted) return;
+    final yes = await confirm(
+      context,
+      title: 'Vrátiť stav pred obnovou?',
+      text: 'Čo ste zapísali po obnove zálohy, sa stratí.',
+      yes: 'Vrátiť',
+    );
+    if (!yes) return;
+    await _app.undoRestore();
+    if (mounted) _say('Pôvodný stav je späť.');
+  });
+
+  Future<void> _wipe() => _run('Mažem…', () async {
+    if (await _recording() || !mounted) return;
+    final sure = await confirm(
+      context,
+      title: 'Zmazať všetky dáta?',
+      text:
+          'Zmažú sa jedlá, fotky, merania, trasy, kroky, ciele aj kľúče AI. Vrátiť sa to nedá, len zo zálohy, '
+          'ktorú ste si uložili mimo appky.',
+      yes: 'Pokračovať',
+    );
+    if (!sure || !mounted) return;
+    final really = await confirm(
+      context,
+      title: 'Naozaj všetko?',
+      text: 'Po tomto kroku bude appka prázdna.',
+      yes: 'Zmazať všetko',
+    );
+    if (!really) return;
+    await _app.wipe();
+    if (mounted) _say('Appka je prázdna.');
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final c = _counts;
+    VoidCallback? on(VoidCallback action) => _busy == null ? action : null;
+    return SettingsScaffold(
+      'Dáta a zálohy',
+      c == null
+          ? null
+          : [
+              const SettingsTitle('V tomto telefóne'),
+              Text(
+                'Jedlá ${c.meals}, fotky ${c.photos}, trasy a pohyb ${c.tracks}, merania ${c.measures}. '
+                'Spolu ${_size(_bytes)}.\nNikam inam sa neukladajú, preto si občas spravte zálohu.',
+                style: body(15),
+              ),
+              if (_busy != null)
+                Padding(
+                  padding: const EdgeInsets.only(top: 12),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    spacing: 6,
+                    children: [
+                      Text(_busy!, style: body(15, weight: 600)),
+                      const LinearProgressIndicator(),
+                    ],
+                  ),
+                ),
+              const SettingsTitle('Záloha'),
+              SettingsAction(
+                Icons.archive_outlined,
+                'Vytvoriť úplnú zálohu',
+                'Jeden súbor so všetkým, aj na prenos do nového telefónu',
+                on(_backup),
+              ),
+              SettingsAction(
+                Icons.settings_backup_restore_rounded,
+                'Obnoviť zo zálohy',
+                'Nahradí to, čo je teraz v appke',
+                on(_restore),
+              ),
+              if (_app.canUndoRestore)
+                SettingsAction(
+                  Icons.undo_rounded,
+                  'Vrátiť stav pred obnovou',
+                  'Keď ste obnovili nesprávnu zálohu',
+                  on(_undo),
+                ),
+              const SettingsTitle('Export'),
+              SettingsAction(
+                Icons.table_chart_outlined,
+                'Tabuľky pre Excel (CSV)',
+                'Dni, jedlá, položky, merania a aktivity',
+                on(() => _export('befitting-tabulky-$_today.zip', _app.writeCsv)),
+              ),
+              SettingsAction(
+                Icons.route_outlined,
+                'Trasy pre mapy (GPX)',
+                'Otvoria ich napríklad Mapy.com, Garmin alebo Strava',
+                on(
+                  () => _export(
+                    'befitting-trasy-$_today.gpx',
+                    (f) => _app.writeGpx(f, hideHome: _hideHome),
+                    note: _hideHome ? '' : '. Vidno v ňom aj miesto, kde bývate.',
+                  ),
+                ),
+              ),
+              SettingsSwitch(
+                'Vynechať okolie domova',
+                _hideHome,
+                _busy == null ? (v) => setState(() => _hideHome = v) : null,
+                note: 'V GPX bude chýbať 200 m okolo začiatku a konca každej trasy.',
+              ),
+              const SettingsTitle('Zmazanie'),
+              SettingsAction(
+                Icons.delete_forever_outlined,
+                'Zmazať všetky dáta',
+                'Najprv si spravte zálohu, ak ich ešte budete chcieť',
+                on(_wipe),
+              ),
+            ],
+    );
+  }
+}
+
+/// Vráti heslo, pri nepovinnom aj prázdne. `null` = zrušené.
+class _PasswordDialog extends StatefulWidget {
+  const _PasswordDialog(this.title, this.text, this.yes, this.optional);
+
+  final String title;
+  final String text;
+  final String yes;
+  final bool optional;
+
+  @override
+  State<_PasswordDialog> createState() => _PasswordDialogState();
+}
+
+class _PasswordDialogState extends State<_PasswordDialog> {
+  final _password = TextEditingController();
+  bool _hidden = true;
+
+  @override
+  void dispose() {
+    _password.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => AlertDialog(
+    title: Text(widget.title),
+    content: SingleChildScrollView(
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        spacing: 12,
+        children: [
+          Text(widget.text, style: body(15)),
+          TextField(
+            controller: _password,
+            obscureText: _hidden,
+            autocorrect: false,
+            enableSuggestions: false,
+            onChanged: (_) => setState(() {}),
+            decoration: InputDecoration(
+              labelText: widget.optional ? 'Heslo (nepovinné)' : 'Heslo',
+              suffixIcon: IconButton(
+                tooltip: _hidden ? 'Ukázať heslo' : 'Skryť heslo',
+                onPressed: () => setState(() => _hidden = !_hidden),
+                icon: Icon(_hidden ? Icons.visibility_outlined : Icons.visibility_off_outlined),
+              ),
+            ),
+          ),
+        ],
+      ),
+    ),
+    actions: [
+      TextButton(onPressed: () => Navigator.pop(context), child: const Text('Zrušiť')),
+      TextButton(
+        onPressed: !widget.optional && _password.text.isEmpty ? null : () => Navigator.pop(context, _password.text),
+        child: Text(widget.yes),
+      ),
+    ],
+  );
+}
