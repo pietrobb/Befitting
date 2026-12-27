@@ -10,4 +10,5 @@ export 'src/expenditure.dart';
 export 'src/llm.dart';
 export 'src/nutrition.dart';
 export 'src/pace.dart';
+export 'src/splits.dart';
 export 'src/track.dart';

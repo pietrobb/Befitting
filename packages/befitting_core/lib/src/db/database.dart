@@ -178,6 +178,9 @@ class BefittingDb extends _$BefittingDb {
     ]),
   );
 
+  /// Kroky skončených dní, kľúč je deň.
+  Future<Map<String, int>> steps() async => {for (final d in await select(stepDays).get()) d.day: d.steps};
+
   static String trackOrigin(String trackId) => 'track:$trackId';
 
   /// Uloží ukončenú trasu a vráti jej energiu, `null` pri pohybe bez trasy, inom než chôdza

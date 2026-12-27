@@ -1,6 +1,7 @@
 import 'dart:math';
 
 import 'package:befitting_core/befitting_core.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 
 import 'design.dart';
@@ -25,26 +26,31 @@ String? extremeLabel(Track t) {
 
 /// Tvar trasy bez mapového podkladu. Vrstevnice okolo nej sú len ozdoba, nie terén.
 class RoutePainter extends CustomPainter {
-  RoutePainter(this.track);
+  RoutePainter(this.tracks);
 
-  final Track track;
+  /// Každá má aspoň dva body.
+  final List<Track> tracks;
 
   @override
   void paint(Canvas canvas, Size size) {
-    final points = track.path;
-    if (points.length < 2) return;
-    final shrink = cos(points.first.lat * pi / 180);
-    final flat = [for (final p in points) Offset(p.lon * shrink, -p.lat)];
+    final shrink = cos(tracks.first.path.first.lat * pi / 180);
+    Offset project(TrackPoint p) => Offset(p.lon * shrink, -p.lat);
+    final flat = [for (final t in tracks) ...t.path.map(project)];
     final left = flat.map((p) => p.dx).reduce(min), right = flat.map((p) => p.dx).reduce(max);
     final top = flat.map((p) => p.dy).reduce(min), bottom = flat.map((p) => p.dy).reduce(max);
     // Najmenej asi 50 m na šírku, aby sa z chvenia na mieste nestala veľká trasa.
     final scale = min(size.width / max(right - left, 0.00045), size.height / max(bottom - top, 0.00045));
     final middle = Offset((left + right) / 2, (top + bottom) / 2);
-    final line = [for (final p in flat) (p - middle) * scale + size.center(Offset.zero)];
+    final lines = [
+      for (final t in tracks) [for (final p in t.path) (project(p) - middle) * scale + size.center(Offset.zero)],
+    ];
 
-    final path = Path()..addPolygon(line, false);
+    final all = Path();
+    for (final line in lines) {
+      all.addPolygon(line, false);
+    }
     void stroke(double width, Color color, [Path? part]) => canvas.drawPath(
-      part ?? path,
+      part ?? all,
       Paint()
         ..style = PaintingStyle.stroke
         ..strokeWidth = width
@@ -56,6 +62,13 @@ class RoutePainter extends CustomPainter {
     stroke(96, const Color(0xFFA5EDCE));
     stroke(46, const Color(0xFFD6F8E9));
     stroke(11, Colors.white);
+    for (final (i, t) in tracks.indexed) {
+      _route(canvas, t, lines[i], stroke);
+    }
+  }
+
+  void _route(Canvas canvas, Track track, List<Offset> line, void Function(double, Color, [Path?]) stroke) {
+    final points = track.path;
     var from = 0;
     for (final r in track.pace.runs) {
       final to = from + r.points.length - 1;
@@ -98,7 +111,7 @@ class RoutePainter extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(RoutePainter old) => old.track != track;
+  bool shouldRepaint(RoutePainter old) => !listEquals(old.tracks, tracks);
 }
 
 /// Výškový profil podľa času. Výška je nad začiatkom, nadmorskú barometer sám nepozná.

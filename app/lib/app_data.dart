@@ -7,6 +7,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 
+import 'movement.dart';
 import 'tracking.dart';
 import 'voice.dart';
 
@@ -53,6 +54,20 @@ class AppData extends ChangeNotifier {
   final Voice voice;
   final KeyStore keys;
   final LlmClient llm;
+
+  late final movement = Movement(db);
+
+  DateTime? _picked;
+  DateTime get today => dayFromKey(dayKeyOf(DateTime.now()));
+
+  /// Prezeraný deň, spoločný pre Dnes aj Pohyb.
+  DateTime get day => _picked ?? today;
+
+  /// `null` = dnešok, aj keď medzitým prejde polnoc.
+  void showDay(DateTime? day) {
+    _picked = day == null || !day.isBefore(today) ? null : day;
+    notifyListeners();
+  }
 
   Map<String, dynamic> _settings = {};
   File get _settingsFile => File('${dir.path}/settings.json');

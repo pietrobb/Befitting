@@ -26,6 +26,16 @@ class AddMealPage extends StatefulWidget {
 class _AddMealPageState extends State<AddMealPage> {
   AppData get _app => widget.app;
 
+  /// Jedlo patrí do dňa, ktorý bol pri otvorení na obrazovke.
+  late final _day = _app.day;
+  late final _today = _day == _app.today;
+
+  DateTime get _time {
+    final now = DateTime.now();
+    // Pred 4:00 by čas patril ešte predošlému dňu.
+    return _today ? now : DateTime(_day.year, _day.month, _day.day, now.hour < 4 ? 12 : now.hour, now.minute);
+  }
+
   final _text = TextEditingController();
   final _photos = <String>[];
   List<MealEntry> _recent = const [];
@@ -81,11 +91,7 @@ class _AddMealPageState extends State<AddMealPage> {
     setState(() => _working = true);
     try {
       final text = _text.text.trim();
-      final meal = await _app.db.addMeal(
-        DateTime.now(),
-        text: text.isEmpty ? null : text,
-        photoPaths: await _storePhotos(),
-      );
+      final meal = await _app.db.addMeal(_time, text: text.isEmpty ? null : text, photoPaths: await _storePhotos());
       final failure = await _app.analyze(meal);
       if (!mounted) return;
       if (failure == null) return await _open(meal);
@@ -102,7 +108,7 @@ class _AddMealPageState extends State<AddMealPage> {
   Future<void> _manual() async {
     final text = _text.text.trim();
     final meal = await _app.db.addMeal(
-      DateTime.now(),
+      _time,
       text: text.isEmpty ? null : text,
       status: MealStatus.toConfirm,
       photoPaths: await _storePhotos(),
@@ -111,7 +117,7 @@ class _AddMealPageState extends State<AddMealPage> {
   }
 
   Future<void> _repeat(MealEntry e) async {
-    final meal = await _app.db.copyMeal(e, DateTime.now());
+    final meal = await _app.db.copyMeal(e, _time);
     if (mounted) await _open(meal);
   }
 
@@ -137,7 +143,12 @@ class _AddMealPageState extends State<AddMealPage> {
                 spacing: 12,
                 children: [
                   RoundButton(Icons.arrow_back_rounded, 'Späť', _working ? null : () => Navigator.pop(context)),
-                  Text('Čo ste jedli?', style: display(32, weight: 800)),
+                  Text(
+                    _today
+                        ? 'Čo ste jedli?'
+                        : 'Čo ste jedli ${_app.today.difference(_day).inDays == 1 ? 'včera' : '${_day.day}. ${_day.month}.'}?',
+                    style: display(32, weight: 800),
+                  ),
                 ],
               ),
             ),

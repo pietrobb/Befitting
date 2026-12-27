@@ -18,13 +18,24 @@ Track walk(int month, int day, {String sport = 'WALK'}) {
 }
 
 void main() {
-  Future<void> show(WidgetTester tester, List<Track> tracks) async {
+  DateTime? opened;
+
+  Future<void> show(WidgetTester tester, List<Track> tracks, {DateTime? day}) async {
     tester.view.physicalSize = const Size(320, 640);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
     await tester.pumpWidget(
       MaterialApp(
-        home: Scaffold(body: GoalCard(tracks, today: DateTime.utc(2026, 12, 27))),
+        home: Scaffold(
+          body: SingleChildScrollView(
+            child: GoalCard(
+              tracks,
+              day: day ?? DateTime.utc(2026, 12, 27),
+              today: DateTime.utc(2026, 12, 27),
+              onDay: (d) => opened = d,
+            ),
+          ),
+        ),
       ),
     );
   }
@@ -51,6 +62,28 @@ void main() {
     await show(tester, const []);
     expect(find.text('Do cieľa zostáva 150 bodov.'), findsOneWidget);
     expect(find.text('0,00 km'), findsOneWidget);
+  });
+
+  testWidgets('starší deň ukáže celý svoj týždeň a dni sa dajú otvoriť', (tester) async {
+    await show(tester, [walk(12, 27), walk(11, 30), walk(12, 4), walk(12, 5)], day: DateTime.utc(2026, 11, 30));
+    expect(find.text('Týždeň 30. 11. – 6. 12.'), findsOneWidget);
+    expect(find.text('Cieľ bol splnený.'), findsOneWidget);
+    expect(find.text('15,0 km'), findsOneWidget);
+    await tester.tap(find.text('Mesiac'));
+    await tester.pump();
+    expect(find.text('pešo vonku, november 2026'), findsOneWidget);
+    await tester.tap(find.text('Pi'));
+    expect(opened, DateTime.utc(2026, 12, 4));
+    await tester.tap(find.byTooltip('Predchádzajúci týždeň'));
+    expect(opened, DateTime.utc(2026, 11, 23));
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('budúci deň ani týždeň sa otvoriť nedá', (tester) async {
+    opened = null;
+    await show(tester, const [], day: DateTime.utc(2026, 12, 27));
+    await tester.tap(find.byTooltip('Nasledujúci týždeň'));
+    expect(opened, isNull);
   });
 
   testWidgets('vysvetlenie bodov sa zmestí na malý displej', (tester) async {

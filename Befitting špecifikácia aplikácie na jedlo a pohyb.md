@@ -111,9 +111,11 @@ Tlačidlo „Idem von“ sa opýta, ako sa ide, preskočí overenie a spustí z�
 - **P8 Spotreba.** Cieľ je najviac 5 % batérie za hodinu záznamu a 2 % za deň v pokoji. Hodnoty sa overia v prvej etape.
 - **P9 Úpravy.** Trasa sa dá orezať, rozdeliť, zmazať alebo pridať ručne.
 - **P10 Kroky.** Denný počet krokov sa berie zo systému a nikdy sa nespočíta dvakrát.
-- **P11 Mapa.** Podklad z OpenStreetMap s uvedením zdroja. Bez internetu sa trasa zobrazí aj bez podkladu.
+- **P11 Mapa.** Podklad z OpenStreetMap s uvedením zdroja. Bez internetu sa trasa zobrazí aj bez podkladu. Pod mapou sú štatistiky celého dňa alebo vybranej trasy; trasa sa vyberá ťuknutím na jej čiaru alebo na čas začiatku.
 - **P12 Pohyb doma.** Ak sa používateľ počas záznamu nevzdiali aspoň 50 m od miesta, kde začal, trasa sa neuloží. Zapíše sa len čas a kroky ako „pohyb doma“, bez vzdialenosti, stúpania a energie. Vzdialenosť od začiatku sa posudzuje len z bodov s presnosťou do 30 m, aby skákanie GPS v budove nevyrobilo prechádzku. Záznam spustený tlačidlom „Idem von“ sa pred zahodením trasy opýta.
 - **P13 Cieľ a súčty.** Obrazovka Pohyb ukazuje body za námahu od pondelka oproti cieľu 150 a kilometre pešo za jedno zvolené obdobie: týždeň, mesiac alebo rok. Naraz svieti len jedno obdobie. Pri trase je hlavný čas v pohybe, celkový čas je menším písmom.
+- **P14 Dni.** Základom obrazovky Pohyb je deň: súčet, jeho trasy a kroky. Medzi dňami sa prechádza šípkami, potiahnutím, z kalendára alebo ťuknutím na deň v týždennom cieli. Prezeraný deň je spoločný s obrazovkou Dnes a jedlo pridané pri staršom dni patrí jemu. Ťuknutie na otvorenú záložku vráti na dnešok. Zoznam všetkých trás je po mesiacoch.
+- **P15 Podrobnosti trasy.** Stúpanie, klesanie, energia, kroky, body, najvyššia a priemerná rýchlosť, zastávky, výškový profil a čas každého kilometra s rozdielom výšky.
 
 ## Výpočty
 
@@ -206,13 +208,14 @@ Ide o jednu štandardnú odchýlku a denné výkyvy sa považujú za nezávislé
 
 ## Obrazovky a štatistiky
 
-Appka má päť obrazoviek a tlačidlo Pridať dostupné odvšadiaľ.
+Appka má šesť obrazoviek a tlačidlo Pridať dostupné odvšadiaľ.
 
 | Obrazovka | Čo ukazuje | Hlavná akcia |
 | --- | --- | --- |
 | Dnes | príjem oproti cieľu, bielkoviny, zoznam jedál, dnešné trasy, stav sledovania | pridať jedlo, uzavrieť deň |
 | Potvrdenie jedla | položky, gramy, pôvod hodnôt, súčet, otázka na chýbajúci tuk | potvrdiť alebo opraviť |
-| Pohyb | mapa trasy, výškový profil, vzdialenosť, stúpanie, energia, známe trasy | Idem von, orezať, zmazať |
+| Pohyb | deň: tvar trás, súčet, zoznam trás, týždenný cieľ po dňoch | Idem von |
+| Mapa a podrobnosti | mapa dňa, prepínanie medzi trasami, výškový profil, čas po kilometroch, známe trasy | orezať, zmazať |
 | Štatistiky | grafy za týždeň, mesiac, rok | zmeniť obdobie, exportovať |
 | Nastavenia | profil, cieľ, AI, povolenia, záloha | skontrolovať sledovanie |
 

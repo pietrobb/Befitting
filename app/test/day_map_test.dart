@@ -3,7 +3,6 @@ import 'dart:io';
 
 import 'package:befitting/day_map.dart';
 import 'package:befitting_core/befitting_core.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 final noon = DateTime.utc(2026, 12, 27, 11).millisecondsSinceEpoch;
@@ -15,26 +14,26 @@ Track walk(int start, {String? end = 'WALK', double toLat = 10.009}) => Track.pa
       '${end == null ? '' : 'E;${start + 600000};$end;still\n'}',
 );
 
+Track walkAt(double lon) => Track.parse(
+  '$lon',
+  'S;$noon;0;60\nP;$noon;10.0;$lon;5;;\nP;${noon + 600000};10.009;$lon;5;;\nE;${noon + 600000};WALK;still\n',
+);
+
 void main() {
-  test('na mape sú len dnešné prechádzky, deň sa končí o 4:00', () {
-    const hour = 3600000;
-    final today = walk(noon);
-    final night = walk(noon + 15 * hour); // 28. 12. o 3:00 miestneho času
-    final tomorrow = walk(noon + 17 * hour);
-    expect(walksOf([tomorrow, night, today], '2026-12-27'), [night, today]);
+  test('ťuknutie vyberie najbližšiu trasu, ďaleko od čiar žiadnu', () {
+    final a = walk(noon), b = walkAt(20.01);
+    expect(walkNear([a, b], 10.005, 20.0001, 30), a);
+    expect(walkNear([a, b], 10.005, 20.0099, 30), b);
+    expect(walkNear([a, b], 10.005, 20.005, 30), isNull);
+    expect(walkNear([a, b], 10.02, 20.0, 30), isNull); // za koncom čiary
   });
 
-  test('pohyb doma na mapu nepatrí ani počas záznamu (P12)', () {
-    final indoor = walk(noon, end: 'INDOOR'), ask = walk(noon, end: 'ASK');
-    final atHome = walk(noon, end: null, toLat: 10.0003), outside = walk(noon, end: null);
-    expect(walksOf([indoor, ask, atHome, outside], '2026-12-27'), [outside]);
-  });
-
-  test('súhrn skloňuje a sčíta kilometre', () {
-    expect(walksSummary([]), 'zatiaľ žiadna trasa vonku');
-    expect(walksSummary([walk(noon)]), '1 trasa, 1,0 km');
-    expect(walksSummary([walk(noon), walk(noon)]), '2 trasy, 2,0 km');
-    expect(walksSummary([for (var i = 0; i < 5; i++) walk(noon)]), '5 trás, 5,0 km');
+  test('vybraná trasa sa kreslí navrch a ostatné vyblednú', () {
+    final a = walk(noon), b = walkAt(20.01);
+    final features = walksGeoJson([a, b], selected: a)['features'] as List;
+    expect(features.first['properties']['opacity'], 0.35);
+    expect(features.last['properties']['opacity'], 1);
+    expect(features.last['geometry']['coordinates'], [20.0, 10.0]);
   });
 
   test('GeoJSON má najprv dĺžku, potom šírku', () {
@@ -43,7 +42,7 @@ void main() {
       [20.0, 10.0],
       [20.0, 10.009],
     ]);
-    expect(features[1]['properties'], {'part': 'run', 'color': '#1f8f66'});
+    expect(features[1]['properties'], {'part': 'run', 'color': '#1f8f66', 'opacity': 1});
     expect(features.last['geometry'], {
       'type': 'Point',
       'coordinates': [20.0, 10.0],
@@ -71,18 +70,5 @@ void main() {
       expect(await MapBase(dir.path).style(), '{"version":8}');
       dir.deleteSync(recursive: true);
     });
-  });
-
-  testWidgets('riadok sa dá otvoriť, len keď je čo ukázať', (tester) async {
-    var opened = 0;
-    Widget row(List<Track> walks) => MaterialApp(
-      home: Scaffold(body: WalksToday(walks, onTap: () => opened++)),
-    );
-    await tester.pumpWidget(row([]));
-    await tester.tap(find.byType(WalksToday));
-    expect(opened, 0);
-    await tester.pumpWidget(row([walk(noon)]));
-    await tester.tap(find.byType(WalksToday));
-    expect(opened, 1);
   });
 }

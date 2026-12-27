@@ -100,5 +100,9 @@ void main() {
     expect(week.effort, closeTo(20, 0.2));
     expect(totalsOf(tracks, Period.month, today).footM, closeTo(1680, 4));
     expect(totalsOf(tracks, Period.year, today).footM, closeTo(2520, 6));
+    // Minulý týždeň je celý, aj keď sa pozerá z jeho pondelka.
+    expect(totalsOf(tracks, Period.week, DateTime.utc(2026, 12, 14)).footM, closeTo(840, 2));
+    expect(week.moving.inMinutes, closeTo(20, 1));
+    expect(sumOf(const []).ascentM, isNull);
   });
 }

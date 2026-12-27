@@ -21,6 +21,9 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
   bool _movement = false;
   bool _asking = false;
 
+  /// Deň posledného otvorenia. Na druhý deň sa začína dneškom, nie dňom prezeraným včera.
+  DateTime? _opened;
+
   @override
   void initState() {
     super.initState();
@@ -49,6 +52,8 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
 
   Future<void> _resumed() async {
     final app = _app!;
+    if (_opened != app.today) app.showDay(null);
+    _opened = app.today;
     app.processWaiting();
     if (_asking || !await app.weightDue(DateTime.now()) || !mounted) return;
     // Rozpísané jedlo ani inú otvorenú obrazovku otázka na váhu neprekryje.
@@ -57,6 +62,10 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
     await Navigator.push(context, MaterialPageRoute<void>(builder: (_) => WeighPage(app, daily: true)));
     _asking = false;
   }
+
+  /// Ťuknutie na už otvorenú záložku vráti na dnešok.
+  void _go({required bool movement}) =>
+      movement == _movement ? _app!.showDay(null) : setState(() => _movement = movement);
 
   @override
   Widget build(BuildContext context) {
@@ -73,7 +82,7 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
             height: 80,
             child: Row(
               children: [
-                _tab('Dnes', Icons.room_service_outlined, !_movement, () => setState(() => _movement = false)),
+                _tab('Dnes', Icons.room_service_outlined, !_movement, () => _go(movement: false)),
                 Expanded(
                   child: Center(
                     child: SizedBox.square(
@@ -88,7 +97,7 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
                     ),
                   ),
                 ),
-                _tab('Pohyb', Icons.landscape_outlined, _movement, () => setState(() => _movement = true)),
+                _tab('Pohyb', Icons.landscape_outlined, _movement, () => _go(movement: true)),
               ],
             ),
           ),

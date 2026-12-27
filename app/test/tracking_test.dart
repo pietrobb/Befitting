@@ -62,15 +62,6 @@ void main() {
     expect(TrackingStatus({...ok, 'enabled': false}).headline, 'Automatické sledovanie je vypnuté');
   });
 
-  testWidgets('kroky dnes sa zmestia aj na úzky displej', (tester) async {
-    tester.view.physicalSize = const Size(320, 640);
-    tester.view.devicePixelRatio = 1;
-    addTearDown(tester.view.reset);
-    await tester.pumpWidget(const MaterialApp(home: Scaffold(body: StepsToday(123456))));
-    expect(find.text('123\u00A0456'), findsOneWidget);
-    expect(tester.takeException(), isNull);
-  });
-
   test('cesta do údolia sa opíše hĺbkou, nie nulou nad štartom', () {
     Track walk(double hPaPerS) => Track.parse(
       'x',
@@ -112,7 +103,7 @@ void main() {
 
   testWidgets('trasa ukáže miestny čas, kilometre a chýbajúci barometer', (tester) async {
     await tester.pumpWidget(tile('S;0;0;60\nP;0;10.0;20.0;5;;\nP;600000;10.009;20.0;5;;\nE;600000;WALK;still\n'));
-    expect(find.text('1. 1. 1:00\n10 min v pohybe\ncelkovo 10 min', findRichText: true), findsOneWidget);
+    expect(find.text('1:00 – 1:10\n10 min v pohybe\ncelkovo 10 min', findRichText: true), findsOneWidget);
     expect(find.text('1,0 km', findRichText: true), findsOneWidget);
     expect(find.text('nezmerané'), findsOneWidget);
     expect(find.text('zadať váhu'), findsOneWidget);

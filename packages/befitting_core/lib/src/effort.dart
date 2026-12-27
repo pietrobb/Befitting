@@ -69,15 +69,26 @@ enum Period {
   };
 }
 
-/// Súčet od začiatku obdobia. Trasa, o ktorej používateľ ešte nerozhodol, sa neráta.
-({double effort, double footM, double otherM}) totalsOf(Iterable<Track> tracks, Period period, DateTime today) {
-  final from = period.startOf(today);
-  var (effort, footM, otherM) = (0.0, 0.0, 0.0);
+/// Súčet trás. [ascentM] je `null`, keď žiadna nemá barometer.
+typedef Totals = ({double effort, double footM, double otherM, Duration moving, double? ascentM});
+
+/// Trasa, o ktorej používateľ ešte nerozhodol, sa neráta.
+Totals sumOf(Iterable<Track> tracks) {
+  var (effort, footM, otherM, moving) = (0.0, 0.0, 0.0, Duration.zero);
+  double? ascentM;
   for (final t in tracks) {
-    if (t.kind == TrackKind.ask || t.day.isBefore(from) || t.day.isAfter(today)) continue;
+    if (t.kind == TrackKind.ask) continue;
     effort += t.effort;
+    moving += t.pace.moving;
     if (!t.outside) continue;
     t.sport == Sport.walk ? footM += t.distanceM : otherM += t.distanceM;
+    if (t.climbing case final c?) ascentM = (ascentM ?? 0) + c.ascentM;
   }
-  return (effort: effort, footM: footM, otherM: otherM);
+  return (effort: effort, footM: footM, otherM: otherM, moving: moving, ascentM: ascentM);
+}
+
+/// Súčet obdobia, do ktorého patrí [day].
+Totals totalsOf(Iterable<Track> tracks, Period period, DateTime day) {
+  final from = period.startOf(day);
+  return sumOf(tracks.where((t) => period.startOf(t.day) == from));
 }

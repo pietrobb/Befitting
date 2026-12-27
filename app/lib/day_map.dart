@@ -3,46 +3,33 @@ import 'dart:io';
 import 'dart:math';
 
 import 'package:befitting_core/befitting_core.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:maplibre_gl/maplibre_gl.dart';
 
 import 'design.dart';
 import 'pace_view.dart';
-import 'track_view.dart';
 
-/// Prechádzky dňa [day] (RRRR-MM-DD).
-List<Track> walksOf(List<Track> tracks, String day) => [
-  for (final t in tracks)
-    if (t.outside && dayKey(t.day) == day) t,
-];
-
-String walksSummary(List<Track> walks) {
-  if (walks.isEmpty) return 'zatiaľ žiadna trasa vonku';
-  final km = walks.fold(0.0, (sum, t) => sum + t.distanceM) / 1000;
-  final count = switch (walks.length) {
-    1 => '1 trasa',
-    2 || 3 || 4 => '${walks.length} trasy',
-    final n => '$n trás',
-  };
-  return '$count, ${number(km, km < 1 ? 2 : 1)} km';
-}
-
-/// Čiary trás, ich úseky zafarbené podľa tempa, zastávky a začiatky.
-Map<String, dynamic> walksGeoJson(List<Track> walks) {
-  Map<String, dynamic> feature(String part, String type, Object coordinates, [Color? color]) => {
+/// Čiary trás, ich úseky zafarbené podľa tempa, zastávky a začiatky. Pri vybranej trase ostatné vyblednú.
+Map<String, dynamic> walksGeoJson(List<Track> walks, {Track? selected}) {
+  Map<String, dynamic> feature(Track t, String part, String type, Object coordinates, [Color? color]) => {
     'type': 'Feature',
-    'properties': {'part': part, 'color': ?(color == null ? null : _hex(color))},
+    'properties': {
+      'part': part,
+      'color': ?(color == null ? null : _hex(color)),
+      'opacity': selected == null || t == selected ? 1 : 0.35,
+    },
     'geometry': {'type': type, 'coordinates': coordinates},
   };
   List<double> at(TrackPoint p) => [p.lon, p.lat];
   return {
     'type': 'FeatureCollection',
     'features': [
-      for (final t in walks) ...[
-        feature('route', 'LineString', [...t.path.map(at)]),
-        for (final r in t.pace.runs) feature('run', 'LineString', [...r.points.map(at)], bandColor(r.band)),
-        for (final s in t.pace.stops) feature('stop', 'Point', at(s.at)),
-        feature('start', 'Point', at(t.path.first)),
+      for (final t in [...walks.where((t) => t != selected), if (walks.contains(selected)) selected!]) ...[
+        feature(t, 'route', 'LineString', [...t.path.map(at)]),
+        for (final r in t.pace.runs) feature(t, 'run', 'LineString', [...r.points.map(at)], bandColor(r.band)),
+        for (final s in t.pace.stops) feature(t, 'stop', 'Point', at(s.at)),
+        feature(t, 'start', 'Point', at(t.path.first)),
       ],
     ],
   };
@@ -57,6 +44,27 @@ LatLngBounds walksBounds(List<Track> walks) {
     southwest: LatLng(lats.reduce(min), lons.reduce(min)),
     northeast: LatLng(lats.reduce(max), lons.reduce(max)),
   );
+}
+
+/// Trasa najbližšie k ťuknutiu, najviac [withinM] metrov od neho.
+Track? walkNear(List<Track> walks, double lat, double lon, double withinM) {
+  const perDegree = 111194.93;
+  final shrink = cos(lat * pi / 180);
+  Offset at(TrackPoint p) => Offset((p.lon - lon) * shrink, p.lat - lat) * perDegree;
+  Track? best;
+  var nearest = withinM;
+  for (final t in walks) {
+    for (var i = 1; i < t.path.length; i++) {
+      final (a, b) = (at(t.path[i - 1]), at(t.path[i]));
+      final ab = b - a;
+      final along = ab.distanceSquared == 0
+          ? 0.0
+          : (-(a.dx * ab.dx + a.dy * ab.dy) / ab.distanceSquared).clamp(0.0, 1.0);
+      final d = (a + ab * along).distance;
+      if (d <= nearest) (best, nearest) = (t, d);
+    }
+  }
+  return best;
 }
 
 /// Podklad mapy. Bez internetu alebo po vypnutí ostane jednofarebný, trasa sa kreslí vždy (P11).
@@ -97,29 +105,57 @@ class MapBase {
   }
 }
 
-/// Kade sa dnes chodilo: všetky dnešné trasy na jednej mape.
-class DayMapPage extends StatefulWidget {
-  const DayMapPage({required this.walks, required this.steps, required this.base, super.key});
+/// Mapa trás. Ťuknutie na čiaru ju vyberie, ťuknutie vedľa výber zruší.
+class RouteMap extends StatefulWidget {
+  const RouteMap(this.walks, {required this.base, required this.selected, required this.onPick, super.key});
 
   final List<Track> walks;
-  final int? steps;
   final MapBase base;
+  final Track? selected;
+  final ValueChanged<Track?> onPick;
 
   @override
-  State<DayMapPage> createState() => _DayMapPageState();
+  State<RouteMap> createState() => _RouteMapState();
 }
 
-class _DayMapPageState extends State<DayMapPage> {
-  late Future<String> _style = widget.base.style();
+class _RouteMapState extends State<RouteMap> {
+  late final Future<String> _style = widget.base.style();
   MapLibreMapController? _map;
+  bool _drawn = false;
+
+  Map<String, dynamic> get _shapes => walksGeoJson(widget.walks, selected: widget.selected);
+
+  CameraUpdate get _view => CameraUpdate.newLatLngBounds(
+    walksBounds(widget.walks.contains(widget.selected) ? [widget.selected!] : widget.walks),
+    left: 40,
+    top: 40,
+    right: 40,
+    bottom: 40,
+  );
+
+  @override
+  void didUpdateWidget(RouteMap old) {
+    super.didUpdateWidget(old);
+    final picked = old.selected?.id != widget.selected?.id;
+    if (!_drawn || !picked && listEquals(old.walks, widget.walks)) return;
+    _map!.setGeoJsonSource('walks', _shapes);
+    if (picked) _map!.animateCamera(_view);
+  }
 
   Future<void> _draw() async {
     final map = _map!;
-    await map.addGeoJsonSource('walks', walksGeoJson(widget.walks));
+    await map.addGeoJsonSource('walks', _shapes);
+    const opacity = ['get', 'opacity'];
     Future<void> line(String part, Object color, double width) => map.addLineLayer(
       'walks',
       'walks-$part',
-      LineLayerProperties(lineColor: color, lineWidth: width, lineCap: 'round', lineJoin: 'round'),
+      LineLayerProperties(
+        lineColor: color,
+        lineWidth: width,
+        lineCap: 'round',
+        lineJoin: 'round',
+        lineOpacity: opacity,
+      ),
       filter: ['==', 'part', part],
       enableInteraction: false,
     );
@@ -131,6 +167,8 @@ class _DayMapPageState extends State<DayMapPage> {
         circleColor: _hex(color),
         circleStrokeColor: _hex(Palette.ink),
         circleStrokeWidth: stroke,
+        circleOpacity: opacity,
+        circleStrokeOpacity: opacity,
       ),
       filter: ['==', 'part', part],
       enableInteraction: false,
@@ -139,98 +177,43 @@ class _DayMapPageState extends State<DayMapPage> {
     await line('run', ['get', 'color'], 5);
     await dot('stop', Palette.mustard, 5, 2);
     await dot('start', Colors.white, 6, 4);
+    // Výber sa mohol zmeniť, kým sa mapa kreslila.
+    await map.setGeoJsonSource('walks', _shapes);
+    _drawn = true;
+  }
+
+  Future<void> _tap(LatLng at) async {
+    final meters = await _map!.getMetersPerPixelAtLatitude(at.latitude);
+    if (mounted) widget.onPick(walkNear(widget.walks, at.latitude, at.longitude, 28 * meters));
   }
 
   @override
   Widget build(BuildContext context) {
     final bounds = walksBounds(widget.walks);
     final (sw, ne) = (bounds.southwest, bounds.northeast);
-    return Scaffold(
-      appBar: AppBar(
-        backgroundColor: Palette.mint,
-        foregroundColor: Palette.ink,
-        title: Text('Kade som dnes chodil', style: display(22, weight: 800)),
-      ),
-      body: Column(
-        children: [
-          Expanded(
-            child: FutureBuilder(
-              future: _style,
-              builder: (context, style) => style.connectionState != ConnectionState.done
-                  ? const ColoredBox(
-                      color: Palette.mintTint,
-                      child: Center(child: CircularProgressIndicator()),
-                    )
-                  : MapLibreMap(
-                      key: ValueKey(style.data),
-                      styleString: style.data!,
-                      initialCameraPosition: CameraPosition(
-                        target: LatLng((sw.latitude + ne.latitude) / 2, (sw.longitude + ne.longitude) / 2),
-                        zoom: 14,
-                      ),
-                      minMaxZoomPreference: const MinMaxZoomPreference(null, 18),
-                      rotateGesturesEnabled: false,
-                      tiltGesturesEnabled: false,
-                      onMapCreated: (map) {
-                        _map = map;
-                        map.moveCamera(CameraUpdate.newLatLngBounds(bounds, left: 40, top: 40, right: 40, bottom: 40));
-                      },
-                      onStyleLoadedCallback: _draw,
-                    ),
-            ),
-          ),
-          SafeArea(
-            top: false,
-            child: Padding(
-              padding: const EdgeInsets.fromLTRB(20, 14, 20, 12),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                spacing: 8,
-                children: [
-                  Text(walksSummary(widget.walks), style: display(26, weight: 800)),
-                  PaceLegend(widget.walks),
-                  if (widget.steps case final steps?)
-                    Text('Kroky za celý deň: ${grouped(steps)}', style: body(15, weight: 600)),
-                  SwitchListTile(
-                    contentPadding: EdgeInsets.zero,
-                    activeTrackColor: Palette.hillGreen,
-                    title: Text('Mapový podklad z internetu', style: body(15, weight: 600)),
-                    subtitle: Text('Server mapy uvidí približnú oblasť, trasu nie.', style: body(13)),
-                    value: widget.base.enabled,
-                    onChanged: (on) => setState(() {
-                      widget.base.enabled = on;
-                      _style = widget.base.style();
-                    }),
-                  ),
-                  Text('© OpenStreetMap, OpenMapTiles, OpenFreeMap', style: body(12)),
-                ],
+    return FutureBuilder(
+      future: _style,
+      builder: (context, style) => style.connectionState != ConnectionState.done
+          ? const ColoredBox(
+              color: Palette.mintTint,
+              child: Center(child: CircularProgressIndicator()),
+            )
+          : MapLibreMap(
+              styleString: style.data!,
+              initialCameraPosition: CameraPosition(
+                target: LatLng((sw.latitude + ne.latitude) / 2, (sw.longitude + ne.longitude) / 2),
+                zoom: 14,
               ),
+              minMaxZoomPreference: const MinMaxZoomPreference(null, 18),
+              rotateGesturesEnabled: false,
+              tiltGesturesEnabled: false,
+              onMapCreated: (map) {
+                _map = map;
+                map.moveCamera(_view);
+              },
+              onStyleLoadedCallback: _draw,
+              onMapClick: (_, at) => _tap(at),
             ),
-          ),
-        ],
-      ),
     );
   }
-}
-
-/// Vstup na mapu z obrazovky Pohyb.
-class WalksToday extends StatelessWidget {
-  const WalksToday(this.walks, {required this.onTap, super.key});
-
-  final List<Track> walks;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) => Material(
-    color: Palette.mintTint,
-    borderRadius: BorderRadius.circular(20),
-    clipBehavior: Clip.antiAlias,
-    child: ListTile(
-      onTap: walks.isEmpty ? null : onTap,
-      leading: const Icon(Icons.map_outlined, color: Palette.ink),
-      title: Text('Kade som dnes chodil', style: body(15, weight: 600)),
-      subtitle: Text(walksSummary(walks), style: body(13)),
-      trailing: walks.isEmpty ? null : const Icon(Icons.chevron_right, color: Palette.ink),
-    ),
-  );
 }
