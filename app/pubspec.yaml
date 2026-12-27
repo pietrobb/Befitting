@@ -20,6 +20,8 @@ dependencies:
   image_picker: ^1.2.3
   # Kľúč AI v zabezpečenom úložisku (BSD-3).
   flutter_secure_storage: ^11.2.0
+  # Čítačka čiarových kódov (BSD-3). Používa ju len zostava play, ML Kit v nej je uzavretý kód Googlu.
+  mobile_scanner: ^7.5.0
   # Portréty postáv (MIT).
   flutter_svg: ^2.3.0
   # Stránka s kľúčom AI (BSD-3).

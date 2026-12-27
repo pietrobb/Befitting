@@ -6,13 +6,19 @@ import 'package:flutter/services.dart';
 import 'app_data.dart';
 import 'food_picker.dart';
 import 'food_values.dart';
+import 'scan_page.dart';
 import 'tracking.dart';
+
+/// ML Kit číta kódy lepšie, ale je to uzavretý kód. Zostava foss má preto čítačku ZXing.
+const _mlKit = appFlavor == 'play';
 
 /// Naskenuje obal a vráti zjedenú potravinu, `null` = používateľ si to rozmyslel.
 Future<FoodDraft?> scanFood(BuildContext context, AppData app) async {
   final String? code;
   try {
-    code = await Tracking.scan();
+    code = _mlKit
+        ? await Navigator.push<String>(context, MaterialPageRoute(builder: (_) => const ScanPage()))
+        : await Tracking.scan();
   } on PlatformException {
     if (context.mounted) _tell(context, 'Čítačka sa nedá otvoriť. Číslo kódu sa dá napísať do hľadania.');
     return null;

@@ -56,8 +56,12 @@ android {
 }
 
 // maplibre_gl pribaľuje služby Google len na bodku „tu som“, ktorú appka nepoužíva.
+// mobile_scanner stojí na uzavretom ML Kite, foss má namiesto neho ZXing a prázdnu triedu pluginu.
 configurations.configureEach {
-    if (name.startsWith("foss")) exclude(group = "com.google.android.gms")
+    if (name.startsWith("foss")) {
+        exclude(group = "com.google.android.gms")
+        exclude(module = "mobile_scanner")
+    }
 }
 
 flutter {
@@ -67,8 +71,8 @@ flutter {
 dependencies {
     // FileProvider na zdieľanie trás (Apache-2.0); Flutter ju aj tak pribaľuje.
     implementation("androidx.core:core-ktx:1.16.0")
-    // Čítanie čiarových kódov bez služieb Google (Apache-2.0).
-    implementation("com.journeyapps:zxing-android-embedded:4.3.0")
+    // Čítanie čiarových kódov bez uzavretého kódu (Apache-2.0).
+    "fossImplementation"("com.journeyapps:zxing-android-embedded:4.3.0")
     // Activity Recognition Transition API, len v zostave play (Android SDK License).
     "playImplementation"("com.google.android.gms:play-services-location:21.4.0")
     // Len testy (EPL-1.0).

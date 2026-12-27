@@ -9,8 +9,6 @@ import android.os.Build
 import android.provider.Settings
 import android.speech.RecognizerIntent
 import androidx.core.content.FileProvider
-import com.journeyapps.barcodescanner.ScanContract
-import com.journeyapps.barcodescanner.ScanOptions
 import io.flutter.embedding.android.FlutterActivity
 import io.flutter.embedding.engine.FlutterEngine
 import io.flutter.plugin.common.MethodCall
@@ -128,12 +126,7 @@ class MainActivity : FlutterActivity() {
 
     /** Povolenie na fotoaparát si obrazovka čítačky vypýta sama. */
     private fun scan(result: MethodChannel.Result) {
-        val options = ScanOptions()
-            .setDesiredBarcodeFormats(ScanOptions.EAN_13, ScanOptions.EAN_8, ScanOptions.UPC_A)
-            .setPrompt("Namierte na čiarový kód.\nSvetlo zapnete tlačidlom hlasitosti hore.")
-            .setBeepEnabled(false)
-            .setOrientationLocked(false)
-        startActivityForResult(ScanContract().createIntent(this, options), SCAN)
+        startActivityForResult(Scanner.intent(this) ?: return result.notImplemented(), SCAN)
         scanning?.success(null)
         scanning = result
     }
@@ -150,7 +143,7 @@ class MainActivity : FlutterActivity() {
             choosing = null
         }
         if (requestCode == SCAN) {
-            scanning?.success(ScanContract().parseResult(resultCode, data).contents)
+            scanning?.success(Scanner.code(resultCode, data))
             scanning = null
         }
         if (requestCode != DICTATION) return

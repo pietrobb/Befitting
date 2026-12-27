@@ -382,8 +382,8 @@ Natívne moduly posielajú do jadra len hotové udalosti: začiatok, bod, tlak, 
 
 ### Dve zostavy pre Android
 
-- **play:** na rozpoznanie chôdze používa služby Google Play. Je spoľahlivejšia.
-- **foss:** bez služieb Googlu, vhodná pre F-Droid. Chôdzu rozpoznáva zo senzora krokov a používateľ musí appke vypnúť šetrenie batérie.
+- **play:** na rozpoznanie chôdze používa služby Google Play a čiarové kódy číta cez ML Kit. Je spoľahlivejšia. Odosielanie štatistík z ML Kitu je vypnuté.
+- **foss:** bez služieb Googlu, vhodná pre F-Droid. Čiarové kódy číta ZXing. Chôdzu rozpoznáva zo senzora krokov a používateľ musí appke vypnúť šetrenie batérie.
 
 Podmienky zdrojov: [Open Food Facts](https://openfoodfacts.github.io/openfoodfacts-server/api) vyžaduje licenciu ODbL. Appka číta verziu API 3.4: od 3.5 je tvar živín iný a podľa dokumentácie sa ešte mení. Alkohol je v nej v objemových percentách. [Výškové dáta ÚGKK SR](https://uge-share.science.upjs.sk/webshared/HACK_KOSICE_2022/KYSUCE/podmienky_poskytovania_pouzivania_produktov_lls.pdf) sa dajú použiť bezplatne s uvedením zdroja, ale pôvodné súbory sa nesmú šíriť ďalej, len upravené dielo.
 
