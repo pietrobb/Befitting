@@ -977,5 +977,7 @@
  "Je to odhad z výšky, veku, váhy a zaznamenaného pohybu.": "Bu, boy, yaş, kilo ve kaydedilen harekete göre bir tahmindir.",
  "Šliapnite na to.": "Çekinmeden çıkın.",
  "Opraviť alebo zmazať sa dá meranie za posledných 7 dní.": "Son 7 günün ölçümleri düzeltilebilir veya silinebilir.",
- "Z jedla je odobraté: {0}": "Öğünden çıkarıldı: {0}"
+ "Z jedla je odobraté: {0}": "Öğünden çıkarıldı: {0}",
+ "Cieľ zvýšený za pohyb": "Hareket için artırılan hedef",
+ "Bežný pohyb za {0} kcal je už v dennom cieli, zvyšuje ho len to, čo je navyše.": "{0} kcal tutarındaki olağan hareket günlük hedefe zaten dahildir, hedefi yalnızca fazlası artırır."
 }

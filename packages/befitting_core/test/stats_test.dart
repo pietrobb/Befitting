@@ -1,6 +1,6 @@
 import 'package:befitting_core/befitting_core.dart';
 import 'package:befitting_core/database.dart';
-import 'package:drift/drift.dart' show driftRuntimeOptions;
+import 'package:drift/drift.dart' show Value, driftRuntimeOptions;
 import 'package:drift/native.dart';
 import 'package:test/test.dart';
 
@@ -99,6 +99,20 @@ void main() {
     ]);
   });
 
+  Future<void> walk(DateTime day, double kcal, {bool trashed = false}) => db
+      .into(db.activities)
+      .insert(
+        ActivitiesCompanion.insert(
+          at: day.millisecondsSinceEpoch,
+          endAt: day.millisecondsSinceEpoch + 1,
+          utcOffsetMin: 0,
+          day: dayKey(day),
+          kind: ActivityKind.walk,
+          energyKcal: Value(kcal),
+          deletedAt: Value(trashed ? 1 : null),
+        ),
+      );
+
   group('skutočná spotreba z denníka', () {
     /// Posledný deň je včera, dnešok ešte nie je uzavretý.
     Future<void> diary(int days, {int gap = 0}) async {
@@ -115,6 +129,13 @@ void main() {
       final e = (await db.expenditureOn(today))!;
       expect(e.kcal, closeTo(2735, 0.01));
       expect((e.days, e.usable), (28, true));
+      // Zmeraná spotreba už obsahuje priemerný pohyb toho obdobia, dnešok do neho nepatrí.
+      await walk(ago(3), 1400);
+      await walk(ago(28), 1400);
+      await walk(ago(5), 999, trashed: true);
+      await walk(today, 600);
+      expect(await db.walksInUsual(today, DateTime(2026, 5, 28)), closeTo(100, 0.01));
+      expect(await db.walkedKcal(today, today), 600);
     });
 
     test('T7: z desiatich dní nič', () async {
@@ -137,6 +158,7 @@ void main() {
 
   test('odhad potrebuje úplný profil', () async {
     expect(await db.estimatedKcal(DateTime(2026, 5, 28)), isNull);
+    expect(await db.walksInUsual(today, DateTime(2026, 5, 28)), isNull);
     await weigh(ago(1), 100);
     await db.saveProfile(
       (await db.profile()).copyWith(
@@ -148,6 +170,7 @@ void main() {
     expect(await db.estimatedKcal(DateTime(2026, 5, 28)), closeTo(1880 * 1.375, 0.01));
     expect(await db.restingAt(DateTime(2026, 5, 28)), closeTo(1880, 0.01));
     expect(await db.usualKcal(today, DateTime(2026, 5, 28)), closeTo(1880 * 1.375, 0.01), reason: 'nie je čo merať');
+    expect(await db.walksInUsual(today, DateTime(2026, 5, 28)), closeTo(329, 0.01));
   });
 
   test('váha po dňoch v poradí', () async {

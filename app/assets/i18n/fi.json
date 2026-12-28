@@ -983,5 +983,7 @@
  "Je to odhad z výšky, veku, váhy a zaznamenaného pohybu.": "Tämä on arvio pituuden, iän, painon ja tallennetun liikunnan perusteella.",
  "Šliapnite na to.": "Astu rohkeasti vaa'alle.",
  "Opraviť alebo zmazať sa dá meranie za posledných 7 dní.": "Viimeisten 7 päivän mittauksia voi korjata tai poistaa.",
- "Z jedla je odobraté: {0}": "Poistettu ateriasta: {0}"
+ "Z jedla je odobraté: {0}": "Poistettu ateriasta: {0}",
+ "Cieľ zvýšený za pohyb": "Tavoitetta nostettu liikunnasta",
+ "Bežný pohyb za {0} kcal je už v dennom cieli, zvyšuje ho len to, čo je navyše.": "Tavallinen liikunta, {0} kcal, sisältyy jo päivätavoitteeseen, vain sen ylittävä osa nostaa sitä."
 }

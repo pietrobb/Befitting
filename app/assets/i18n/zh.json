@@ -977,5 +977,7 @@
  "Je to odhad z výšky, veku, váhy a zaznamenaného pohybu.": "这是根据身高、年龄、体重和已记录的运动得出的估算值。",
  "Šliapnite na to.": "请站上来。",
  "Opraviť alebo zmazať sa dá meranie za posledných 7 dní.": "最近 7 天的测量可以更正或删除。",
- "Z jedla je odobraté: {0}": "已从这餐中移除：{0}"
+ "Z jedla je odobraté: {0}": "已从这餐中移除：{0}",
+ "Cieľ zvýšený za pohyb": "因运动提高的目标",
+ "Bežný pohyb za {0} kcal je už v dennom cieli, zvyšuje ho len to, čo je navyše.": "平时的运动 {0} 千卡已包含在每日目标中，只有超出的部分才会提高目标。"
 }

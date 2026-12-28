@@ -977,5 +977,7 @@
  "Je to odhad z výšky, veku, váhy a zaznamenaného pohybu.": "키, 나이, 체중, 기록된 운동으로 계산한 추정치입니다.",
  "Šliapnite na to.": "자, 올라오세요.",
  "Opraviť alebo zmazať sa dá meranie za posledných 7 dní.": "최근 7일간의 측정은 고치거나 삭제할 수 있습니다.",
- "Z jedla je odobraté: {0}": "식사에서 뺐습니다: {0}"
+ "Z jedla je odobraté: {0}": "식사에서 뺐습니다: {0}",
+ "Cieľ zvýšený za pohyb": "활동으로 늘어난 목표",
+ "Bežný pohyb za {0} kcal je už v dennom cieli, zvyšuje ho len to, čo je navyše.": "평소 활동 {0} kcal는 이미 하루 목표에 포함되어 있으며, 그 이상만 목표를 높입니다."
 }

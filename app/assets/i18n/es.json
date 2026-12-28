@@ -983,5 +983,7 @@
  "Je to odhad z výšky, veku, váhy a zaznamenaného pohybu.": "Es una estimación según la altura, la edad, el peso y la actividad registrada.",
  "Šliapnite na to.": "Súbase sin miedo.",
  "Opraviť alebo zmazať sa dá meranie za posledných 7 dní.": "Se pueden corregir o borrar las mediciones de los últimos 7 días.",
- "Z jedla je odobraté: {0}": "Quitado de la comida: {0}"
+ "Z jedla je odobraté: {0}": "Quitado de la comida: {0}",
+ "Cieľ zvýšený za pohyb": "Objetivo ampliado por actividad",
+ "Bežný pohyb za {0} kcal je už v dennom cieli, zvyšuje ho len to, čo je navyše.": "La actividad habitual de {0} kcal ya está en el objetivo diario, solo lo aumenta lo que la supera."
 }

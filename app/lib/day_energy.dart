@@ -10,6 +10,8 @@ class DayEnergyCard extends StatelessWidget {
     this.energy, {
     required this.eaten,
     required this.planned,
+    required this.bonus,
+    required this.included,
     required this.open,
     required this.onProfile,
     super.key,
@@ -23,6 +25,12 @@ class DayEnergyCard extends StatelessWidget {
 
   /// Bežná spotreba mínus denný cieľ, `null` bez cieľa.
   final int? planned;
+
+  /// O koľko je cieľ dňa vyšší za pohyb, `null` bez cieľa.
+  final int? bonus;
+
+  /// Pohyb, s ktorým denný cieľ už ráta.
+  final int included;
 
   /// Deň ešte trvá.
   final bool open;
@@ -71,6 +79,12 @@ class DayEnergyCard extends StatelessWidget {
         (planned ?? 0) < 0 ? tr('Nastavený prebytok') : tr('Nastavený deficit'),
         planned == null ? tr('zadať') : _kcal(planned!.abs()),
       ),
+      if ((bonus ?? 0) > 0) _row(tr('Cieľ zvýšený za pohyb'), '+ ${_kcal(bonus!)}'),
+      if (bonus != null && e.movement > 0 && included > 0)
+        Text(
+          tr('Bežný pohyb za {0} kcal je už v dennom cieli, zvyšuje ho len to, čo je navyše.', [grouped(included)]),
+          style: body(13),
+        ),
       Text(
         open
             ? tr('Je to odhad. Výdaj je za celý deň, deficit sa každým ďalším jedlom zmenší.')

@@ -983,5 +983,7 @@
  "Je to odhad z výšky, veku, váhy a zaznamenaného pohybu.": "Това е оценка по ръст, възраст, тегло и записано движение.",
  "Šliapnite na to.": "Стъпете смело.",
  "Opraviť alebo zmazať sa dá meranie za posledných 7 dní.": "Могат да се поправят или изтрият измерванията от последните 7 дни.",
- "Z jedla je odobraté: {0}": "Премахнато от храненето: {0}"
+ "Z jedla je odobraté: {0}": "Премахнато от храненето: {0}",
+ "Cieľ zvýšený za pohyb": "Целта е увеличена заради движението",
+ "Bežný pohyb za {0} kcal je už v dennom cieli, zvyšuje ho len to, čo je navyše.": "Обичайното движение за {0} kcal вече е включено в дневната цел, увеличава я само това над него."
 }

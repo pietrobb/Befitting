@@ -123,4 +123,24 @@ extension StatsDb on BefittingDb {
     final measured = await expenditureOn(today);
     return measured != null && measured.usable ? measured.kcal : await estimatedKcal(now);
   }
+
+  /// Energia uložených prechádzok od [from] po [to] vrátane.
+  Future<double> walkedKcal(DateTime from, DateTime to) async {
+    final sum = activities.energyKcal.sum();
+    final q = selectOnly(activities)
+      ..addColumns([sum])
+      ..where(activities.deletedAt.isNull() & activities.day.isBetweenValues(dayKey(from), dayKey(to)));
+    return (await q.getSingle()).read(sum) ?? 0;
+  }
+
+  /// Koľko pohybu denne je už v [usualKcal]: v zmeranej jeho priemer, v odhadnutej prechádzka z koeficientu.
+  Future<double?> walksInUsual(DateTime today, DateTime now) async {
+    final measured = await expenditureOn(today);
+    if (measured != null && measured.usable) {
+      final days = measured.days;
+      return await walkedKcal(today.subtract(Duration(days: days)), today.subtract(const Duration(days: 1))) / days;
+    }
+    final resting = await restingAt(now);
+    return resting == null ? null : resting * walksInFactor((await profile()).activityFactor);
+  }
 }

@@ -104,6 +104,16 @@ void main() {
     expect(day(1.55).everyday, 1034);
   });
 
+  test('cieľ dňa zvýši len pohyb navyše a nikdy ho nezníži', () {
+    expect(goalBonus(movement: 700, included: 1880 * walksInFactor(1.375)), 700 - 329);
+    expect(goalBonus(movement: 700, included: 1880 * walksInFactor(1.2)), 700);
+    expect(goalBonus(movement: 200, included: 329), 0);
+    expect(goalBonus(movement: 700, included: null), 0);
+    // Kto zje zvýšený cieľ, má presne nastavený deficit.
+    final e = DayEnergy(resting: 1880, activityFactor: 1.375, movement: 700);
+    expect(e.spent - (2000 + 371), 1880 * 1.375 - 2000);
+  });
+
   group('upozornenie na cieľ', () {
     Set<GoalWarning> warn(Sex sex, double goal, {double spent = 2500, double weight = 100}) =>
         goalWarnings(sex, goalKcal: goal, spentKcal: spent, weightKg: weight);

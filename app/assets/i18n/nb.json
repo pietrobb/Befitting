@@ -983,5 +983,7 @@
  "Je to odhad z výšky, veku, váhy a zaznamenaného pohybu.": "Dette er et anslag ut fra høyde, alder, vekt og registrert bevegelse.",
  "Šliapnite na to.": "Opp på vekten.",
  "Opraviť alebo zmazať sa dá meranie za posledných 7 dní.": "Målinger fra de siste 7 dagene kan rettes eller slettes.",
- "Z jedla je odobraté: {0}": "Fjernet fra måltidet: {0}"
+ "Z jedla je odobraté: {0}": "Fjernet fra måltidet: {0}",
+ "Cieľ zvýšený za pohyb": "Mål hevet for bevegelse",
+ "Bežný pohyb za {0} kcal je už v dennom cieli, zvyšuje ho len to, čo je navyše.": "Vanlig bevegelse på {0} kcal er allerede med i dagsmålet, bare det som kommer i tillegg, hever det."
 }

@@ -989,5 +989,7 @@
  "Je to odhad z výšky, veku, váhy a zaznamenaného pohybu.": "Ovo je procjena prema visini, dobi, težini i zabilježenom kretanju.",
  "Šliapnite na to.": "Samo stanite gore.",
  "Opraviť alebo zmazať sa dá meranie za posledných 7 dní.": "Mogu se ispraviti ili izbrisati mjerenja iz posljednjih 7 dana.",
- "Z jedla je odobraté: {0}": "Uklonjeno iz obroka: {0}"
+ "Z jedla je odobraté: {0}": "Uklonjeno iz obroka: {0}",
+ "Cieľ zvýšený za pohyb": "Cilj povećan zbog kretanja",
+ "Bežný pohyb za {0} kcal je už v dennom cieli, zvyšuje ho len to, čo je navyše.": "Uobičajeno kretanje od {0} kcal već je u dnevnom cilju, povećava ga samo ono što je iznad toga."
 }

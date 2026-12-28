@@ -989,5 +989,7 @@
  "Je to odhad z výšky, veku, váhy a zaznamenaného pohybu.": "Je to odhad z výšky, věku, váhy a zaznamenaného pohybu.",
  "Šliapnite na to.": "Šlápněte na to.",
  "Opraviť alebo zmazať sa dá meranie za posledných 7 dní.": "Opravit nebo smazat lze měření za posledních 7 dní.",
- "Z jedla je odobraté: {0}": "Z jídla je odebráno: {0}"
+ "Z jedla je odobraté: {0}": "Z jídla je odebráno: {0}",
+ "Cieľ zvýšený za pohyb": "Cíl zvýšený za pohyb",
+ "Bežný pohyb za {0} kcal je už v dennom cieli, zvyšuje ho len to, čo je navyše.": "Běžný pohyb za {0} kcal už je v denním cíli, zvyšuje ho jen to, co je navíc."
 }

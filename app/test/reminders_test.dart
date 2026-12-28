@@ -56,6 +56,34 @@ void main() {
     expect(sent['today'], containsPair('closed', true));
   });
 
+  test('cieľ vo widgete zvýši pohyb navyše', () async {
+    await app.db.setWeight(100, DateTime.now());
+    await app.db.saveProfile(
+      (await app.db.profile()).copyWith(
+        sex: const Value(Sex.male),
+        heightCm: const Value(180),
+        birthYear: Value(DateTime.now().year - 50),
+        goalKcal: const Value(2000),
+      ),
+    );
+    await app.tellPhone();
+    expect(sent['today'], containsPair('goal', 2000));
+    await app.db
+        .into(app.db.activities)
+        .insert(
+          ActivitiesCompanion.insert(
+            at: 0,
+            endAt: 1,
+            utcOffsetMin: 0,
+            day: dayKey(app.today),
+            kind: ActivityKind.walk,
+            energyKcal: const Value(700),
+          ),
+        );
+    await app.tellPhone();
+    expect(sent['today'], containsPair('goal', 2000 + 700 - 329));
+  });
+
   testWidgets('pripomienka sa zapne s časom a vypýta si povolenie', (tester) async {
     await tester.pumpWidget(MaterialApp(theme: befittingTheme(), home: RemindersPage(app)));
     expect(find.text('Čas'), findsNothing);

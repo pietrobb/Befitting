@@ -983,5 +983,7 @@
  "Je to odhad z výšky, veku, váhy a zaznamenaného pohybu.": "This is an estimate from height, age, weight and recorded activity.",
  "Šliapnite na to.": "Step on it.",
  "Opraviť alebo zmazať sa dá meranie za posledných 7 dní.": "Measurements from the last 7 days can be corrected or deleted.",
- "Z jedla je odobraté: {0}": "Removed from the meal: {0}"
+ "Z jedla je odobraté: {0}": "Removed from the meal: {0}",
+ "Cieľ zvýšený za pohyb": "Goal raised for activity",
+ "Bežný pohyb za {0} kcal je už v dennom cieli, zvyšuje ho len to, čo je navyše.": "Your usual activity of {0} kcal is already in the daily goal, only what goes beyond it raises the goal."
 }

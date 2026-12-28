@@ -983,5 +983,7 @@
  "Je to odhad z výšky, veku, váhy a zaznamenaného pohybu.": "Das ist eine Schätzung aus Größe, Alter, Gewicht und aufgezeichneter Bewegung.",
  "Šliapnite na to.": "Rauf damit.",
  "Opraviť alebo zmazať sa dá meranie za posledných 7 dní.": "Messungen der letzten 7 Tage lassen sich korrigieren oder löschen.",
- "Z jedla je odobraté: {0}": "Aus der Mahlzeit entfernt: {0}"
+ "Z jedla je odobraté: {0}": "Aus der Mahlzeit entfernt: {0}",
+ "Cieľ zvýšený za pohyb": "Ziel wegen Bewegung erhöht",
+ "Bežný pohyb za {0} kcal je už v dennom cieli, zvyšuje ho len to, čo je navyše.": "Übliche Bewegung von {0} kcal ist schon im Tagesziel enthalten, nur was darüber hinausgeht, erhöht es."
 }

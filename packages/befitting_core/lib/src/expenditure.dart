@@ -103,7 +103,7 @@ class DayEnergy {
   /// [movement] je energia zaznamenaného pohybu navyše oproti pokoju.
   DayEnergy({required double resting, required double activityFactor, required double movement})
     : resting = resting.round(),
-      everyday = (resting * (_withoutWalks(activityFactor) - 1)).round(),
+      everyday = (resting * (activityFactor - walksInFactor(activityFactor) - 1)).round(),
       movement = movement.round();
 
   /// Aj keby človek celý deň ležal.
@@ -114,10 +114,18 @@ class DayEnergy {
   final int movement;
 
   int get spent => resting + everyday + movement;
-
-  /// „Denne sa prejdem“ má prechádzku už v koeficiente, so zaznamenanou by sa rátala dvakrát.
-  static double _withoutWalks(double factor) => factor == 1.375 ? 1.2 : factor;
 }
+
+/// Koľko z koeficientu aktivity je prechádzka. „Denne sa prejdem“ ju už obsahuje, so zaznamenanou by sa
+/// rátala dvakrát.
+double walksInFactor(double factor) => factor == 1.375 ? 1.375 - 1.2 : 0;
+
+/// O koľko kcal sa zvýši cieľ dňa, aby pri väčšom pohybe zostal nastavený deficit.
+///
+/// [included] je pohyb, ktorý je už v bežnej spotrebe, a teda aj v cieli; `null` = nevie sa. Pod cieľ sa
+/// neklesá ani v deň bez pohybu.
+int goalBonus({required double movement, required double? included}) =>
+    included == null ? 0 : max(0, movement.round() - included.round());
 
 /// Pod týmto denným príjmom appka varuje a sama ho nenavrhne.
 double lowIntakeKcal(Sex sex) => sex == Sex.male ? 1500 : 1200;

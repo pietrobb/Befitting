@@ -15,6 +15,7 @@ import 'package:befitting/photos.dart';
 import 'package:befitting/profile_page.dart';
 import 'package:befitting/recipes_page.dart';
 import 'package:befitting/today_page.dart';
+import 'package:befitting/tracking.dart';
 import 'package:befitting/voice.dart';
 import 'package:befitting/weigh_page.dart';
 import 'package:befitting_core/befitting_core.dart';
@@ -1089,6 +1090,36 @@ void main() {
     expect(find.text('− 800 kcal'), findsOneWidget);
     expect(find.text('1\u00A0456 kcal'), findsOneWidget, reason: '2 256 − 800');
     expect(find.text('585 kcal'), findsOneWidget, reason: '1 880 × 1,375 − 2 000');
+    expect(find.text('z 2\u00A0000 kcal'), findsOneWidget);
+    expect(find.text('Cieľ zvýšený za pohyb'), findsNothing);
+
+    Future<void> walk(double meters) async {
+      // Nie cez saveByHand: obnovenie trás beží vo falošnom čase a v runAsync by sa ho nedočkalo.
+      await tester.runAsync(
+        () => Tracking.write(
+          '${dir.path}/tracks',
+          'prechadzka',
+          handTrack(
+            start: DateTime(app.today.year, app.today.month, app.today.day, 5),
+            duration: const Duration(hours: 1),
+            sport: Sport.walk,
+            meters: meters,
+          ),
+        ),
+      );
+      app.changed();
+      await settle(tester);
+    }
+
+    await walk(1000);
+    expect(find.text('z 2\u00A0000 kcal'), findsOneWidget, reason: 'krátka prechádzka je už v cieli');
+    expect(find.textContaining('329 kcal je už v dennom cieli'), findsOneWidget);
+    await walk(15000);
+    final bonus = app.movement.energyOn(app.today).round() - 329;
+    expect(bonus, greaterThan(100));
+    expect(find.text('z 2\u00A0${'$bonus'.padLeft(3, '0')} kcal'), findsOneWidget);
+    expect(find.text('+ $bonus kcal'), findsOneWidget);
+    expect(find.text('585 kcal'), findsOneWidget, reason: 'nastavený deficit sa pohybom nemení');
     expect(tester.takeException(), isNull);
   });
 

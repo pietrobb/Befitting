@@ -165,10 +165,16 @@ class AppData extends ChangeNotifier {
     final day = dayKey(today);
     final eaten = (await db.intakeByDay(today, today))[today];
     final weighed = (await db.measures(MeasureKind.weight, limit: 1)).firstOrNull?.day == day;
+    final goal = (await db.profile()).goalKcal?.round();
+    final bonus = goalBonus(
+      // Hneď po štarte ešte trasy nie sú načítané, uložené v databáze sú.
+      movement: movement.status == null ? await db.walkedKcal(today, today) : movement.energyOn(today),
+      included: await db.walksInUsual(today, DateTime.now()),
+    );
     await Tracking.today(
       day: day,
       kcal: (eaten?.kcal ?? 0).round(),
-      goal: (await db.profile()).goalKcal?.round(),
+      goal: goal == null ? null : goal + bonus,
       weighed: weighed || _settings['weightSkipped'] == day,
       closed: eaten?.closed ?? false,
     );

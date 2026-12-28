@@ -79,6 +79,9 @@ class Movement extends ChangeNotifier {
       if (t.day == day) t,
   ];
 
+  /// Energia pohybu dňa navyše oproti pokoju.
+  double energyOn(DateTime day) => tracksOn(day).fold(0, (s, t) => s + (t.hasDistance ? energy[t] ?? 0 : 0));
+
   /// Všetky kroky dňa, aj mimo trás. `null`, keď ich nemal kto rátať.
   int? stepsOn(DateTime day) => dayKey(day) == status?.today ? status!.stepsToday : _steps[dayKey(day)];
 

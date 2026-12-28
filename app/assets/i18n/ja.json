@@ -977,5 +977,7 @@
  "Je to odhad z výšky, veku, váhy a zaznamenaného pohybu.": "身長、年齢、体重、記録した運動からの推定値です。",
  "Šliapnite na to.": "さあ、お乗りください。",
  "Opraviť alebo zmazať sa dá meranie za posledných 7 dní.": "直近7日間の測定は修正または削除できます。",
- "Z jedla je odobraté: {0}": "食事から外しました：{0}"
+ "Z jedla je odobraté: {0}": "食事から外しました：{0}",
+ "Cieľ zvýšený za pohyb": "運動による目標の増加",
+ "Bežný pohyb za {0} kcal je už v dennom cieli, zvyšuje ho len to, čo je navyše.": "普段の運動 {0} kcal は1日の目標に含まれています。それを超えた分だけ目標が増えます。"
 }
