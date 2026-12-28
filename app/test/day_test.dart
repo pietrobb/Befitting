@@ -7,7 +7,9 @@ import 'package:befitting/day_bar.dart';
 import 'package:befitting/design.dart';
 import 'package:befitting/history_page.dart';
 import 'package:befitting/routes_page.dart';
+import 'package:befitting/food_picker.dart';
 import 'package:befitting/today_page.dart';
+import 'package:befitting/track_art.dart';
 import 'package:befitting/track_view.dart';
 import 'package:befitting/tracking_page.dart';
 import 'package:befitting/trim_page.dart';
@@ -227,6 +229,36 @@ void main() {
     await close(tester);
   });
 
+  testWidgets('Pohyb kreslí vždy jednu trasu dňa, poslednú alebo vybranú', (tester) async {
+    save(today, 8);
+    save(today, 10, minutes: 20);
+    save(today, 12, minutes: 5, end: 'INDOOR');
+    save(ago(1), 9);
+    int drawn() {
+      final paints = tester.widgetList<CustomPaint>(find.byType(CustomPaint));
+      return paints.map((p) => p.painter).whereType<RoutePainter>().single.tracks.single.localStart.hour;
+    }
+
+    await show(tester, TrackingPage(app));
+    expect(find.byType(TrackChip), findsNWidgets(2));
+    expect(tester.getTopLeft(find.byType(TrackChip).first).dx, 20);
+    expect(drawn(), 10);
+    await tester.tap(find.widgetWithText(TrackChip, '8:00'));
+    await settle(tester);
+    expect(drawn(), 8);
+    await tester.tapAt(const Offset(160, 220));
+    await settle(tester);
+    expect(find.byType(RoutesPage), findsOneWidget);
+    expect(tester.widget<TrackChip>(find.widgetWithText(TrackChip, '8:00')).selected, isTrue);
+    await tester.pageBack();
+    await settle(tester);
+    await tester.tap(find.byTooltip('Predchádzajúci deň'));
+    await settle(tester);
+    expect(find.byType(TrackChip), findsNothing);
+    expect(drawn(), 9);
+    await close(tester);
+  });
+
   testWidgets('medzi trasami dňa sa prepína a dajú sa zmazať', (tester) async {
     save(today, 8);
     save(today, 10, minutes: 20);
@@ -264,18 +296,18 @@ void main() {
     await show(tester, RoutesPage(app, day: today));
     map.onMapStyleLoadedPlatform(null);
     await settle(tester);
-    int faded() => (map.shapes['features'] as List).where((f) => f['properties']['opacity'] == 0.35).length;
-    expect(faded(), 0);
+    int routes() => (map.shapes['features'] as List).where((f) => f['properties']['part'] == 'route').length;
+    expect(routes(), 2);
     map.tap(10.014, 20.0001); // tadiaľto išla len dlhšia
     await settle(tester);
     expect(find.text('1,7 km', findRichText: true), findsOneWidget);
     expect(find.byType(TrackDetail), findsOneWidget);
-    expect(faded(), greaterThan(0));
+    expect(routes(), 1);
     expect(map.moves, 1);
     map.tap(10.0, 20.01);
     await settle(tester);
     expect(find.byType(DaySummary), findsOneWidget);
-    expect(faded(), 0);
+    expect(routes(), 2);
     await close(tester);
   });
 
@@ -443,9 +475,17 @@ void main() {
     app.showDay(ago(1));
     await show(tester, AddMealPage(app), height: 640);
     expect(find.text('Čo ste jedli včera?'), findsOneWidget);
+    Future<int?> meals() => tester.runAsync(() async => (await app.db.mealsOn(dayKey(ago(1)))).length);
     await tester.tap(find.text('Ručne'));
     await settle(tester);
-    expect(await tester.runAsync(() => app.db.mealsOn(dayKey(ago(1)))), hasLength(1));
+    expect(find.byType(FoodPicker), findsOneWidget);
+    await tester.pageBack();
+    await settle(tester);
+    expect(await meals(), 0); // Bez potraviny nevznikne prázdne jedlo.
+    await tester.enterText(find.byType(TextField), 'guláš');
+    await tester.tap(find.text('Ručne'));
+    await settle(tester);
+    expect(await meals(), 1);
     await close(tester);
   });
 }

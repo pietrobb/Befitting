@@ -2,6 +2,7 @@ import 'dart:math';
 
 import 'ascent.dart';
 import 'day.dart';
+import 'dead_reckoning.dart';
 import 'effort.dart';
 import 'energy.dart';
 import 'pace.dart';
@@ -119,7 +120,7 @@ class Track {
       utcOffset: offset,
       kind: kind,
       endReason: reason,
-      points: [...points.where((p) => p.timeMs <= until)],
+      points: straightenGuesses([...points.where((p) => p.timeMs <= until)]),
       pressures: [...pressures.where((p) => p.timeMs <= until)],
       stepTimes: [...steps.where((s) => s <= until)]..sort(),
       byHand: byHand,
@@ -184,6 +185,8 @@ class Track {
   /// Kilometre sa rátajú do súčtov, aj keď ich niekto len zapísal a na mape nie sú.
   bool get hasDistance => outside || byHand?.meters != null;
   final String? endReason;
+
+  /// Body z GPS, odhadnuté úseky opravené podľa [straightenGuesses].
   final List<TrackPoint> points;
   final List<PressureSample> pressures;
 

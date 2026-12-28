@@ -50,6 +50,9 @@ class _TrackingPageState extends State<TrackingPage> with WidgetsBindingObserver
   late final _changes = Listenable.merge([_app, _movement]);
   final _scroll = ScrollController();
 
+  /// Trasa vybraná na kreslenie. Keď v prezeranom dni nie je, kreslí sa posledná.
+  String? _picked;
+
   @override
   void initState() {
     super.initState();
@@ -116,7 +119,8 @@ class _TrackingPageState extends State<TrackingPage> with WidgetsBindingObserver
       final walks = [...tracks.where((t) => t.outside)];
       final line = _line(s, tracks);
       final top = MediaQuery.paddingOf(context).top;
-      final hero = top + (walks.isNotEmpty ? 322.0 : (today ? 150.0 : 108.0));
+      final switcher = today && walks.length > 1 ? 44.0 : 0.0;
+      final hero = top + (walks.isNotEmpty ? 322.0 + switcher : (today ? 150.0 : 108.0));
       return AnnotatedRegion<SystemUiOverlayStyle>(
         value: SystemUiOverlayStyle.dark,
         child: Scaffold(
@@ -210,52 +214,85 @@ class _TrackingPageState extends State<TrackingPage> with WidgetsBindingObserver
     ),
   );
 
-  /// Tvar všetkých trás dňa. Ťuknutím sa otvorí mapa s podrobnosťami.
-  Widget _hero(TrackingStatus s, List<Track> walks, double top, {required bool today}) => ClipRect(
-    child: Stack(
-      children: [
-        if (walks.isNotEmpty) ...[
-          Positioned(
-            left: 50,
-            right: 50,
-            top: top + 128,
-            bottom: 70,
-            child: CustomPaint(painter: RoutePainter(walks)),
-          ),
-          Positioned.fill(
-            child: Semantics(
-              button: true,
-              label: tr('Mapa a podrobnosti dňa'),
-              child: GestureDetector(behavior: HitTestBehavior.opaque, onTap: _open),
+  /// Tvar jednej trasy dňa, medzi viacerými sa prepína. Spolu by sa prekrývali a vzdialené by boli len bodky.
+  /// Ťuknutím sa otvorí mapa s podrobnosťami.
+  Widget _hero(TrackingStatus s, List<Track> walks, double top, {required bool today}) {
+    final shown = walks.where((t) => t.id == _picked).firstOrNull ?? walks.lastOrNull;
+    final many = walks.length > 1;
+    return ClipRect(
+      child: Stack(
+        children: [
+          if (shown != null) ...[
+            Positioned(
+              left: 50,
+              right: 50,
+              top: top + (today && many ? 172 : 128),
+              bottom: 70,
+              child: CustomPaint(painter: RoutePainter([shown])),
             ),
-          ),
-          Positioned(
-            right: 16,
-            bottom: 38,
-            child: IgnorePointer(
-              child: ExcludeSemantics(child: _pill(const Icon(Icons.map_outlined, size: 18), tr('Mapa a podrobnosti'))),
+            Positioned.fill(
+              child: Semantics(
+                button: true,
+                label: tr('Mapa a podrobnosti dňa'),
+                child: GestureDetector(behavior: HitTestBehavior.opaque, onTap: () => _open(shown)),
+              ),
             ),
+            Positioned(
+              right: 16,
+              bottom: 38,
+              child: IgnorePointer(
+                child: ExcludeSemantics(
+                  child: _pill(const Icon(Icons.map_outlined, size: 18), tr('Mapa a podrobnosti')),
+                ),
+              ),
+            ),
+          ],
+          Positioned(
+            left: 8,
+            right: 8,
+            top: top + 8,
+            child: DayBar(_app, actions: [AppMenu(_app)]),
           ),
+          if (today)
+            Positioned(
+              left: 20,
+              right: 20,
+              top: top + 68,
+              child: Align(
+                alignment: Alignment.centerLeft,
+                child: _pill(Icon(Icons.circle, size: 10, color: _stateColor(s)), s.headline),
+              ),
+            ),
+          if (many)
+            Positioned(
+              left: 0,
+              right: 0,
+              top: top + (today ? 108 : 64),
+              child: SingleChildScrollView(
+                scrollDirection: Axis.horizontal,
+                reverse: true,
+                padding: const EdgeInsets.fromLTRB(20, 0, 12, 0),
+                child: ConstrainedBox(
+                  constraints: BoxConstraints(minWidth: MediaQuery.sizeOf(context).width - 32),
+                  child: Row(
+                    children: [
+                      for (final t in walks)
+                        TrackChip(
+                          hourMinute(t.localStart),
+                          icon: sportIcon(t.sport),
+                          color: Colors.white,
+                          selected: t == shown,
+                          onTap: () => setState(() => _picked = t.id),
+                        ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
         ],
-        Positioned(
-          left: 8,
-          right: 8,
-          top: top + 8,
-          child: DayBar(_app, actions: [AppMenu(_app)]),
-        ),
-        if (today)
-          Positioned(
-            left: 20,
-            right: 20,
-            top: top + 68,
-            child: Align(
-              alignment: Alignment.centerLeft,
-              child: _pill(Icon(Icons.circle, size: 10, color: _stateColor(s)), s.headline),
-            ),
-          ),
-      ],
-    ),
-  );
+      ),
+    );
+  }
 
   Widget _pill(Widget icon, String text) => Container(
     padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),

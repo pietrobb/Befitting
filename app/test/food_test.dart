@@ -570,13 +570,26 @@ void main() {
     expect(own!.map((f) => (f.name, f.kcal)), [('Celozrnný chlieb', 193)]);
   });
 
+  testWidgets('pri odchode bez položiek sa zahodí len jedlo bez fotky', (tester) async {
+    for (final photos in [
+      const <(String, PhotoKind)>[],
+      const [('a.jpg', PhotoKind.plate)],
+    ]) {
+      final id = await tester.runAsync(
+        () => app.db.addMeal(DateTime.now(), status: MealStatus.toConfirm, photoPaths: photos),
+      );
+      await show(tester, () => MealPage(app, id!));
+      await tester.tap(find.byTooltip('Späť'));
+      await settle(tester);
+      expect(await tester.runAsync(() => app.db.mealById(id!)), photos.isEmpty ? isNull : isNotNull);
+    }
+  });
+
   testWidgets('bez kľúča AI sa jedlo dá zapísať ručne z tabuľky', (tester) async {
     await app.forgetKey();
     await show(tester, () => AddMealPage(app));
     expect(find.text('Nastaviť AI'), findsOneWidget);
     await tester.tap(find.text('Ručne'));
-    await settle(tester);
-    await tester.tap(find.text('Pridať'));
     await settle(tester);
     await tester.enterText(find.byType(TextField), 'banan');
     await tester.pump();

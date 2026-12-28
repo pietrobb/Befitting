@@ -224,7 +224,7 @@ class BefittingDb extends _$BefittingDb {
             descentM: Value(climb?.descentM),
           ),
         );
-        if (sameHeights && sameTime) return;
+        if (sameHeights && sameTime && old.distanceM == distance) return;
         await (delete(trackPoints)..where((p) => p.activity.equals(old.id))).go();
         if (route) await _savePoints(old.id, t);
         return;

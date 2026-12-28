@@ -197,10 +197,11 @@ class _MealPageState extends State<MealPage> {
     if (mounted) Navigator.pop(context);
   }
 
-  /// Prázdne ručné jedlo bez textu sa nemá v denníku povaľovať.
+  /// Prázdne ručné jedlo bez textu a fotky sa nemá v denníku povaľovať.
   Future<void> _left() async {
     final e = _entry;
     if (e == null || e.items.isNotEmpty || e.meal.originalText != null || e.meal.status != MealStatus.toConfirm) return;
+    if (await _db.hasPhotos(widget.id)) return;
     await _db.trash(_db.meals, widget.id, DateTime.now());
     _app.changed();
   }
