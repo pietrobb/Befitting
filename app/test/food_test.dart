@@ -689,6 +689,16 @@ void main() {
       await press(tester, 'Uložiť a odoslať');
       await fillIn(tester, {'Používateľské meno, nie e-mail': 'jano', 'Heslo': 'zle'});
       await press(tester, 'Prihlásiť');
+      expect(
+        [
+          for (final f in tester.widgetList<TextField>(
+            find.descendant(of: find.byType(AutofillGroup), matching: find.byType(TextField)),
+          ))
+            ...?f.autofillHints,
+        ],
+        [AutofillHints.username, AutofillHints.password],
+        reason: 'správca hesiel musí vedieť, čo je meno a čo heslo',
+      );
       expect(find.text('Meno alebo heslo nesedí.'), findsOneWidget);
       await fillIn(tester, {'Heslo': 'dobre'});
       await press(tester, 'Prihlásiť');

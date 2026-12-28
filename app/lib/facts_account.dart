@@ -1,5 +1,6 @@
 import 'package:befitting_core/befitting_core.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import 'app_data.dart';
@@ -50,6 +51,7 @@ class _SignInState extends State<_SignIn> {
     });
     try {
       await widget.app.signInFacts((user: _user.text.trim(), password: _password.text));
+      TextInput.finishAutofillContext();
       if (mounted) Navigator.pop(context, true);
       return;
     } on LookupException catch (e) {
@@ -65,36 +67,43 @@ class _SignInState extends State<_SignIn> {
   @override
   Widget build(BuildContext context) => AlertDialog(
     title: const Text('Open Food Facts'),
-    content: SingleChildScrollView(
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(
-            tr('Na pridávanie výrobkov treba bezplatný účet. Heslo sa uloží len v tomto telefóne.'),
-            style: body(14),
-          ),
-          TextField(
-            controller: _user,
-            autocorrect: false,
-            enableSuggestions: false,
-            decoration: InputDecoration(labelText: tr('Používateľské meno, nie e-mail')),
-            onChanged: (_) => setState(() {}),
-          ),
-          TextField(
-            controller: _password,
-            obscureText: true,
-            autocorrect: false,
-            enableSuggestions: false,
-            decoration: InputDecoration(labelText: tr('Heslo'), errorText: _error, errorMaxLines: 3),
-            onChanged: (_) => setState(() {}),
-          ),
-          TextButton(
-            onPressed: () =>
-                launchUrl(Uri.parse('${FoodFacts.site}/cgi/oidc_signin.pl'), mode: LaunchMode.externalApplication),
-            child: Text(tr('Vytvoriť účet')),
-          ),
-        ],
+    content: AutofillGroup(
+      // Zrušené okno nemá ponúkať uloženie nedopísaného hesla.
+      onDisposeAction: AutofillContextAction.cancel,
+      child: SingleChildScrollView(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              tr('Na pridávanie výrobkov treba bezplatný účet. Heslo sa uloží len v tomto telefóne.'),
+              style: body(14),
+            ),
+            TextField(
+              controller: _user,
+              autofillHints: const [AutofillHints.username],
+              textInputAction: TextInputAction.next,
+              autocorrect: false,
+              enableSuggestions: false,
+              decoration: InputDecoration(labelText: tr('Používateľské meno, nie e-mail')),
+              onChanged: (_) => setState(() {}),
+            ),
+            TextField(
+              controller: _password,
+              autofillHints: const [AutofillHints.password],
+              obscureText: true,
+              autocorrect: false,
+              enableSuggestions: false,
+              decoration: InputDecoration(labelText: tr('Heslo'), errorText: _error, errorMaxLines: 3),
+              onChanged: (_) => setState(() {}),
+            ),
+            TextButton(
+              onPressed: () =>
+                  launchUrl(Uri.parse('${FoodFacts.site}/cgi/oidc_signin.pl'), mode: LaunchMode.externalApplication),
+              child: Text(tr('Vytvoriť účet')),
+            ),
+          ],
+        ),
       ),
     ),
     actions: [
