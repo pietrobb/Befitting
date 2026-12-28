@@ -28,14 +28,11 @@ class TrackingStatus {
   String get phone => tr('{0} · zostava {1}', [_raw['phone'], _raw['flavor']]);
 
   /// Kroky podľa dní vrátane dneška, kľúč je RRRR-MM-DD. Deň sa končí o 4:00.
-  Map<String, int> get stepDays =>
-      (_raw['stepDays'] as Map?)?.cast<String, int>() ?? const {};
+  Map<String, int> get stepDays => (_raw['stepDays'] as Map?)?.cast<String, int>() ?? const {};
   String get today => _raw['today'] as String? ?? '';
 
   /// `null`, keď kroky nemá kto rátať.
-  int? get stepsToday => enabled && _is('activity') && _is('stepCounter')
-      ? stepDays[today] ?? 0
-      : null;
+  int? get stepsToday => enabled && _is('activity') && _is('stepCounter') ? stepDays[today] ?? 0 : null;
 
   /// Systém zastavil službu, ktorá mala bežať.
   bool get stoppedBySystem => enabled && !_is('serviceRunning');
@@ -54,49 +51,26 @@ class TrackingStatus {
     if (!_is('location'))
       TrackingProblem(tr('Chýba povolenie presnej polohy.'), 'location')
     else if (!_is('background'))
-      TrackingProblem(
-        tr('Poloha musí byť povolená „Vždy“, inak sa záznam nespustí sám.'),
-        'background',
-      ),
-    if (!_is('activity'))
-      TrackingProblem(
-        tr('Chýba povolenie fyzickej aktivity (kroky).'),
-        'activity',
-      ),
+      TrackingProblem(tr('Poloha musí byť povolená „Vždy“, inak sa záznam nespustí sám.'), 'background'),
+    if (!_is('activity')) TrackingProblem(tr('Chýba povolenie fyzickej aktivity (kroky).'), 'activity'),
     // Na iPhone bežiaci záznam ukazuje systém sám.
     if (!_is('notifications') && _raw['flavor'] != 'iphone')
-      TrackingProblem(
-        tr('Bez upozornení nevidno, že záznam beží.'),
-        'notifications',
-      ),
-    if (!_is('battery'))
-      TrackingProblem(
-        tr('Šetrenie batérie môže sledovanie zastaviť.'),
-        'battery',
-      ),
-    if (!_is('gpsOn'))
-      TrackingProblem(tr('Poloha je v telefóne vypnutá.'), 'gpsOn'),
-    if (!_is('stepCounter'))
-      TrackingProblem(tr('Telefón nemá krokomer, chôdzu sám nerozpozná.')),
-    if (!_is('barometer'))
-      TrackingProblem(
-        tr('Telefón nemá barometer, stúpanie sa zatiaľ nezmeria.'),
-      ),
-    if (_raw['error'] case final String e)
-      TrackingProblem(tr('Chyba systému: {0}', [e]), 'settings'),
+      TrackingProblem(tr('Bez upozornení nevidno, že záznam beží.'), 'notifications'),
+    if (!_is('battery')) TrackingProblem(tr('Šetrenie batérie môže sledovanie zastaviť.'), 'battery'),
+    if (!_is('gpsOn')) TrackingProblem(tr('Poloha je v telefóne vypnutá.'), 'gpsOn'),
+    if (!_is('stepCounter')) TrackingProblem(tr('Telefón nemá krokomer, chôdzu sám nerozpozná.')),
+    if (!_is('barometer')) TrackingProblem(tr('Telefón nemá barometer, stúpanie sa zatiaľ nezmeria.')),
+    if (_raw['error'] case final String e) TrackingProblem(tr('Chyba systému: {0}', [e]), 'settings'),
   ];
 }
 
 abstract final class Tracking {
-  static Future<TrackingStatus> status() async => TrackingStatus(
-    await _channel.invokeMapMethod<String, Object?>('status') ?? const {},
-  );
+  static Future<TrackingStatus> status() async =>
+      TrackingStatus(await _channel.invokeMapMethod<String, Object?>('status') ?? const {});
 
-  static Future<void> setEnabled(bool on) =>
-      _channel.invokeMethod('setEnabled', on);
+  static Future<void> setEnabled(bool on) => _channel.invokeMethod('setEnabled', on);
   static Future<bool> goOut(Sport sport) async =>
-      await _channel.invokeMethod<bool>('goOut', sport.name.toUpperCase()) ??
-      false;
+      await _channel.invokeMethod<bool>('goOut', sport.name.toUpperCase()) ?? false;
   static Future<void> stop() => _channel.invokeMethod('stop');
   static Future<void> fix(String what) => _channel.invokeMethod('fix', what);
 
@@ -108,22 +82,17 @@ abstract final class Tracking {
   static Future<void> share() => _channel.invokeMethod('share');
 
   /// Prázdny priečinok, z ktorého sa dá súbor uložiť alebo poslať.
-  static Future<String> exportDir() async =>
-      (await _channel.invokeMethod<String>('exportDir'))!;
+  static Future<String> exportDir() async => (await _channel.invokeMethod<String>('exportDir'))!;
 
   /// Uloží súbor tam, kde si používateľ vyberie, `false` = rozmyslel si to.
-  static Future<bool> saveFile(String path) async =>
-      await _channel.invokeMethod<String>('saveFile', path) != null;
+  static Future<bool> saveFile(String path) async => await _channel.invokeMethod<String>('saveFile', path) != null;
 
   /// Kópia fotky v galérii telefónu, v albume Befitting.
-  static Future<void> saveToGallery(String path) =>
-      _channel.invokeMethod('saveToGallery', path);
-  static Future<void> sendFile(String path) =>
-      _channel.invokeMethod('sendFile', path);
+  static Future<void> saveToGallery(String path) => _channel.invokeMethod('saveToGallery', path);
+  static Future<void> sendFile(String path) => _channel.invokeMethod('sendFile', path);
 
   /// Kópia súboru, ktorý používateľ vybral, `null` = žiadny.
-  static Future<String?> openFile() =>
-      _channel.invokeMethod<String>('openFile');
+  static Future<String?> openFile() => _channel.invokeMethod<String>('openFile');
 
   /// Priečinok, do ktorého smie appka natrvalo zapisovať, `null` = používateľ si to rozmyslel.
   static Future<({String uri, String name})?> pickFolder() async {
@@ -144,25 +113,17 @@ abstract final class Tracking {
     required int? goal,
     required bool weighed,
     required bool closed,
-  }) => _channel.invokeMethod('today', {
-    'day': day,
-    'kcal': kcal,
-    'goal': goal,
-    'weighed': weighed,
-    'closed': closed,
-  });
+  }) => _channel.invokeMethod('today', {'day': day, 'kcal': kcal, 'goal': goal, 'weighed': weighed, 'closed': closed});
 
   /// Časy pripomienok v minútach od polnoci, `null` = vypnutá.
   static Future<void> reminders({int? weigh, int? close}) =>
       _channel.invokeMethod('reminders', {'weigh': weigh, 'close': close});
 
   /// Tlačidlo widgetu, ktorým sa appka otvorila: `meal`, `goOut` alebo `null`. Vráti ho len raz.
-  static Future<String?> launchedBy() =>
-      _channel.invokeMethod<String>('launchedBy');
+  static Future<String?> launchedBy() => _channel.invokeMethod<String>('launchedBy');
 
   /// Jazyk upozornení, widgetu a diktovania.
-  static Future<void> setLanguage(String code) =>
-      _channel.invokeMethod('language', code);
+  static Future<void> setLanguage(String code) => _channel.invokeMethod('language', code);
 
   /// Zavrie prehliadač otvorený nad appkou, napríklad po prihlásení.
   static Future<void> comeBack() => _channel.invokeMethod('comeBack');
@@ -180,8 +141,7 @@ abstract final class Tracking {
     await write(dir, id, '${lines.join('\n')}\n');
   }
 
-  static Future<String> read(String dir, String id) =>
-      File('$dir/$id.track').readAsString();
+  static Future<String> read(String dir, String id) => File('$dir/$id.track').readAsString();
 
   /// Uloží ukončenú trasu. Cez dočasný súbor, aby pád uprostred nezničil pôvodný.
   static Future<void> write(String dir, String id, String text) async {
@@ -203,18 +163,13 @@ abstract final class Tracking {
     final d = Directory(dir);
     if (!d.existsSync()) return [];
     final out = <Track>[];
-    for (final f in d.listSync().whereType<File>().where(
-      (f) => f.path.endsWith('.track'),
-    )) {
+    for (final f in d.listSync().whereType<File>().where((f) => f.path.endsWith('.track'))) {
       try {
         final changed = f.lastModifiedSync();
         var known = _read[f.path];
         if (known?.$1 != changed) {
           final id = f.uri.pathSegments.last.replaceAll('.track', '');
-          known = _read[f.path] = (
-            changed,
-            Track.parse(id, await f.readAsString()),
-          );
+          known = _read[f.path] = (changed, Track.parse(id, await f.readAsString()));
         }
         out.add(known!.$2);
       } on FormatException {

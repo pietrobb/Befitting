@@ -22,12 +22,7 @@ const ok = {
   'barometer': true,
 };
 
-Widget tile(
-  String text, {
-  void Function(bool)? onDecide,
-  ValueChanged<double>? onWeight,
-  double? kcal,
-}) => MaterialApp(
+Widget tile(String text, {void Function(bool)? onDecide, ValueChanged<double>? onWeight, double? kcal}) => MaterialApp(
   home: Scaffold(
     body: TrackDetail(
       Track.parse('x', text),
@@ -47,33 +42,10 @@ void main() {
   });
 
   test('poloha vždy sa pýta až po bežnej polohe', () {
-    expect(
-      TrackingStatus({
-        ...ok,
-        'location': false,
-        'background': false,
-      }).problems.map((p) => p.fix),
-      ['location'],
-    );
-    expect(
-      TrackingStatus({...ok, 'background': false}).problems.map((p) => p.fix),
-      ['background'],
-    );
-    expect(
-      TrackingStatus({
-        ...ok,
-        'notifications': false,
-      }).problems.map((p) => p.fix),
-      ['notifications'],
-    );
-    expect(
-      TrackingStatus({
-        ...ok,
-        'notifications': false,
-        'flavor': 'iphone',
-      }).problems,
-      isEmpty,
-    );
+    expect(TrackingStatus({...ok, 'location': false, 'background': false}).problems.map((p) => p.fix), ['location']);
+    expect(TrackingStatus({...ok, 'background': false}).problems.map((p) => p.fix), ['background']);
+    expect(TrackingStatus({...ok, 'notifications': false}).problems.map((p) => p.fix), ['notifications']);
+    expect(TrackingStatus({...ok, 'notifications': false, 'flavor': 'iphone'}).problems, isEmpty);
   });
 
   test('kroky dnes sú len z dneška, bez sledovania sa neukážu (P10)', () {
@@ -88,14 +60,8 @@ void main() {
   });
 
   test('zastavenie systémom je viditeľné (P6)', () {
-    expect(
-      TrackingStatus({...ok, 'serviceRunning': false}).headline,
-      'Sledovanie zastavil systém',
-    );
-    expect(
-      TrackingStatus({...ok, 'enabled': false}).headline,
-      'Automatické sledovanie je vypnuté',
-    );
+    expect(TrackingStatus({...ok, 'serviceRunning': false}).headline, 'Sledovanie zastavil systém');
+    expect(TrackingStatus({...ok, 'enabled': false}).headline, 'Automatické sledovanie je vypnuté');
   });
 
   test('cesta do údolia sa opíše hĺbkou, nie nulou nad štartom', () {
@@ -103,8 +69,7 @@ void main() {
       'x',
       [
         'S;0;0;60',
-        for (var s = 0; s <= 600; s++)
-          'B;${s * 1000};${950 + hPaPerS * (300 - (s - 300).abs())}',
+        for (var s = 0; s <= 600; s++) 'B;${s * 1000};${950 + hPaPerS * (300 - (s - 300).abs())}',
         'E;600000;WALK;still',
       ].join('\n'),
     );
@@ -113,16 +78,11 @@ void main() {
     expect(extremeLabel(walk(0)), isNull);
   });
 
-  testWidgets('pohyb doma neukazuje vzdialenosť ani stúpanie (P12)', (
-    tester,
-  ) async {
+  testWidgets('pohyb doma neukazuje vzdialenosť ani stúpanie (P12)', (tester) async {
     final steps = [for (var k = 0; k <= 700; k++) 'K;${k * 600};1'].join('\n');
     await tester.pumpWidget(tile('S;0;0;60\n$steps\nE;600000;INDOOR;still\n'));
     expect(find.text('7 min', findRichText: true), findsOneWidget);
-    expect(
-      find.textContaining('celkovo 10:00 min', findRichText: true),
-      findsOneWidget,
-    );
+    expect(find.textContaining('celkovo 10:00 min', findRichText: true), findsOneWidget);
     expect(find.text('701', findRichText: true), findsOneWidget);
     expect(find.textContaining('km', findRichText: true), findsNothing);
     expect(find.text('Stúpanie'), findsNothing);
@@ -138,28 +98,14 @@ void main() {
 
   testWidgets('ručný záznam bez opustenia domu sa pýta (P12)', (tester) async {
     bool? kept;
-    await tester.pumpWidget(
-      tile('S;0;1;60\nE;600000;ASK;user\n', onDecide: (k) => kept = k),
-    );
+    await tester.pumpWidget(tile('S;0;1;60\nE;600000;ASK;user\n', onDecide: (k) => kept = k));
     await tester.tap(find.text('Len čas a kroky'));
     expect(kept, isFalse);
   });
 
-  testWidgets('trasa ukáže miestny čas, kilometre a chýbajúci barometer', (
-    tester,
-  ) async {
-    await tester.pumpWidget(
-      tile(
-        'S;0;0;60\nP;0;10.0;20.0;5;;\nP;600000;10.009;20.0;5;;\nE;600000;WALK;still\n',
-      ),
-    );
-    expect(
-      find.text(
-        '1:00 – 1:10\n10:00 min v pohybe\ncelkovo 10:00 min',
-        findRichText: true,
-      ),
-      findsOneWidget,
-    );
+  testWidgets('trasa ukáže miestny čas, kilometre a chýbajúci barometer', (tester) async {
+    await tester.pumpWidget(tile('S;0;0;60\nP;0;10.0;20.0;5;;\nP;600000;10.009;20.0;5;;\nE;600000;WALK;still\n'));
+    expect(find.text('1:00 – 1:10\n10:00 min v pohybe\ncelkovo 10:00 min', findRichText: true), findsOneWidget);
     expect(find.text('1,0 km', findRichText: true), findsOneWidget);
     expect(find.text('nezmerané'), findsOneWidget);
     expect(find.text('zadať váhu'), findsOneWidget);
@@ -167,8 +113,7 @@ void main() {
   });
 
   testWidgets('chýbajúca váha sa dá zadať ťuknutím na energiu', (tester) async {
-    const text =
-        'S;0;0;60\nP;0;10.0;20.0;5;;\nP;600000;10.009;20.0;5;;\nE;600000;WALK;still\n';
+    const text = 'S;0;0;60\nP;0;10.0;20.0;5;;\nP;600000;10.009;20.0;5;;\nE;600000;WALK;still\n';
     double? saved;
     await tester.pumpWidget(tile(text, onWeight: (kg) => saved = kg));
     await tester.tap(find.text('Energia'));
@@ -181,8 +126,7 @@ void main() {
   });
 
   testWidgets('energia bez barometra prizná, že ráta rovinu', (tester) async {
-    const text =
-        'S;0;0;60\nP;0;10.0;20.0;5;;\nP;600000;10.009;20.0;5;;\nE;600000;WALK;still\n';
+    const text = 'S;0;0;60\nP;0;10.0;20.0;5;;\nP;600000;10.009;20.0;5;;\nE;600000;WALK;still\n';
     await tester.pumpWidget(tile(text, kcal: 59.6));
     expect(find.text('60 kcal', findRichText: true), findsOneWidget);
     expect(find.textContaining('ako po rovine'), findsOneWidget);
@@ -193,10 +137,8 @@ void main() {
     await tester.pumpWidget(
       MaterialApp(
         home: Builder(
-          builder: (context) => TextButton(
-            onPressed: () async => saved = await askWeight(context, null),
-            child: const Text('váha'),
-          ),
+          builder: (context) =>
+              TextButton(onPressed: () async => saved = await askWeight(context, null), child: const Text('váha')),
         ),
       ),
     );
@@ -214,11 +156,8 @@ void main() {
     expect(saved, 98.4);
   });
 
-  testWidgets('bicykel nepýta váhu a neukazuje kroky ani energiu', (
-    tester,
-  ) async {
-    const text =
-        'S;0;1;60\nA;BIKE\nP;0;10.0;20.0;5;;\nP;600000;10.009;20.0;5;;\nE;600000;WALK;still\n';
+  testWidgets('bicykel nepýta váhu a neukazuje kroky ani energiu', (tester) async {
+    const text = 'S;0;1;60\nA;BIKE\nP;0;10.0;20.0;5;;\nP;600000;10.009;20.0;5;;\nE;600000;WALK;still\n';
     expect(trackTitle(Track.parse('x', text)), 'Bicykel');
     await tester.pumpWidget(tile(text));
     expect(find.text('zatiaľ nerátam'), findsOneWidget);
@@ -234,10 +173,8 @@ void main() {
     await tester.pumpWidget(
       MaterialApp(
         home: Builder(
-          builder: (context) => TextButton(
-            onPressed: () async => chosen = await askSport(context),
-            child: const Text('von'),
-          ),
+          builder: (context) =>
+              TextButton(onPressed: () async => chosen = await askSport(context), child: const Text('von')),
         ),
       ),
     );
@@ -269,10 +206,7 @@ void main() {
     expect(find.text('5 km/h', findRichText: true), findsOneWidget);
     expect(find.text('5,5 km/h', findRichText: true), findsOneWidget);
     expect(find.text('Státie'), findsOneWidget);
-    expect(
-      find.textContaining(RegExp(r'^1:0\d min$'), findRichText: true),
-      findsOneWidget,
-    );
+    expect(find.textContaining(RegExp(r'^1:0\d min$'), findRichText: true), findsOneWidget);
     expect(find.text('1 zastávka'), findsOneWidget);
     expect(find.textContaining('chôdza'), findsOneWidget);
     expect(find.textContaining('beh'), findsNothing);
@@ -281,10 +215,7 @@ void main() {
 
   test('čas s hodinami aj bez nich', () {
     expect(clock(const Duration(seconds: 62)), '1:02 min');
-    expect(
-      clock(const Duration(hours: 1, minutes: 2, seconds: 5)),
-      '1:02:05 h',
-    );
+    expect(clock(const Duration(hours: 1, minutes: 2, seconds: 5)), '1:02:05 h');
   });
 
   test('legenda: na kolesách sú hranice, zmiešaný deň má všeobecné slová', () {
