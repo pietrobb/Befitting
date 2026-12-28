@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="channel_tracking">Παρακολούθηση κίνησης</string>
+    <string name="state_idle">Περιμένω περπάτημα</string>
+    <string name="state_candidate">Ελέγχω αν περπατάτε</string>
+    <string name="state_recording">Καταγράφω διαδρομή</string>
+    <string name="state_paused">Παύση, χωρίς κίνηση η καταγραφή αποθηκεύεται μόνη της</string>
+    <string name="action_go_out">Βγαίνω έξω</string>
+    <string name="action_stop">Τέλος καταγραφής</string>
+    <string name="share_label">Καταχώριση γεύματος</string>
+    <string name="channel_reminders">Υπενθυμίσεις</string>
+    <string name="remind_weigh">Σημερινό βάρος</string>
+    <string name="remind_weigh_text">Δεν το έχετε καταχωρίσει ακόμη. Αρκεί ένα πάτημα.</string>
+    <string name="remind_close">Κλείσιμο ημέρας</string>
+    <string name="remind_close_text">Έχουν καταχωριστεί όλα όσα φάγατε σήμερα;</string>
+    <string name="widget_about">Σημερινή πρόσληψη και γρήγορη καταχώριση</string>
+    <string name="widget_goal">σήμερα από %1$s</string>
+    <string name="widget_today">σήμερα</string>
+    <string name="widget_meal">Φαγητό</string>
+    <string name="share_photo_lost">Η φωτογραφία δεν λήφθηκε, προσθέστε την από τη συλλογή.</string>
+    <string name="share_unusable">Αυτό δεν μπορεί να προστεθεί σε γεύμα.</string>
+    <string name="folder_chosen">επιλεγμένος φάκελος</string>
+    <string name="scan_hint">Στρέψτε στον γραμμωτό κώδικα.\nΤο φως ανάβει με το κουμπί αύξησης της έντασης.</string>
+    <string name="widget_kcal">%1$s kcal</string>
+</resources>
