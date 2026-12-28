@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:befitting/add_meal_page.dart';
+import 'package:befitting/ai_page.dart';
 import 'package:befitting/app_data.dart';
 import 'package:befitting/design.dart';
 import 'package:befitting/food_picker.dart';
@@ -49,8 +50,13 @@ class FakeLlm extends LlmClient {
   };
 
   @override
-  Future<List<String>> models(LlmProvider provider, String key) async =>
-      key == 'dobry' ? ['novy-model'] : throw const LlmException(LlmFailure.unauthorized);
+  Future<List<String>> models(LlmProvider provider, String key) async => provider == LlmProvider.local
+      ? server.contains('192.168.1.10')
+            ? ['gemma3:4b', 'qwen3:14b']
+            : throw const LlmException(LlmFailure.offline)
+      : key == 'dobry'
+      ? ['novy-model']
+      : throw const LlmException(LlmFailure.unauthorized);
 }
 
 class FakeFacts extends FoodFacts {
@@ -244,6 +250,46 @@ void main() {
     expect((app.usage.calls, app.usage.input, app.usage.cached, app.model), (1, 900, 600, 'novy-model'));
     final settings = File('${dir.path}/settings.json').readAsStringSync();
     expect(settings, isNot(contains('dobry')));
+  });
+
+  testWidgets('vlastný server stačí zadať adresou, zlá sa neuloží a prežije reštart', (tester) async {
+    keys.key = null;
+    await tester.runAsync(() => app.setProvider(LlmProvider.local));
+    expect(app.hasAi, isFalse);
+    tester.view.physicalSize = const Size(320, 900);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(MaterialApp(theme: befittingTheme(), home: AiPage(app)));
+
+    Future<void> save(String address) async {
+      await tester.enterText(find.byType(TextField).first, address);
+      await tester.pump();
+      await tester.tap(find.text('Overiť a uložiť'));
+      await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 50)));
+      await tester.pump();
+      expect(tester.takeException(), isNull);
+    }
+
+    await save('http://example.com');
+    expect(find.textContaining('domácej sieti'), findsOneWidget);
+    await save('192.168.1.99:11434');
+    expect(find.textContaining('Server neodpovedá'), findsOneWidget);
+    expect((app.hasAi, llm.server), (false, ''));
+
+    await save('192.168.1.10:11434');
+    expect(find.text('http://192.168.1.10:11434/v1'), findsOneWidget);
+    expect((app.hasAi, app.model, keys.key), (true, 'gemma3:4b', null));
+
+    llm.server = '';
+    final again = open();
+    await tester.runAsync(again.loadKey);
+    expect((again.provider, again.hasAi, llm.server), (LlmProvider.local, true, 'http://192.168.1.10:11434/v1'));
+    await tester.runAsync(again.db.close);
+
+    await tester.tap(find.text('Odstrániť'));
+    await tester.pump();
+    expect(app.hasAi, isFalse);
+    expect(find.text('Adresa servera'), findsOneWidget);
   });
 
   test('jedlá zapísané bez internetu sa po pripojení spracujú samy (T12)', () async {

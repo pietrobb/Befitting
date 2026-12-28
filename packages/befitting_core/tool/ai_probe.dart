@@ -6,6 +6,7 @@ import 'package:befitting_core/database.dart';
 /// Skúška AI naživo s tým istým kódom, aký beží v appke. Vypíše položky, tokeny a cenu.
 ///
 ///     dart run tool/ai_probe.dart <súbor s kľúčom> [gemini|anthropic|openai|groq] [prestávka v sekundách]
+///     dart run tool/ai_probe.dart <adresa servera> local [prestávka v sekundách] [model]
 ///
 /// Kľúč sa nikdy nevypisuje. Po prekročení [limit] tokenov sa skúška zastaví.
 const limit = 60000;
@@ -13,6 +14,7 @@ const limit = 60000;
 const messages = [
   'Na raňajky 50 g ovsených vločiek, 200 ml mlieka a banán',
   'Praženica z troch vajec a dva krajce chleba',
+  '150 g varenej ryže a 2 vajcia',
   'Včera na obed 150 g kuracích pŕs, 200 g varenej ryže a uhorkový šalát',
   'Tri deci červeného vína 13 % a hrsť vlašských orechov',
   // T1 zo špecifikácie: 735 kcal ± 10 %, bielkoviny 32 g ± 4 g, 9 položiek.
@@ -29,42 +31,52 @@ const prices = {
 };
 
 Future<void> main(List<String> args) async {
-  final key = File(args[0]).readAsStringSync().replaceFirst('\uFEFF', '').trim();
   final provider = args.length > 1 ? LlmProvider.values.byName(args[1]) : LlmProvider.gemini;
+  final local = provider == LlmProvider.local;
+  final key = local ? '' : File(args[0]).readAsStringSync().replaceFirst('\uFEFF', '').trim();
   final pause = Duration(seconds: args.length > 2 ? int.parse(args[2]) : 2);
-  final llm = LlmClient();
+  final llm = LlmClient()..server = local ? serverUrl(args[0])! : '';
   var (input, cached, output) = (0, 0, 0);
   stdout.writeln('${provider.label}, stále pokyny: ${mealRules.length} znakov');
   try {
-    stdout.writeln('kľúč platí, modelov: ${(await llm.models(provider, key)).length}');
+    final models = await llm.models(provider, key);
+    stdout.writeln('kľúč platí, modelov: ${models.length}');
+    final model = args.length > 3 ? args[3] : (local ? models.first : null);
     for (final (i, text) in messages.indexed) {
       if (i > 0) await Future<void>.delayed(pause);
-      final clock = Stopwatch()..start();
-      final r = await llm.ask(provider, key, mealPrompt(text, now: DateTime.now(), photos: false), system: mealRules);
-      input += r.inputTokens;
-      cached += r.cachedTokens;
-      output += r.outputTokens;
-      stdout.writeln(
-        '\n$text\n  ${r.model}, ${clock.elapsedMilliseconds} ms, '
-        'vstup ${r.inputTokens}, z cache ${r.cachedTokens}, výstup ${r.outputTokens}',
-      );
-      try {
-        final meal = parseMeal(r.text);
-        for (final f in meal.items) {
-          stdout.writeln(
-            '  - ${f.name}: ${f.amount.round()} ${f.unit.name}, ${f.total.kcal.round()} kcal, ${f.source.name}',
-          );
-        }
-        final total = meal.items.fold(const Nutrients(), (s, f) => s + f.total);
+      var prompt = mealPrompt(text, now: DateTime.now(), photos: false);
+      stdout.writeln('\n$text');
+      // Ako v appke: neplatná odpoveď sa vráti modelu raz.
+      for (var attempt = 1; attempt <= 2; attempt++) {
+        final clock = Stopwatch()..start();
+        final r = await llm.ask(provider, key, prompt, system: mealRules, model: model);
+        input += r.inputTokens;
+        cached += r.cachedTokens;
+        output += r.outputTokens;
         stdout.writeln(
-          '  = ${meal.items.length} položiek, ${total.kcal.round()} kcal, bielkoviny ${total.protein.toStringAsFixed(1)} g',
+          '  ${r.model}, ${clock.elapsedMilliseconds} ms, '
+          'vstup ${r.inputTokens}, z cache ${r.cachedTokens}, výstup ${r.outputTokens}',
         );
-        final lost = lostAmounts(text, meal.items.map((f) => f.amount));
-        if (lost.isNotEmpty) stdout.writeln('  ZMENENÉ MNOŽSTVO: $lost');
-        if (meal.eatenAt != null) stdout.writeln('  čas: ${meal.eatenAt}');
-        if (meal.question != null) stdout.writeln('  otázka: ${meal.question}');
-      } on FormatException catch (e) {
-        stdout.writeln('  NEPLATNÁ ODPOVEĎ: ${e.message}');
+        try {
+          final meal = parseMeal(r.text, text: text);
+          for (final f in meal.items) {
+            stdout.writeln(
+              '  - ${f.name}: ${f.amount.round()} ${f.unit.name}, ${f.total.kcal.round()} kcal, ${f.source.name}',
+            );
+          }
+          final total = meal.items.fold(const Nutrients(), (s, f) => s + f.total);
+          stdout.writeln(
+            '  = ${meal.items.length} položiek, ${total.kcal.round()} kcal, bielkoviny ${total.protein.toStringAsFixed(1)} g',
+          );
+          final lost = lostAmounts(text, meal.items.map((f) => f.amount));
+          if (lost.isNotEmpty) stdout.writeln('  ZMENENÉ MNOŽSTVO: $lost');
+          if (meal.eatenAt != null) stdout.writeln('  čas: ${meal.eatenAt}');
+          if (meal.question != null) stdout.writeln('  otázka: ${meal.question}');
+          break;
+        } on FormatException catch (e) {
+          stdout.writeln('  NEPLATNÁ ODPOVEĎ: ${e.message}');
+          prompt = '$prompt\nYour previous answer was rejected: ${e.message}. Return the corrected JSON only.';
+        }
       }
       if (input + output > limit) {
         stdout.writeln('\nLimit $limit tokenov prekročený, končím.');

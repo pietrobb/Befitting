@@ -37,7 +37,7 @@ final answers = <LlmProvider, Object>{
     ],
     'usage': {'input_tokens': 2, 'cache_creation_input_tokens': 1, 'cache_read_input_tokens': 7, 'output_tokens': 5},
   },
-  for (final p in [LlmProvider.openai, LlmProvider.groq])
+  for (final p in [LlmProvider.openai, LlmProvider.groq, LlmProvider.local])
     p: {
       'choices': [
         {
@@ -53,7 +53,7 @@ final answers = <LlmProvider, Object>{
 };
 
 LlmClient client(Future<http.Response> Function(http.Request r) handler) =>
-    LlmClient(client: MockClient(handler), retryDelay: Duration.zero);
+    LlmClient(client: MockClient(handler), retryDelay: Duration.zero)..server = 'http://192.168.1.10:11434/v1';
 
 Matcher fails(LlmFailure f) => throwsA(isA<LlmException>().having((e) => e.failure, 'failure', f));
 
@@ -153,6 +153,40 @@ void main() {
     expect(await used(['gpt-6-astra', 'gpt-6-luna', 'gpt-7-luna']), 'gpt-6-luna');
     expect(await used(['gpt-9-astra', 'gpt-9-luna', 'gpt-9-luna-tts', 'gpt-9-luna-preview']), 'gpt-9-luna');
     await expectLater(used([]), fails(LlmFailure.modelGone));
+  });
+
+  test('vlastný server: adresa sa doplní, nešifrovaná platí len doma', () {
+    for (final (typed, url) in [
+      ('192.168.1.10:11434', 'http://192.168.1.10:11434/v1'),
+      (' http://192.168.1.10:11434/ ', 'http://192.168.1.10:11434/v1'),
+      ('http://10.0.2.2:8080/v1/', 'http://10.0.2.2:8080/v1'),
+      ('mojpocitac:11434', 'http://mojpocitac:11434/v1'),
+      ('pocitac.local:11434', 'http://pocitac.local:11434/v1'),
+      ('100.101.1.1:11434', 'http://100.101.1.1:11434/v1'),
+      ('https://openrouter.ai/api/v1', 'https://openrouter.ai/api/v1'),
+      ('http://openrouter.ai/api/v1', null),
+      ('8.8.8.8:11434', null),
+      ('172.32.0.1:11434', null),
+      ('ftp://192.168.1.10', null),
+      ('http://meno:heslo@192.168.1.10', null),
+      ('môj počítač', null),
+      ('', null),
+    ]) {
+      expect(serverUrl(typed), url, reason: typed);
+    }
+  });
+
+  test('vlastný server: bez kľúča, na svoju adresu, bez polí iných poskytovateľov', () async {
+    late http.Request sent;
+    final c = client((r) async {
+      sent = r;
+      return json(answers[LlmProvider.local]!);
+    });
+    await c.ask(LlmProvider.local, '', 'x', system: 'Stále pokyny', model: 'qwen3:14b');
+    expect('${sent.url}', 'http://192.168.1.10:11434/v1/chat/completions');
+    expect(sent.headers, isNot(contains('authorization')));
+    expect(sent.body, contains('"max_tokens":4096'));
+    expect(sent.body, isNot(anyOf(contains('reasoning_format'), contains('cache'))));
   });
 
   test('Gemini ponúkne len modely, ktoré vedia odpovedať', () async {

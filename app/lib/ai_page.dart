@@ -7,7 +7,7 @@ import 'design.dart';
 import 'settings_ui.dart';
 import 'track_view.dart';
 
-/// Poskytovateľ AI, kľúč používateľa a model.
+/// Poskytovateľ AI, kľúč používateľa alebo adresa jeho servera, a model.
 class AiPage extends StatefulWidget {
   const AiPage(this.app, {super.key});
 
@@ -21,6 +21,7 @@ class _AiPageState extends State<AiPage> {
   AppData get _app => widget.app;
 
   final _key = TextEditingController();
+  final _server = TextEditingController();
   bool _testing = false;
   String? _keyError;
   List<String> _models = const [];
@@ -34,6 +35,7 @@ class _AiPageState extends State<AiPage> {
   @override
   void dispose() {
     _key.dispose();
+    _server.dispose();
     super.dispose();
   }
 
@@ -64,11 +66,37 @@ class _AiPageState extends State<AiPage> {
     if (mounted) setState(() => _testing = false);
   }
 
+  Future<void> _saveServer() async {
+    final url = serverUrl(_server.text);
+    if (url == null) {
+      setState(() => _keyError = 'Zadajte adresu v domácej sieti, alebo takú, čo sa začína https://.');
+      return;
+    }
+    setState(() {
+      _testing = true;
+      _keyError = null;
+    });
+    try {
+      _models = await _app.saveServer(url, _key.text.trim());
+      _key.clear();
+      _server.clear();
+    } on LlmException catch (e) {
+      _keyError = switch (e.failure) {
+        LlmFailure.unauthorized => 'Server chce iný kľúč.',
+        LlmFailure.offline || LlmFailure.timeout => 'Server neodpovedá. Beží a je telefón v rovnakej sieti?',
+        LlmFailure.modelGone => 'Server odpovedá, ale nemá žiadny vhodný model.',
+        _ => 'Na tejto adrese nie je server s rozhraním OpenAI.',
+      };
+    }
+    if (mounted) setState(() => _testing = false);
+  }
+
   Future<void> _setProvider(LlmProvider p) async {
     await _app.setProvider(p);
     setState(() {
       _models = const [];
       _keyError = null;
+      _key.clear();
     });
     if (_app.hasAi) await _loadModels();
   }
@@ -79,6 +107,7 @@ class _AiPageState extends State<AiPage> {
   List<Widget> _content() {
     final provider = _app.provider;
     final usage = _app.usage;
+    final local = provider == LlmProvider.local;
     return [
       const SizedBox(height: 12),
       DropdownButtonFormField<LlmProvider>(
@@ -94,7 +123,7 @@ class _AiPageState extends State<AiPage> {
           spacing: 8,
           children: [
             const Icon(Icons.check_circle_outline, color: Palette.hillGreen),
-            Expanded(child: Text('Kľúč je uložený v telefóne', style: body(15, weight: 600))),
+            Expanded(child: Text(local ? _app.server! : 'Kľúč je uložený v telefóne', style: body(15, weight: 600))),
             TextButton(
               onPressed: () async {
                 await _app.forgetKey();
@@ -120,6 +149,36 @@ class _AiPageState extends State<AiPage> {
           '${usage.cached > 0 ? ' (z toho ${grouped(usage.cached)} zľavnených z cache)' : ''}'
           ' a ${grouped(usage.output)} prijatých.',
           style: body(14),
+        ),
+      ] else if (local) ...[
+        TextField(
+          controller: _server,
+          keyboardType: TextInputType.url,
+          autocorrect: false,
+          enableSuggestions: false,
+          decoration: InputDecoration(
+            labelText: 'Adresa servera',
+            hintText: '192.168.1.10:11434',
+            errorText: _keyError,
+            errorMaxLines: 3,
+          ),
+          onChanged: (_) => setState(() {}),
+        ),
+        const SizedBox(height: 10),
+        TextField(
+          controller: _key,
+          obscureText: true,
+          autocorrect: false,
+          enableSuggestions: false,
+          decoration: const InputDecoration(labelText: 'Kľúč, ak ho server chce'),
+        ),
+        const SizedBox(height: 10),
+        Align(
+          alignment: Alignment.centerRight,
+          child: FilledButton(
+            onPressed: _testing || _server.text.trim().isEmpty ? null : _saveServer,
+            child: Text(_testing ? 'Overujem…' : 'Overiť a uložiť'),
+          ),
         ),
       ] else ...[
         TextField(
@@ -147,9 +206,12 @@ class _AiPageState extends State<AiPage> {
       ],
       const SizedBox(height: 12),
       Text(
-        'Poskytovateľovi sa posiela text a fotky jedla, čas a názvy vašich potravín. Váha, trasy ani meno nie. '
-        'Z fotiek sa pred odoslaním odstráni poloha. Pri bezplatných kľúčoch môže poskytovateľ údaje použiť na '
-        'zlepšovanie svojich služieb.',
+        local
+            ? 'Model beží na vašom počítači, napríklad v programe Ollama. Posiela sa mu text a fotky jedla, čas a názvy '
+                  'vašich potravín. Váha, trasy ani meno nie. Malé modely sa mýlia častejšie, množstvá skontrolujte.'
+            : 'Poskytovateľovi sa posiela text a fotky jedla, čas a názvy vašich potravín. Váha, trasy ani meno nie. '
+                  'Z fotiek sa pred odoslaním odstráni poloha. Pri bezplatných kľúčoch môže poskytovateľ údaje použiť na '
+                  'zlepšovanie svojich služieb.',
         style: body(13),
       ),
     ];

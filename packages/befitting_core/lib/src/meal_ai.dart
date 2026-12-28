@@ -94,8 +94,10 @@ ${photos ? 'Photos are attached.\n' : ''}MESSAGE: ${jsonEncode(text)}
 
 /// Overí odpoveď modelu a doplní hodnoty podľa poradia zdrojov: obal, vlastné, tabuľka, odhad.
 ///
-/// Pri neplatnej odpovedi vyhodí [FormatException] s dôvodom, ktorý sa dá poslať modelu späť.
-MealAnalysis parseMeal(String answer, {List<OwnFood> own = const []}) {
+/// Podľa správy [text] a [photos] odhalí údaje, ktoré si model vymyslel. Pri neplatnej odpovedi vyhodí
+/// [FormatException] s dôvodom, ktorý sa dá poslať modelu späť.
+MealAnalysis parseMeal(String answer, {List<OwnFood> own = const [], String? text, bool photos = false}) {
+  final labelSeen = text == null || photos || _statesValues(text);
   final (start, end) = (answer.indexOf('{'), answer.lastIndexOf('}'));
   if (start < 0 || end < start) throw const FormatException('no JSON object');
   final data = jsonDecode(answer.substring(start, end + 1));
@@ -104,14 +106,36 @@ MealAnalysis parseMeal(String answer, {List<OwnFood> own = const []}) {
   if (items.isEmpty && data['question'] == null) throw const FormatException('"items" is empty');
   final question = data['question'];
   return MealAnalysis(
-    [for (final (i, item) in items.indexed) _item(item, 'items[$i]', own)],
+    [
+      for (final (i, item) in items.indexed)
+        _item(item, 'items[$i]', own, labelSeen: labelSeen, text: photos ? null : text),
+    ],
     eatenAt: data['eaten_at'] is String ? DateTime.tryParse(data['eaten_at'] as String)?.toLocal() : null,
     part: DayPart.values.asNameMap()[data['part']],
     question: question is String && question.trim().isNotEmpty ? question.trim() : null,
   );
 }
 
-FoodDraft _item(Object? item, String at, List<OwnFood> own) {
+const _units = r'\s*(g|gr|kg|dkg|dag|ml|cl|dl|dcl|l)(?!\p{L})';
+
+/// Model vydáva počet kusov za gramy: „150 g ryže a 2 vajcia“ nie sú 2 g vajec.
+///
+/// Pri diktovaní „päť gramov ľanu, tri chia“ sa kusy od gramov odlíšiť nedajú, tam platí, čo povedal model.
+bool _isCount(String text, double amount) {
+  final t = text.toLowerCase();
+  if (RegExp(r'gram|deka|kilo|deci|mililit|liter|litr').hasMatch(t)) return false;
+  // Kde sú pri iných potravinách gramy, môže byť „5 chia“ tiež v gramoch.
+  final most = RegExp('\\d$_units', unicode: true).hasMatch(t) ? 4 : 12;
+  if (amount > most || amount != amount.roundToDouble()) return false;
+  return !RegExp('(?<![\\d.,])${amount.round()}$_units', unicode: true).hasMatch(t);
+}
+
+/// Správa udáva energiu alebo živiny, teda to, čo je na obale.
+bool _statesValues(String text) =>
+    RegExp(r'\d').hasMatch(text) &&
+    RegExp(r'kcal|kj|kalóri|kalori|bielkov|sacharid|cuk(or|r)|tuk|vlákni|na 100').hasMatch(text.toLowerCase());
+
+FoodDraft _item(Object? item, String at, List<OwnFood> own, {required bool labelSeen, String? text}) {
   if (item is! Map) throw FormatException('$at must be an object');
   double read(Map from, String key, double max, {double? missing}) {
     final v = from[key] ?? missing;
@@ -123,8 +147,16 @@ FoodDraft _item(Object? item, String at, List<OwnFood> own) {
   if (name is! String || name.trim().isEmpty) throw FormatException('$at.name is missing');
   final amount = read(item, 'amount', 5000);
   if (amount == 0) throw FormatException('$at.amount must be positive');
+  if (text != null && item['amount_source'] != 'estimate' && _isCount(text, amount)) {
+    final n = amount.round();
+    throw FormatException(
+      '$at.amount $n is a count of pieces, not grams. Write the weight of $n pieces of "${name.trim()}" in grams, '
+      'for example $n eggs weigh ${n * 55}',
+    );
+  }
 
-  final packaging = item['value_source'] == 'packaging';
+  // Hodnota z obalu sa po potvrdení pamätá ako vlastná potravina, preto sa modelu neverí len na slovo.
+  final packaging = labelSeen && item['value_source'] == 'packaging';
   final listed = item['list_name'];
   final mine = packaging ? null : own.where((f) => f.name == listed).firstOrNull;
   final table = packaging || mine != null ? null : foodTable.where((f) => f.name == listed).firstOrNull;
@@ -143,7 +175,7 @@ FoodDraft _item(Object? item, String at, List<OwnFood> own) {
       alcohol: read(p, 'alcohol', 100, missing: 0),
     );
     if (per100.protein + per100.carbs + per100.fat + per100.fiber + per100.alcohol > 105) {
-      throw FormatException('$at.per_100 nutrients add up to more than 100');
+      throw FormatException('$at.per_100 nutrients add up to more than 100, give grams per 100 g of the food');
     }
   }
   final guessed = item['amount_source'] != 'user' && item['amount_source'] != 'packaging';

@@ -77,6 +77,38 @@ void main() {
       expect(guessed.max, greaterThan(50));
     });
 
+    test('obal, ktorý model nemohol vidieť, neplatí', () {
+      final said = answer([food('mlieko', 200, list: 'Med', values: 'packaging')]);
+      ValueSource source(String text, {bool photos = false}) =>
+          parseMeal(said, text: text, photos: photos).items.single.source;
+      expect(source('200 ml mlieka'), ValueSource.table);
+      expect(source('200 ml mlieka', photos: true), ValueSource.packaging);
+      expect(source('200 ml mlieka, 46 kcal na 100 ml'), ValueSource.packaging);
+    });
+
+    test('počet kusov nie sú gramy', () {
+      final three = answer([food('vajcia', 3)]);
+      final pieces = throwsA(isA<FormatException>().having((e) => e.message, 'dôvod', contains('count of pieces')));
+      for (final text in [
+        'praženica z troch vajec',
+        '150 g ryže a 3 vajcia',
+        '13 g masla, tri vajcia',
+        '0,3 l piva, vajcia',
+      ]) {
+        expect(() => parseMeal(three, text: text), pieces, reason: text);
+      }
+      expect(
+        parseMeal(answer([food('chia', 5)]), text: 'vločky 50 g, 5 chia').items.single.amount,
+        5,
+        reason: 'v zozname s gramami môže byť aj to v gramoch',
+      );
+      for (final text in ['3 g droždia', 'tri gramy chia', 'ryža 150 g, droždie 3g', 'päť gramov ľanu, tri chia']) {
+        expect(parseMeal(three, text: text).items.single.amount, 3, reason: text);
+      }
+      expect(parseMeal(three, text: '', photos: true).items.single.amount, 3);
+      expect(parseMeal(answer([food('cesnak', 3, by: 'estimate')]), text: 'strúčik cesnaku').items.single.amount, 3);
+    });
+
     test('nezmysly sa odmietnu s dôvodom', () {
       final wrong = {
         'nič': 'JSON',
@@ -197,7 +229,7 @@ void main() {
       Future<(String, DayPart)> at(String? eatenAt, {String? part}) async {
         final id = await db.addMeal(noon, text: 'x');
         await analyze(id, [
-          answer([food('x', 1)], eatenAt: eatenAt, part: part),
+          answer([food('x', 50)], eatenAt: eatenAt, part: part),
         ]);
         final m = (await db.mealById(id))!.meal;
         return (m.day, m.part);
@@ -222,7 +254,7 @@ void main() {
     });
 
     test('hodnoty z obalu sa po potvrdení použijú nabudúce', () async {
-      final id = await db.addMeal(noon, text: 'tvaroh');
+      final id = await db.addMeal(noon, text: 'tvaroh 200 g, na obale 65 kcal a bielkoviny 12 g');
       const label = {'kcal': 65, 'protein': 12, 'carbs': 4, 'fat': 0};
       await analyze(id, [
         answer([food('Tvaroh', 200, values: 'packaging', per100: label)]),

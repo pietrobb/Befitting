@@ -114,7 +114,7 @@ class _TodayPageState extends State<TodayPage> with WidgetsBindingObserver {
       if (failure != null) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text(failureText(failure)),
+            content: Text(failureText(failure, _app.provider)),
             action: SnackBarAction(label: 'Ručne', onPressed: () => _push(MealPage(_app, e.meal.id))),
           ),
         );

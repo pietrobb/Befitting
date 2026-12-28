@@ -12,9 +12,19 @@ enum LlmProvider {
   gemini('Google Gemini', 'gemini-helium', 'https://aistudio.google.com/apikey', 6),
   anthropic('Anthropic Claude', 'claude-haiku-5-5', 'https://platform.claude.com/settings/keys', 6),
   openai('OpenAI', 'gpt-6-luna', 'https://platform.openai.com/api-keys', 6),
-  groq('Groq', 'qwen/qwen3.8-27b', 'https://console.groq.com/keys', 1, maxTokens: 2048);
+  groq('Groq', 'qwen/qwen3.8-27b', 'https://console.groq.com/keys', 1, maxTokens: 2048),
 
-  const LlmProvider(this.label, this.defaultModel, this.keyUrl, this.maxImages, {this.maxTokens = 8192});
+  /// Model na počítači používateľa: Ollama, llama.cpp a iné servery s rozhraním OpenAI. Kľúč väčšinou nechcú.
+  local('Vlastný server', '', '', 3, maxTokens: 4096, timeout: Duration(minutes: 5));
+
+  const LlmProvider(
+    this.label,
+    this.defaultModel,
+    this.keyUrl,
+    this.maxImages, {
+    this.maxTokens = 8192,
+    this.timeout = const Duration(seconds: 60),
+  });
 
   final String label;
   final String defaultModel;
@@ -23,6 +33,35 @@ enum LlmProvider {
 
   /// Najdlhšia odpoveď. Groq má zadarmo 8 000 tokenov za minútu na zadanie, fotku (2 048) aj odpoveď spolu.
   final int maxTokens;
+
+  /// Model na počítači bez grafickej karty píše aj minúty.
+  final Duration timeout;
+}
+
+/// Adresa vlastného servera v tvare `http://192.168.1.10:11434/v1`, `null` = nedá sa použiť.
+///
+/// Doplní, čo ľudia vynechávajú: `http://` a `/v1`. Bez šifrovania pustí len adresy domácej siete, inak by jedlo
+/// aj kľúč išli internetom čitateľné.
+String? serverUrl(String typed) {
+  final text = typed.trim();
+  if (text.isEmpty || text.contains(RegExp(r'\s'))) return null;
+  final uri = Uri.tryParse(text.contains('://') ? text : 'http://$text');
+  if (uri == null || uri.host.isEmpty || uri.userInfo.isNotEmpty || uri.hasQuery || uri.hasFragment) return null;
+  if (uri.scheme != 'https' && (uri.scheme != 'http' || !_atHome(uri.host))) return null;
+  final path = uri.path.replaceFirst(RegExp(r'/+$'), '');
+  return '${uri.origin}${path.isEmpty ? '/v1' : path}';
+}
+
+bool _atHome(String host) {
+  final ip = InternetAddress.tryParse(host);
+  if (ip == null) return !host.contains('.') || RegExp(r'\.(local|lan|home|internal|home\.arpa)$').hasMatch(host);
+  if (ip.isLoopback || ip.isLinkLocal) return true;
+  final b = ip.rawAddress;
+  if (ip.type == InternetAddressType.IPv6) return b[0] & 0xfe == 0xfc;
+  return b[0] == 10 ||
+      b[0] == 172 && b[1] & 0xf0 == 16 ||
+      b[0] == 192 && b[1] == 168 ||
+      b[0] == 100 && b[1] & 0xc0 == 64; // Tailscale
 }
 
 enum LlmFailure { offline, timeout, unauthorized, rateLimited, server, modelGone, rejected, badAnswer }
@@ -64,11 +103,13 @@ class LlmReply {
 class LlmClient {
   LlmClient({http.Client? client, this.retryDelay = const Duration(seconds: 1)}) : _http = client ?? http.Client();
 
-  static const timeout = Duration(seconds: 60);
   static const attempts = 3;
 
   final http.Client _http;
   final Duration retryDelay;
+
+  /// Adresa pre [LlmProvider.local] v tvare zo [serverUrl].
+  String server = '';
 
   Future<LlmReply> ask(
     LlmProvider provider,
@@ -96,10 +137,11 @@ class LlmClient {
       LlmProvider.anthropic => 'https://api.anthropic.com/v1/models?limit=1000',
       LlmProvider.openai => 'https://api.openai.com/v1/models',
       LlmProvider.groq => 'https://api.groq.com/openai/v1/models',
+      LlmProvider.local => '$server/models',
     };
-    final data = await _send(() => _http.get(Uri.parse(url), headers: _headers(provider, key)));
+    final data = await _send(provider, () => _http.get(Uri.parse(url), headers: _headers(provider, key)));
     final unfit = RegExp(
-      r'embed|tts|whisper|transcri|audio|speech|live|realtime|image|video|imagen|veo|lyria|moderation|guard|orpheus|'
+      r'embed|\be5\b|\bbge\b|tts|whisper|transcri|audio|speech|live|realtime|image|video|imagen|veo|lyria|moderation|guard|orpheus|'
       r'translate|robotics|aqa|dall-e|sora|codex|cyber',
     );
     final ids = provider == LlmProvider.gemini
@@ -129,6 +171,7 @@ class LlmClient {
       LlmProvider.gemini => {'x-goog-api-key': key},
       LlmProvider.anthropic => {'x-api-key': key, 'anthropic-version': '2023-06-01'},
       LlmProvider.openai || LlmProvider.groq => {'authorization': 'Bearer $key'},
+      LlmProvider.local => {if (key.isNotEmpty) 'authorization': 'Bearer $key'},
     },
   };
 
@@ -204,15 +247,19 @@ class LlmClient {
           ],
         },
       ),
-      LlmProvider.openai || LlmProvider.groq => (
-        provider == LlmProvider.openai
-            ? 'https://api.openai.com/v1/chat/completions'
-            : 'https://api.groq.com/openai/v1/chat/completions',
+      LlmProvider.openai || LlmProvider.groq || LlmProvider.local => (
+        switch (provider) {
+          LlmProvider.openai => 'https://api.openai.com/v1/chat/completions',
+          LlmProvider.groq => 'https://api.groq.com/openai/v1/chat/completions',
+          _ => '$server/chat/completions',
+        },
         {
           'model': model,
-          'max_completion_tokens': provider.maxTokens,
+          provider == LlmProvider.local ? 'max_tokens' : 'max_completion_tokens': provider.maxTokens,
           'response_format': {'type': 'json_object'},
-          if (model.contains('qwen')) 'reasoning_format': 'hidden',
+          // Malé modely pri náhodnejšom výbere slov častejšie pokazia čísla.
+          if (provider == LlmProvider.local) 'temperature': 0,
+          if (provider == LlmProvider.groq && model.contains('qwen')) 'reasoning_format': 'hidden',
           // Bez toho by sa za príplatok ukladala aj fotka a otázka, ktoré sa už nezopakujú.
           if (marks) 'prompt_cache_options': {'mode': 'explicit'},
           'messages': [
@@ -243,7 +290,7 @@ class LlmClient {
       ),
     };
     final json = jsonEncode(body);
-    final data = await _send(() => _http.post(Uri.parse(url), headers: _headers(provider, key), body: json));
+    final data = await _send(provider, () => _http.post(Uri.parse(url), headers: _headers(provider, key), body: json));
     int tokens(String group, String name) => ((data[group] as Map?)?[name] as num?)?.toInt() ?? 0;
     final details = (data['usage'] as Map?)?['prompt_tokens_details'] as Map?;
     // Odpoveď môže mať viac častí, prvá býva uvažovanie modelu.
@@ -269,7 +316,7 @@ class LlmClient {
         tokens('usage', 'cache_read_input_tokens'),
         tokens('usage', 'output_tokens'),
       ),
-      LlmProvider.openai || LlmProvider.groq => (
+      LlmProvider.openai || LlmProvider.groq || LlmProvider.local => (
         [(data['choices'] as List?)?.firstOrNull?['message']?['content']],
         tokens('usage', 'prompt_tokens'),
         (details?['cached_tokens'] as num?)?.toInt() ?? 0,
@@ -281,19 +328,21 @@ class LlmClient {
     return LlmReply(text, model: model, inputTokens: input, cachedTokens: cached, outputTokens: output);
   }
 
-  Future<Map<String, dynamic>> _send(Future<http.Response> Function() request) async {
+  Future<Map<String, dynamic>> _send(LlmProvider provider, Future<http.Response> Function() request) async {
     for (var attempt = 1; ; attempt++) {
       try {
-        return await _once(request);
+        return await _once(request, provider.timeout);
       } on LlmException catch (e) {
         // Bez signálu sa nečaká, jedlo zostane vo fronte.
         if (!e.temporary || e.failure == LlmFailure.offline || attempt == attempts) rethrow;
+        // Pomalý domáci počítač nebude na druhý raz rýchlejší.
+        if (provider == LlmProvider.local && e.failure == LlmFailure.timeout) rethrow;
         await Future<void>.delayed(retryDelay * (1 << (attempt - 1)));
       }
     }
   }
 
-  static Future<Map<String, dynamic>> _once(Future<http.Response> Function() request) async {
+  static Future<Map<String, dynamic>> _once(Future<http.Response> Function() request, Duration timeout) async {
     final http.Response r;
     try {
       r = await request().timeout(timeout);

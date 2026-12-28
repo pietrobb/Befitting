@@ -188,9 +188,17 @@ class AppData extends ChangeNotifier {
   void setModel(String id) => _set('models', {...?_settings['models'] as Map?, provider.name: id});
 
   String? _key;
-  bool get hasAi => _key != null;
 
-  Future<void> loadKey() async => _key = await keys.read(provider);
+  /// Adresa vlastného servera s modelom, `null` = nie je zadaná.
+  String? get server => _settings['server'] as String?;
+
+  /// Vlastný server väčšinou kľúč nechce, stačí mu adresa.
+  bool get hasAi => provider == LlmProvider.local ? server != null : _key != null;
+
+  Future<void> loadKey() async {
+    _key = await keys.read(provider);
+    llm.server = server ?? '';
+  }
 
   Future<void> setProvider(LlmProvider p) async {
     _settings['provider'] = p.name;
@@ -207,11 +215,29 @@ class AppData extends ChangeNotifier {
     return models;
   }
 
-  Future<List<String>> models() => llm.models(provider, _key!);
+  /// Overí, že server na adrese zo [serverUrl] odpovedá a má model, až potom ju uloží. Vráti dostupné modely.
+  Future<List<String>> saveServer(String url, String key) async {
+    llm.server = url;
+    try {
+      final models = await llm.models(LlmProvider.local, key);
+      if (models.isEmpty) throw const LlmException(LlmFailure.modelGone, 'server nemá žiadny model');
+      await keys.write(LlmProvider.local, key.isEmpty ? null : key);
+      _key = key.isEmpty ? null : key;
+      if (!models.contains(model)) setModel(models.first);
+      _set('server', url);
+      return models;
+    } finally {
+      llm.server = server ?? '';
+    }
+  }
 
+  Future<List<String>> models() => llm.models(provider, _key ?? '');
+
+  /// Zabudne kľúč zvoleného poskytovateľa, pri vlastnom serveri aj adresu.
   Future<void> forgetKey() async {
     await keys.write(provider, null);
     _key = null;
+    if (provider == LlmProvider.local) _set('server', null);
     notifyListeners();
   }
 
@@ -230,7 +256,7 @@ class AppData extends ChangeNotifier {
   }
 
   Future<String> _ask(String system, String prompt, List<Uint8List> jpegs) async {
-    final r = await llm.ask(provider, _key!, prompt, system: system, model: model, jpegs: jpegs);
+    final r = await llm.ask(provider, _key ?? '', prompt, system: system, model: model, jpegs: jpegs);
     final u = usage;
     _settings['usage'] = {
       'month': _month(DateTime.now()),
@@ -277,7 +303,9 @@ class AppData extends ChangeNotifier {
   void changed() => notifyListeners();
 }
 
-String failureText(LlmException e) => switch (e.failure) {
+String failureText(LlmException e, LlmProvider provider) => switch (e.failure) {
+  LlmFailure.offline when provider == LlmProvider.local =>
+    'Váš server s AI neodpovedá. Jedlo je uložené, spracuje sa, keď bude dostupný.',
   LlmFailure.offline => 'Bez internetu. Jedlo je uložené, spracuje sa po pripojení.',
   LlmFailure.timeout => 'AI odpovedala príliš dlho. Jedlo je uložené, skúsi sa znova.',
   LlmFailure.rateLimited => 'Vyčerpaný limit poskytovateľa AI. Jedlo je uložené, skúsi sa neskôr.',

@@ -244,15 +244,17 @@ extension MealsDb on BefittingDb {
     final jpegs = [for (final p in paths) await readPhoto(p)];
     final own = await ownList();
     final recorded = DateTime.fromMillisecondsSinceEpoch(m.at);
-    final prompt = mealPrompt(m.originalText ?? '', now: recorded, photos: jpegs.isNotEmpty, own: own);
+    final text = m.originalText ?? '';
+    final prompt = mealPrompt(text, now: recorded, photos: jpegs.isNotEmpty, own: own);
+    MealAnalysis parse(String answer) => parseMeal(answer, own: own, text: text, photos: jpegs.isNotEmpty);
 
     MealAnalysis result;
     try {
-      result = parseMeal(await ask(mealRules, prompt, jpegs), own: own);
+      result = parse(await ask(mealRules, prompt, jpegs));
     } on FormatException catch (e) {
       final again = '$prompt\nYour previous answer was rejected: ${e.message}. Return the corrected JSON only.';
       try {
-        result = parseMeal(await ask(mealRules, again, jpegs), own: own);
+        result = parse(await ask(mealRules, again, jpegs));
       } on FormatException catch (e) {
         throw LlmException(LlmFailure.badAnswer, e.message);
       }

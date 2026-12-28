@@ -140,7 +140,7 @@ class _MealPageState extends State<MealPage> {
     if (!mounted) return;
     setState(() => _working = false);
     if (failure != null) {
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(failureText(failure))));
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(failureText(failure, _app.provider))));
       return Navigator.pop(context);
     }
     await _load();

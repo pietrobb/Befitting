@@ -101,7 +101,7 @@ class _AddMealPageState extends State<AddMealPage> {
       final failure = await _app.analyze(meal);
       if (!mounted) return;
       if (failure == null) return await _open(meal);
-      _tell(failureText(failure));
+      _tell(failureText(failure, _app.provider));
       Navigator.pop(context);
     } on FormatException {
       if (mounted) _tell('Fotka sa nedá prečítať, vyberte inú.');
