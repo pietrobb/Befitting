@@ -242,6 +242,29 @@ void main() {
       expect(await at(null, part: 'breakfast'), ('2026-05-02', DayPart.breakfast));
     });
 
+    test('pri vybranom dni platí zo správy len hodina', () async {
+      Future<(String, DateTime, DayPart)> at(String? eatenAt, {String? part}) async {
+        final id = await db.addMeal(DateTime(2026, 5, 1, 10), text: 'x', dayChosen: true);
+        await analyze(id, [
+          answer([food('x', 50)], eatenAt: eatenAt, part: part),
+        ]);
+        final e = (await db.mealById(id))!;
+        final t = DateTime.fromMillisecondsSinceEpoch(e.meal.at);
+        return (e.meal.day, t, e.meal.part);
+      }
+
+      const day = '2026-05-01';
+      final lunch = (day, DateTime(2026, 5, 1, 12, 30), DayPart.lunch);
+      expect(await at('2026-04-30T12:30', part: 'lunch'), lunch);
+      expect(await at('2026-05-01T12:30', part: 'lunch'), lunch);
+      expect(await at('2026-05-02T12:30', part: 'lunch'), lunch);
+      // Deň sa už skončil, večera teda nie je v budúcnosti, aj keď sa zapisuje ráno.
+      expect(await at('2026-04-30T19:00'), (day, DateTime(2026, 5, 1, 19), DayPart.dinner));
+      // Po polnoci je to ešte stále vybraný deň.
+      expect(await at('2026-05-01T01:00'), (day, DateTime(2026, 5, 2, 1), DayPart.snack));
+      expect(await at(null, part: 'lunch'), (day, DateTime(2026, 5, 1, 10), DayPart.lunch));
+    });
+
     test('oprava množstva prepočíta hodnoty, zruší rozsah a nechá históriu (J9)', () async {
       final id = await db.addMeal(noon, text: 'x');
       await analyze(id, [

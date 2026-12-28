@@ -38,7 +38,7 @@ class BefittingDb extends _$BefittingDb {
   static const trashDays = 30;
 
   @override
-  int get schemaVersion => 4;
+  int get schemaVersion => 5;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -49,6 +49,7 @@ class BefittingDb extends _$BefittingDb {
       },
       from2To3: (m, schema) => m.addColumn(schema.foods, schema.foods.pack),
       from3To4: (m, schema) => m.addColumn(schema.meals, schema.meals.timeKnown),
+      from4To5: (m, schema) => m.addColumn(schema.meals, schema.meals.dayChosen),
     ),
     beforeOpen: (details) async {
       await customStatement('PRAGMA foreign_keys = ON');

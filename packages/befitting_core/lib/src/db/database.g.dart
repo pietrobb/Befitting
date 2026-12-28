@@ -1919,6 +1919,17 @@ class $MealsTable extends Meals with TableInfo<$MealsTable, Meal> {
     defaultConstraints: GeneratedColumn.constraintIsAlways('CHECK ("time_known" IN (0, 1))'),
     defaultValue: const Constant(false),
   );
+  static const VerificationMeta _dayChosenMeta = const VerificationMeta('dayChosen');
+  @override
+  late final GeneratedColumn<bool> dayChosen = GeneratedColumn<bool>(
+    'day_chosen',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways('CHECK ("day_chosen" IN (0, 1))'),
+    defaultValue: const Constant(false),
+  );
   @override
   List<GeneratedColumn> get $columns => [
     id,
@@ -1931,6 +1942,7 @@ class $MealsTable extends Meals with TableInfo<$MealsTable, Meal> {
     status,
     question,
     timeKnown,
+    dayChosen,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -1971,6 +1983,9 @@ class $MealsTable extends Meals with TableInfo<$MealsTable, Meal> {
     if (data.containsKey('time_known')) {
       context.handle(_timeKnownMeta, timeKnown.isAcceptableOrUnknown(data['time_known']!, _timeKnownMeta));
     }
+    if (data.containsKey('day_chosen')) {
+      context.handle(_dayChosenMeta, dayChosen.isAcceptableOrUnknown(data['day_chosen']!, _dayChosenMeta));
+    }
     return context;
   }
 
@@ -1994,6 +2009,7 @@ class $MealsTable extends Meals with TableInfo<$MealsTable, Meal> {
       ),
       question: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}question']),
       timeKnown: attachedDatabase.typeMapping.read(DriftSqlType.bool, data['${effectivePrefix}time_known'])!,
+      dayChosen: attachedDatabase.typeMapping.read(DriftSqlType.bool, data['${effectivePrefix}day_chosen'])!,
     );
   }
 
@@ -2023,6 +2039,9 @@ class Meal extends DataClass implements Insertable<Meal> {
 
   /// Čas jedla už určil model alebo používateľ, ďalšie spracovanie ho nemení.
   final bool timeKnown;
+
+  /// Deň vybral používateľ pri zápise staršieho dňa, zo správy sa berie len hodina.
+  final bool dayChosen;
   const Meal({
     required this.id,
     this.deletedAt,
@@ -2034,6 +2053,7 @@ class Meal extends DataClass implements Insertable<Meal> {
     required this.status,
     this.question,
     required this.timeKnown,
+    required this.dayChosen,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -2058,6 +2078,7 @@ class Meal extends DataClass implements Insertable<Meal> {
       map['question'] = Variable<String>(question);
     }
     map['time_known'] = Variable<bool>(timeKnown);
+    map['day_chosen'] = Variable<bool>(dayChosen);
     return map;
   }
 
@@ -2073,6 +2094,7 @@ class Meal extends DataClass implements Insertable<Meal> {
       status: Value(status),
       question: question == null && nullToAbsent ? const Value.absent() : Value(question),
       timeKnown: Value(timeKnown),
+      dayChosen: Value(dayChosen),
     );
   }
 
@@ -2089,6 +2111,7 @@ class Meal extends DataClass implements Insertable<Meal> {
       status: $MealsTable.$converterstatus.fromJson(serializer.fromJson<String>(json['status'])),
       question: serializer.fromJson<String?>(json['question']),
       timeKnown: serializer.fromJson<bool>(json['timeKnown']),
+      dayChosen: serializer.fromJson<bool>(json['dayChosen']),
     );
   }
   @override
@@ -2105,6 +2128,7 @@ class Meal extends DataClass implements Insertable<Meal> {
       'status': serializer.toJson<String>($MealsTable.$converterstatus.toJson(status)),
       'question': serializer.toJson<String?>(question),
       'timeKnown': serializer.toJson<bool>(timeKnown),
+      'dayChosen': serializer.toJson<bool>(dayChosen),
     };
   }
 
@@ -2119,6 +2143,7 @@ class Meal extends DataClass implements Insertable<Meal> {
     MealStatus? status,
     Value<String?> question = const Value.absent(),
     bool? timeKnown,
+    bool? dayChosen,
   }) => Meal(
     id: id ?? this.id,
     deletedAt: deletedAt.present ? deletedAt.value : this.deletedAt,
@@ -2130,6 +2155,7 @@ class Meal extends DataClass implements Insertable<Meal> {
     status: status ?? this.status,
     question: question.present ? question.value : this.question,
     timeKnown: timeKnown ?? this.timeKnown,
+    dayChosen: dayChosen ?? this.dayChosen,
   );
   Meal copyWithCompanion(MealsCompanion data) {
     return Meal(
@@ -2143,6 +2169,7 @@ class Meal extends DataClass implements Insertable<Meal> {
       status: data.status.present ? data.status.value : this.status,
       question: data.question.present ? data.question.value : this.question,
       timeKnown: data.timeKnown.present ? data.timeKnown.value : this.timeKnown,
+      dayChosen: data.dayChosen.present ? data.dayChosen.value : this.dayChosen,
     );
   }
 
@@ -2158,14 +2185,15 @@ class Meal extends DataClass implements Insertable<Meal> {
           ..write('originalText: $originalText, ')
           ..write('status: $status, ')
           ..write('question: $question, ')
-          ..write('timeKnown: $timeKnown')
+          ..write('timeKnown: $timeKnown, ')
+          ..write('dayChosen: $dayChosen')
           ..write(')'))
         .toString();
   }
 
   @override
   int get hashCode =>
-      Object.hash(id, deletedAt, at, utcOffsetMin, day, part, originalText, status, question, timeKnown);
+      Object.hash(id, deletedAt, at, utcOffsetMin, day, part, originalText, status, question, timeKnown, dayChosen);
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
@@ -2179,7 +2207,8 @@ class Meal extends DataClass implements Insertable<Meal> {
           other.originalText == this.originalText &&
           other.status == this.status &&
           other.question == this.question &&
-          other.timeKnown == this.timeKnown);
+          other.timeKnown == this.timeKnown &&
+          other.dayChosen == this.dayChosen);
 }
 
 class MealsCompanion extends UpdateCompanion<Meal> {
@@ -2193,6 +2222,7 @@ class MealsCompanion extends UpdateCompanion<Meal> {
   final Value<MealStatus> status;
   final Value<String?> question;
   final Value<bool> timeKnown;
+  final Value<bool> dayChosen;
   final Value<int> rowid;
   const MealsCompanion({
     this.id = const Value.absent(),
@@ -2205,6 +2235,7 @@ class MealsCompanion extends UpdateCompanion<Meal> {
     this.status = const Value.absent(),
     this.question = const Value.absent(),
     this.timeKnown = const Value.absent(),
+    this.dayChosen = const Value.absent(),
     this.rowid = const Value.absent(),
   });
   MealsCompanion.insert({
@@ -2218,6 +2249,7 @@ class MealsCompanion extends UpdateCompanion<Meal> {
     required MealStatus status,
     this.question = const Value.absent(),
     this.timeKnown = const Value.absent(),
+    this.dayChosen = const Value.absent(),
     this.rowid = const Value.absent(),
   }) : at = Value(at),
        utcOffsetMin = Value(utcOffsetMin),
@@ -2235,6 +2267,7 @@ class MealsCompanion extends UpdateCompanion<Meal> {
     Expression<String>? status,
     Expression<String>? question,
     Expression<bool>? timeKnown,
+    Expression<bool>? dayChosen,
     Expression<int>? rowid,
   }) {
     return RawValuesInsertable({
@@ -2248,6 +2281,7 @@ class MealsCompanion extends UpdateCompanion<Meal> {
       if (status != null) 'status': status,
       if (question != null) 'question': question,
       if (timeKnown != null) 'time_known': timeKnown,
+      if (dayChosen != null) 'day_chosen': dayChosen,
       if (rowid != null) 'rowid': rowid,
     });
   }
@@ -2263,6 +2297,7 @@ class MealsCompanion extends UpdateCompanion<Meal> {
     Value<MealStatus>? status,
     Value<String?>? question,
     Value<bool>? timeKnown,
+    Value<bool>? dayChosen,
     Value<int>? rowid,
   }) {
     return MealsCompanion(
@@ -2276,6 +2311,7 @@ class MealsCompanion extends UpdateCompanion<Meal> {
       status: status ?? this.status,
       question: question ?? this.question,
       timeKnown: timeKnown ?? this.timeKnown,
+      dayChosen: dayChosen ?? this.dayChosen,
       rowid: rowid ?? this.rowid,
     );
   }
@@ -2313,6 +2349,9 @@ class MealsCompanion extends UpdateCompanion<Meal> {
     if (timeKnown.present) {
       map['time_known'] = Variable<bool>(timeKnown.value);
     }
+    if (dayChosen.present) {
+      map['day_chosen'] = Variable<bool>(dayChosen.value);
+    }
     if (rowid.present) {
       map['rowid'] = Variable<int>(rowid.value);
     }
@@ -2332,6 +2371,7 @@ class MealsCompanion extends UpdateCompanion<Meal> {
           ..write('status: $status, ')
           ..write('question: $question, ')
           ..write('timeKnown: $timeKnown, ')
+          ..write('dayChosen: $dayChosen, ')
           ..write('rowid: $rowid')
           ..write(')'))
         .toString();
@@ -7363,6 +7403,7 @@ typedef $$MealsTableCreateCompanionBuilder =
       required MealStatus status,
       Value<String?> question,
       Value<bool> timeKnown,
+      Value<bool> dayChosen,
       Value<int> rowid,
     });
 typedef $$MealsTableUpdateCompanionBuilder =
@@ -7377,6 +7418,7 @@ typedef $$MealsTableUpdateCompanionBuilder =
       Value<MealStatus> status,
       Value<String?> question,
       Value<bool> timeKnown,
+      Value<bool> dayChosen,
       Value<int> rowid,
     });
 
@@ -7444,6 +7486,9 @@ class $$MealsTableFilterComposer extends Composer<_$BefittingDb, $MealsTable> {
 
   ColumnFilters<bool> get timeKnown =>
       $composableBuilder(column: $table.timeKnown, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<bool> get dayChosen =>
+      $composableBuilder(column: $table.dayChosen, builder: (column) => ColumnFilters(column));
 
   Expression<bool> mealItemsRefs(Expression<bool> Function($$MealItemsTableFilterComposer f) f) {
     final $$MealItemsTableFilterComposer composer = $composerBuilder(
@@ -7517,6 +7562,9 @@ class $$MealsTableOrderingComposer extends Composer<_$BefittingDb, $MealsTable> 
 
   ColumnOrderings<bool> get timeKnown =>
       $composableBuilder(column: $table.timeKnown, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<bool> get dayChosen =>
+      $composableBuilder(column: $table.dayChosen, builder: (column) => ColumnOrderings(column));
 }
 
 class $$MealsTableAnnotationComposer extends Composer<_$BefittingDb, $MealsTable> {
@@ -7549,6 +7597,8 @@ class $$MealsTableAnnotationComposer extends Composer<_$BefittingDb, $MealsTable
   GeneratedColumn<String> get question => $composableBuilder(column: $table.question, builder: (column) => column);
 
   GeneratedColumn<bool> get timeKnown => $composableBuilder(column: $table.timeKnown, builder: (column) => column);
+
+  GeneratedColumn<bool> get dayChosen => $composableBuilder(column: $table.dayChosen, builder: (column) => column);
 
   Expression<T> mealItemsRefs<T extends Object>(Expression<T> Function($$MealItemsTableAnnotationComposer a) f) {
     final $$MealItemsTableAnnotationComposer composer = $composerBuilder(
@@ -7622,6 +7672,7 @@ class $$MealsTableTableManager
                 Value<MealStatus> status = const Value.absent(),
                 Value<String?> question = const Value.absent(),
                 Value<bool> timeKnown = const Value.absent(),
+                Value<bool> dayChosen = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => MealsCompanion(
                 id: id,
@@ -7634,6 +7685,7 @@ class $$MealsTableTableManager
                 status: status,
                 question: question,
                 timeKnown: timeKnown,
+                dayChosen: dayChosen,
                 rowid: rowid,
               ),
           createCompanionCallback:
@@ -7648,6 +7700,7 @@ class $$MealsTableTableManager
                 required MealStatus status,
                 Value<String?> question = const Value.absent(),
                 Value<bool> timeKnown = const Value.absent(),
+                Value<bool> dayChosen = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => MealsCompanion.insert(
                 id: id,
@@ -7660,6 +7713,7 @@ class $$MealsTableTableManager
                 status: status,
                 question: question,
                 timeKnown: timeKnown,
+                dayChosen: dayChosen,
                 rowid: rowid,
               ),
           withReferenceMapper: (p0) =>

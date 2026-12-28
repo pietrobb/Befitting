@@ -46,11 +46,18 @@ typedef AskLlm = Future<String> Function(String system, String prompt, List<Uint
 extension MealsDb on BefittingDb {
   static String _day(DateTime t) => dayKey(dayOf(t.toUtc(), t.timeZoneOffset));
 
+  /// Hodina [t] v dni [day]. Pred 4:00 je jedlo ešte z predošlého dňa, v kalendári o deň neskôr.
+  static DateTime _onDay(DateTime day, DateTime t) =>
+      DateTime(day.year, day.month, day.day + (t.hour < 4 ? 1 : 0), t.hour, t.minute);
+
   /// Uloží vstup skôr, než sa čokoľvek posiela, aby sa bez internetu ani pri páde nestratil.
+  ///
+  /// [dayChosen] = [at] je v staršom dni, ktorý si používateľ vybral. „Včera“ v správe ho neposunie.
   Future<String> addMeal(
     DateTime at, {
     String? text,
     MealStatus status = MealStatus.waiting,
+    bool dayChosen = false,
     List<(String, PhotoKind)> photoPaths = const [],
   }) => transaction(() async {
     final m = await into(meals).insertReturning(
@@ -61,6 +68,7 @@ extension MealsDb on BefittingDb {
         part: partAt(at),
         originalText: Value(text),
         status: status,
+        dayChosen: Value(dayChosen),
       ),
     );
     for (final (path, kind) in photoPaths) {
@@ -132,9 +140,7 @@ extension MealsDb on BefittingDb {
   Future<void> copyDay(String from, DateTime to, {required DateTime now}) => transaction(() async {
     for (final e in await mealsOn(from)) {
       if (e.meal.status != MealStatus.confirmed) continue;
-      final t = e.localTime;
-      // Pred 4:00 je jedlo ešte z predošlého dňa, v kalendári o deň neskôr.
-      final at = DateTime(to.year, to.month, to.day + (t.hour < 4 ? 1 : 0), t.hour, t.minute);
+      final at = _onDay(to, e.localTime);
       final id = await copyMeal(e, at);
       if (!at.isAfter(now)) await confirmMeal(id);
     }
@@ -264,9 +270,12 @@ extension MealsDb on BefittingDb {
         throw LlmException(LlmFailure.badAnswer, e.message);
       }
     }
-    // Jedlo z budúcnosti alebo spred mesiacov je omyl modelu, platí čas zápisu.
-    final said = result.eatenAt;
-    final at = said != null && !said.isAfter(recorded) && recorded.difference(said).inDays <= 31 ? said : recorded;
+    final at = switch (result.eatenAt) {
+      null => recorded,
+      final said when m.dayChosen => _onDay(dayFromKey(m.day), said),
+      // Jedlo z budúcnosti alebo spred mesiacov je omyl modelu, platí čas zápisu.
+      final said => !said.isAfter(recorded) && recorded.difference(said).inDays <= 31 ? said : recorded,
+    };
     await transaction(() async {
       final now = DateTime.now();
       final current = await mealById(id);

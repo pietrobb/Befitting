@@ -97,7 +97,12 @@ class _AddMealPageState extends State<AddMealPage> {
     setState(() => _working = true);
     try {
       final text = _text.text.trim();
-      final meal = await _app.db.addMeal(_time, text: text.isEmpty ? null : text, photoPaths: await _storePhotos());
+      final meal = await _app.db.addMeal(
+        _time,
+        text: text.isEmpty ? null : text,
+        dayChosen: !_today,
+        photoPaths: await _storePhotos(),
+      );
       final failure = await _app.analyze(meal);
       if (!mounted) return;
       if (failure == null) return await _open(meal);

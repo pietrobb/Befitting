@@ -103,6 +103,9 @@ class Meals extends Table with Record, Moment {
 
   /// Čas jedla už určil model alebo používateľ, ďalšie spracovanie ho nemení.
   BoolColumn get timeKnown => boolean().withDefault(const Constant(false))();
+
+  /// Deň vybral používateľ pri zápise staršieho dňa, zo správy sa berie len hodina.
+  BoolColumn get dayChosen => boolean().withDefault(const Constant(false))();
 }
 
 /// Hodnoty sú uložené priamo tu, takže oprava potraviny nezmení históriu.

@@ -46,6 +46,7 @@ class FakeLlm extends LlmClient {
     List<Uint8List> jpegs = const [],
   }) async => switch (answer) {
     final LlmException e => throw e,
+    final String Function(String) f => LlmReply(f(prompt), model: 'novy-model'),
     final a => LlmReply(a as String, model: 'novy-model', inputTokens: 900, cachedTokens: 600, outputTokens: 100),
   };
 
@@ -340,6 +341,36 @@ void main() {
     await settle(tester);
     final meal = (await tester.runAsync(() => app.db.recentMeals()))!.single;
     expect(meal.total.kcal, closeTo(143 + 88.4, 0.01));
+  });
+
+  testWidgets('„včera na obed“ pri prezeraní včerajška zostane včera, aj bez internetu', (tester) async {
+    // Model, ktorý sa drží pokynu: včera je deň pred „Local time now“.
+    String obedient(String prompt) {
+      final now = DateTime.parse(RegExp(r'Local time now: (\S+)\.').firstMatch(prompt)![1]!);
+      final eaten = DateTime(now.year, now.month, now.day - 1, 12, 30).toIso8601String();
+      return jsonEncode({...jsonDecode(eggs) as Map, 'eaten_at': eaten, 'part': 'lunch'});
+    }
+
+    final yesterday = app.today.subtract(const Duration(days: 1));
+    app.showDay(yesterday);
+    for (final offline in [false, true]) {
+      llm.answer = offline ? const LlmException(LlmFailure.offline) : obedient;
+      await show(tester, () => AddMealPage(app));
+      expect(find.text('Čo ste jedli včera?'), findsOneWidget);
+      await tester.enterText(find.byType(TextField), 'včera na obed vajcia');
+      await tester.pump();
+      await tester.tap(find.text('Rozpoznať'));
+      await settle(tester);
+      await settle(tester);
+    }
+    expect(await tester.runAsync(app.db.waitingMeals), hasLength(1));
+    llm.answer = obedient;
+    await tester.runAsync(app.processWaiting);
+
+    final meals = (await tester.runAsync(() => app.db.select(app.db.meals).get()))!;
+    final at = DateTime(yesterday.year, yesterday.month, yesterday.day, 12, 30).millisecondsSinceEpoch;
+    expect(meals.map((m) => (m.day, m.at, m.part)), List.filled(2, (dayKey(yesterday), at, DayPart.lunch)));
+    expect(meals.map((m) => m.status), everyElement(MealStatus.toConfirm));
   });
 
   testWidgets('výrobok bez názvu na fotke sa dá pomenovať a zapamätá sa', (tester) async {
