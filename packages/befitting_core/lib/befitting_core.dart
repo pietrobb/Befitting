@@ -9,6 +9,7 @@ export 'src/energy.dart';
 export 'src/expenditure.dart';
 export 'src/food_facts.dart';
 export 'src/food_groups.dart';
+export 'src/goal_plan.dart';
 export 'src/gpx.dart';
 export 'src/known_route.dart';
 export 'src/llm.dart';

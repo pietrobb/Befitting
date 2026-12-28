@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 
 import 'app_data.dart';
 import 'design.dart';
+import 'goal_plan_view.dart';
 import 'measures_page.dart';
 import 'settings_ui.dart';
 import 'track_view.dart';
@@ -181,6 +182,13 @@ class _ProfilePageState extends State<ProfilePage> {
                 : 'Pri tomto cieli by ste chudli rýchlejšie než 1 % hmotnosti za týždeň.',
           ),
         ),
+      GoalPlanView(
+        p,
+        weight: _weight,
+        spent: spent,
+        today: _app.today,
+        onGoal: (kcal) => _save(p.copyWith(goalKcal: Value(kcal))),
+      ),
       const SettingsTitle('Komorník'),
       SettingsSwitch(
         'Pýtať sa každý deň na váhu',

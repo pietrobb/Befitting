@@ -203,6 +203,7 @@ Ide o jednu štandardnú odchýlku a denné výkyvy sa považujú za nezávislé
 ### Ostatné
 
 - **Počiatočný odhad:** pokojová spotreba podľa Mifflina a St Jeora krát koeficient aktivity. Po 28 dňoch ho nahradí meranie.
+- **Dátum cieľovej váhy:** z denného cieľa a spotreby, 7 700 kcal na kilogram. Spotreba klesá o 10 kcal krát koeficient aktivity s každým kilogramom, preto sa chudnutie spomaľuje a malý deficit sa môže zastaviť nad cieľom. Appka ponúka tempo 0,25 %, 0,5 % (odporúčané) a 0,75 % hmotnosti týždenne, nikdy pod hranicou 1 500 a 1 200 kcal ani k podváhe (BMI pod 18,5).
 - **Trend váhy:** kĺzavý 7-dňový priemer.
 - **Alkohol:** gramy = mililitre × percentá ÷ 100 × 0,789. Energia = gramy × 7 kcal plus zvyškový cukor × 4 kcal. Tri decilitre 12,5 % vína majú 29,6 g alkoholu a 207 kcal len z neho.
 - **Kontrola makier:** 4 × bielkoviny + 4 × sacharidy + 9 × tuky + 2 × vláknina + 7 × alkohol. Odchýlka nad 10 % od uvedených kalórií označí položku na kontrolu.

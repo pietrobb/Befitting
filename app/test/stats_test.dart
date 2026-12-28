@@ -196,4 +196,60 @@ void main() {
     await show(tester, ProfilePage(app));
     expect(find.textContaining('Z vašich údajov za 30 dní denne naozaj spálite'), findsOneWidget);
   });
+
+  group('kedy príde cieľová váha', () {
+    Future<void> profile(WidgetTester tester, {double? target, double? goal}) => tester.runAsync(() async {
+      await app.db.setWeight(100, DateTime.now());
+      await app.db.saveProfile(
+        (await app.db.profile()).copyWith(
+          sex: const Value(Sex.male),
+          heightCm: const Value(180),
+          birthYear: Value(DateTime.now().year - 50),
+          targetWeightKg: Value(target),
+          goalKcal: Value(goal),
+        ),
+      );
+    });
+
+    testWidgets('dátum pri dennom cieli a výber tempa, aj s veľkým písmom', (tester) async {
+      tester.platformDispatcher.textScaleFactorTestValue = 1.5;
+      addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+      await profile(tester, target: 85, goal: 2400);
+      await show(tester, ProfilePage(app));
+      expect(find.textContaining('sa váha zastaví asi na 86,5 kg'), findsOneWidget);
+      await tester.ensureVisible(find.text('Primerane'));
+      await tester.tap(find.text('Primerane'));
+      await settle(tester);
+      expect((await tester.runAsync(app.db.profile))!.goalKcal, 2050);
+      expect(
+        find.textContaining(RegExp(r'Pri 2\u00A0050 kcal denne budete mať 85,0 kg asi vo? .* teda o \d+ mesiac')),
+        findsOneWidget,
+      );
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('vyzerá dobre na bežnom displeji', (tester) async {
+      await profile(tester, target: 85, goal: 2050);
+      await show(tester, ProfilePage(app), width: 390);
+      await shot(tester, 'ciel');
+    });
+
+    testWidgets('priveľa jedla, podváha a priberanie', (tester) async {
+      await profile(tester, target: 85, goal: 2800);
+      await show(tester, ProfilePage(app));
+      expect(find.textContaining('je to viac, než spálite'), findsOneWidget);
+
+      await tester.pumpWidget(const SizedBox());
+      await profile(tester, target: 55, goal: 2050);
+      await show(tester, ProfilePage(app));
+      expect(find.textContaining('už podváha'), findsOneWidget);
+      expect(find.text('Primerane'), findsNothing);
+
+      await tester.pumpWidget(const SizedBox());
+      await profile(tester, target: 105, goal: 3000);
+      await show(tester, ProfilePage(app));
+      expect(find.textContaining('budete mať 105,0 kg'), findsOneWidget);
+      expect(find.text('Primerane'), findsNothing);
+    });
+  });
 }

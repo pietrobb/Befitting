@@ -98,6 +98,9 @@ Map<DateTime, double> weightTrend(Map<DateTime, double> weights) {
 double restingKcal(Sex sex, {required double weightKg, required double heightCm, required int age}) =>
     10 * weightKg + 6.25 * heightCm - 5 * age + (sex == Sex.male ? 5 : -161);
 
+/// Pod týmto denným príjmom appka varuje a sama ho nenavrhne.
+double lowIntakeKcal(Sex sex) => sex == Sex.male ? 1500 : 1200;
+
 /// [spentKcal] je denná spotreba, z nej a z cieľa vyplýva tempo chudnutia.
 Set<GoalWarning> goalWarnings(
   Sex sex, {
@@ -105,6 +108,6 @@ Set<GoalWarning> goalWarnings(
   required double spentKcal,
   required double weightKg,
 }) => {
-  if (goalKcal < (sex == Sex.male ? 1500 : 1200)) GoalWarning.lowIntake,
+  if (goalKcal < lowIntakeKcal(sex)) GoalWarning.lowIntake,
   if ((spentKcal - goalKcal) * 7 / kcalPerKg > 0.01 * weightKg) GoalWarning.fastLoss,
 };
