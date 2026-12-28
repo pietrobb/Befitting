@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="channel_tracking">Monitoraggio dell\'attività</string>
+    <string name="state_idle">In attesa di una camminata</string>
+    <string name="state_candidate">Verifico se sta camminando</string>
+    <string name="state_recording">Registrazione del percorso</string>
+    <string name="state_paused">Pausa, senza movimento la registrazione si salva da sola</string>
+    <string name="action_go_out">Esco</string>
+    <string name="action_stop">Termina la registrazione</string>
+    <string name="share_label">Inserisci pasto</string>
+    <string name="channel_reminders">Promemoria</string>
+    <string name="remind_weigh">Peso di oggi</string>
+    <string name="remind_weigh_text">Non l\'ha ancora inserito. Basta toccare.</string>
+    <string name="remind_close">Chiudi la giornata</string>
+    <string name="remind_close_text">Ha inserito tutto ciò che ha mangiato oggi?</string>
+    <string name="widget_about">Apporto di oggi e inserimento rapido</string>
+    <string name="widget_goal">oggi, di %1$s</string>
+    <string name="widget_today">oggi</string>
+    <string name="widget_meal">Cibo</string>
+    <string name="share_photo_lost">Impossibile ricevere la foto, la aggiunga dalla galleria.</string>
+    <string name="share_unusable">Questo non si può aggiungere al pasto.</string>
+    <string name="folder_chosen">cartella scelta</string>
+    <string name="scan_hint">Inquadri il codice a barre.\nAccenda la luce con il tasto volume su.</string>
+</resources>
