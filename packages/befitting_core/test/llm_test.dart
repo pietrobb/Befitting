@@ -98,6 +98,8 @@ void main() {
     expect(await body(LlmProvider.openai), contains('"prompt_cache_breakpoint":{"mode":"explicit"}'));
     expect(await body(LlmProvider.openai, 'gpt-5.4-mini'), isNot(contains('cache')));
     expect(await body(LlmProvider.groq), isNot(contains('cache')));
+    // Bezplatný Groq pustí najviac 8 000 tokenov za minútu.
+    expect(await body(LlmProvider.groq), contains('"max_completion_tokens":2048'));
     expect(await body(LlmProvider.gemini), isNot(contains('cache')));
     expect(await body(LlmProvider.gemini), contains('"thinkingConfig":{"thinkingLevel":"low"}'));
     expect(await body(LlmProvider.gemini, 'gemini-2.5-flash'), isNot(contains('thinking')));

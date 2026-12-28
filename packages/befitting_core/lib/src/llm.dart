@@ -12,14 +12,17 @@ enum LlmProvider {
   gemini('Google Gemini', 'gemini-helium', 'https://aistudio.google.com/apikey', 6),
   anthropic('Anthropic Claude', 'claude-haiku-5-5', 'https://platform.claude.com/settings/keys', 6),
   openai('OpenAI', 'gpt-6-luna', 'https://platform.openai.com/api-keys', 6),
-  groq('Groq', 'qwen/qwen3.8-27b', 'https://console.groq.com/keys', 3);
+  groq('Groq', 'qwen/qwen3.8-27b', 'https://console.groq.com/keys', 1, maxTokens: 2048);
 
-  const LlmProvider(this.label, this.defaultModel, this.keyUrl, this.maxImages);
+  const LlmProvider(this.label, this.defaultModel, this.keyUrl, this.maxImages, {this.maxTokens = 8192});
 
   final String label;
   final String defaultModel;
   final String keyUrl;
   final int maxImages;
+
+  /// Najdlhšia odpoveď. Groq má zadarmo 8 000 tokenov za minútu na zadanie, fotku (2 048) aj odpoveď spolu.
+  final int maxTokens;
 }
 
 enum LlmFailure { offline, timeout, unauthorized, rateLimited, server, modelGone, rejected, badAnswer }
@@ -63,7 +66,6 @@ class LlmClient {
 
   static const timeout = Duration(seconds: 60);
   static const attempts = 3;
-  static const _maxTokens = 8192;
 
   final http.Client _http;
   final Duration retryDelay;
@@ -169,7 +171,7 @@ class LlmClient {
             },
           ],
           'generationConfig': {
-            'maxOutputTokens': _maxTokens,
+            'maxOutputTokens': provider.maxTokens,
             if (_thinkingLevels.hasMatch(model)) 'thinkingConfig': {'thinkingLevel': 'low'},
           },
         },
@@ -178,7 +180,7 @@ class LlmClient {
         'https://api.anthropic.com/v1/messages',
         {
           'model': model,
-          'max_tokens': _maxTokens,
+          'max_tokens': provider.maxTokens,
           if (system != null)
             'system': [
               {
@@ -208,7 +210,7 @@ class LlmClient {
             : 'https://api.groq.com/openai/v1/chat/completions',
         {
           'model': model,
-          'max_completion_tokens': _maxTokens,
+          'max_completion_tokens': provider.maxTokens,
           'response_format': {'type': 'json_object'},
           if (model.contains('qwen')) 'reasoning_format': 'hidden',
           // Bez toho by sa za príplatok ukladala aj fotka a otázka, ktoré sa už nezopakujú.
