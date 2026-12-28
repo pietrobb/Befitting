@@ -34,14 +34,14 @@ import io.github.pietrobb.befitting.text
  *
  * Pri zapnutej automatike beží stále a na kroky čaká sama. Služby Google Play (zostava play) chôdzu
  * po dome nemusia ohlásiť vôbec, sú preto len druhý signál.
- * Všetko beží na hlavnom vlákne, automat ani súbor preto nepotrebujú zámky.
+ * Automat beží na hlavnom vlákne, súbory trás na svojom ([TrackWorker]), zámky preto netreba.
  */
 class TrackingService : Service(), SensorEventListener, LocationListener {
     private val handler = Handler(Looper.getMainLooper())
     private lateinit var sensors: SensorManager
     private lateinit var locations: LocationManager
     private lateinit var wakeLock: PowerManager.WakeLock
-    private lateinit var store: TrackStore
+    private lateinit var files: TrackWorker
     private lateinit var machine: MotionMachine
     private lateinit var stepDays: StepDays
 
@@ -58,6 +58,9 @@ class TrackingService : Service(), SensorEventListener, LocationListener {
     private val located = mutableSetOf<String>()
     private var savingSteps = false
     private var foregroundTypes = -1
+
+    /** Čo prišlo skôr, než sa z disku obnovil nedokončený záznam. Potom `null`. */
+    private var waiting: MutableList<() -> Unit>? = mutableListOf()
 
     /** Čas, ktorý sa počas záznamu nevráti ani pri zmene hodín v telefóne. */
     private fun now() = SystemClock.elapsedRealtime() + clockOffsetMs
@@ -80,14 +83,28 @@ class TrackingService : Service(), SensorEventListener, LocationListener {
         }
         pressure = sensors.getDefaultSensor(Sensor.TYPE_PRESSURE)
         clockOffsetMs = System.currentTimeMillis() - SystemClock.elapsedRealtime()
-        store = Tracking.store(this)
+        files = Tracking.files(this)
         stepDays = Tracking.stepDays(this)
         val debuggable = applicationInfo.flags and ApplicationInfo.FLAG_DEBUGGABLE != 0
         machine = MotionMachine(hasSteps = stepCounter != null || debuggable)
         Diag.log(this, "service_create", Diag.lastExit(this))
         goForeground()
+        wakeLock.acquire(MAX_WAKE_MS)
+        files.resume(::restored)
+    }
+
+    private fun restored(open: Snapshot?) {
+        if (instance !== this) return // Službu medzitým systém ukončil.
         stepCounter?.let { sensors.registerListener(this, it, SensorManager.SENSOR_DELAY_NORMAL, 0, handler) }
-        store.resume()?.let { handle(machine.restore(it, now())) } ?: syncHardware()
+        open?.let { handle(machine.restore(it, now())) } ?: syncHardware()
+        val jobs = waiting.orEmpty()
+        waiting = null
+        jobs.forEach { it() }
+    }
+
+    private fun whenReady(job: () -> Unit) {
+        val w = waiting
+        if (w == null) job() else w.add(job)
     }
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
@@ -95,19 +112,24 @@ class TrackingService : Service(), SensorEventListener, LocationListener {
         goForeground()
         val action = intent?.action
         Diag.log(this, "service_start", action ?: "restart")
+        val sport = Sport.of(intent?.getStringExtra(EXTRA_SPORT))
+        whenReady { act(action, sport) }
+        return START_STICKY
+    }
+
+    private fun act(action: String?, sport: Sport) {
         when (action) {
             ACTION_WALKING -> handle(machine.onWalkingHint(now()))
             ACTION_VEHICLE -> handle(machine.onVehicleHint(now()))
-            ACTION_MANUAL_START -> handle(machine.onManualStart(now(), Sport.of(intent.getStringExtra(EXTRA_SPORT))))
+            ACTION_MANUAL_START -> handle(machine.onManualStart(now(), sport))
             ACTION_MANUAL_STOP -> handle(machine.onManualStop(now()))
             else -> syncHardware()
         }
-        return START_STICKY
     }
 
     override fun onDestroy() {
         handler.removeCallbacksAndMessages(null)
-        store.flush()
+        files.flushNow()
         stepDays.save(this)
         sensors.unregisterListener(this)
         significantMotion?.let { sensors.cancelTriggerSensor(motionTrigger, it) }
@@ -120,7 +142,7 @@ class TrackingService : Service(), SensorEventListener, LocationListener {
 
     private fun handle(effects: List<Effect>) {
         for (e in effects) {
-            store.apply(e)
+            files.apply(e)
             when (e) {
                 is Effect.StateChanged -> Diag.log(this, "state", "${e.state} ${e.reason}")
                 is Effect.TrackEnd -> Diag.log(this, "track_end", "${e.kind} ${e.reason}")
@@ -145,7 +167,8 @@ class TrackingService : Service(), SensorEventListener, LocationListener {
         handler.removeCallbacks(tick)
         handler.removeCallbacks(linger)
         if (machine.state == State.IDLE) {
-            if (wakeLock.isHeld) wakeLock.release()
+            // Telefón smie zaspať, až keď je ukončená trasa na disku.
+            files.whenDone { if (machine.state == State.IDLE && wakeLock.isHeld) wakeLock.release() }
             clockOffsetMs = System.currentTimeMillis() - SystemClock.elapsedRealtime()
             armMotionTrigger()
             if (!Tracking.isEnabled(this)) handler.postDelayed(linger, LINGER_MS)
@@ -161,7 +184,7 @@ class TrackingService : Service(), SensorEventListener, LocationListener {
             handle(machine.onTick(now()))
             if (now() - lastFlushMs >= FLUSH_MS) {
                 lastFlushMs = now()
-                store.flush()
+                files.flush()
             }
             handler.removeCallbacks(this)
             if (machine.state != State.IDLE) {
@@ -326,7 +349,7 @@ class TrackingService : Service(), SensorEventListener, LocationListener {
     }
 
     /** Len pre ladiacu zostavu: emulátor nemá krokomer. */
-    fun debugSteps(count: Int) = addSteps(now(), count)
+    fun debugSteps(count: Int) = whenReady { addSteps(now(), count) }
 
     val state get() = machine.state
 

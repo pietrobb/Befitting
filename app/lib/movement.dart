@@ -15,7 +15,7 @@ class Movement extends ChangeNotifier {
 
   /// Od najnovšej.
   List<Track> tracks = const [];
-  BatteryReport battery = const BatteryReport();
+  BatteryReport battery = (activePercentPerHour: null, idlePercentPerDay: null);
   double? weight;
 
   /// Energia trás, `null` bez váhy alebo pri inom pohybe než chôdza.

@@ -163,8 +163,11 @@ abstract final class Tracking {
   /// Trasy od najnovšej, zo súborov sa čítajú len zmenené.
   static Future<List<Track>> tracks(String dir) => _filesIn(dir).load();
 
-  static Future<BatteryReport> battery(String tracksDir) async {
-    final f = File('${Directory(tracksDir).parent.path}/diag.csv');
-    return BatteryReport.parse(f.existsSync() ? await f.readAsString() : '');
+  static (String, BatteryLog)? _battery;
+
+  static Future<BatteryReport> battery(String tracksDir) {
+    final path = '${Directory(tracksDir).parent.path}/diag.csv';
+    if (_battery?.$1 != path) _battery = (path, BatteryLog(File(path)));
+    return _battery!.$2.load();
   }
 }
