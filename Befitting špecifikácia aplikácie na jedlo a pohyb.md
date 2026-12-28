@@ -69,7 +69,7 @@ Používateľ povie alebo odfotí, čo zjedol, appka to rozloží na položky a 
 - **J9 Oprava.** Každý záznam sa dá kedykoľvek zmeniť. Pôvodná verzia zostane v histórii.
 - **J10 Bez internetu.** Vstup sa uloží do frontu a spracuje neskôr. Deň je dovtedy označený ako neúplný.
 - **J11 Uzavretý deň.** Používateľ večer potvrdí, že zapísal všetko. Dnešok sa dá uzavrieť od 18:00, alebo skôr, ak je na skôr nastavená pripomienka; starší deň kedykoľvek. Uzavretie nič nezamyká, jedlo sa dá doplniť aj potom. Len uzavreté dni bez nepotvrdeného jedla vstupujú do výpočtu spotreby.
-- **J13 Čiarový kód.** Najprv sa hľadá medzi výrobkami uloženými v telefóne, potom v Open Food Facts. Pri známom balení stačí ťuknúť na celé alebo polovicu. Ak chýbajú kalórie alebo hlavná živina, hodnoty sa opíšu z obalu a nabudúce sa použijú; chýbajúci údaj sa nikdy nenahradí nulou. Kódy, ktoré si tlačí predajňa na vážený tovar (začínajú na 2, 02 alebo 04), sa nehľadajú.
+- **J13 Čiarový kód.** Najprv sa hľadá medzi výrobkami uloženými v telefóne, potom v Open Food Facts. Pri známom balení stačí ťuknúť na celé alebo polovicu. Ak výrobok chýba alebo o ňom databáza nevie kalórie či hlavnú živinu, AI prečíta fotky obalu (alebo sa hodnoty opíšu), používateľ ich skontroluje a nabudúce sa použijú; chýbajúci údaj sa nikdy nenahradí nulou. Ak to používateľ pri výrobku zapne, údaje aj fotky obalu sa pod jeho účtom pošlú do Open Food Facts; údaje od iných sa neprepíšu a bez internetu to počká. Kódy, ktoré si tlačí predajňa na vážený tovar (začínajú na 2, 02 alebo 04), sa nehľadajú.
 - **J14 Zdieľanie.** Text a najviac 6 fotiek z inej appky predvyplnia obrazovku Pridať. Bez potvrdenia sa nič neuloží.
 - **J12 Vláknina.** Sacharidy sa ukladajú bez vlákniny, ako na európskych obaloch. Zdroje, ktoré ju zahŕňajú, sa prepočítajú.
 
@@ -467,6 +467,7 @@ Appka nemá vlastný server. Von ide len to, čo používateľ zapne.
 | --- | --- | --- |
 | AI poskytovateľ | text a fotky jedla | len so zapnutou cloudovou AI |
 | Open Food Facts | čiarový kód | pri skenovaní |
+| Open Food Facts | údaje a fotky obalu, meno a heslo účtu, náhodné označenie inštalácie | len pri výrobku, ktorý používateľ uloží s voľbou „Pridať aj do verejnej databázy“ |
 | Zdroj máp a výšok | číslo mapovej dlaždice, teda približná oblasť | pri prezeraní mapy, dá sa vypnúť |
 | Health Connect, Apple Health | len typy, ktoré používateľ povolí | priebežne |
 
