@@ -34,6 +34,7 @@ extension BackupDb on BefittingDb {
       final tables = dump['tables'] as Map;
       for (final t in allTables) {
         // Tabuľka, ktorú staršia verzia nemala, zostane prázdna, chýbajúci stĺpec dostane predvolenú hodnotu.
+        // Čo migrácia dopĺňa z ostatných údajov, treba doplniť aj na konci obnovy.
         if (tables[t.actualTableName] case {'columns': final List columns, 'rows': final List rows}) {
           if (!columns.every(t.columnsByName.containsKey)) throw FormatException(tr('Neznámy údaj v zálohe.'));
           insert.add((
@@ -55,6 +56,12 @@ extension BackupDb on BefittingDb {
           }
         }
       });
+      if (dump['schema'] as int < 6) {
+        final last = (await customSelect('SELECT max(id) AS id FROM change_logs').getSingle()).read<int?>('id') ?? 0;
+        await protectOldItems();
+        // Doplnenie nie je úprava používateľa, do histórie nepatrí.
+        await customStatement('DELETE FROM change_logs WHERE id > ?', [last]);
+      }
     });
   }
 

@@ -123,6 +123,80 @@ void main() {
     expect((await other.select(other.mealItems).getSingle()).unit, FoodUnit.g);
   });
 
+  /// Záloha, akú spravila appka s databázou verzie 5.
+  Future<Map<String, Object?>> asVersion5(BefittingDb d) async {
+    final old = await viaFile(await d.dump());
+    old['schema'] = 5;
+    for (final (table, column) in [('meals', 'failure'), ('meal_items', 'edited'), ('meal_items', 'food')]) {
+      final t = (old['tables'] as Map)[table] as Map;
+      final i = (t['columns'] as List).indexOf(column);
+      (t['columns'] as List).removeAt(i);
+      for (final r in t['rows'] as List) {
+        (r as List).removeAt(i);
+      }
+    }
+    return old;
+  }
+
+  for (final deleted in [false, true]) {
+    test('zopakovanie jedla zo starej zálohy nevráti ${deleted ? 'zmazanú' : 'opravenú'} potravinu', () async {
+      const curd = Nutrients(kcal: 180, protein: 12, carbs: 4, fat: 5);
+      final m = await db.addMeal(at, text: 'tvaroh');
+      await db.addItem(m, const FoodDraft(name: 'Tvaroh', amount: 200, per100: curd, source: ValueSource.manual));
+      await db.confirmMeal(m);
+      final food = (await db.ownFoods()).single;
+      if (deleted) {
+        await db.trash(db.foods, food.id, at);
+      } else {
+        const right = Nutrients(kcal: 98, protein: 12, carbs: 4, fat: 5);
+        await db.saveFood(id: food.id, name: 'Tvaroh', per100: right, source: ValueSource.manual);
+      }
+      final history = (await db.select(db.changeLogs).get()).length;
+
+      await other.load(await asVersion5(db));
+      expect(await other.select(other.changeLogs).get(), hasLength(history)); // obnova nie je úprava používateľa
+      await other.confirmMeal(await other.copyMeal((await other.mealById(m))!, at.add(const Duration(days: 1))));
+      expect([for (final f in await other.ownFoods()) f.kcal], deleted ? isEmpty : [98]);
+      expect([for (final f in await other.ownList()) f.per100.kcal], deleted ? isEmpty : [98]);
+    });
+  }
+
+  test('AI po obnove starej zálohy neprepíše opravené množstvo', () async {
+    const rice = FoodDraft(
+      name: 'ryža',
+      amount: 200,
+      per100: Nutrients(kcal: 130, protein: 2.7, carbs: 28, fat: 0.3),
+      source: ValueSource.aiEstimate,
+    );
+    final m = await db.addMeal(at, text: 'ryža', status: MealStatus.toConfirm);
+    await db.addItem(m, rice, byUser: false);
+    await db.setAmount((await db.mealById(m))!.items.single, 320);
+
+    await other.load(await asVersion5(db));
+    Map<String, Object?> item(String name, int amount) => {
+      'name': name,
+      'amount': amount,
+      'unit': 'g',
+      'state': 'as_eaten',
+      'amount_source': 'estimate',
+      'list_name': null,
+      'per_100': {'kcal': 130, 'protein': 3, 'carbs': 28, 'fat': 0},
+      'value_source': 'estimate',
+      'confidence': 0.9,
+    };
+    final reply = jsonEncode({
+      'eaten_at': null,
+      'part': null,
+      'question': null,
+      'items': [item('ryža', 200), item('hrášok', 50)],
+    });
+    await other.answerQuestion((await other.mealById(m))!.meal, 'varená');
+    await other.analyzeMeal(m, ask: (_, _, _) async => reply, readPhoto: (_) async => throw StateError('bez fotky'));
+    final e = (await other.mealById(m))!;
+    expect(e.meal.status, MealStatus.toConfirm);
+    expect([for (final i in e.items) (i.name, i.grams)], [('ryža', 320.0), ('hrášok', 50.0)]);
+  });
+
   test('zmazanie vyprázdni každú tabuľku', () async {
     await fill();
     await db.clear();

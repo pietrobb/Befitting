@@ -56,16 +56,7 @@ class BefittingDb extends _$BefittingDb {
         await m.addColumn(schema.meals, schema.meals.failure);
         await m.addColumn(schema.mealItems, schema.mealItems.edited);
         await m.addColumn(schema.mealItems, schema.mealItems.food);
-        // Kto starú položku zadal, sa už nevie. Model preto nesmie zmeniť žiadnu.
-        await customStatement('UPDATE meal_items SET edited = 1 WHERE deleted_at IS NULL');
-        // Potvrdené jedlá svoje potraviny už uložili. Ak sa potravina nenájde, platí vlastné id položky:
-        // zopakovanie jedla ju potom nevytvorí znova.
-        await customStatement('''
-          UPDATE meal_items SET food = COALESCE(
-            (SELECT f.id FROM foods f WHERE f.name = meal_items.name ORDER BY f.deleted_at IS NOT NULL, f.rowid DESC LIMIT 1),
-            id)
-          WHERE source IN ('packaging', 'manual') AND name <> '$unnamedFood'
-            AND meal IN (SELECT id FROM meals WHERE status = 'confirmed')''');
+        await protectOldItems();
       },
     ),
     beforeOpen: (details) async {
@@ -73,6 +64,20 @@ class BefittingDb extends _$BefittingDb {
       await _createHistoryTriggers();
     },
   );
+
+  /// Položkám spred verzie 6 doplní `edited` a `food`. Potrebuje to migrácia aj obnova staršej zálohy.
+  Future<void> protectOldItems() async {
+    // Kto starú položku zadal, sa už nevie. Model preto nesmie zmeniť žiadnu.
+    await customStatement('UPDATE meal_items SET edited = 1 WHERE deleted_at IS NULL');
+    // Potvrdené jedlá svoje potraviny už uložili. Ak sa potravina nenájde, platí vlastné id položky:
+    // zopakovanie jedla ju potom nevytvorí znova.
+    await customStatement('''
+      UPDATE meal_items SET food = COALESCE(
+        (SELECT f.id FROM foods f WHERE f.name = meal_items.name ORDER BY f.deleted_at IS NOT NULL, f.rowid DESC LIMIT 1),
+        id)
+      WHERE source IN ('packaging', 'manual') AND name <> '$unnamedFood'
+        AND meal IN (SELECT id FROM meals WHERE status = 'confirmed')''');
+  }
 
   Iterable<TableInfo> get _records => allTables.where((t) => t.columnsByName.containsKey('deleted_at'));
 
