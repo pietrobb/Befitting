@@ -90,8 +90,8 @@ class _DrinkDialogState extends State<_DrinkDialog> {
               children: [
                 for (final p in drinks)
                   ChoiceChip(
-                    label: Text(p.$1, style: body(14, weight: 600)),
-                    selected: _name == p.$1,
+                    label: Text(tr(p.$1), style: body(14, weight: 600)),
+                    selected: _name == tr(p.$1),
                     selectedColor: Palette.mustardTint,
                     onSelected: (_) => setState(() => _choose(p)),
                   ),

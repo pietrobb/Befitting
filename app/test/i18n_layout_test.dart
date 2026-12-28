@@ -3,10 +3,13 @@ import 'dart:io';
 
 import 'package:befitting/add_meal_page.dart';
 import 'package:befitting/ai_page.dart';
+import 'package:befitting/alcohol.dart';
 import 'package:befitting/app_data.dart';
 import 'package:befitting/data_page.dart';
 import 'package:befitting/design.dart';
 import 'package:befitting/food_picker.dart';
+import 'package:befitting/food_values.dart';
+import 'package:befitting/goal_card.dart';
 import 'package:befitting/history_page.dart';
 import 'package:befitting/language.dart';
 import 'package:befitting/manual_page.dart';
@@ -15,10 +18,15 @@ import 'package:befitting/measures_page.dart';
 import 'package:befitting/profile_page.dart';
 import 'package:befitting/recipes_page.dart';
 import 'package:befitting/reminders_page.dart';
+import 'package:befitting/routes_page.dart';
+import 'package:befitting/split_page.dart';
+import 'package:befitting/sport.dart';
 import 'package:befitting/stats_page.dart';
 import 'package:befitting/today_page.dart';
+import 'package:befitting/track_view.dart';
 import 'package:befitting/tracking_page.dart';
 import 'package:befitting/tracking_settings_page.dart';
+import 'package:befitting/trim_page.dart';
 import 'package:befitting/voice.dart';
 import 'package:befitting/weigh_page.dart';
 import 'package:befitting_core/befitting_core.dart';
@@ -27,6 +35,9 @@ import 'package:drift/native.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:maplibre_gl/maplibre_gl.dart';
+
+import 'day_test.dart' show FakeMap;
 
 class NoKeys extends KeyStore {
   @override
@@ -36,6 +47,26 @@ class NoKeys extends KeyStore {
 Map<String, Object?> _texts(String language) => language == 'sk'
     ? const {}
     : jsonDecode(File('assets/i18n/$language.json').readAsStringSync()) as Map<String, Object?>;
+
+/// Dialóg otvorený hneď po zobrazení.
+class _Opened extends StatefulWidget {
+  const _Opened(this.open);
+  final Future<void> Function(BuildContext) open;
+
+  @override
+  State<_Opened> createState() => _OpenedState();
+}
+
+class _OpenedState extends State<_Opened> {
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) => widget.open(context));
+  }
+
+  @override
+  Widget build(BuildContext context) => const SizedBox();
+}
 
 /// Dlhšie preklady nesmú na úzkom displeji pretiecť.
 void main() {
@@ -63,6 +94,7 @@ void main() {
       Voice(File('assets/voices/komornik.json').readAsStringSync()),
       keys: NoKeys(),
     );
+    MapLibrePlatform.createInstance = FakeMap.new;
     TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger.setMockMethodCallHandler(
       const MethodChannel('befitting/tracking'),
       (call) async => call.method == 'status'
@@ -156,26 +188,41 @@ void main() {
 
       final before = FlutterError.onError;
       FlutterError.onError = (e) => found.add('$page: ${e.exceptionAsString().split('\n').first} ${e.context ?? ''}');
-      for (final (name, widget) in [
-        ('Dnes', TodayPage(app, onMovement: () {})),
-        ('Pohyb', TrackingPage(app)),
-        ('Štatistiky', StatsPage(app)),
-        ('Pridať jedlo', AddMealPage(app)),
-        ('Jedlo', MealPage(app, meal)),
-        ('Potravina', FoodPicker(app, choices)),
-        ('Potraviny', FoodsPage(app)),
-        ('Údaje', ProfilePage(app)),
-        ('Merania', MeasuresPage(app)),
-        ('Váženie', WeighPage(app, daily: true)),
-        ('História', HistoryPage(app)),
-        ('Ručný pohyb', ManualPage(app)),
-        ('AI', AiPage(app)),
-        ('Zálohy', DataPage(app)),
-        ('Pripomienky', RemindersPage(app)),
-        ('Sledovanie', TrackingSettingsPage(app)),
-        ('Jazyk', LanguagePage(app)),
+      Track track() => app.movement.tracks.first;
+      for (final (name, build) in [
+        ('Dnes', () => TodayPage(app, onMovement: () {})),
+        ('Pohyb', () => TrackingPage(app)),
+        ('Štatistiky', () => StatsPage(app)),
+        ('Pridať jedlo', () => AddMealPage(app)),
+        ('Jedlo', () => MealPage(app, meal)),
+        ('Potravina', () => FoodPicker(app, choices)),
+        ('Potraviny', () => FoodsPage(app)),
+        ('Údaje', () => ProfilePage(app)),
+        ('Merania', () => MeasuresPage(app)),
+        ('Váženie', () => WeighPage(app, daily: true)),
+        ('História', () => HistoryPage(app)),
+        ('Ručný pohyb', () => ManualPage(app)),
+        ('AI', () => AiPage(app)),
+        ('Zálohy', () => DataPage(app)),
+        ('Pripomienky', () => RemindersPage(app)),
+        ('Sledovanie', () => TrackingSettingsPage(app)),
+        ('Jazyk', () => LanguagePage(app)),
+        ('Podrobnosti', () => RoutesPage(app, day: app.today)),
+        (
+          'Trasa',
+          () => SingleChildScrollView(
+            child: TrackDetail(track(), energyKcal: 250, onDelete: () {}, onDecide: (_) {}, onWeight: (_) {}),
+          ),
+        ),
+        ('Rozdelenie', () => SplitPage(app, track())),
+        ('Orezanie', () => TrimPage(app, track())),
+        ('Vlastné hodnoty', () => const FoodValuesDialog(drink: true)),
+        ('Nápoje', () => const _Opened(askDrink)),
+        ('Ako idete', () => const _Opened(askSport)),
+        ('Body', () => const _Opened(showGoalInfo)),
       ]) {
         page = name;
+        final widget = build();
         await tester.pumpWidget(
           MaterialApp(
             key: UniqueKey(),
