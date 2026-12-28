@@ -14,11 +14,11 @@ String bandLabel(Band b, Iterable<Sport> sports) {
   final onFoot = sports.every((s) => s == Sport.walk);
   final mixed = !onFoot && sports.contains(Sport.walk);
   return switch (b) {
-    Band.slow => onFoot || mixed ? 'pomaly' : 'do 10 km/h',
-    Band.medium when mixed => 'stredne',
-    Band.medium => onFoot ? 'chôdza' : '10 až 20 km/h',
-    Band.fast when mixed => 'rýchlo',
-    Band.fast => onFoot ? 'beh' : 'nad 20 km/h',
+    Band.slow => onFoot || mixed ? tr('pomaly') : tr('do 10 km/h'),
+    Band.medium when mixed => tr('stredne'),
+    Band.medium => onFoot ? tr('chôdza') : tr('10 až 20 km/h'),
+    Band.fast when mixed => tr('rýchlo'),
+    Band.fast => onFoot ? tr('beh') : tr('nad 20 km/h'),
   };
 }
 
@@ -29,11 +29,7 @@ String clock(Duration d) {
   return d.inHours == 0 ? '$tail min' : '${d.inHours}:${tail.padLeft(5, '0')} h';
 }
 
-String _stops(int n) => switch (n) {
-  1 => '1 zastávka',
-  2 || 3 || 4 => '$n zastávky',
-  _ => '$n zastávok',
-};
+String _stops(int n) => trCount(n, '{0} zastávka', '{0} zastávky', '{0} zastávok');
 
 /// Čo znamenajú farby čiary a koľko času sa tak išlo. Súčet časov je čas v pohybe.
 class PaceLegend extends StatelessWidget {
@@ -80,7 +76,7 @@ class PaceLegend extends StatelessWidget {
             ),
             _stops(stops),
           ),
-        if (unmeasured > Duration.zero) Text('bez GPS ${clock(unmeasured)}', style: body(13, weight: 600)),
+        if (unmeasured > Duration.zero) Text(tr('bez GPS {0}', [clock(unmeasured)]), style: body(13, weight: 600)),
       ],
     );
   }

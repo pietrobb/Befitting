@@ -45,9 +45,9 @@ Backup _unzip((String, String?) job) {
   try {
     final a = ZipDecoder().decodeBytes(File(path).readAsBytesSync(), password: password);
     final json = a.findFile('befitting.json');
-    if (json == null) throw const FormatException('Toto nie je záloha appky Befitting.');
+    if (json == null) throw FormatException(tr('Toto nie je záloha appky Befitting.'));
     final data = jsonDecode(utf8.decode(json.content)) as Map<String, Object?>;
-    if (data['tables'] is! Map) throw const FormatException('Toto nie je záloha appky Befitting.');
+    if (data['tables'] is! Map) throw FormatException(tr('Toto nie je záloha appky Befitting.'));
     return Backup(data, {
       for (final f in a.files)
         if (f.isFile && _known.hasMatch(f.name)) f.name: f.content,
@@ -55,7 +55,7 @@ Backup _unzip((String, String?) job) {
   } on ArchivePasswordException {
     throw WrongPassword();
   } on ArchiveException {
-    throw const FormatException('Súbor sa nedá prečítať. Nie je to záloha alebo je poškodený.');
+    throw FormatException(tr('Súbor sa nedá prečítať. Nie je to záloha alebo je poškodený.'));
   }
 }
 
@@ -117,7 +117,7 @@ extension AppBackup on AppData {
     try {
       final password = await keys.readBackupPassword();
       // Po obnove v novom telefóne heslo chýba. Nechránená záloha by do cudzieho priečinka ísť nesmela.
-      if (password == null) throw const FileSystemException('Chýba heslo');
+      if (password == null) throw FileSystemException(tr('Chýba heslo'));
       await part.create();
       final file = File('${part.path}/befitting-tyzdenna-${AppData.dayKeyOf(now)}.zip');
       await writeBackup(file, password: password);

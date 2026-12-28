@@ -70,11 +70,11 @@ class _RoutesPageState extends State<RoutesPage> {
     final yes = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text('Zmazať trasu?'),
-        content: const Text('Zo zoznamu zmizne hneď, z telefónu natrvalo do 30 dní.'),
+        title: Text(tr('Zmazať trasu?')),
+        content: Text(tr('Zo zoznamu zmizne hneď, z telefónu natrvalo do 30 dní.')),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(context, false), child: const Text('Nechať')),
-          TextButton(onPressed: () => Navigator.pop(context, true), child: const Text('Zmazať')),
+          TextButton(onPressed: () => Navigator.pop(context, false), child: Text(tr('Nechať'))),
+          TextButton(onPressed: () => Navigator.pop(context, true), child: Text(tr('Zmazať'))),
         ],
       ),
     );
@@ -88,14 +88,15 @@ class _RoutesPageState extends State<RoutesPage> {
   Future<void> _push(Widget page) => Navigator.push(context, MaterialPageRoute<void>(builder: (_) => page));
 
   List<(IconData, String, VoidCallback)> _edits(Track t) => [
-    if (t.byHand != null) (Icons.edit_outlined, 'Opraviť údaje', () => _push(ManualPage(widget.app, track: t))),
+    if (t.byHand != null) (Icons.edit_outlined, tr('Opraviť údaje'), () => _push(ManualPage(widget.app, track: t))),
     if (t.kind == TrackKind.walk && t.outside) ...[
-      (Icons.content_cut_rounded, 'Orezať trasu', () => _push(TrimPage(widget.app, t))),
-      if (SplitPage.possible(t)) (Icons.call_split_rounded, 'Rozdeliť na dve', () => _push(SplitPage(widget.app, t))),
+      (Icons.content_cut_rounded, tr('Orezať trasu'), () => _push(TrimPage(widget.app, t))),
+      if (SplitPage.possible(t))
+        (Icons.call_split_rounded, tr('Rozdeliť na dve'), () => _push(SplitPage(widget.app, t))),
       if (t.group != null)
         (
           Icons.merge_rounded,
-          'Spojiť rozdelené časti',
+          tr('Spojiť rozdelené časti'),
           () async {
             await _movement.join(t);
             widget.app.changed();
@@ -184,7 +185,7 @@ class _RoutesPageState extends State<RoutesPage> {
         top: 12,
         child: RoundButton(
           _wide ? Icons.close_fullscreen_rounded : Icons.open_in_full_rounded,
-          _wide ? 'Zmenšiť mapu' : 'Zväčšiť mapu',
+          _wide ? tr('Zmenšiť mapu') : tr('Zväčšiť mapu'),
           () => setState(() => _wide = !_wide),
         ),
       ),
@@ -223,7 +224,7 @@ class _RoutesPageState extends State<RoutesPage> {
       padding: const EdgeInsets.fromLTRB(20, 6, 12, 2),
       child: Row(
         children: [
-          chip(null, 'Celý deň'),
+          chip(null, tr('Celý deň')),
           for (final t in tracks)
             chip(t.id, hourMinute(t.localStart), t.hasRoute ? sportIcon(t.sport) : Icons.home_rounded),
         ],
@@ -234,8 +235,8 @@ class _RoutesPageState extends State<RoutesPage> {
   Widget _baseSwitch() => SwitchListTile(
     contentPadding: EdgeInsets.zero,
     activeTrackColor: Palette.hillGreen,
-    title: Text('Mapový podklad z internetu', style: body(15, weight: 600)),
-    subtitle: Text('Server mapy uvidí približnú oblasť, trasu nie.', style: body(13)),
+    title: Text(tr('Mapový podklad z internetu'), style: body(15, weight: 600)),
+    subtitle: Text(tr('Server mapy uvidí približnú oblasť, trasu nie.'), style: body(13)),
     value: _base.enabled,
     onChanged: (on) => setState(() => _base.enabled = on),
   );

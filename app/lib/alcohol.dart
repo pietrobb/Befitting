@@ -48,7 +48,7 @@ class _DrinkDialogState extends State<_DrinkDialog> {
   }
 
   void _choose((String, double, double, double) d) {
-    _name = d.$1;
+    _name = tr(d.$1);
     _dl.text = amountText(d.$2);
     _percent.text = amountText(d.$3);
     _carbs.text = amountText(d.$4);
@@ -79,7 +79,7 @@ class _DrinkDialogState extends State<_DrinkDialog> {
   Widget build(BuildContext context) {
     final d = _draft;
     return AlertDialog(
-      title: const Text('Alkohol'),
+      title: Text(tr('Alkohol')),
       content: SingleChildScrollView(
         child: Column(
           mainAxisSize: MainAxisSize.min,
@@ -97,22 +97,22 @@ class _DrinkDialogState extends State<_DrinkDialog> {
                   ),
               ],
             ),
-            _number(_dl, 'Množstvo', 'dl'),
-            _number(_percent, 'Alkohol', '%'),
-            _number(_carbs, 'Cukor a iné sacharidy v 1 dl', 'g'),
+            _number(_dl, tr('Množstvo'), 'dl'),
+            _number(_percent, tr('Alkohol'), '%'),
+            _number(_carbs, tr('Cukor a iné sacharidy v 1 dl'), 'g'),
             const SizedBox(height: 14),
             Text(
               d == null
-                  ? 'Skontrolujte čísla.'
-                  : '${d.total.kcal.round()} kcal, ${amountText(d.total.alcohol)} g čistého alkoholu',
+                  ? tr('Skontrolujte čísla.')
+                  : tr('{0} kcal, {1} g čistého alkoholu', [d.total.kcal.round(), amountText(d.total.alcohol)]),
               style: body(15, weight: 700),
             ),
           ],
         ),
       ),
       actions: [
-        TextButton(onPressed: () => Navigator.pop(context), child: const Text('Zrušiť')),
-        TextButton(onPressed: d == null ? null : () => Navigator.pop(context, d), child: const Text('Pridať')),
+        TextButton(onPressed: () => Navigator.pop(context), child: Text(tr('Zrušiť'))),
+        TextButton(onPressed: d == null ? null : () => Navigator.pop(context, d), child: Text(tr('Pridať'))),
       ],
     );
   }

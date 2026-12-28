@@ -1,3 +1,4 @@
+import 'package:befitting_core/befitting_core.dart';
 import 'dart:io';
 
 import 'package:befitting_core/database.dart';
@@ -71,13 +72,13 @@ class _AddMealPageState extends State<AddMealPage> {
       _text.text = before.isEmpty ? said : '$before, $said';
       _text.selection = TextSelection.collapsed(offset: _text.text.length);
     } on PlatformException {
-      if (mounted) _tell('Telefón nemá diktovanie. Skúste mikrofón na klávesnici.');
+      if (mounted) _tell(tr('Telefón nemá diktovanie. Skúste mikrofón na klávesnici.'));
     }
   }
 
   Future<void> _photo(ImageSource source) async {
     final left = _app.provider.maxImages - _photos.length;
-    if (left <= 0) return _tell('Viac fotiek ${_app.provider.label} naraz neprijme.');
+    if (left <= 0) return _tell(tr('Viac fotiek {0} naraz neprijme.', [_app.provider.label]));
     final picker = ImagePicker();
     final got = source == ImageSource.camera || left == 1
         ? [?await picker.pickImage(source: source, maxWidth: 1600, maxHeight: 1600)]
@@ -109,7 +110,7 @@ class _AddMealPageState extends State<AddMealPage> {
       _tell(failureText(failure, _app.provider));
       Navigator.pop(context);
     } on FormatException {
-      if (mounted) _tell('Fotka sa nedá prečítať, vyberte inú.');
+      if (mounted) _tell(tr('Fotka sa nedá prečítať, vyberte inú.'));
     } finally {
       if (mounted) setState(() => _working = false);
     }
@@ -169,11 +170,13 @@ class _AddMealPageState extends State<AddMealPage> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 spacing: 12,
                 children: [
-                  RoundButton(Icons.arrow_back_rounded, 'Späť', _working ? null : () => Navigator.pop(context)),
+                  RoundButton(Icons.arrow_back_rounded, tr('Späť'), _working ? null : () => Navigator.pop(context)),
                   Text(
                     _today
-                        ? 'Čo ste jedli?'
-                        : 'Čo ste jedli ${_app.today.difference(_day).inDays == 1 ? 'včera' : '${_day.day}. ${_day.month}.'}?',
+                        ? tr('Čo ste jedli?')
+                        : _app.today.difference(_day).inDays == 1
+                        ? tr('Čo ste jedli včera?')
+                        : tr('Čo ste jedli {0}?', [dayMonth(_day)]),
                     style: display(32, weight: 800),
                   ),
                 ],
@@ -207,7 +210,7 @@ class _AddMealPageState extends State<AddMealPage> {
         style: body(17),
         onChanged: (_) => setState(() {}),
         decoration: InputDecoration(
-          hintText: 'Napríklad: 50 g ovsených vločiek, dve vajcia, 10 g olivového oleja',
+          hintText: tr('Napríklad: 50 g ovsených vločiek, dve vajcia, 10 g olivového oleja'),
           hintMaxLines: 3,
           filled: true,
           fillColor: Palette.field,
@@ -218,13 +221,13 @@ class _AddMealPageState extends State<AddMealPage> {
       Row(
         spacing: 8,
         children: [
-          _tool(Icons.mic_none_rounded, 'Diktovať', () async {
+          _tool(Icons.mic_none_rounded, tr('Diktovať'), () async {
             await _dictate();
             if (mounted) setState(() {});
           }),
-          _tool(Icons.photo_camera_outlined, 'Odfotiť', () => _photo(ImageSource.camera)),
-          _tool(Icons.photo_library_outlined, 'Galéria', () => _photo(ImageSource.gallery)),
-          _tool(Icons.qr_code_scanner_rounded, 'Kód', _scan),
+          _tool(Icons.photo_camera_outlined, tr('Odfotiť'), () => _photo(ImageSource.camera)),
+          _tool(Icons.photo_library_outlined, tr('Galéria'), () => _photo(ImageSource.gallery)),
+          _tool(Icons.qr_code_scanner_rounded, tr('Kód'), _scan),
         ],
       ),
       if (_photos.isNotEmpty)
@@ -245,7 +248,7 @@ class _AddMealPageState extends State<AddMealPage> {
                       right: 0,
                       top: 0,
                       child: IconButton.filled(
-                        tooltip: 'Odobrať fotku',
+                        tooltip: tr('Odobrať fotku'),
                         iconSize: 18,
                         onPressed: () => setState(() => _photos.remove(p)),
                         icon: const Icon(Icons.close_rounded),
@@ -260,15 +263,16 @@ class _AddMealPageState extends State<AddMealPage> {
         Padding(
           padding: const EdgeInsets.only(top: 16),
           child: Notice(
-            'Aby appka jedlo rozpoznala z textu alebo fotky, prihláste sa cez ChatGPT alebo zadajte kľúč AI. Bez toho sa dá '
-            'jedlo zapísať ručne.',
-            action: 'Nastaviť AI',
+            tr(
+              'Aby appka jedlo rozpoznala z textu alebo fotky, prihláste sa cez ChatGPT alebo zadajte kľúč AI. Bez toho sa dá jedlo zapísať ručne.',
+            ),
+            action: tr('Nastaviť AI'),
             onAction: _setUpAi,
           ),
         ),
       if (_recent.isNotEmpty) ...[
         const SizedBox(height: 24),
-        Text('Zopakovať', style: display(20)),
+        Text(tr('Zopakovať'), style: display(20)),
         for (final e in _recent)
           ListTile(
             contentPadding: EdgeInsets.zero,
@@ -315,7 +319,7 @@ class _AddMealPageState extends State<AddMealPage> {
               OutlinedButton(
                 style: outlined.copyWith(minimumSize: const WidgetStatePropertyAll(Size(100, 56))),
                 onPressed: _working ? null : _manual,
-                child: Text('Ručne', style: body(16, weight: 700)),
+                child: Text(tr('Ručne'), style: body(16, weight: 700)),
               ),
               Expanded(
                 child: FilledButton(
@@ -333,7 +337,7 @@ class _AddMealPageState extends State<AddMealPage> {
                             const SizedBox.square(dimension: 20, child: CircularProgressIndicator(strokeWidth: 3)),
                             Flexible(
                               child: Text(
-                                'Rozpoznávam…',
+                                tr('Rozpoznávam…'),
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
                                 style: body(17, weight: 700),
@@ -341,7 +345,10 @@ class _AddMealPageState extends State<AddMealPage> {
                             ),
                           ],
                         )
-                      : Text('Rozpoznať', style: body(17, weight: 700).copyWith(color: ready ? Colors.white : null)),
+                      : Text(
+                          tr('Rozpoznať'),
+                          style: body(17, weight: 700).copyWith(color: ready ? Colors.white : null),
+                        ),
                 ),
               ),
             ],

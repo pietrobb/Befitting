@@ -1,3 +1,4 @@
+import 'package:befitting_core/befitting_core.dart';
 import 'dart:io';
 
 import 'package:flutter/foundation.dart';
@@ -6,7 +7,7 @@ import 'package:image/image.dart' as img;
 /// Zmenší fotku na najviac 1 600 px a zapíše len samotný obraz: poloha, čas ani telefón v nej nezostanú.
 Uint8List cleanPhoto(Uint8List bytes) {
   final photo = img.decodeImage(bytes);
-  if (photo == null) throw const FormatException('Nečitateľná fotka');
+  if (photo == null) throw FormatException(tr('Nečitateľná fotka'));
   final upright = img.bakeOrientation(photo);
   final longest = upright.width > upright.height ? upright.width : upright.height;
   final small = longest <= 1600

@@ -7,6 +7,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 
+import 'language.dart';
 import 'movement.dart';
 import 'tracking.dart';
 import 'voice.dart';
@@ -73,6 +74,7 @@ class AppData extends ChangeNotifier {
     final memory = File('${dir.path}/voice.json');
     voice.restore(memory.existsSync() ? memory.readAsStringSync() : '{"said":{}}');
     failures.clear();
+    await useLanguage(language);
     await loadKey();
     notifyListeners();
   }
@@ -189,6 +191,17 @@ class AppData extends ChangeNotifier {
     w == null ? null : {'uri': w.uri, 'folder': w.folder, 'last': w.last?.millisecondsSinceEpoch, 'failed': w.failed},
   );
 
+  // Jazyk
+
+  /// Zvolený jazyk, `null` = podľa telefónu.
+  String? get language => _settings['language'] as String?;
+
+  Future<void> setLanguage(String? code) async {
+    _set('language', code);
+    await useLanguage(code);
+    notifyListeners();
+  }
+
   // AI
 
   LlmProvider get provider => LlmProvider.values.asNameMap()[_settings['provider']] ?? LlmProvider.gemini;
@@ -272,7 +285,7 @@ class AppData extends ChangeNotifier {
     if (_account?.staleAt(DateTime.now()) ?? false) {
       await (_refreshing ??= _refreshAccount().whenComplete(() => _refreshing = null));
     }
-    return _account?.access ?? (throw const LlmException(LlmFailure.unauthorized, 'neprihlásený'));
+    return _account?.access ?? (throw LlmException(LlmFailure.unauthorized, tr('neprihlásený')));
   }
 
   Future<void> _refreshAccount() async {
@@ -306,7 +319,7 @@ class AppData extends ChangeNotifier {
     llm.server = url;
     try {
       final models = await llm.models(LlmProvider.local, key);
-      if (models.isEmpty) throw const LlmException(LlmFailure.modelGone, 'server nemá žiadny model');
+      if (models.isEmpty) throw LlmException(LlmFailure.modelGone, tr('server nemá žiadny model'));
       await keys.write(LlmProvider.local, key.isEmpty ? null : key);
       _key = key.isEmpty ? null : key;
       if (!models.contains(model)) setModel(models.first);
@@ -397,19 +410,22 @@ class AppData extends ChangeNotifier {
 }
 
 String failureText(LlmException e, LlmProvider provider) => switch (e.failure) {
-  LlmFailure.offline when provider == LlmProvider.local =>
+  LlmFailure.offline when provider == LlmProvider.local => tr(
     'Váš server s AI neodpovedá. Jedlo je uložené, spracuje sa, keď bude dostupný.',
-  LlmFailure.offline => 'Bez internetu. Jedlo je uložené, spracuje sa po pripojení.',
-  LlmFailure.timeout => 'AI odpovedala príliš dlho. Jedlo je uložené, skúsi sa znova.',
-  LlmFailure.rateLimited when provider == LlmProvider.chatgpt =>
+  ),
+  LlmFailure.offline => tr('Bez internetu. Jedlo je uložené, spracuje sa po pripojení.'),
+  LlmFailure.timeout => tr('AI odpovedala príliš dlho. Jedlo je uložené, skúsi sa znova.'),
+  LlmFailure.rateLimited when provider == LlmProvider.chatgpt => tr(
     'Limit vášho ChatGPT je vyčerpaný. Jedlo je uložené, skúsi sa neskôr.',
-  LlmFailure.rateLimited => 'Vyčerpaný limit poskytovateľa AI. Jedlo je uložené, skúsi sa neskôr.',
-  LlmFailure.server => 'Poskytovateľ AI má výpadok. Jedlo je uložené, skúsi sa neskôr.',
-  LlmFailure.unauthorized when provider == LlmProvider.chatgpt =>
+  ),
+  LlmFailure.rateLimited => tr('Vyčerpaný limit poskytovateľa AI. Jedlo je uložené, skúsi sa neskôr.'),
+  LlmFailure.server => tr('Poskytovateľ AI má výpadok. Jedlo je uložené, skúsi sa neskôr.'),
+  LlmFailure.unauthorized when provider == LlmProvider.chatgpt => tr(
     'Prihlásenie do ChatGPT vypršalo. Jedlo je uložené, prihláste sa znova v nastaveniach AI.',
-  LlmFailure.noPlan => 'Váš účet ChatGPT nedovoľuje používať predplatné v iných appkách.',
-  LlmFailure.unauthorized => 'Poskytovateľ odmietol kľúč AI. Skontrolujte ho v nastaveniach.',
-  LlmFailure.modelGone => 'Zvolený model AI nie je dostupný. Vyberte iný v nastaveniach.',
-  LlmFailure.rejected => 'Poskytovateľ AI požiadavku odmietol: ${e.detail}',
-  LlmFailure.badAnswer => 'AI jedlo nerozpoznala. Skúste to znova alebo ho zapíšte ručne.',
+  ),
+  LlmFailure.noPlan => tr('Váš účet ChatGPT nedovoľuje používať predplatné v iných appkách.'),
+  LlmFailure.unauthorized => tr('Poskytovateľ odmietol kľúč AI. Skontrolujte ho v nastaveniach.'),
+  LlmFailure.modelGone => tr('Zvolený model AI nie je dostupný. Vyberte iný v nastaveniach.'),
+  LlmFailure.rejected => tr('Poskytovateľ AI požiadavku odmietol: {0}', [e.detail]),
+  LlmFailure.badAnswer => tr('AI jedlo nerozpoznala. Skúste to znova alebo ho zapíšte ručne.'),
 };

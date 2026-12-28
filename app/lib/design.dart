@@ -1,3 +1,4 @@
+import 'package:befitting_core/befitting_core.dart';
 import 'package:flutter/material.dart';
 
 /// Farby a písma z návrhu (`tokens.json`).
@@ -99,7 +100,7 @@ class Notice extends StatelessWidget {
           children: [
             Expanded(child: Text(text, style: body(15, weight: 600))),
             if (onClose != null)
-              IconButton(onPressed: onClose, tooltip: 'Preskočiť', icon: const Icon(Icons.close_rounded)),
+              IconButton(onPressed: onClose, tooltip: tr('Preskočiť'), icon: const Icon(Icons.close_rounded)),
           ],
         ),
         if (action != null)

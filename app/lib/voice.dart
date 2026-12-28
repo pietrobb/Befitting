@@ -63,7 +63,8 @@ class Voice {
       if (pick != null) _said[pick.$1] = (event, now.millisecondsSinceEpoch);
     }
     if (pick == null) return null;
-    final text = pick.$2.entries.fold(pick.$1, (s, v) => s.replaceAll('{${v.key}}', v.value));
+    // Pamäť sa drží slovenského textu, aby prepnutie jazyka hlášky neopakovalo.
+    final text = pick.$2.entries.fold(tr(pick.$1), (s, v) => s.replaceAll('{${v.key}}', v.value));
     return text[0].toUpperCase() + text.substring(1);
   }
 }
@@ -100,7 +101,7 @@ List<Cue> cuesFor(TrackingStatus s, Track? t, List<Track> all, DateTime now) {
         if (_sameDay(t.localStart, now) && sameDay.length == 2) const ('second_walk', {}),
         if (uphill && climb.descentM >= _hillM && t.closedLoop) const ('hilly_loop', {}),
         if (uphill) const ('elevation_found', {}),
-        if (uphill) ('walk_saved', {'km': (t.distanceM / 1000).toStringAsFixed(1).replaceAll('.', ',')}),
+        if (uphill) ('walk_saved', {'km': (t.distanceM / 1000).toStringAsFixed(1).replaceAll('.', I18n.decimal)}),
       ];
   }
 }
@@ -109,6 +110,7 @@ bool _sameDay(DateTime a, DateTime b) => a.year == b.year && a.month == b.month 
 
 /// „dvanásť minút“, od sto číslicami.
 String minutesInWords(int n) {
+  if (I18n.language != 'sk') return trCount(n, '{0} minúta', '{0} minúty', '{0} minút');
   const small = [
     'nula', 'jedna', 'dve', 'tri', 'štyri', 'päť', 'šesť', 'sedem', 'osem', 'deväť', 'desať', //
     'jedenásť', 'dvanásť', 'trinásť', 'štrnásť', 'pätnásť', 'šestnásť', 'sedemnásť', 'osemnásť', 'devätnásť',

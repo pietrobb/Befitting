@@ -1,3 +1,4 @@
+import 'package:befitting_core/befitting_core.dart';
 import 'dart:math';
 
 import 'package:flutter/material.dart';
@@ -37,7 +38,7 @@ class Cloche extends StatelessWidget {
                 ),
                 FittedBox(
                   child: Text(
-                    goal == null ? 'kcal · zadať cieľ' : 'z ${grouped(goal!.round())} kcal',
+                    goal == null ? tr('kcal · zadať cieľ') : tr('z {0} kcal', [grouped(goal!.round())]),
                     style: body(15, weight: 600),
                   ),
                 ),

@@ -9,7 +9,7 @@ import 'food_picker.dart';
 /// Hodnoty potraviny na 100 g alebo 100 ml, ako sú na obale. Bez [askAmount] je množstvo vo výsledku 100.
 class FoodValuesDialog extends StatefulWidget {
   const FoodValuesDialog({
-    this.title = 'Vlastné hodnoty',
+    this.title,
     this.message,
     this.name = '',
     this.per100,
@@ -18,7 +18,8 @@ class FoodValuesDialog extends StatefulWidget {
     super.key,
   });
 
-  final String title;
+  /// `null` = „Vlastné hodnoty“.
+  final String? title;
   final String? message;
   final String name;
   final Nutrients? per100;
@@ -87,7 +88,7 @@ class _FoodValuesDialogState extends State<FoodValuesDialog> {
     final d = _draft;
     final unit = _drink ? 'ml' : 'g';
     return AlertDialog(
-      title: Text(widget.title),
+      title: Text(widget.title ?? tr('Vlastné hodnoty')),
       content: SingleChildScrollView(
         child: Column(
           mainAxisSize: MainAxisSize.min,
@@ -97,14 +98,14 @@ class _FoodValuesDialogState extends State<FoodValuesDialog> {
             TextField(
               controller: _name,
               textCapitalization: TextCapitalization.sentences,
-              decoration: const InputDecoration(labelText: 'Názov'),
+              decoration: InputDecoration(labelText: tr('Názov')),
               onChanged: (_) => setState(() {}),
             ),
-            if (widget.askAmount) _number(_amount, 'Zjedené množstvo', unit),
+            if (widget.askAmount) _number(_amount, tr('Zjedené množstvo'), unit),
             for (final (i, label) in _labels.indexed) _number(_values[i], '$label na 100 $unit', i == 0 ? 'kcal' : 'g'),
             SwitchListTile(
               contentPadding: EdgeInsets.zero,
-              title: const Text('Nápoj'),
+              title: Text(tr('Nápoj')),
               value: _drink,
               onChanged: (on) => setState(() => _drink = on),
             ),
@@ -112,10 +113,10 @@ class _FoodValuesDialogState extends State<FoodValuesDialog> {
         ),
       ),
       actions: [
-        TextButton(onPressed: () => Navigator.pop(context), child: const Text('Zrušiť')),
+        TextButton(onPressed: () => Navigator.pop(context), child: Text(tr('Zrušiť'))),
         TextButton(
           onPressed: d == null ? null : () => Navigator.pop(context, d),
-          child: Text(widget.askAmount ? 'Pridať' : 'Uložiť'),
+          child: Text(widget.askAmount ? tr('Pridať') : tr('Uložiť')),
         ),
       ],
     );

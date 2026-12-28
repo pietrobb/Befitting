@@ -160,7 +160,7 @@ void main() {
       walk(d, minutes: 20 + 7 * d % 30);
     }
     await show(tester, StatsPage(app), width: 390);
-    expect(find.textContaining('kcal denne, uzavretých dní 27'), findsOneWidget);
+    expect(find.textContaining('kcal denne, 27 uzavretých dní'), findsOneWidget);
     expect(find.textContaining('za 32 dní'), findsOneWidget);
     expect(find.text('Traja podozriví. Jeden z nich je koláč.'), findsNothing, reason: 'koláč nie je v prvej trojke');
     expect(find.text('Najväčšie zdroje kalórií'), findsOneWidget);

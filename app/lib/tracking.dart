@@ -38,27 +38,27 @@ class TrackingStatus {
   bool get stoppedBySystem => enabled && !_is('serviceRunning');
 
   String get headline => switch (state) {
-    'CANDIDATE' => 'Overujem chôdzu',
-    'RECORDING' => 'Zaznamenávam trasu',
-    'PAUSED' => 'Pauza, bez pohybu sa záznam sám uloží',
-    _ when !enabled => 'Automatické sledovanie je vypnuté',
-    _ when stoppedBySystem => 'Sledovanie zastavil systém',
-    _ => 'Čakám na chôdzu',
+    'CANDIDATE' => tr('Overujem chôdzu'),
+    'RECORDING' => tr('Zaznamenávam trasu'),
+    'PAUSED' => tr('Pauza, bez pohybu sa záznam sám uloží'),
+    _ when !enabled => tr('Automatické sledovanie je vypnuté'),
+    _ when stoppedBySystem => tr('Sledovanie zastavil systém'),
+    _ => tr('Čakám na chôdzu'),
   };
 
   /// Poradie je dôležité: poloha „vždy“ sa dá povoliť až po bežnej polohe.
   List<TrackingProblem> get problems => [
     if (!_is('location'))
-      const TrackingProblem('Chýba povolenie presnej polohy.', 'location')
+      TrackingProblem(tr('Chýba povolenie presnej polohy.'), 'location')
     else if (!_is('background'))
-      const TrackingProblem('Poloha musí byť povolená „Vždy“, inak sa záznam nespustí sám.', 'background'),
-    if (!_is('activity')) const TrackingProblem('Chýba povolenie fyzickej aktivity (kroky).', 'activity'),
-    if (!_is('notifications')) const TrackingProblem('Bez upozornení nevidno, že záznam beží.', 'notifications'),
-    if (!_is('battery')) const TrackingProblem('Šetrenie batérie môže sledovanie zastaviť.', 'battery'),
-    if (!_is('gpsOn')) const TrackingProblem('Poloha je v telefóne vypnutá.', 'gpsOn'),
-    if (!_is('stepCounter')) const TrackingProblem('Telefón nemá krokomer, chôdzu sám nerozpozná.'),
-    if (!_is('barometer')) const TrackingProblem('Telefón nemá barometer, stúpanie sa zatiaľ nezmeria.'),
-    if (_raw['error'] case final String e) TrackingProblem('Chyba systému: $e', 'settings'),
+      TrackingProblem(tr('Poloha musí byť povolená „Vždy“, inak sa záznam nespustí sám.'), 'background'),
+    if (!_is('activity')) TrackingProblem(tr('Chýba povolenie fyzickej aktivity (kroky).'), 'activity'),
+    if (!_is('notifications')) TrackingProblem(tr('Bez upozornení nevidno, že záznam beží.'), 'notifications'),
+    if (!_is('battery')) TrackingProblem(tr('Šetrenie batérie môže sledovanie zastaviť.'), 'battery'),
+    if (!_is('gpsOn')) TrackingProblem(tr('Poloha je v telefóne vypnutá.'), 'gpsOn'),
+    if (!_is('stepCounter')) TrackingProblem(tr('Telefón nemá krokomer, chôdzu sám nerozpozná.')),
+    if (!_is('barometer')) TrackingProblem(tr('Telefón nemá barometer, stúpanie sa zatiaľ nezmeria.')),
+    if (_raw['error'] case final String e) TrackingProblem(tr('Chyba systému: {0}', [e]), 'settings'),
   ];
 }
 
@@ -116,6 +116,9 @@ abstract final class Tracking {
 
   /// Tlačidlo widgetu, ktorým sa appka otvorila: `meal`, `goOut` alebo `null`. Vráti ho len raz.
   static Future<String?> launchedBy() => _channel.invokeMethod<String>('launchedBy');
+
+  /// Jazyk upozornení, widgetu a diktovania.
+  static Future<void> setLanguage(String code) => _channel.invokeMethod('language', code);
 
   /// Zavrie prehliadač otvorený nad appkou, napríklad po prihlásení.
   static Future<void> comeBack() => _channel.invokeMethod('comeBack');

@@ -115,7 +115,7 @@ class _TodayPageState extends State<TodayPage> with WidgetsBindingObserver {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text(failureText(failure, _app.provider)),
-            action: SnackBarAction(label: 'Ručne', onPressed: () => _push(MealPage(_app, e.meal.id))),
+            action: SnackBarAction(label: tr('Ručne'), onPressed: () => _push(MealPage(_app, e.meal.id))),
           ),
         );
         return;
@@ -133,12 +133,12 @@ class _TodayPageState extends State<TodayPage> with WidgetsBindingObserver {
     final kcal = _before.fold(0.0, (s, m) => s + m.total.kcal);
     final yes = await confirm(
       context,
-      title: 'Zapísať to isté?',
+      title: tr('Zapísať to isté?'),
       text: [
         for (final m in _before) '${hourMinute(m.localTime)} ${m.title}',
-        '\nSpolu ${grouped(kcal.round())} kcal. Čo má podľa hodín ešte len prísť, bude čakať na potvrdenie.',
+        tr('\nSpolu {0} kcal. Čo má podľa hodín ešte len prísť, bude čakať na potvrdenie.', [grouped(kcal.round())]),
       ].join('\n'),
-      yes: 'Zapísať',
+      yes: tr('Zapísať'),
     );
     if (!yes) return;
     await _app.db.copyDay(dayKey(_day.subtract(const Duration(days: 1))), _day, now: DateTime.now());
@@ -208,7 +208,7 @@ class _TodayPageState extends State<TodayPage> with WidgetsBindingObserver {
                                 _Protein(protein, _profile?.goalProteinG),
                                 if (_weekAlcohol >= 1)
                                   Text(
-                                    'Alkohol ${alcohol.round()} g, od pondelka ${_weekAlcohol.round()} g',
+                                    tr('Alkohol {0} g, od pondelka {1} g', [alcohol.round(), _weekAlcohol.round()]),
                                     style: body(14),
                                   ),
                                 const SizedBox(height: 4),
@@ -218,8 +218,8 @@ class _TodayPageState extends State<TodayPage> with WidgetsBindingObserver {
                                     color: Palette.mustardTint,
                                     icon: Icons.warning_amber_rounded,
                                     iconColor: Palette.mustard,
-                                    title: s.stoppedBySystem ? s.headline : 'Sledovanie pohybu treba nastaviť',
-                                    subtitle: 'Ťuknutím sa otvorí oprava',
+                                    title: s.stoppedBySystem ? s.headline : tr('Sledovanie pohybu treba nastaviť'),
+                                    subtitle: tr('Ťuknutím sa otvorí oprava'),
                                     onTap: widget.onMovement,
                                   ),
                                 if (_app.weekly?.failed ?? false)
@@ -227,15 +227,15 @@ class _TodayPageState extends State<TodayPage> with WidgetsBindingObserver {
                                     color: Palette.mustardTint,
                                     icon: Icons.warning_amber_rounded,
                                     iconColor: Palette.mustard,
-                                    title: 'Týždenná záloha sa nepodarila',
-                                    subtitle: 'Ťuknutím sa otvoria zálohy',
+                                    title: tr('Týždenná záloha sa nepodarila'),
+                                    subtitle: tr('Ťuknutím sa otvoria zálohy'),
                                     onTap: () => _push(DataPage(_app)),
                                   ),
                                 if (_meals.isEmpty)
                                   Text(
                                     _day == _app.today
-                                        ? 'Zatiaľ žiadne jedlo. Pridáte ho tlačidlom plus.'
-                                        : 'V tento deň nie je žiadne jedlo. Doplníte ho tlačidlom plus.',
+                                        ? tr('Zatiaľ žiadne jedlo. Pridáte ho tlačidlom plus.')
+                                        : tr('V tento deň nie je žiadne jedlo. Doplníte ho tlačidlom plus.'),
                                     style: body(15),
                                   ),
                                 if (_meals.isEmpty && _before.isNotEmpty && !_closed)
@@ -245,7 +245,7 @@ class _TodayPageState extends State<TodayPage> with WidgetsBindingObserver {
                                       onPressed: _repeatDay,
                                       icon: const Icon(Icons.copy_all_rounded),
                                       label: Text(
-                                        _day == _app.today ? 'To isté ako včera' : 'To isté ako deň predtým',
+                                        _day == _app.today ? tr('To isté ako včera') : tr('To isté ako deň predtým'),
                                         style: body(15, weight: 700),
                                       ),
                                     ),
@@ -256,11 +256,12 @@ class _TodayPageState extends State<TodayPage> with WidgetsBindingObserver {
                                   const SizedBox(height: 8),
                                   Text(
                                     !_closed
-                                        ? 'Máte zapísané všetko? Uzavretý deň sa ráta do skutočnej spotreby. '
-                                              'Jedlo sa dá doplniť aj potom.'
+                                        ? tr(
+                                            'Máte zapísané všetko? Uzavretý deň sa ráta do skutočnej spotreby. Jedlo sa dá doplniť aj potom.',
+                                          )
                                         : open > 0
-                                        ? 'Deň je uzavretý, ale ráta sa až po potvrdení všetkých jedál.'
-                                        : 'Deň je uzavretý. Ak ste na niečo zabudli, pokojne to doplňte.',
+                                        ? tr('Deň je uzavretý, ale ráta sa až po potvrdení všetkých jedál.')
+                                        : tr('Deň je uzavretý. Ak ste na niečo zabudli, pokojne to doplňte.'),
                                     style: body(14),
                                   ),
                                   OutlinedButton(
@@ -268,10 +269,10 @@ class _TodayPageState extends State<TodayPage> with WidgetsBindingObserver {
                                     onPressed: open > 0 && !_closed ? null : _toggleClosed,
                                     child: Text(
                                       _closed
-                                          ? 'Znova otvoriť deň'
+                                          ? tr('Znova otvoriť deň')
                                           : open > 0
-                                          ? 'Najprv potvrďte všetky jedlá'
-                                          : 'Uzavrieť deň',
+                                          ? tr('Najprv potvrďte všetky jedlá')
+                                          : tr('Uzavrieť deň'),
                                       style: body(16, weight: 700),
                                     ),
                                   ),
@@ -303,7 +304,7 @@ class _TodayPageState extends State<TodayPage> with WidgetsBindingObserver {
           padding: const EdgeInsets.symmetric(horizontal: 16),
         ),
         onPressed: () => _push(WeighPage(_app)),
-        child: Text(_weight == null ? 'Váha' : '${number(_weight!)} kg', style: body(15, weight: 700)),
+        child: Text(_weight == null ? tr('Váha') : '${number(_weight!)} kg', style: body(15, weight: 700)),
       ),
       AppMenu(_app),
     ],
@@ -324,10 +325,11 @@ class _TodayPageState extends State<TodayPage> with WidgetsBindingObserver {
       iconColor: e.meal.status == MealStatus.confirmed ? Palette.tomato : Palette.mustard,
       title: e.title,
       subtitle: switch (e.meal.status) {
-        _ when busy => '$time, spracúva sa…',
-        MealStatus.waiting => _app.hasAi ? '$time, čaká na AI, ťuknutím skúsiť znova' : '$time, čaká na zapísanie',
-        MealStatus.toConfirm => '$time, treba potvrdiť',
-        MealStatus.confirmed => '$time, ${e.total.protein.round()} g bielkovín',
+        _ when busy => tr('{0}, spracúva sa…', [time]),
+        MealStatus.waiting =>
+          _app.hasAi ? tr('{0}, čaká na AI, ťuknutím skúsiť znova', [time]) : tr('{0}, čaká na zapísanie', [time]),
+        MealStatus.toConfirm => tr('{0}, treba potvrdiť', [time]),
+        MealStatus.confirmed => tr('{0}, {1} g bielkovín', [time, e.total.protein.round()]),
       },
       trailing: waiting ? null : grouped(e.total.kcal.round()),
       onTap: () => _open(e),
@@ -349,7 +351,7 @@ class Butler extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.end,
           spacing: 14,
           children: [
-            SvgPicture.asset('assets/people/komornik.svg', width: 84, semanticsLabel: 'Komorník'),
+            SvgPicture.asset('assets/people/komornik.svg', width: 84, semanticsLabel: tr('Komorník')),
             Expanded(
               child: Container(
                 margin: const EdgeInsets.only(bottom: 6),
@@ -384,7 +386,7 @@ class _Protein extends StatelessWidget {
       Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
-          Text('Bielkoviny', style: body(15, weight: 600)),
+          Text(tr('Bielkoviny'), style: body(15, weight: 600)),
           Text(
             goal == null ? '${eaten.round()} g' : '${eaten.round()} z ${goal!.round()} g',
             style: body(15, weight: 600),
@@ -398,7 +400,7 @@ class _Protein extends StatelessWidget {
           borderRadius: BorderRadius.circular(6),
           color: Palette.proteinBlue,
           backgroundColor: Palette.skyTint,
-          semanticsLabel: 'Bielkoviny',
+          semanticsLabel: tr('Bielkoviny'),
         ),
     ],
   );

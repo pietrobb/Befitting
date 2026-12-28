@@ -57,7 +57,7 @@ class _WeighPageState extends State<WeighPage> {
   }
 
   Future<void> _measureWaist() async {
-    final cm = await askNumber(context, title: 'Pás', unit: 'cm', value: _waist, min: 40, max: 250);
+    final cm = await askNumber(context, title: tr('Pás'), unit: 'cm', value: _waist, min: 40, max: 250);
     if (cm == null) return;
     await _app.db.setMeasure(MeasureKind.waist, cm, DateTime.now());
     setState(() => _waist = cm);
@@ -78,7 +78,7 @@ class _WeighPageState extends State<WeighPage> {
     _app.askWeight = false;
     ScaffoldMessenger.of(
       context,
-    ).showSnackBar(const SnackBar(content: Text('Na váhu sa už pýtať nebudem. Zapnete to v nastaveniach.')));
+    ).showSnackBar(SnackBar(content: Text(tr('Na váhu sa už pýtať nebudem. Zapnete to v nastaveniach.'))));
     Navigator.pop(context);
   }
 
@@ -107,10 +107,10 @@ class _WeighPageState extends State<WeighPage> {
                     Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        RoundButton(Icons.close_rounded, widget.daily ? 'Dnes nie' : 'Zavrieť', _skip),
+                        RoundButton(Icons.close_rounded, widget.daily ? tr('Dnes nie') : tr('Zavrieť'), _skip),
                         const SizedBox(height: 14),
                         FittedBox(child: Text('Step on it.', style: display(60, weight: 800).copyWith(height: 1.1))),
-                        Text(_line ?? 'Dnešná váha', style: _line == null ? body(18, weight: 600) : voice),
+                        Text(_line ?? tr('Dnešná váha'), style: _line == null ? body(18, weight: 600) : voice),
                       ],
                     ),
                     Center(
@@ -121,22 +121,22 @@ class _WeighPageState extends State<WeighPage> {
                       children: [
                         RoundButton(
                           Icons.remove_rounded,
-                          'Ubrať 0,1 kg',
+                          tr('Ubrať 0,1 kg'),
                           _kg == null ? null : () => _step(-0.1),
                           size: 64,
                         ),
                         Expanded(
                           child: Text(
                             _average == null
-                                ? 'Ťuknite na displej a napíšte váhu.'
-                                : 'Týždenný priemer ${number(_average!)} kg.\nJeden deň nič neznamená.',
+                                ? tr('Ťuknite na displej a napíšte váhu.')
+                                : tr('Týždenný priemer {0} kg.\nJeden deň nič neznamená.', [number(_average!)]),
                             textAlign: TextAlign.center,
                             style: body(15, weight: 600).copyWith(height: 1.4),
                           ),
                         ),
                         RoundButton(
                           Icons.add_rounded,
-                          'Pridať 0,1 kg',
+                          tr('Pridať 0,1 kg'),
                           _kg == null ? null : () => _step(0.1),
                           size: 64,
                         ),
@@ -151,7 +151,9 @@ class _WeighPageState extends State<WeighPage> {
                               style: outlined.copyWith(minimumSize: const WidgetStatePropertyAll(Size(110, 60))),
                               onPressed: _measureWaist,
                               child: Text(
-                                _waist == null ? 'Pás' : 'Pás ${number(_waist!, _waist! % 1 == 0 ? 0 : 1)} cm',
+                                _waist == null
+                                    ? tr('Pás')
+                                    : tr('Pás {0} cm', [number(_waist!, _waist! % 1 == 0 ? 0 : 1)]),
                                 style: body(16, weight: 700),
                               ),
                             ),
@@ -163,7 +165,10 @@ class _WeighPageState extends State<WeighPage> {
                                   foregroundColor: Palette.ink,
                                 ),
                                 onPressed: _kg == null ? _type : _save,
-                                child: Text(_kg == null ? 'Zadať váhu' : 'Zapísať', style: body(18, weight: 700)),
+                                child: Text(
+                                  _kg == null ? tr('Zadať váhu') : tr('Zapísať'),
+                                  style: body(18, weight: 700),
+                                ),
                               ),
                             ),
                           ],
@@ -174,11 +179,11 @@ class _WeighPageState extends State<WeighPage> {
                             children: [
                               TextButton(
                                 onPressed: _skip,
-                                child: Text('Dnes nie', style: body(15, weight: 700)),
+                                child: Text(tr('Dnes nie'), style: body(15, weight: 700)),
                               ),
                               TextButton(
                                 onPressed: _never,
-                                child: Text('Už sa nepýtať', style: body(15, weight: 700)),
+                                child: Text(tr('Už sa nepýtať'), style: body(15, weight: 700)),
                               ),
                             ],
                           ),
@@ -202,7 +207,7 @@ class _WeighPageState extends State<WeighPage> {
       children: [
         Semantics(
           button: true,
-          label: 'Napísať váhu',
+          label: tr('Napísať váhu'),
           child: Material(
             color: Palette.ink,
             borderRadius: BorderRadius.circular(32),

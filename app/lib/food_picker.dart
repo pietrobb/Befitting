@@ -11,7 +11,8 @@ import 'food_values.dart';
 import 'meal_page.dart';
 
 /// Množstvo bez zbytočnej desatiny: 50, 12,5.
-String amountText(double v) => v.toStringAsFixed(v == v.roundToDouble() || v >= 100 ? 0 : 1).replaceAll('.', ',');
+String amountText(double v) =>
+    v.toStringAsFixed(v == v.roundToDouble() || v >= 100 ? 0 : 1).replaceAll('.', I18n.decimal);
 
 typedef FoodChoice = ({
   String name,
@@ -56,7 +57,7 @@ List<FoodChoice> searchFoods(String query, List<FoodChoice> own) {
   final all = <FoodChoice>[
     ...own,
     for (final f in foodTable)
-      (name: f.name, per100: f.per100, unit: FoodUnit.g, state: f.state, source: ValueSource.table, pack: null),
+      (name: tr(f.name), per100: f.per100, unit: FoodUnit.g, state: f.state, source: ValueSource.table, pack: null),
   ];
   return [
     for (final f in all)
@@ -73,13 +74,15 @@ Future<FoodDraft?> askAmount(BuildContext context, FoodChoice f) async {
     unit: unit,
     min: 0.1,
     max: 5000,
-    note:
-        '${f.per100.kcal.round()} kcal na 100 $unit'
-        '${f.source == ValueSource.database ? ', údaj z Open Food Facts' : ''}',
+    note: tr('{0} kcal na 100 {1}{2}', [
+      f.per100.kcal.round(),
+      unit,
+      f.source == ValueSource.database ? tr(', údaj z Open Food Facts') : '',
+    ]),
     quick: [
       if (f.pack case final p?) ...[
-        ('Celé balenie, ${amountText(p)} $unit', p),
-        ('Polovica, ${amountText(p / 2)} $unit', p / 2),
+        (tr('Celé balenie, {0} {1}', [amountText(p), unit]), p),
+        (tr('Polovica, {0} {1}', [amountText(p / 2), unit]), p / 2),
       ],
     ],
   );
@@ -132,7 +135,7 @@ class _FoodPickerState extends State<FoodPicker> {
           autofocus: true,
           style: body(18, weight: 600),
           onChanged: (_) => setState(() {}),
-          decoration: const InputDecoration(hintText: 'Hľadať potravinu', border: InputBorder.none),
+          decoration: InputDecoration(hintText: tr('Hľadať potravinu'), border: InputBorder.none),
         ),
       ),
       body: ListView(
@@ -140,22 +143,27 @@ class _FoodPickerState extends State<FoodPicker> {
           if (code != null)
             _action(
               Icons.search_rounded,
-              'Vyhľadať kód $query',
-              'v databáze výrobkov',
+              tr('Vyhľadať kód {0}', [query]),
+              tr('v databáze výrobkov'),
               () => _finish(foodByCode(context, widget.app, code)),
             )
           else ...[
             _action(
               Icons.qr_code_scanner_rounded,
-              'Naskenovať čiarový kód',
-              'hodnoty z databázy Open Food Facts',
+              tr('Naskenovať čiarový kód'),
+              tr('hodnoty z databázy Open Food Facts'),
               () => _finish(scanFood(context, widget.app)),
             ),
-            _action(Icons.wine_bar_outlined, 'Alkohol', 'v decilitroch a percentách', () => _finish(askDrink(context))),
+            _action(
+              Icons.wine_bar_outlined,
+              tr('Alkohol'),
+              tr('v decilitroch a percentách'),
+              () => _finish(askDrink(context)),
+            ),
             _action(
               Icons.edit_outlined,
-              'Zadať vlastné hodnoty',
-              'napríklad z obalu',
+              tr('Zadať vlastné hodnoty'),
+              tr('napríklad z obalu'),
               () => _finish(
                 showDialog<FoodDraft>(
                   context: context,
@@ -168,8 +176,12 @@ class _FoodPickerState extends State<FoodPicker> {
             ListTile(
               title: Text(f.name, style: body(16, weight: 600)),
               subtitle: Text(
-                '${f.per100.kcal.round()} kcal, ${f.per100.protein.round()} g bielkovín na 100 ${f.unit.name} · '
-                '${sourceTag(f.source).$1}',
+                tr('{0} kcal, {1} g bielkovín na 100 {2} · {3}', [
+                  f.per100.kcal.round(),
+                  f.per100.protein.round(),
+                  f.unit.name,
+                  sourceTag(f.source).$1,
+                ]),
                 style: body(13),
               ),
               onTap: () => _finish(askAmount(context, f)),

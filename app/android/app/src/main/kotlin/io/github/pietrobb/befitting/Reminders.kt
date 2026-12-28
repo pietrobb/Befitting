@@ -67,7 +67,7 @@ object Reminders {
         if (Today(context).done(what)) return
         val manager = context.getSystemService(NotificationManager::class.java)
         manager.createNotificationChannel(
-            NotificationChannel(CHANNEL, context.getString(R.string.channel_reminders), NotificationManager.IMPORTANCE_DEFAULT),
+            NotificationChannel(CHANNEL, context.text(R.string.channel_reminders), NotificationManager.IMPORTANCE_DEFAULT),
         )
         val open = PendingIntent.getActivity(
             context, 0,
@@ -78,8 +78,8 @@ object Reminders {
             10 + what.ordinal,
             Notification.Builder(context, CHANNEL)
                 .setSmallIcon(R.drawable.ic_cloche)
-                .setContentTitle(context.getString(what.title))
-                .setContentText(context.getString(what.text))
+                .setContentTitle(context.text(what.title))
+                .setContentText(context.text(what.text))
                 .setContentIntent(open)
                 .setAutoCancel(true)
                 .build(),

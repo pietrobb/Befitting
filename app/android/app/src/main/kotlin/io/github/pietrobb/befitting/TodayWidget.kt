@@ -13,10 +13,10 @@ class TodayWidget : AppWidgetProvider() {
     override fun onUpdate(context: Context, manager: AppWidgetManager, ids: IntArray) {
         val today = Today(context)
         val views = RemoteViews(context.packageName, R.layout.today_widget)
-        views.setTextViewText(R.id.kcal, context.getString(R.string.widget_kcal, grouped(today.kcal)))
+        views.setTextViewText(R.id.kcal, context.text(R.string.widget_kcal, grouped(today.kcal)))
         views.setTextViewText(
             R.id.goal,
-            if (today.goal > 0) context.getString(R.string.widget_goal, grouped(today.goal)) else context.getString(R.string.widget_today),
+            if (today.goal > 0) context.text(R.string.widget_goal, grouped(today.goal)) else context.text(R.string.widget_today),
         )
         views.setOnClickPendingIntent(R.id.total, open(context, FOOD))
         views.setOnClickPendingIntent(R.id.meal, open(context, ADD_MEAL))

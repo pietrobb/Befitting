@@ -1,3 +1,4 @@
+import 'package:befitting_core/befitting_core.dart';
 import 'package:flutter/material.dart';
 
 import 'add_meal_page.dart';
@@ -137,8 +138,8 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
             height: 80,
             child: Row(
               children: [
-                _item(_Tab.movement, 'Pohyb', Icons.landscape_outlined, Palette.mint),
-                _item(_Tab.food, 'Jedlo', Icons.room_service_outlined, Palette.pink),
+                _item(_Tab.movement, tr('Pohyb'), Icons.landscape_outlined, Palette.mint),
+                _item(_Tab.food, tr('Jedlo'), Icons.room_service_outlined, Palette.pink),
                 Expanded(
                   child: Semantics(
                     button: true,
@@ -154,13 +155,17 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
                             foregroundColor: Palette.ink,
                             child: Icon(Icons.add_rounded, size: 28),
                           ),
-                          Text('Pridať jedlo', maxLines: 1, style: body(12, weight: 600).copyWith(color: Colors.white)),
+                          Text(
+                            tr('Pridať jedlo'),
+                            maxLines: 1,
+                            style: body(12, weight: 600).copyWith(color: Colors.white),
+                          ),
                         ],
                       ),
                     ),
                   ),
                 ),
-                _item(_Tab.stats, 'Štatistiky', Icons.bar_chart_rounded, Palette.mustard),
+                _item(_Tab.stats, tr('Štatistiky'), Icons.bar_chart_rounded, Palette.mustard),
               ],
             ),
           ),

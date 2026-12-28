@@ -3,20 +3,18 @@ import 'dart:math';
 import 'package:befitting_core/befitting_core.dart';
 import 'package:flutter/material.dart';
 
+import 'day_bar.dart';
 import 'design.dart';
 import 'track_view.dart';
 
-const monthNames = [
+const _months = [
   'január', 'február', 'marec', 'apríl', 'máj', 'jún', //
   'júl', 'august', 'september', 'október', 'november', 'december',
 ];
+String monthName(int month) => tr(_months[month - 1]);
 
 /// 1 bod, 2 body, 5 bodov.
-String points(int n) => switch (n) {
-  1 => '1 bod',
-  2 || 3 || 4 => '$n body',
-  _ => '$n bodov',
-};
+String points(int n) => trCount(n, '{0} bod', '{0} body', '{0} bodov');
 
 /// Týždenný cieľ v bodoch po dňoch a kilometre za jedno zvolené obdobie, aby nesvietilo všetko naraz.
 class GoalCard extends StatefulWidget {
@@ -37,21 +35,21 @@ class _GoalCardState extends State<GoalCard> {
   var _period = Period.week;
 
   static String _name(Period p) => switch (p) {
-    Period.week => 'Týždeň',
-    Period.month => 'Mesiac',
-    Period.year => 'Rok',
+    Period.week => tr('Týždeň'),
+    Period.month => tr('Mesiac'),
+    Period.year => tr('Rok'),
   };
 
   /// Ktoré obdobie to je, ak nie súčasné.
   String get _past {
     final (day, today) = (widget.day, widget.today);
     if (_period == Period.week || _period.startOf(day) == _period.startOf(today)) return '';
-    return _period == Period.month ? ', ${monthNames[day.month - 1]} ${day.year}' : ', rok ${day.year}';
+    return _period == Period.month ? ', ${monthName(day.month)} ${day.year}' : tr(', rok {0}', [day.year]);
   }
 
   static String _range(DateTime from) {
     final to = from.add(const Duration(days: 6));
-    return '${from.day}.${from.month == to.month ? '' : ' ${from.month}.'} – ${to.day}. ${to.month}.';
+    return '${dayMonth(from)} – ${dayMonth(to)}';
   }
 
   @override
@@ -77,13 +75,16 @@ class _GoalCardState extends State<GoalCard> {
           Row(
             children: [
               Expanded(
-                child: Text(current ? 'Tento týždeň' : 'Týždeň ${_range(monday)}', style: body(15, weight: 600)),
+                child: Text(
+                  current ? tr('Tento týždeň') : tr('Týždeň {0}', [_range(monday)]),
+                  style: body(15, weight: 600),
+                ),
               ),
-              week(Icons.chevron_left_rounded, 'Predchádzajúci týždeň', -7),
-              week(Icons.chevron_right_rounded, 'Nasledujúci týždeň', 7, on: !current),
+              week(Icons.chevron_left_rounded, tr('Predchádzajúci týždeň'), -7),
+              week(Icons.chevron_right_rounded, tr('Nasledujúci týždeň'), 7, on: !current),
               IconButton(
                 onPressed: () => showGoalInfo(context),
-                tooltip: 'Ako sa rátajú body',
+                tooltip: tr('Ako sa rátajú body'),
                 color: Palette.ink,
                 icon: const Icon(Icons.info_outline),
               ),
@@ -93,7 +94,9 @@ class _GoalCardState extends State<GoalCard> {
             TextSpan(
               text: '$effort',
               style: display(34, weight: 800),
-              children: [TextSpan(text: ' z ${points(weeklyEffortGoal)}', style: display(16))],
+              children: [
+                TextSpan(text: ' ${tr('z {0}', [points(weeklyEffortGoal)])}', style: display(16)),
+              ],
             ),
           ),
           const SizedBox(height: 8),
@@ -103,15 +106,17 @@ class _GoalCardState extends State<GoalCard> {
             borderRadius: BorderRadius.circular(6),
             color: Palette.hillGreen,
             backgroundColor: Colors.white,
-            semanticsLabel: 'Týždenný cieľ',
+            semanticsLabel: tr('Týždenný cieľ'),
           ),
           const SizedBox(height: 8),
           Text(
             left > 0
-                ? 'Do cieľa ${current ? 'zostáva' : 'chýbalo'} ${points(left)}.'
+                ? current
+                      ? tr('Do cieľa zostáva {0}.', [points(left)])
+                      : tr('Do cieľa chýbalo {0}.', [points(left)])
                 : current
-                ? 'Cieľ na tento týždeň je splnený.'
-                : 'Cieľ bol splnený.',
+                ? tr('Cieľ na tento týždeň je splnený.')
+                : tr('Cieľ bol splnený.'),
             style: body(14),
           ),
           const SizedBox(height: 10),
@@ -144,7 +149,10 @@ class _GoalCardState extends State<GoalCard> {
             ],
           ),
           Text(
-            'pešo vonku$_past${sum.otherM > 0 ? ', na kolesách a inak ${kmText(sum.otherM)}' : ''}',
+            tr('pešo vonku{0}{1}', [
+              _past,
+              sum.otherM > 0 ? tr(', na kolesách a inak {0}', [kmText(sum.otherM)]) : '',
+            ]),
             style: body(13),
           ),
         ],
@@ -154,7 +162,6 @@ class _GoalCardState extends State<GoalCard> {
 
   /// Body po dňoch, ťuknutím sa deň otvorí.
   Widget _days(DateTime monday) {
-    const names = ['Po', 'Ut', 'St', 'Št', 'Pi', 'So', 'Ne'];
     final days = [for (var i = 0; i < 7; i++) monday.add(Duration(days: i))];
     final done = [for (final d in days) sumOf(widget.tracks.where((t) => t.day == d)).effort];
     final most = max(weeklyEffortGoal / 5, done.reduce(max));
@@ -165,7 +172,7 @@ class _GoalCardState extends State<GoalCard> {
             child: Semantics(
               button: true,
               selected: d == widget.day,
-              label: '${names[i]} ${d.day}. ${d.month}., ${points(done[i].round())}',
+              label: '${shortWeekday(i)} ${dayMonth(d)}, ${points(done[i].round())}',
               excludeSemantics: true,
               child: InkWell(
                 borderRadius: BorderRadius.circular(12),
@@ -198,7 +205,7 @@ class _GoalCardState extends State<GoalCard> {
                         borderRadius: BorderRadius.circular(10),
                       ),
                       child: Text(
-                        names[i],
+                        shortWeekday(i),
                         style: body(13, weight: 700).copyWith(color: d == widget.day ? Colors.white : null),
                       ),
                     ),
@@ -225,12 +232,12 @@ Future<void> showGoalInfo(BuildContext context) => showModalBottomSheet<void>(
         crossAxisAlignment: CrossAxisAlignment.start,
         spacing: 12,
         children: [
-          Text('Body za námahu', style: display(24, weight: 800)),
-          Text('Za každú minútu pohybu podľa toho, koľko energie stojí:', style: body(15)),
-          for (final (n, what) in const [
-            ('2', 'beh a strmý kopec, aj keď idete pomaly'),
-            ('1', 'svižná chôdza, bicykel, kolobežka, korčule a iný pohyb'),
-            ('0', 'veľmi pomalá chôdza, chôdza z kopca a státie'),
+          Text(tr('Body za námahu'), style: display(24, weight: 800)),
+          Text(tr('Za každú minútu pohybu podľa toho, koľko energie stojí:'), style: body(15)),
+          for (final (n, what) in [
+            ('2', tr('beh a strmý kopec, aj keď idete pomaly')),
+            ('1', tr('svižná chôdza, bicykel, kolobežka, korčule a iný pohyb')),
+            ('0', tr('veľmi pomalá chôdza, chôdza z kopca a státie')),
           ])
             Row(
               spacing: 12,
@@ -244,11 +251,16 @@ Future<void> showGoalInfo(BuildContext context) => showModalBottomSheet<void>(
               ],
             ),
           Text(
-            'Cieľ $weeklyEffortGoal bodov vychádza z odporúčania Svetovej zdravotníckej organizácie pre dospelých: '
-            'aspoň 150 minút stredne náročného pohybu týždenne. Ak začínate, pomáha aj menej.',
+            tr(
+              'Cieľ {0} bodov vychádza z odporúčania Svetovej zdravotníckej organizácie pre dospelých: aspoň 150 minút stredne náročného pohybu týždenne. Ak začínate, pomáha aj menej.',
+              [weeklyEffortGoal],
+            ),
             style: body(15),
           ),
-          Text('Body sú odhad z polohy, výšky a krokov, nie z tepu. Rátajú sa len zaznamenané trasy.', style: body(13)),
+          Text(
+            tr('Body sú odhad z polohy, výšky a krokov, nie z tepu. Rátajú sa len zaznamenané trasy.'),
+            style: body(13),
+          ),
         ],
       ),
     ),

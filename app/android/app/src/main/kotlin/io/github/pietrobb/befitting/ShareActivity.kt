@@ -19,7 +19,7 @@ class ShareActivity : Activity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         if (savedInstanceState != null) return finish()
-        val text = intent.getCharSequenceExtra(Intent.EXTRA_TEXT)?.toString()?.trim().orEmpty().take(MAX_TEXT)
+        val message = intent.getCharSequenceExtra(Intent.EXTRA_TEXT)?.toString()?.trim().orEmpty().take(MAX_TEXT)
         val photos = when (intent.action) {
             Intent.ACTION_SEND_MULTIPLE ->
                 IntentCompat.getParcelableArrayListExtra(intent, Intent.EXTRA_STREAM, Uri::class.java).orEmpty()
@@ -29,15 +29,15 @@ class ShareActivity : Activity() {
         // Povolenie čítať fotky platí, len kým táto aktivita žije.
         thread {
             val lost = mutableListOf<Uri>()
-            val saved = runCatching { save(text, photos, lost) }.getOrDefault(false)
+            val saved = runCatching { save(message, photos, lost) }.getOrDefault(false)
             runOnUiThread {
                 if (saved) {
                     if (lost.isNotEmpty()) {
-                        Toast.makeText(this, "Fotku sa nepodarilo prevziať, pridajte ju z galérie.", Toast.LENGTH_LONG).show()
+                        Toast.makeText(this, text(R.string.share_photo_lost), Toast.LENGTH_LONG).show()
                     }
                     startActivity(packageManager.getLaunchIntentForPackage(packageName))
                 } else {
-                    Toast.makeText(this, "Toto sa do jedla pridať nedá.", Toast.LENGTH_LONG).show()
+                    Toast.makeText(this, text(R.string.share_unusable), Toast.LENGTH_LONG).show()
                 }
                 finish()
             }

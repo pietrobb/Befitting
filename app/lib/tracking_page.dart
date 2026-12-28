@@ -28,7 +28,7 @@ Future<void> goOut(BuildContext context, AppData app) async {
   final started = await Tracking.goOut(sport);
   if (started) app.showDay(null);
   if (!started && context.mounted) {
-    ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Najprv povoľte polohu.')));
+    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(tr('Najprv povoľte polohu.'))));
   }
   await app.movement.refresh();
 }
@@ -153,15 +153,15 @@ class _TrackingPageState extends State<TrackingPage> with WidgetsBindingObserver
                                   for (final p in s.problems) ProblemRow(p, () => _do(() => Tracking.fix(p.fix!))),
                                 if (today && !s.enabled)
                                   Notice(
-                                    'Chôdza sa nezaznamenáva sama a kroky sa nerátajú.',
-                                    action: 'Zapnúť automatické sledovanie',
+                                    tr('Chôdza sa nezaznamenáva sama a kroky sa nerátajú.'),
+                                    action: tr('Zapnúť automatické sledovanie'),
                                     onAction: () => _do(() => Tracking.setEnabled(true)),
                                   ),
                                 if (tracks.isEmpty)
                                   Text(
                                     today
-                                        ? 'Zatiaľ žiadna trasa. Vyjdite von, zapíše sa sama.'
-                                        : 'V tento deň nie je žiadna trasa.',
+                                        ? tr('Zatiaľ žiadna trasa. Vyjdite von, zapíše sa sama.')
+                                        : tr('V tento deň nie je žiadna trasa.'),
                                     style: body(17),
                                   ),
                                 DaySummary(
@@ -174,9 +174,13 @@ class _TrackingPageState extends State<TrackingPage> with WidgetsBindingObserver
                                   TrackRow(t, name: _movement.nameOf(t)?.name, selected: false, onTap: () => _open(t)),
                                 if (line != null) Text(line, style: voice),
                                 GoalCard(_movement.tracks, day: day, today: _app.today, onDay: _app.showDay),
-                                _link(Icons.edit_note_rounded, 'Pridať pohyb ručne', () => ManualPage(_app)),
+                                _link(Icons.edit_note_rounded, tr('Pridať pohyb ručne'), () => ManualPage(_app)),
                                 if (_movement.tracks.isNotEmpty)
-                                  _link(Icons.format_list_bulleted_rounded, 'Všetky trasy', () => HistoryPage(_app)),
+                                  _link(
+                                    Icons.format_list_bulleted_rounded,
+                                    tr('Všetky trasy'),
+                                    () => HistoryPage(_app),
+                                  ),
                               ],
                             ),
                           ),
@@ -221,7 +225,7 @@ class _TrackingPageState extends State<TrackingPage> with WidgetsBindingObserver
           Positioned.fill(
             child: Semantics(
               button: true,
-              label: 'Mapa a podrobnosti dňa',
+              label: tr('Mapa a podrobnosti dňa'),
               child: GestureDetector(behavior: HitTestBehavior.opaque, onTap: _open),
             ),
           ),
@@ -229,7 +233,7 @@ class _TrackingPageState extends State<TrackingPage> with WidgetsBindingObserver
             right: 16,
             bottom: 38,
             child: IgnorePointer(
-              child: ExcludeSemantics(child: _pill(const Icon(Icons.map_outlined, size: 18), 'Mapa a podrobnosti')),
+              child: ExcludeSemantics(child: _pill(const Icon(Icons.map_outlined, size: 18), tr('Mapa a podrobnosti'))),
             ),
           ),
         ],
@@ -284,7 +288,7 @@ class _TrackingPageState extends State<TrackingPage> with WidgetsBindingObserver
         ),
         onPressed: s.recording ? () => _do(Tracking.stop) : () => goOut(context, _app),
         icon: Icon(s.recording ? Icons.stop_rounded : Icons.directions_walk, size: 24),
-        label: Text(s.recording ? 'Ukončiť zaznamenávanie' : 'Idem von', style: body(18, weight: 700)),
+        label: Text(s.recording ? tr('Ukončiť zaznamenávanie') : tr('Idem von'), style: body(18, weight: 700)),
       ),
     ),
   );

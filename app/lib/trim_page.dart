@@ -46,7 +46,7 @@ class _TrimPageState extends State<TrimPage> {
       appBar: AppBar(
         backgroundColor: Palette.mint,
         foregroundColor: Palette.ink,
-        title: Text('Orezať trasu', style: display(22, weight: 800)),
+        title: Text(tr('Orezať trasu'), style: display(22, weight: 800)),
       ),
       body: SafeArea(
         top: false,
@@ -67,8 +67,7 @@ class _TrimPageState extends State<TrimPage> {
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
                   Text(
-                    '${_time(_range.start)} – ${_time(_range.end)}, '
-                    '${shown ? '${kmText(_kept.distanceM)}, ${clock(_kept.pace.moving)} v pohybe' : 'bez trasy'}',
+                    '${_time(_range.start)} – ${_time(_range.end)}, ${shown ? tr('{0}, {1} v pohybe', [kmText(_kept.distanceM), clock(_kept.pace.moving)]) : tr('bez trasy')}',
                     style: body(16, weight: 700),
                   ),
                   RangeSlider(
@@ -83,7 +82,7 @@ class _TrimPageState extends State<TrimPage> {
                     onChangeEnd: (_) => setState(() => _kept = _whole.cut(_ms(_range.start), _ms(_range.end))),
                   ),
                   Text(
-                    'Potiahnite začiatok alebo koniec. Odrezanú časť si appka pamätá, dá sa vrátiť.',
+                    tr('Potiahnite začiatok alebo koniec. Odrezanú časť si appka pamätá, dá sa vrátiť.'),
                     style: body(13),
                   ),
                   const SizedBox(height: 12),
@@ -93,14 +92,14 @@ class _TrimPageState extends State<TrimPage> {
                         ? null
                         : () => _save(_kept == _whole ? null : (_kept.startMs, _kept.endMs)),
                     child: Text(
-                      'Uložiť orezanú trasu',
+                      tr('Uložiť orezanú trasu'),
                       style: body(17, weight: 700).copyWith(color: cut && shown ? Colors.white : null),
                     ),
                   ),
                   if (widget.track.whole != null)
                     TextButton(
                       onPressed: _saving ? null : () => _save(null),
-                      child: Text('Vrátiť celú trasu', style: body(15, weight: 700)),
+                      child: Text(tr('Vrátiť celú trasu'), style: body(15, weight: 700)),
                     ),
                 ],
               ),

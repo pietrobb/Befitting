@@ -1,3 +1,4 @@
+import 'package:befitting_core/befitting_core.dart';
 import 'package:flutter/material.dart';
 
 import 'design.dart';
@@ -51,7 +52,7 @@ class SettingsValue extends StatelessWidget {
   Widget build(BuildContext context) => ListTile(
     contentPadding: EdgeInsets.zero,
     title: Text(label, style: body(16, weight: 600)),
-    trailing: Text(value ?? 'zadať', style: value == null ? body(15) : display(18)),
+    trailing: Text(value ?? tr('zadať'), style: value == null ? body(15) : display(18)),
     onTap: onTap,
   );
 }
@@ -112,10 +113,10 @@ Future<TimeOfDay?> askTime(BuildContext context, TimeOfDay time, String title) =
   context: context,
   initialTime: time,
   helpText: title,
-  cancelText: 'Zrušiť',
-  confirmText: 'Vybrať',
-  hourLabelText: 'Hodina',
-  minuteLabelText: 'Minúta',
+  cancelText: tr('Zrušiť'),
+  confirmText: tr('Vybrať'),
+  hourLabelText: tr('Hodina'),
+  minuteLabelText: tr('Minúta'),
   builder: (context, child) =>
       MediaQuery(data: MediaQuery.of(context).copyWith(alwaysUse24HourFormat: true), child: child!),
 );
@@ -127,7 +128,7 @@ Future<bool> confirm(BuildContext context, {required String title, required Stri
         title: Text(title),
         content: SingleChildScrollView(child: Text(text, style: body(15))),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(context, false), child: const Text('Zrušiť')),
+          TextButton(onPressed: () => Navigator.pop(context, false), child: Text(tr('Zrušiť'))),
           TextButton(onPressed: () => Navigator.pop(context, true), child: Text(yes)),
         ],
       ),

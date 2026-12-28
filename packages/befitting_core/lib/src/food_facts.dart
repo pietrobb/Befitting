@@ -4,6 +4,7 @@ import 'dart:io';
 
 import 'package:http/http.dart' as http;
 
+import 'i18n.dart';
 import 'nutrition.dart';
 
 /// Kód bez medzier a doplnený nulami na 8 alebo 13 číslic, ako ho vedie Open Food Facts.
@@ -73,7 +74,7 @@ class FoodFacts {
     _asked.add(now);
     // Od verzie 3.5 je tvar živín iný a podľa dokumentácie sa ešte mení.
     final url = Uri.parse(
-      '$site/api/v3.4/product/$code?fields=product_name,product_name_sk,product_name_cs,'
+      '$site/api/v3.4/product/$code?fields=product_name,product_name_${I18n.language},product_name_sk,product_name_cs,'
       'brands,quantity,product_quantity,product_quantity_unit,nutriments',
     );
     final http.Response r;
@@ -120,7 +121,10 @@ Product parseProduct(String code, Map p) {
   final pack = quantity is num ? quantity.toDouble() : double.tryParse('$quantity');
   return Product(
     code,
-    name: text('product_name_sk') ?? text('product_name_cs') ?? text('product_name'),
+    name:
+        text('product_name_${I18n.language}') ??
+        (const {'sk', 'cs'}.contains(I18n.language) ? text('product_name_sk') ?? text('product_name_cs') : null) ??
+        text('product_name'),
     brand: text('brands')?.split(',').first.trim(),
     drink:
         p['product_quantity_unit'] == 'ml' ||

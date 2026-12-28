@@ -1,3 +1,4 @@
+import 'package:befitting_core/befitting_core.dart';
 import 'package:flutter/material.dart';
 
 import 'design.dart';
@@ -22,7 +23,7 @@ Future<double?> askNumber(
 }) => showDialog<double>(context: context, builder: (_) => _NumberDialog(title, unit, value, min, max, note, quick));
 
 Future<double?> askWeight(BuildContext context, double? kg) =>
-    askNumber(context, title: 'Dnešná váha', unit: 'kg', value: kg, min: 20, max: 400);
+    askNumber(context, title: tr('Dnešná váha'), unit: 'kg', value: kg, min: 20, max: 400);
 
 class _NumberDialog extends StatefulWidget {
   const _NumberDialog(this.title, this.unit, this.value, this.min, this.max, this.note, this.quick);
@@ -84,8 +85,8 @@ class _NumberDialogState extends State<_NumberDialog> {
           ),
         ),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(context), child: const Text('Zrušiť')),
-          TextButton(onPressed: v == null ? null : () => Navigator.pop(context, v), child: const Text('Uložiť')),
+          TextButton(onPressed: () => Navigator.pop(context), child: Text(tr('Zrušiť'))),
+          TextButton(onPressed: v == null ? null : () => Navigator.pop(context, v), child: Text(tr('Uložiť'))),
         ],
       );
     },

@@ -9,6 +9,9 @@ environment:
 dependencies:
   flutter:
     sdk: flutter
+  # Kalendár a systémové tlačidlá v jazyku appky.
+  flutter_localizations:
+    sdk: flutter
   befitting_core:
     path: ../packages/befitting_core
   maplibre_gl: ^0.27.1
@@ -38,6 +41,7 @@ flutter:
   uses-material-design: true
   assets:
     - assets/voices/komornik.json
+    - assets/i18n/
     - assets/people/komornik.svg
     - assets/fonts/OFL-BricolageGrotesque.txt
     - assets/fonts/OFL-Figtree.txt

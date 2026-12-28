@@ -61,9 +61,9 @@ class _AiPageState extends State<AiPage> {
       _key.clear();
     } on LlmException catch (e) {
       _keyError = switch (e.failure) {
-        LlmFailure.unauthorized || LlmFailure.rejected => 'Poskytovateľ kľúč odmietol.',
-        LlmFailure.offline => 'Kľúč sa nedá overiť bez internetu.',
-        _ => 'Overenie sa nepodarilo, skúste to o chvíľu.',
+        LlmFailure.unauthorized || LlmFailure.rejected => tr('Poskytovateľ kľúč odmietol.'),
+        LlmFailure.offline => tr('Kľúč sa nedá overiť bez internetu.'),
+        _ => tr('Overenie sa nepodarilo, skúste to o chvíľu.'),
       };
     }
     if (mounted) setState(() => _testing = false);
@@ -72,7 +72,7 @@ class _AiPageState extends State<AiPage> {
   Future<void> _saveServer() async {
     final url = serverUrl(_server.text);
     if (url == null) {
-      setState(() => _keyError = 'Zadajte adresu v domácej sieti, alebo takú, čo sa začína https://.');
+      setState(() => _keyError = tr('Zadajte adresu v domácej sieti, alebo takú, čo sa začína https://.'));
       return;
     }
     setState(() {
@@ -85,10 +85,10 @@ class _AiPageState extends State<AiPage> {
       _server.clear();
     } on LlmException catch (e) {
       _keyError = switch (e.failure) {
-        LlmFailure.unauthorized => 'Server chce iný kľúč.',
-        LlmFailure.offline || LlmFailure.timeout => 'Server neodpovedá. Beží a je telefón v rovnakej sieti?',
-        LlmFailure.modelGone => 'Server odpovedá, ale nemá žiadny vhodný model.',
-        _ => 'Na tejto adrese nie je server s rozhraním OpenAI.',
+        LlmFailure.unauthorized => tr('Server chce iný kľúč.'),
+        LlmFailure.offline || LlmFailure.timeout => tr('Server neodpovedá. Beží a je telefón v rovnakej sieti?'),
+        LlmFailure.modelGone => tr('Server odpovedá, ale nemá žiadny vhodný model.'),
+        _ => tr('Na tejto adrese nie je server s rozhraním OpenAI.'),
       };
     }
     if (mounted) setState(() => _testing = false);
@@ -103,20 +103,21 @@ class _AiPageState extends State<AiPage> {
     try {
       _models = await _app.signInChatGpt((url) async {
         if (!await launchUrl(url, mode: LaunchMode.inAppBrowserView)) {
-          throw const SignInException(SignInFailure.failed, 'prehliadač');
+          throw SignInException(SignInFailure.failed, tr('prehliadač'));
         }
-      }, donePage: 'Hotovo, vráťte sa do appky Befitting.');
+      }, donePage: tr('Hotovo, vráťte sa do appky Befitting.'));
       done = true;
     } on SignInException catch (e) {
       _keyError = switch (e.failure) {
         SignInFailure.cancelled => null,
-        SignInFailure.planNotAllowed =>
+        SignInFailure.planNotAllowed => tr(
           'Prihlásenie prešlo, ale bez povolenia používať predplatné. Skúste to znova a povoľte ho.',
-        SignInFailure.offline => 'Prihlásiť sa dá len s internetom.',
-        SignInFailure.failed => 'Prihlásenie sa nepodarilo (${e.detail}). Skúste to znova.',
+        ),
+        SignInFailure.offline => tr('Prihlásiť sa dá len s internetom.'),
+        SignInFailure.failed => tr('Prihlásenie sa nepodarilo ({0}). Skúste to znova.', [e.detail]),
       };
     } on PlatformException catch (e) {
-      _keyError = 'Prehliadač sa nedá otvoriť (${e.message}).';
+      _keyError = tr('Prehliadač sa nedá otvoriť ({0}).', [e.message]);
     }
     if (!mounted) return;
     setState(() => _testing = false);
@@ -126,14 +127,15 @@ class _AiPageState extends State<AiPage> {
     await showDialog<void>(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text('Používate svoje predplatné ChatGPT'),
-        content: const Text(
-          'Jedlá odteraz spracúva ChatGPT v rámci vášho predplatného. Koľko z neho smie Befitting minúť, nastavíte '
-          'v ChatGPT.',
+        title: Text(tr('Používate svoje predplatné ChatGPT')),
+        content: Text(
+          tr(
+            'Jedlá odteraz spracúva ChatGPT v rámci vášho predplatného. Koľko z neho smie Befitting minúť, nastavíte v ChatGPT.',
+          ),
         ),
         actions: [
-          TextButton(onPressed: _openUsage, child: const Text('Spravovať spotrebu')),
-          FilledButton(onPressed: () => Navigator.pop(context), child: const Text('Rozumiem')),
+          TextButton(onPressed: _openUsage, child: Text(tr('Spravovať spotrebu'))),
+          FilledButton(onPressed: () => Navigator.pop(context), child: Text(tr('Rozumiem'))),
         ],
       ),
     );
@@ -154,7 +156,7 @@ class _AiPageState extends State<AiPage> {
   }
 
   @override
-  Widget build(BuildContext context) => SettingsScaffold('AI a kľúč', _content());
+  Widget build(BuildContext context) => SettingsScaffold(tr('AI a kľúč'), _content());
 
   List<Widget> _content() {
     final provider = _app.provider;
@@ -167,10 +169,13 @@ class _AiPageState extends State<AiPage> {
       DropdownButtonFormField<LlmProvider>(
         initialValue: provider,
         isExpanded: true,
-        decoration: const InputDecoration(labelText: 'Poskytovateľ'),
+        decoration: InputDecoration(labelText: tr('Poskytovateľ')),
         items: [
           for (final p in LlmProvider.values)
-            DropdownMenuItem(value: p, child: Text(p == LlmProvider.chatgpt ? 'ChatGPT (vaše predplatné)' : p.label)),
+            DropdownMenuItem(
+              value: p,
+              child: Text(p == LlmProvider.chatgpt ? tr('ChatGPT (vaše predplatné)') : p.label),
+            ),
         ],
         onChanged: (p) => _setProvider(p!),
       ),
@@ -185,8 +190,8 @@ class _AiPageState extends State<AiPage> {
                 local
                     ? _app.server!
                     : plan
-                    ? 'Používa sa predplatné ChatGPT${account?.email == null ? '' : '\n${account!.email}'}'
-                    : 'Kľúč je uložený v telefóne',
+                    ? tr('Používa sa predplatné ChatGPT{0}', [account?.email == null ? '' : '\n${account!.email}'])
+                    : tr('Kľúč je uložený v telefóne'),
                 style: body(15, weight: 600),
               ),
             ),
@@ -195,7 +200,7 @@ class _AiPageState extends State<AiPage> {
                 await _app.forgetKey();
                 if (mounted) setState(() => _models = const []);
               },
-              child: Text(plan ? 'Odhlásiť' : 'Odstrániť'),
+              child: Text(plan ? tr('Odhlásiť') : tr('Odstrániť')),
             ),
           ],
         ),
@@ -203,7 +208,7 @@ class _AiPageState extends State<AiPage> {
           key: ValueKey('${provider.name} ${_app.model} ${_models.length}'),
           initialValue: _app.model,
           isExpanded: true,
-          decoration: const InputDecoration(labelText: 'Model'),
+          decoration: InputDecoration(labelText: tr('Model')),
           items: [
             for (final m in {_app.model, ..._models}) DropdownMenuItem(value: m, child: Text(m)),
           ],
@@ -211,35 +216,38 @@ class _AiPageState extends State<AiPage> {
         ),
         const SizedBox(height: 12),
         Text(
-          'Tento mesiac: ${usage.calls} volaní, ${grouped(usage.input)} tokenov odoslaných'
-          '${usage.cached > 0 ? ' (z toho ${grouped(usage.cached)} zľavnených z cache)' : ''}'
-          ' a ${grouped(usage.output)} prijatých.',
+          tr('Tento mesiac: {0} volaní, {1} tokenov odoslaných{2} a {3} prijatých.', [
+            usage.calls,
+            grouped(usage.input),
+            usage.cached > 0 ? tr(' (z toho {0} zľavnených z cache)', [grouped(usage.cached)]) : '',
+            grouped(usage.output),
+          ]),
           style: body(14),
         ),
         if (plan)
-          const Align(
+          Align(
             alignment: Alignment.centerLeft,
-            child: TextButton(onPressed: _openUsage, child: Text('Spravovať spotrebu')),
+            child: TextButton(onPressed: _openUsage, child: Text(tr('Spravovať spotrebu'))),
           ),
       ] else if (plan) ...[
         Text(
-          'Ak máte ChatGPT, nepotrebujete žiadny kľúč. Prihlásite sa v prehliadači, heslo appka nevidí.',
+          tr('Ak máte ChatGPT, nepotrebujete žiadny kľúč. Prihlásite sa v prehliadači, heslo appka nevidí.'),
           style: body(15),
         ),
         const SizedBox(height: 12),
         FilledButton(
           style: FilledButton.styleFrom(backgroundColor: Colors.black, foregroundColor: Colors.white),
           onPressed: _testing ? null : _signIn,
-          child: Text(_testing ? 'Čakám na prihlásenie…' : 'Pokračovať cez ChatGPT'),
+          child: Text(_testing ? tr('Čakám na prihlásenie…') : tr('Pokračovať cez ChatGPT')),
         ),
-        if (_testing) TextButton(onPressed: _app.chatGpt.cancel, child: const Text('Zrušiť')),
+        if (_testing) TextButton(onPressed: _app.chatGpt.cancel, child: Text(tr('Zrušiť'))),
         if (!_testing && account != null)
           TextButton(
             onPressed: () async {
               await _app.forgetChatGptAccount();
               if (mounted) setState(() {});
             },
-            child: Text('Použiť iný účet než ${account.email ?? 'doterajší'}'),
+            child: Text(tr('Použiť iný účet než {0}', [account.email ?? tr('doterajší')])),
           ),
         if (_keyError case final e?)
           Padding(
@@ -253,7 +261,7 @@ class _AiPageState extends State<AiPage> {
           autocorrect: false,
           enableSuggestions: false,
           decoration: InputDecoration(
-            labelText: 'Adresa servera',
+            labelText: tr('Adresa servera'),
             hintText: '192.168.1.10:11434',
             errorText: _keyError,
             errorMaxLines: 3,
@@ -266,14 +274,14 @@ class _AiPageState extends State<AiPage> {
           obscureText: true,
           autocorrect: false,
           enableSuggestions: false,
-          decoration: const InputDecoration(labelText: 'Kľúč, ak ho server chce'),
+          decoration: InputDecoration(labelText: tr('Kľúč, ak ho server chce')),
         ),
         const SizedBox(height: 10),
         Align(
           alignment: Alignment.centerRight,
           child: FilledButton(
             onPressed: _testing || _server.text.trim().isEmpty ? null : _saveServer,
-            child: Text(_testing ? 'Overujem…' : 'Overiť a uložiť'),
+            child: Text(_testing ? tr('Overujem…') : tr('Overiť a uložiť')),
           ),
         ),
       ] else ...[
@@ -282,7 +290,7 @@ class _AiPageState extends State<AiPage> {
           obscureText: true,
           autocorrect: false,
           enableSuggestions: false,
-          decoration: InputDecoration(labelText: 'Váš kľúč API', errorText: _keyError),
+          decoration: InputDecoration(labelText: tr('Váš kľúč API'), errorText: _keyError),
           onChanged: (_) => setState(() {}),
         ),
         const SizedBox(height: 10),
@@ -291,11 +299,11 @@ class _AiPageState extends State<AiPage> {
           children: [
             TextButton(
               onPressed: () => launchUrl(Uri.parse(provider.keyUrl), mode: LaunchMode.externalApplication),
-              child: const Text('Získať kľúč'),
+              child: Text(tr('Získať kľúč')),
             ),
             FilledButton(
               onPressed: _testing || _key.text.trim().isEmpty ? null : _saveKey,
-              child: Text(_testing ? 'Overujem…' : 'Overiť a uložiť'),
+              child: Text(_testing ? tr('Overujem…') : tr('Overiť a uložiť')),
             ),
           ],
         ),
@@ -303,14 +311,16 @@ class _AiPageState extends State<AiPage> {
       const SizedBox(height: 12),
       Text(
         local
-            ? 'Model beží na vašom počítači, napríklad v programe Ollama. Posiela sa mu text a fotky jedla, čas a názvy '
-                  'vašich potravín. Váha, trasy ani meno nie. Malé modely sa mýlia častejšie, množstvá skontrolujte.'
+            ? tr(
+                'Model beží na vašom počítači, napríklad v programe Ollama. Posiela sa mu text a fotky jedla, čas a názvy vašich potravín. Váha, trasy ani meno nie. Malé modely sa mýlia častejšie, množstvá skontrolujte.',
+              )
             : plan
-            ? 'Do ChatGPT sa posiela text a fotky jedla, čas a názvy vašich potravín. Váha ani trasy nie. Z fotiek sa '
-                  'pred odoslaním odstráni poloha. Prihlásenie zostáva len v tomto telefóne a v zálohe nie je.'
-            : 'Poskytovateľovi sa posiela text a fotky jedla, čas a názvy vašich potravín. Váha, trasy ani meno nie. '
-                  'Z fotiek sa pred odoslaním odstráni poloha. Pri bezplatných kľúčoch môže poskytovateľ údaje použiť na '
-                  'zlepšovanie svojich služieb.',
+            ? tr(
+                'Do ChatGPT sa posiela text a fotky jedla, čas a názvy vašich potravín. Váha ani trasy nie. Z fotiek sa pred odoslaním odstráni poloha. Prihlásenie zostáva len v tomto telefóne a v zálohe nie je.',
+              )
+            : tr(
+                'Poskytovateľovi sa posiela text a fotky jedla, čas a názvy vašich potravín. Váha, trasy ani meno nie. Z fotiek sa pred odoslaním odstráni poloha. Pri bezplatných kľúčoch môže poskytovateľ údaje použiť na zlepšovanie svojich služieb.',
+              ),
         style: body(13),
       ),
     ];

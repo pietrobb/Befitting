@@ -45,13 +45,13 @@ class _MeasuresPageState extends State<MeasuresPage> {
 
   static String _date(BodyMeasure m) {
     final d = dayFromKey(m.day);
-    return '${d.day}. ${d.month}. ${d.year}';
+    return fullDate(d);
   }
 
   Future<void> _edit(BodyMeasure m) async {
     final v = await (_kind == MeasureKind.weight
-        ? askNumber(context, title: 'Váha ${_date(m)}', unit: 'kg', value: m.value, min: 20, max: 400)
-        : askNumber(context, title: 'Pás ${_date(m)}', unit: 'cm', value: m.value, min: 40, max: 250));
+        ? askNumber(context, title: tr('Váha {0}', [_date(m)]), unit: 'kg', value: m.value, min: 20, max: 400)
+        : askNumber(context, title: tr('Pás {0}', [_date(m)]), unit: 'cm', value: m.value, min: 40, max: 250));
     if (v != null) await _changed(_db.fixMeasure(m.id, v));
   }
 
@@ -63,20 +63,20 @@ class _MeasuresPageState extends State<MeasuresPage> {
       ..showSnackBar(
         SnackBar(
           persist: false,
-          content: Text('Meranie ${_date(m)} je zmazané.'),
-          action: SnackBarAction(label: 'Vrátiť', onPressed: () => _changed(_db.restore(_db.bodyMeasures, m.id))),
+          content: Text(tr('Meranie {0} je zmazané.', [_date(m)])),
+          action: SnackBarAction(label: tr('Vrátiť'), onPressed: () => _changed(_db.restore(_db.bodyMeasures, m.id))),
         ),
       );
   }
 
   @override
-  Widget build(BuildContext context) => SettingsScaffold('Zapísané merania', [
+  Widget build(BuildContext context) => SettingsScaffold(tr('Zapísané merania'), [
     const SizedBox(height: 12),
     SegmentedButton<MeasureKind>(
       showSelectedIcon: false,
-      segments: const [
-        ButtonSegment(value: MeasureKind.weight, label: Text('Váha')),
-        ButtonSegment(value: MeasureKind.waist, label: Text('Pás')),
+      segments: [
+        ButtonSegment(value: MeasureKind.weight, label: Text(tr('Váha'))),
+        ButtonSegment(value: MeasureKind.waist, label: Text(tr('Pás'))),
       ],
       selected: {_kind},
       onSelectionChanged: (s) {
@@ -88,7 +88,7 @@ class _MeasuresPageState extends State<MeasuresPage> {
     if (_all?.isEmpty ?? false)
       Padding(
         padding: const EdgeInsets.only(top: 12),
-        child: Text('Zatiaľ žiadne meranie.', style: body(16)),
+        child: Text(tr('Zatiaľ žiadne meranie.'), style: body(16)),
       ),
     for (final m in _all ?? const <BodyMeasure>[])
       ListTile(
@@ -100,7 +100,7 @@ class _MeasuresPageState extends State<MeasuresPage> {
           children: [
             Text('${number(m.value)} $_unit', style: display(18)),
             IconButton(
-              tooltip: 'Zmazať',
+              tooltip: tr('Zmazať'),
               color: Palette.ink,
               onPressed: () => _delete(m),
               icon: const Icon(Icons.delete_outline_rounded),

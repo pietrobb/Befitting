@@ -1,23 +1,30 @@
+import 'package:befitting_core/befitting_core.dart';
 import 'package:flutter/material.dart';
 
 import 'app_data.dart';
 import 'design.dart';
 
 const _weekdays = ['Pondelok', 'Utorok', 'Streda', 'Štvrtok', 'Piatok', 'Sobota', 'Nedeľa'];
+String weekdayName(DateTime d) => tr(_weekdays[d.weekday - 1]);
+
+const _shortWeekdays = ['Po', 'Ut', 'St', 'Št', 'Pi', 'So', 'Ne'];
+String shortWeekday(int fromMonday) => tr(_shortWeekdays[fromMonday]);
 
 /// „Dnes“, „Včera“, „Predvčerom“, inak deň v týždni.
 String dayName(DateTime day, DateTime today) => switch (today.difference(day).inDays) {
-  0 => 'Dnes',
-  1 => 'Včera',
-  2 => 'Predvčerom',
-  _ => _weekdays[day.weekday - 1],
+  0 => tr('Dnes'),
+  1 => tr('Včera'),
+  2 => tr('Predvčerom'),
+  _ => weekdayName(day),
 };
 
 /// Dátum pod názvom dňa, rok len keď nie je tento.
 String dayDate(DateTime day, DateTime today) {
-  final year = day.year == today.year ? '' : ' ${day.year}';
-  final weekday = today.difference(day).inDays < 3 ? '${_weekdays[day.weekday - 1].toLowerCase()} ' : '';
-  return '$weekday${day.day}. ${day.month}.$year';
+  final date = shortDate(day, today);
+  if (today.difference(day).inDays >= 3) return date;
+  // Nemčina píše dni s veľkým písmenom aj uprostred vety, na začiatku riadku je veľké v poriadku všade.
+  final name = weekdayName(day);
+  return '${I18n.language == 'sk' || I18n.language == 'cs' ? name.toLowerCase() : name} $date';
 }
 
 /// Prepínač dňa: šípkami, potiahnutím ([DaySwipe]) alebo z kalendára po ťuknutí na názov.
@@ -51,11 +58,11 @@ class DayBar extends StatelessWidget {
     );
     return Row(
       children: [
-        arrow(Icons.chevron_left_rounded, 'Predchádzajúci deň', -1),
+        arrow(Icons.chevron_left_rounded, tr('Predchádzajúci deň'), -1),
         Expanded(
           child: Semantics(
             button: true,
-            hint: 'Vybrať deň z kalendára',
+            hint: tr('Vybrať deň z kalendára'),
             child: InkWell(
               borderRadius: BorderRadius.circular(12),
               onTap: () => _pick(context),
@@ -76,7 +83,7 @@ class DayBar extends StatelessWidget {
             ),
           ),
         ),
-        arrow(Icons.chevron_right_rounded, 'Nasledujúci deň', 1, on: day.isBefore(today)),
+        arrow(Icons.chevron_right_rounded, tr('Nasledujúci deň'), 1, on: day.isBefore(today)),
         ...actions,
       ],
     );

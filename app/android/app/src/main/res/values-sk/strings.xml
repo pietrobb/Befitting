@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="channel_tracking">Sledovanie pohybu</string>
+    <string name="state_idle">Čakám na chôdzu</string>
+    <string name="state_candidate">Overujem chôdzu</string>
+    <string name="state_recording">Zaznamenávam trasu</string>
+    <string name="state_paused">Pauza, bez pohybu sa záznam sám uloží</string>
+    <string name="action_go_out">Idem von</string>
+    <string name="action_stop">Ukončiť zaznamenávanie</string>
+    <string name="share_label">Zapísať jedlo</string>
+    <string name="channel_reminders">Pripomienky</string>
+    <string name="remind_weigh">Dnešná váha</string>
+    <string name="remind_weigh_text">Ešte ste ju nezapísali. Stačí ťuknúť.</string>
+    <string name="remind_close">Uzavrieť deň</string>
+    <string name="remind_close_text">Je zapísané všetko, čo ste dnes jedli?</string>
+    <string name="widget_about">Dnešný príjem a rýchly zápis</string>
+    <string name="widget_goal">dnes z %1$s</string>
+    <string name="widget_today">dnes</string>
+    <string name="widget_meal">Jedlo</string>
+    <string name="share_photo_lost">Fotku sa nepodarilo prevziať, pridajte ju z galérie.</string>
+    <string name="share_unusable">Toto sa do jedla pridať nedá.</string>
+    <string name="folder_chosen">vybraný priečinok</string>
+    <string name="scan_hint">Namierte na čiarový kód.\nSvetlo zapnete tlačidlom hlasitosti hore.</string>
+</resources>

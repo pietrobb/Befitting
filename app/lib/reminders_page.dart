@@ -1,3 +1,4 @@
+import 'package:befitting_core/befitting_core.dart';
 import 'package:flutter/material.dart';
 
 import 'app_data.dart';
@@ -26,31 +27,33 @@ class _RemindersPageState extends State<RemindersPage> {
   List<Widget> _reminder(String label, String note, int usual, int? now, ValueChanged<int?> set) => [
     SettingsSwitch(label, now != null, (on) => _set(() => set(on ? usual : null)), note: note),
     if (now != null)
-      SettingsValue('Čas', '${now ~/ 60}:${'${now % 60}'.padLeft(2, '0')}', () async {
-        final t = await askTime(context, TimeOfDay(hour: now ~/ 60, minute: now % 60), 'Kedy pripomenúť');
+      SettingsValue(tr('Čas'), '${now ~/ 60}:${'${now % 60}'.padLeft(2, '0')}', () async {
+        final t = await askTime(context, TimeOfDay(hour: now ~/ 60, minute: now % 60), tr('Kedy pripomenúť'));
         if (t != null) await _set(() => set(t.hour * 60 + t.minute));
       }),
   ];
 
   @override
-  Widget build(BuildContext context) => SettingsScaffold('Pripomienky', [
+  Widget build(BuildContext context) => SettingsScaffold(tr('Pripomienky'), [
     const SizedBox(height: 8),
     ..._reminder(
-      'Ranné váženie',
-      'Keď váha ešte nie je zapísaná.',
+      tr('Ranné váženie'),
+      tr('Keď váha ešte nie je zapísaná.'),
       7 * 60 + 30,
       _app.weighReminder,
       (v) => _app.weighReminder = v,
     ),
     ..._reminder(
-      'Uzavretie dňa',
-      'Keď deň ešte nie je uzavretý. Len uzavreté dni sa rátajú do skutočnej spotreby.',
+      tr('Uzavretie dňa'),
+      tr('Keď deň ešte nie je uzavretý. Len uzavreté dni sa rátajú do skutočnej spotreby.'),
       21 * 60,
       _app.closeReminder,
       (v) => _app.closeReminder = v,
     ),
-    const SettingsNote(
-      'Pripomienka príde do desiatich minút od zvoleného času. Dlho odložený telefón ju ukáže, až keď ho vezmete do ruky.',
+    SettingsNote(
+      tr(
+        'Pripomienka príde do desiatich minút od zvoleného času. Dlho odložený telefón ju ukáže, až keď ho vezmete do ruky.',
+      ),
     ),
   ]);
 }

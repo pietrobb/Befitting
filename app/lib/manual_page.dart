@@ -30,7 +30,7 @@ class _ManualPageState extends State<ManualPage> {
   bool _saving = false;
 
   static String _shown(double? v, double unit) =>
-      v == null ? '' : (v / unit).toStringAsFixed(2).replaceFirst(RegExp(r'\.?0+$'), '').replaceAll('.', ',');
+      v == null ? '' : (v / unit).toStringAsFixed(2).replaceFirst(RegExp(r'\.?0+$'), '').replaceAll('.', I18n.decimal);
 
   /// Dnes pred hodinou, v staršom dni doobeda.
   TimeOfDay _guess() {
@@ -61,25 +61,25 @@ class _ManualPageState extends State<ManualPage> {
   /// Čo treba opraviť, prázdny text = ešte chýba čas.
   String? get _problem {
     final minutes = _duration;
-    if (minutes == null) return _minutes.text.trim().isEmpty ? '' : 'Trvanie zadajte v minútach, najviac 1 440.';
-    if (_km.text.trim().isNotEmpty && _meters == null) return 'Dĺžku zadajte v kilometroch, napríklad 4,5.';
+    if (minutes == null) return _minutes.text.trim().isEmpty ? '' : tr('Trvanie zadajte v minútach, najviac 1 440.');
+    if (_km.text.trim().isNotEmpty && _meters == null) return tr('Dĺžku zadajte v kilometroch, napríklad 4,5.');
     if (_up.text.trim().isNotEmpty && parseNumber(_up.text, min: 0, max: 9000) == null) {
-      return 'Stúpanie zadajte v metroch.';
+      return tr('Stúpanie zadajte v metroch.');
     }
     if (_start.add(Duration(minutes: minutes.round())).isAfter(DateTime.now())) {
-      return 'Taký pohyb by sa skončil až v budúcnosti. Skontrolujte začiatok a trvanie.';
+      return tr('Taký pohyb by sa skončil až v budúcnosti. Skontrolujte začiatok a trvanie.');
     }
     if (_meters case final m?) {
       final kmh = m * 0.06 / minutes;
       if (kmh > (_sport == Sport.walk ? 25 : 90)) {
-        return 'To by bolo ${kmh.round()} km/h. Skontrolujte kilometre a trvanie.';
+        return tr('To by bolo {0} km/h. Skontrolujte kilometre a trvanie.', [kmh.round()]);
       }
     }
     return null;
   }
 
   Future<void> _pickTime() async {
-    final t = await askTime(context, _time, 'Začiatok');
+    final t = await askTime(context, _time, tr('Začiatok'));
     if (t != null) setState(() => _time = t);
   }
 
@@ -121,7 +121,7 @@ class _ManualPageState extends State<ManualPage> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
-              _old == null ? 'Pridať pohyb' : 'Opraviť pohyb',
+              _old == null ? tr('Pridať pohyb') : tr('Opraviť pohyb'),
               style: display(22, weight: 800).copyWith(height: 1.1),
             ),
             Text(
@@ -146,7 +146,7 @@ class _ManualPageState extends State<ManualPage> {
                     showCheckmark: false,
                     avatar: Icon(sportIcon(s), size: 18, color: s == _sport ? Colors.white : Palette.ink),
                     label: Text(
-                      s == Sport.walk ? 'Pešo' : sportTitle(s),
+                      s == Sport.walk ? tr('Pešo') : sportTitle(s),
                       style: body(14, weight: 700).copyWith(color: s == _sport ? Colors.white : null),
                     ),
                     selectedColor: Palette.ink,
@@ -159,30 +159,30 @@ class _ManualPageState extends State<ManualPage> {
             ),
             ListTile(
               contentPadding: EdgeInsets.zero,
-              title: Text('Začiatok', style: body(16, weight: 600)),
+              title: Text(tr('Začiatok'), style: body(16, weight: 600)),
               trailing: Text('${_time.hour}:${'${_time.minute}'.padLeft(2, '0')}', style: display(20)),
               onTap: _pickTime,
             ),
-            _field(_minutes, 'Trvanie', 'min', first: _old == null),
+            _field(_minutes, tr('Trvanie'), 'min', first: _old == null),
             const SizedBox(height: 8),
-            _field(_km, 'Dĺžka, ak ju poznáte', 'km'),
+            _field(_km, tr('Dĺžka, ak ju poznáte'), 'km'),
             const SizedBox(height: 8),
-            _field(_up, 'Stúpanie, ak ho poznáte', 'm'),
+            _field(_up, tr('Stúpanie, ak ho poznáte'), 'm'),
             const SizedBox(height: 14),
             if (problem != null && problem.isNotEmpty)
               Notice(problem)
             else
               Text(
                 _sport == Sport.walk
-                    ? 'Body aj energia sa odhadnú z dĺžky a trvania. Bez dĺžky sa ráta len čas ako svižná chôdza.'
-                    : 'Každá minúta je jeden bod. Energia sa pri tomto pohybe zatiaľ neráta.',
+                    ? tr('Body aj energia sa odhadnú z dĺžky a trvania. Bez dĺžky sa ráta len čas ako svižná chôdza.')
+                    : tr('Každá minúta je jeden bod. Energia sa pri tomto pohybe zatiaľ neráta.'),
                 style: body(13),
               ),
             const SizedBox(height: 14),
             FilledButton(
               style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(52)),
               onPressed: good ? _save : null,
-              child: Text('Uložiť pohyb', style: body(17, weight: 700).copyWith(color: good ? Colors.white : null)),
+              child: Text(tr('Uložiť pohyb'), style: body(17, weight: 700).copyWith(color: good ? Colors.white : null)),
             ),
           ],
         ),

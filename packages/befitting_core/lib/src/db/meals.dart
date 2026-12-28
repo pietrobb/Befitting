@@ -1,6 +1,7 @@
 import 'package:drift/drift.dart';
 
 import '../day.dart';
+import '../i18n.dart';
 import '../llm.dart';
 import '../meal_ai.dart';
 import '../nutrition.dart';
@@ -21,7 +22,7 @@ class MealEntry {
       DateTime.fromMillisecondsSinceEpoch(meal.at, isUtc: true).add(Duration(minutes: meal.utcOffsetMin));
 
   String get title {
-    if (items.isEmpty) return meal.originalText?.split('\n').first ?? 'Jedlo z fotky';
+    if (items.isEmpty) return meal.originalText?.split('\n').first ?? tr('Jedlo z fotky');
     final byKcal = [...items]..sort((a, b) => b.kcal.compareTo(a.kcal));
     return byKcal.take(3).map((i) => i.name).join(', ');
   }

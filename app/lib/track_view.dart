@@ -10,7 +10,7 @@ import 'sport.dart';
 import 'track_art.dart';
 import 'ask_number.dart';
 
-String number(double v, [int digits = 1]) => v.toStringAsFixed(digits).replaceAll('.', ',');
+String number(double v, [int digits = 1]) => v.toStringAsFixed(digits).replaceAll('.', I18n.decimal);
 
 /// Celé číslo s medzerou medzi tisíckami.
 String grouped(int n) => '$n'.replaceAllMapped(RegExp(r'(?<=\d)(?=(\d{3})+$)'), (_) => '\u00A0');
@@ -18,10 +18,10 @@ String grouped(int n) => '$n'.replaceAllMapped(RegExp(r'(?<=\d)(?=(\d{3})+$)'), 
 String kmText(double meters) => '${number(meters / 1000, meters < 1000 ? 2 : 1)} km';
 
 String trackTitle(Track t) => switch (t.kind) {
-  null => t.sport == Sport.walk ? 'Práve teraz' : sportTitle(t.sport),
-  TrackKind.indoor => 'Pohyb doma',
-  TrackKind.unplaced => 'Pohyb bez GPS',
-  TrackKind.ask => 'Uložiť trasu?',
+  null => t.sport == Sport.walk ? tr('Práve teraz') : sportTitle(t.sport),
+  TrackKind.indoor => tr('Pohyb doma'),
+  TrackKind.unplaced => tr('Pohyb bez GPS'),
+  TrackKind.ask => tr('Uložiť trasu?'),
   TrackKind.walk => sportTitle(t.sport),
 };
 
@@ -31,10 +31,11 @@ String _date(Track t) {
   final d = t.localStart;
   final now = DateTime.now();
   final today = d.year == now.year && d.month == now.month && d.day == now.day;
-  return today ? 'dnes' : '${d.day}. ${d.month}.${d.year == now.year ? '' : ' ${d.year}'}';
+  return today ? tr('dnes') : shortDate(d, now);
 }
 
-String _length(Duration d) => d.inHours == 0 ? '${d.inMinutes} min' : '${d.inHours} h ${d.inMinutes % 60} min';
+String _length(Duration d) =>
+    d.inHours == 0 ? '${d.inMinutes} min' : tr('{0} h {1} min', [d.inHours, d.inMinutes % 60]);
 
 class TrackDetail extends StatelessWidget {
   const TrackDetail(
@@ -89,8 +90,7 @@ class TrackDetail extends StatelessWidget {
             Text.rich(
               TextSpan(
                 text:
-                    '${hourMinute(t.localStart)} – ${hourMinute(t.localStart.add(t.duration))}\n'
-                    '${bare ? 'v pohybe' : '${clock(t.pace.moving)} v pohybe'}',
+                    '${hourMinute(t.localStart)} – ${hourMinute(t.localStart.add(t.duration))}\n${bare ? tr('v pohybe') : tr('{0} v pohybe', [clock(t.pace.moving)])}',
                 children: [TextSpan(text: '\ncelkovo ${clock(t.duration)}', style: body(13))],
               ),
               textAlign: TextAlign.right,
@@ -98,44 +98,44 @@ class TrackDetail extends StatelessWidget {
             ),
             if (t.kind != null)
               edits.isEmpty
-                  ? IconButton(onPressed: onDelete, tooltip: 'Zmazať', icon: const Icon(Icons.delete_outline))
+                  ? IconButton(onPressed: onDelete, tooltip: tr('Zmazať'), icon: const Icon(Icons.delete_outline))
                   : _editMenu(),
           ],
         ),
         Row(
           spacing: 8,
           children: [
-            _Tile('Body', '${t.effort.round()}', '', Palette.mustardTint, onTap: () => showGoalInfo(context)),
+            _Tile(tr('Body'), '${t.effort.round()}', '', Palette.mustardTint, onTap: () => showGoalInfo(context)),
             if (!bare)
               _Tile(
-                'Energia',
+                tr('Energia'),
                 energyKcal == null ? null : grouped(energyKcal!.round()),
                 'kcal',
                 Palette.tomatoTint,
-                missing: walk ? 'zadať váhu' : 'zatiaľ nerátam',
+                missing: walk ? tr('zadať váhu') : tr('zatiaľ nerátam'),
                 onTap: walk && energyKcal == null ? () => _askWeight(context) : null,
               ),
-            if (bare && t.byHand == null) _Tile('Kroky', grouped(t.steps), '', Palette.skyTint),
+            if (bare && t.byHand == null) _Tile(tr('Kroky'), grouped(t.steps), '', Palette.skyTint),
           ],
         ),
         if (!bare)
           Row(
             spacing: 8,
             children: [
-              _Tile('Stúpanie', climb == null ? null : '${climb.ascentM.round()}', 'm', Palette.mintTint),
-              if (climb != null) _Tile('Klesanie', '${climb.descentM.round()}', 'm', Palette.mintTint),
-              if (t.byHand != null) _Tile('Priemer', number(t.pace.movingMps! * 3.6), 'km/h', Palette.field),
-              if (walk && t.byHand == null) _Tile('Kroky', grouped(t.steps), '', Palette.skyTint),
+              _Tile(tr('Stúpanie'), climb == null ? null : '${climb.ascentM.round()}', 'm', Palette.mintTint),
+              if (climb != null) _Tile(tr('Klesanie'), '${climb.descentM.round()}', 'm', Palette.mintTint),
+              if (t.byHand != null) _Tile(tr('Priemer'), number(t.pace.movingMps! * 3.6), 'km/h', Palette.field),
+              if (walk && t.byHand == null) _Tile(tr('Kroky'), grouped(t.steps), '', Palette.skyTint),
             ],
           ),
         if ((bare ? null : t.pace.topMps) case final top?) ...[
           Row(
             spacing: 8,
             children: [
-              _Tile('Najrýchlejšie', '${(top * 3.6).round()}', 'km/h', Palette.field),
-              _Tile('Priemer', number(t.pace.movingMps! * 3.6), 'km/h', Palette.field),
+              _Tile(tr('Najrýchlejšie'), '${(top * 3.6).round()}', 'km/h', Palette.field),
+              _Tile(tr('Priemer'), number(t.pace.movingMps! * 3.6), 'km/h', Palette.field),
               if (clock(t.pace.standing).split(' ') case [final time, final unit])
-                _Tile('Státie', time, unit, Palette.field),
+                _Tile(tr('Státie'), time, unit, Palette.field),
             ],
           ),
           PaceLegend([t]),
@@ -144,18 +144,18 @@ class TrackDetail extends StatelessWidget {
         if (t.outside && t.distanceM >= 1000) _Splits(splitsOf(t)),
         if (t.byHand != null)
           Text(
-            bare ? 'Zapísané ručne. Bez kilometrov sa energia neráta.' : 'Zapísané ručne, energia je odhad.',
+            bare ? tr('Zapísané ručne. Bez kilometrov sa energia neráta.') : tr('Zapísané ručne, energia je odhad.'),
             style: body(13),
           )
         else if (!bare && climb == null && energyKcal != null)
-          Text('Bez barometra sa energia ráta ako po rovine.', style: body(13)),
+          Text(tr('Bez barometra sa energia ráta ako po rovine.'), style: body(13)),
         if (t.kind == TrackKind.ask) ...[
-          Text('Nevzdialili ste sa ani 50 m od začiatku.', style: body(15)),
+          Text(tr('Nevzdialili ste sa ani 50 m od začiatku.'), style: body(15)),
           Row(
             spacing: 8,
             children: [
-              Expanded(child: _Choice('Uložiť trasu', Palette.mint, () => onDecide(true))),
-              Expanded(child: _Choice('Len čas a kroky', Palette.field, () => onDecide(false))),
+              Expanded(child: _Choice(tr('Uložiť trasu'), Palette.mint, () => onDecide(true))),
+              Expanded(child: _Choice(tr('Len čas a kroky'), Palette.field, () => onDecide(false))),
             ],
           ),
         ],
@@ -164,12 +164,12 @@ class TrackDetail extends StatelessWidget {
   }
 
   Widget _editMenu() => PopupMenuButton<VoidCallback>(
-    tooltip: 'Upraviť trasu',
+    tooltip: tr('Upraviť trasu'),
     color: Colors.white,
     icon: const Icon(Icons.edit_outlined, color: Palette.ink),
     onSelected: (action) => action(),
     itemBuilder: (_) => [
-      for (final (icon, label, action) in [...edits, (Icons.delete_outline, 'Zmazať', onDelete)])
+      for (final (icon, label, action) in [...edits, (Icons.delete_outline, tr('Zmazať'), onDelete)])
         PopupMenuItem(
           value: action,
           child: Row(
@@ -257,7 +257,7 @@ class DaySummary extends StatelessWidget {
     final walks = tracks.where((t) => t.hasDistance && t.sport == Sport.walk);
     final noWeight = walks.any((t) => energy[t] == null);
     final kcal = walks.fold(0.0, (s, t) => s + (energy[t] ?? 0));
-    final stepsTile = _Tile('Kroky za deň', steps == null ? null : grouped(steps!), '', Palette.skyTint);
+    final stepsTile = _Tile(tr('Kroky za deň'), steps == null ? null : grouped(steps!), '', Palette.skyTint);
     if (tracks.isEmpty) return Row(children: [stepsTile]);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -276,8 +276,8 @@ class DaySummary extends StatelessWidget {
             ),
             Text(
               [
-                if (outside) '${clock(sum.moving)} v pohybe' else 'v pohybe',
-                if (sum.footM > 0 && sum.otherM > 0) 'z toho pešo ${kmText(sum.footM)}',
+                if (outside) tr('{0} v pohybe', [clock(sum.moving)]) else tr('v pohybe'),
+                if (sum.footM > 0 && sum.otherM > 0) tr('z toho pešo {0}', [kmText(sum.footM)]),
               ].join('\n'),
               textAlign: TextAlign.right,
               style: body(15, weight: 600).copyWith(height: 1.4),
@@ -287,14 +287,14 @@ class DaySummary extends StatelessWidget {
         Row(
           spacing: 8,
           children: [
-            _Tile('Body', '${sum.effort.round()}', '', Palette.mustardTint, onTap: () => showGoalInfo(context)),
+            _Tile(tr('Body'), '${sum.effort.round()}', '', Palette.mustardTint, onTap: () => showGoalInfo(context)),
             if (walks.isNotEmpty)
               _Tile(
-                'Energia',
+                tr('Energia'),
                 noWeight ? null : grouped(kcal.round()),
                 'kcal',
                 Palette.tomatoTint,
-                missing: 'zadať váhu',
+                missing: tr('zadať váhu'),
                 onTap: noWeight ? () => _askWeight(context) : null,
               ),
           ],
@@ -303,7 +303,7 @@ class DaySummary extends StatelessWidget {
           spacing: 8,
           children: [
             if (outside)
-              _Tile('Stúpanie', sum.ascentM == null ? null : '${sum.ascentM!.round()}', 'm', Palette.mintTint),
+              _Tile(tr('Stúpanie'), sum.ascentM == null ? null : '${sum.ascentM!.round()}', 'm', Palette.mintTint),
             stepsTile,
           ],
         ),
@@ -329,7 +329,7 @@ class _Splits extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         spacing: 8,
         children: [
-          Text('Po kilometroch', style: body(14, weight: 600)),
+          Text(tr('Po kilometroch'), style: body(14, weight: 600)),
           for (final (i, s) in splits.indexed)
             Row(
               spacing: 8,
@@ -384,7 +384,7 @@ class _Amount extends StatelessWidget {
 }
 
 class _Tile extends StatelessWidget {
-  const _Tile(this.label, this.value, this.unit, this.color, {this.missing = 'nezmerané', this.onTap});
+  const _Tile(this.label, this.value, this.unit, this.color, {this.missing, this.onTap});
 
   final String label;
 
@@ -392,7 +392,9 @@ class _Tile extends StatelessWidget {
   final String? value;
   final String unit;
   final Color color;
-  final String missing;
+
+  /// `null` = „nezmerané“.
+  final String? missing;
   final VoidCallback? onTap;
 
   @override
@@ -418,7 +420,7 @@ class _Tile extends StatelessWidget {
                       ? Row(
                           spacing: 4,
                           children: [
-                            Text(missing, style: body(14, weight: onTap == null ? 400 : 700)),
+                            Text(missing ?? tr('nezmerané'), style: body(14, weight: onTap == null ? 400 : 700)),
                             if (onTap != null) const Icon(Icons.edit_outlined, size: 16, color: Palette.ink),
                           ],
                         )
@@ -452,7 +454,7 @@ class _Profile extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Text('Výškový profil', style: body(14, weight: 600)),
+              Text(tr('Výškový profil'), style: body(14, weight: 600)),
               if (extremeLabel(track) case final label?) Text(label, style: body(14, weight: 700)),
             ],
           ),

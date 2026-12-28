@@ -1,3 +1,4 @@
+import 'package:befitting_core/befitting_core.dart';
 import 'package:befitting_core/database.dart';
 import 'package:flutter/material.dart';
 
@@ -60,8 +61,8 @@ class _FoodsPageState extends State<FoodsPage> {
     final d = await showDialog<FoodDraft>(
       context: context,
       builder: (_) => FoodValuesDialog(
-        title: 'Upraviť potravinu',
-        message: 'Zmena platí pre ďalšie jedlá, zapísané sa nezmenia.',
+        title: tr('Upraviť potravinu'),
+        message: tr('Zmena platí pre ďalšie jedlá, zapísané sa nezmenia.'),
         name: f.name,
         per100: f.per100,
         drink: f.unit == FoodUnit.ml,
@@ -89,9 +90,9 @@ class _FoodsPageState extends State<FoodsPage> {
   Future<void> _delete(Food f) async {
     final yes = await confirm(
       context,
-      title: 'Zmazať „${f.name}“?',
-      text: 'Zapísané jedlá sa nezmenia, len sa táto potravina prestane ponúkať.',
-      yes: 'Zmazať',
+      title: tr('Zmazať „{0}“?', [f.name]),
+      text: tr('Zapísané jedlá sa nezmenia, len sa táto potravina prestane ponúkať.'),
+      yes: tr('Zmazať'),
     );
     if (!yes) return;
     await _db.trash(_db.foods, f.id, DateTime.now());
@@ -102,38 +103,38 @@ class _FoodsPageState extends State<FoodsPage> {
   Widget build(BuildContext context) {
     final recipes = _recipes;
     return SettingsScaffold(
-      'Potraviny a recepty',
+      tr('Potraviny a recepty'),
       recipes == null
           ? null
           : [
-              const SettingsTitle('Recepty z hrnca'),
+              SettingsTitle(tr('Recepty z hrnca')),
               if (recipes.isEmpty)
                 Text(
-                  'Zapíšte suroviny ako bežné jedlo a potom ťuknite na „Uvarené v hrnci“. Recept sa vytvorí sám.',
+                  tr('Zapíšte suroviny ako bežné jedlo a potom ťuknite na „Uvarené v hrnci“. Recept sa vytvorí sám.'),
                   style: body(15),
                 ),
               for (final r in recipes)
                 ListTile(
                   contentPadding: EdgeInsets.zero,
                   title: Text(r.recipe.name, style: body(16, weight: 600)),
-                  subtitle: Text('${r.per100.kcal.round()} kcal na 100 g', style: body(13)),
+                  subtitle: Text(tr('{0} kcal na 100 g', [r.per100.kcal.round()]), style: body(13)),
                   trailing: const Icon(Icons.chevron_right_rounded),
                   onTap: () => _open(r.recipe.id),
                 ),
-              SettingsAction(Icons.add_rounded, 'Nový recept', null, _create),
-              const SettingsTitle('Moje potraviny'),
+              SettingsAction(Icons.add_rounded, tr('Nový recept'), null, _create),
+              SettingsTitle(tr('Moje potraviny')),
               if (_foods.isEmpty)
-                Text('Pribudnú samy z obalov, čiarových kódov a hodnôt zadaných ručne.', style: body(15)),
+                Text(tr('Pribudnú samy z obalov, čiarových kódov a hodnôt zadaných ručne.'), style: body(15)),
               for (final f in _foods)
                 ListTile(
                   contentPadding: EdgeInsets.zero,
                   title: Text(f.name, style: body(16, weight: 600)),
                   subtitle: Text(
-                    '${f.per100.kcal.round()} kcal na 100 ${f.unit.name} · ${sourceTag(f.source).$1}',
+                    tr('{0} kcal na 100 {1} · {2}', [f.per100.kcal.round(), f.unit.name, sourceTag(f.source).$1]),
                     style: body(13),
                   ),
                   trailing: IconButton(
-                    tooltip: 'Zmazať ${f.name}',
+                    tooltip: tr('Zmazať {0}', [f.name]),
                     onPressed: () => _delete(f),
                     icon: const Icon(Icons.delete_outline),
                   ),
@@ -143,8 +144,9 @@ class _FoodsPageState extends State<FoodsPage> {
                 Padding(
                   padding: const EdgeInsets.only(top: 12),
                   child: Text(
-                    'Hodnoty z databázy sú z Open Food Facts, licencia ODbL. Dopĺňajú ich dobrovoľníci, '
-                    'preto sa môžu od obalu líšiť.',
+                    tr(
+                      'Hodnoty z databázy sú z Open Food Facts, licencia ODbL. Dopĺňajú ich dobrovoľníci, preto sa môžu od obalu líšiť.',
+                    ),
                     style: body(13),
                   ),
                 ),
@@ -220,7 +222,12 @@ class _RecipePageState extends State<RecipePage> {
   }
 
   Future<void> _delete() async {
-    final yes = await confirm(context, title: 'Zmazať recept?', text: 'Zapísané jedlá sa nezmenia.', yes: 'Zmazať');
+    final yes = await confirm(
+      context,
+      title: tr('Zmazať recept?'),
+      text: tr('Zapísané jedlá sa nezmenia.'),
+      yes: tr('Zmazať'),
+    );
     if (!yes) return;
     await _db.trash(_db.recipes, widget.id, DateTime.now());
     if (mounted) Navigator.pop(context);
@@ -235,30 +242,37 @@ class _RecipePageState extends State<RecipePage> {
           ? null
           : [
               Text(
-                '${grouped(e.per100.kcal.round())} kcal a ${amountText(e.per100.protein)} g bielkovín na 100 g, '
-                'celý hrniec ${grouped(e.total.kcal.round())} kcal',
+                tr('{0} kcal a {1} g bielkovín na 100 g, celý hrniec {2} kcal', [
+                  grouped(e.per100.kcal.round()),
+                  amountText(e.per100.protein),
+                  grouped(e.total.kcal.round()),
+                ]),
                 style: body(15, weight: 600),
               ),
-              SettingsValue('Hotové jedlo', '${grouped(e.recipe.cookedGrams.round())} g', _change),
-              const SettingsTitle('Suroviny'),
+              SettingsValue(tr('Hotové jedlo'), '${grouped(e.recipe.cookedGrams.round())} g', _change),
+              SettingsTitle(tr('Suroviny')),
               for (final i in e.ingredients)
                 ListTile(
                   contentPadding: EdgeInsets.zero,
                   title: Text(i.food.name, style: body(16, weight: 600)),
                   subtitle: Text(
-                    '${amountText(i.item.grams)} ${i.food.unit.name}, ${grouped(i.total.kcal.round())} kcal',
+                    tr('{0} {1}, {2} kcal', [
+                      amountText(i.item.grams),
+                      i.food.unit.name,
+                      grouped(i.total.kcal.round()),
+                    ]),
                     style: body(13),
                   ),
                   trailing: IconButton(
-                    tooltip: 'Odobrať ${i.food.name}',
+                    tooltip: tr('Odobrať {0}', [i.food.name]),
                     onPressed: () => _remove(i),
                     icon: const Icon(Icons.close_rounded),
                   ),
                   onTap: () => _amount(i),
                 ),
-              SettingsAction(Icons.add_rounded, 'Pridať surovinu', null, _add),
+              SettingsAction(Icons.add_rounded, tr('Pridať surovinu'), null, _add),
               const SizedBox(height: 12),
-              SettingsAction(Icons.delete_outline, 'Zmazať recept', null, _delete),
+              SettingsAction(Icons.delete_outline, tr('Zmazať recept'), null, _delete),
             ],
     );
   }
@@ -313,7 +327,7 @@ class _PotDialogState extends State<PotDialog> {
   Widget build(BuildContext context) {
     final a = _answer;
     return AlertDialog(
-      title: const Text('Uvarené v hrnci'),
+      title: Text(tr('Uvarené v hrnci')),
       content: SingleChildScrollView(
         child: Column(
           mainAxisSize: MainAxisSize.min,
@@ -323,23 +337,23 @@ class _PotDialogState extends State<PotDialog> {
               controller: _name,
               autofocus: true,
               textCapitalization: TextCapitalization.sentences,
-              decoration: const InputDecoration(labelText: 'Názov jedla'),
+              decoration: InputDecoration(labelText: tr('Názov jedla')),
               onChanged: (_) => setState(() {}),
             ),
             _grams(
               _cooked,
-              'Hotové jedlo bez hrnca',
+              tr('Hotové jedlo bez hrnca'),
               help: widget.raw == null || widget.raw == 0
                   ? null
-                  : 'Suroviny mali spolu ${grouped(widget.raw!.round())} g, voda nie je zarátaná.',
+                  : tr('Suroviny mali spolu {0} g, voda nie je zarátaná.', [grouped(widget.raw!.round())]),
             ),
-            if (widget.askEaten) _grams(_eaten, 'Z toho zjedené'),
+            if (widget.askEaten) _grams(_eaten, tr('Z toho zjedené')),
           ],
         ),
       ),
       actions: [
-        TextButton(onPressed: () => Navigator.pop(context), child: const Text('Zrušiť')),
-        TextButton(onPressed: a == null ? null : () => Navigator.pop(context, a), child: const Text('Uložiť')),
+        TextButton(onPressed: () => Navigator.pop(context), child: Text(tr('Zrušiť'))),
+        TextButton(onPressed: a == null ? null : () => Navigator.pop(context, a), child: Text(tr('Uložiť'))),
       ],
     );
   }

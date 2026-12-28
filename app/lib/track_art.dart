@@ -21,7 +21,9 @@ String? extremeLabel(Track t) {
   final top = summit(t)?.heightM;
   if (top == null) return null;
   final depth = -t.heights!.reduce(min);
-  return depth > top ? 'najviac ${depth.round()} m pod štartom' : 'najviac ${top.round()} m nad štartom';
+  return depth > top
+      ? tr('najviac {0} m pod štartom', [depth.round()])
+      : tr('najviac {0} m nad štartom', [top.round()]);
 }
 
 /// Tvar trasy bez mapového podkladu. Vrstevnice okolo nej sú len ozdoba, nie terén.

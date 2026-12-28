@@ -18,7 +18,7 @@ class HistoryPage extends StatelessWidget {
     appBar: AppBar(
       backgroundColor: Palette.mint,
       foregroundColor: Palette.ink,
-      title: Text('Všetky trasy', style: display(22, weight: 800)),
+      title: Text(tr('Všetky trasy'), style: display(22, weight: 800)),
     ),
     body: ListenableBuilder(
       listenable: app.movement,
@@ -57,7 +57,7 @@ class HistoryPage extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.baseline,
       textBaseline: TextBaseline.alphabetic,
       children: [
-        Expanded(child: Text('${monthNames[m.month - 1]} ${m.year}', style: display(20))),
+        Expanded(child: Text('${monthName(m.month)} ${m.year}', style: display(20))),
         Text('${kmText(sum.footM + sum.otherM)}, ${points(sum.effort.round())}', style: body(14, weight: 600)),
       ],
     ),

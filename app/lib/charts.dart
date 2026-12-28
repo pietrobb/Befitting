@@ -1,3 +1,4 @@
+import 'package:befitting_core/befitting_core.dart';
 import 'dart:math';
 
 import 'package:flutter/material.dart';
@@ -101,7 +102,7 @@ class BarChart extends StatelessWidget {
   final String unit;
   final double? line;
 
-  static String _amount(double v) => v >= 10 ? '${v.round()}' : v.toStringAsFixed(1).replaceAll('.', ',');
+  static String _amount(double v) => v >= 10 ? '${v.round()}' : v.toStringAsFixed(1).replaceAll('.', I18n.decimal);
 
   @override
   Widget build(BuildContext context) {

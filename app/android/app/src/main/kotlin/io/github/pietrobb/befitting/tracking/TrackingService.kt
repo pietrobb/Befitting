@@ -27,6 +27,7 @@ import android.os.PowerManager
 import android.os.SystemClock
 import io.github.pietrobb.befitting.MainActivity
 import io.github.pietrobb.befitting.R
+import io.github.pietrobb.befitting.text
 
 /**
  * Služba v popredí: spája senzory telefónu so stavovým automatom a zapisuje trasu.
@@ -302,10 +303,10 @@ class TrackingService : Service(), SensorEventListener, LocationListener {
     private fun notification(): Notification {
         val manager = getSystemService(NotificationManager::class.java)
         manager.createNotificationChannel(
-            NotificationChannel(CHANNEL, getString(R.string.channel_tracking), NotificationManager.IMPORTANCE_LOW),
+            NotificationChannel(CHANNEL, text(R.string.channel_tracking), NotificationManager.IMPORTANCE_LOW),
         )
         val state = if (machineReady) machine.state else State.IDLE
-        val text = when (state) {
+        val title = when (state) {
             State.IDLE -> R.string.state_idle
             State.CANDIDATE -> R.string.state_candidate
             State.RECORDING -> R.string.state_recording
@@ -317,10 +318,10 @@ class TrackingService : Service(), SensorEventListener, LocationListener {
         val button = PendingIntent.getForegroundService(this, 1, intent(this, manual), PendingIntent.FLAG_IMMUTABLE)
         return Notification.Builder(this, CHANNEL)
             .setSmallIcon(android.R.drawable.ic_menu_mylocation)
-            .setContentTitle(getString(text))
+            .setContentTitle(text(title))
             .setContentIntent(open)
             .setOngoing(true)
-            .addAction(Notification.Action.Builder(null, getString(label), button).build())
+            .addAction(Notification.Action.Builder(null, text(label), button).build())
             .build()
     }
 

@@ -38,13 +38,15 @@ class GoalPlanView extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        const SettingsTitle('Kedy tam budem'),
+        SettingsTitle(tr('Kedy tam budem')),
         if (target == null)
-          Text('Zadajte cieľovú váhu a ukážem, kedy ju dosiahnete.', style: body(15))
+          Text(tr('Zadajte cieľovú váhu a ukážem, kedy ju dosiahnete.'), style: body(15))
         else if (target < weight && target < underweightKg(profile.heightCm!))
           Notice(
-            'Pri vašej výške je ${number(target)} kg už podváha. '
-            'Zdravá váha sa začína asi na ${number(underweightKg(profile.heightCm!))} kg.',
+            tr('Pri vašej výške je {0} kg už podváha. Zdravá váha sa začína asi na {1} kg.', [
+              number(target),
+              number(underweightKg(profile.heightCm!)),
+            ]),
           )
         else
           ..._plan(weight, spent, target),
@@ -53,7 +55,7 @@ class GoalPlanView extends StatelessWidget {
   }
 
   List<Widget> _plan(double weight, double spent, double target) {
-    if ((weight - target).abs() < 0.05) return [Text('Cieľovú váhu už máte.', style: body(15))];
+    if ((weight - target).abs() < 0.05) return [Text(tr('Cieľovú váhu už máte.'), style: body(15))];
     GoalPlan plan(double goal) => GoalPlan(
       weightKg: weight,
       targetKg: target,
@@ -70,26 +72,29 @@ class GoalPlanView extends StatelessWidget {
       if (goal != null) Text(_summary(plan(goal), weight, target), style: body(16, weight: 600)),
       if (paces.isNotEmpty) ...[
         const SizedBox(height: 12),
-        Text('Vyberte si tempo, denný cieľ sa podľa neho nastaví:', style: body(14)),
+        Text(tr('Vyberte si tempo, denný cieľ sa podľa neho nastaví:'), style: body(14)),
         for (final MapEntry(:key, :value) in paces.entries) _option(key, plan(value), selected: value == goal),
       ] else if (target < weight)
         Padding(
           padding: const EdgeInsets.only(top: 10),
           child: Text(
-            'Menej jesť už neodporúčam, aj mierne tempo by bolo pod ${grouped(lowIntakeKcal(profile.sex!).round())} '
-            'kcal denne. Radšej pridajte pohyb.',
+            tr('Menej jesť už neodporúčam, aj mierne tempo by bolo pod {0} kcal denne. Radšej pridajte pohyb.', [
+              grouped(lowIntakeKcal(profile.sex!).round()),
+            ]),
             style: body(14),
           ),
         ),
       if (target < weight)
         SettingsNote(
-          'Svaly pomáhajú udržať bielkoviny, pre vás asi ${_fives(1.2 * target)} až ${_fives(1.6 * target)} g denne, '
-          'a posilňovanie. Pri chorobe obličiek sa o bielkovinách poraďte s lekárom. '
-          'Ak je tempo po dvoch týždňoch ťažké, zvoľte miernejšie. Vydržať je dôležitejšie než sa ponáhľať.',
+          tr(
+            'Svaly pomáhajú udržať bielkoviny, pre vás asi {0} až {1} g denne, a posilňovanie. Pri chorobe obličiek sa o bielkovinách poraďte s lekárom. Ak je tempo po dvoch týždňoch ťažké, zvoľte miernejšie. Vydržať je dôležitejšie než sa ponáhľať.',
+            [_fives(1.2 * target), _fives(1.6 * target)],
+          ),
         ),
-      const SettingsNote(
-        'Dátum je odhad a prvé týždne sa váha hýbe aj vodou. '
-        'Presnejší bude po štyroch týždňoch váženia a uzavretých dní.',
+      SettingsNote(
+        tr(
+          'Dátum je odhad a prvé týždne sa váha hýbe aj vodou. Presnejší bude po štyroch týždňoch váženia a uzavretých dní.',
+        ),
       ),
     ];
   }
@@ -97,17 +102,19 @@ class GoalPlanView extends StatelessWidget {
   static int _fives(double g) => (g / 5).round() * 5;
 
   String _summary(GoalPlan p, double weight, double target) {
-    final eat = 'Pri ${grouped(p.goalKcal.round())} kcal denne';
+    final eat = tr('Pri {0} kcal denne', [grouped(p.goalKcal.round())]);
     final (days, losing) = (p.days, target < weight);
     if (days != null) {
       return days > _long
-          ? '$eat by cesta na ${number(target)} kg trvala viac ako 3 roky.'
-          : '$eat budete mať ${number(target)} kg asi ${_month(days)}, teda o ${_duration(days)}.';
+          ? tr('{0} by cesta na {1} kg trvala viac ako 3 roky.', [eat, number(target)])
+          : tr('{0} budete mať {1} kg asi {2}, teda o {3}.', [eat, number(target), _month(days), _duration(days)]);
     }
     if (losing ? p.kgPerWeek >= 0 : p.kgPerWeek <= 0) {
-      return '$eat sa k ${number(target)} kg nedostanete, je to ${losing ? 'viac' : 'menej'}, než spálite.';
+      return losing
+          ? tr('{0} sa k {1} kg nedostanete, je to viac, než spálite.', [eat, number(target)])
+          : tr('{0} sa k {1} kg nedostanete, je to menej, než spálite.', [eat, number(target)]);
     }
-    return '$eat sa váha zastaví asi na ${number(p.plateauKg)} kg, k ${number(target)} kg to nestačí.';
+    return tr('{0} sa váha zastaví asi na {1} kg, k {2} kg to nestačí.', [eat, number(p.plateauKg), number(target)]);
   }
 
   static const _long = 3 * 365;
@@ -118,19 +125,12 @@ class GoalPlanView extends StatelessWidget {
       'v júli', 'v auguste', 'v septembri', 'v októbri', 'v novembri', 'v decembri',
     ];
     final d = today.add(Duration(days: days));
-    return '${names[d.month - 1]} ${d.year}';
+    return '${tr(names[d.month - 1])} ${d.year}';
   }
 
-  static String _duration(int days) {
-    String count(int n, String one, String few, String many) => switch (n) {
-      1 => '1 $one',
-      2 || 3 || 4 => '$n $few',
-      _ => '$n $many',
-    };
-    return days < 60
-        ? count((days / 7).ceil(), 'týždeň', 'týždne', 'týždňov')
-        : count((days / 30.44).round(), 'mesiac', 'mesiace', 'mesiacov');
-  }
+  static String _duration(int days) => days < 60
+      ? trCount((days / 7).ceil(), '{0} týždeň', '{0} týždne', '{0} týždňov')
+      : trCount((days / 30.44).round(), '{0} mesiac', '{0} mesiace', '{0} mesiacov');
 
   Widget _option(LossPace pace, GoalPlan p, {required bool selected}) {
     final (label, note) = _paces[pace]!;
@@ -159,20 +159,22 @@ class GoalPlanView extends StatelessWidget {
                     alignment: WrapAlignment.spaceBetween,
                     spacing: 12,
                     children: [
-                      Text(label, style: display(18)),
+                      Text(tr(label), style: display(18)),
                       Text('${grouped(p.goalKcal.round())} kcal', style: display(18)),
                     ],
                   ),
                   Text(
-                    'Najprv asi ${number(-p.kgPerWeek)} kg za týždeň, '
-                    '${days == null
-                        ? 'zastaví sa asi na ${number(p.plateauKg)} kg'
-                        : days > _long
-                        ? 'cieľ o viac ako 3 roky'
-                        : 'cieľ ${_month(days)}'}.',
+                    tr('Najprv asi {0} kg za týždeň, {1}.', [
+                      number(-p.kgPerWeek),
+                      days == null
+                          ? tr('zastaví sa asi na {0} kg', [number(p.plateauKg)])
+                          : days > _long
+                          ? tr('cieľ o viac ako 3 roky')
+                          : tr('cieľ {0}', [_month(days)]),
+                    ]),
                     style: body(14, weight: 600),
                   ),
-                  Text(note, style: body(13)),
+                  Text(tr(note), style: body(13)),
                 ],
               ),
             ),

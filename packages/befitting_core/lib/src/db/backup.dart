@@ -1,3 +1,4 @@
+import '../i18n.dart';
 import 'package:drift/drift.dart';
 
 import 'database.dart';
@@ -27,13 +28,13 @@ extension BackupDb on BefittingDb {
     final insert = <(String, List<List<Object?>>)>[];
     try {
       if ((dump['format'] as int) > backupFormat || (dump['schema'] as int) > schemaVersion) {
-        throw const FormatException('Záloha je z novšej verzie appky.');
+        throw FormatException(tr('Záloha je z novšej verzie appky.'));
       }
       final tables = dump['tables'] as Map;
       for (final t in allTables) {
         // Tabuľka, ktorú staršia verzia nemala, zostane prázdna, chýbajúci stĺpec dostane predvolenú hodnotu.
         if (tables[t.actualTableName] case {'columns': final List columns, 'rows': final List rows}) {
-          if (!columns.every(t.columnsByName.containsKey)) throw const FormatException('Neznámy údaj v zálohe.');
+          if (!columns.every(t.columnsByName.containsKey)) throw FormatException(tr('Neznámy údaj v zálohe.'));
           insert.add((
             'INSERT INTO ${t.actualTableName} (${columns.join(', ')}) VALUES (${columns.map((_) => '?').join(', ')})',
             [for (final r in rows) List<Object?>.from(r as List)],
@@ -41,7 +42,7 @@ extension BackupDb on BefittingDb {
         }
       }
     } on TypeError {
-      throw const FormatException('Toto nie je záloha appky Befitting.');
+      throw FormatException(tr('Toto nie je záloha appky Befitting.'));
     }
     await transaction(() async {
       await customStatement('PRAGMA defer_foreign_keys = ON');
@@ -96,8 +97,8 @@ extension BackupDb on BefittingDb {
     final names = rows.isEmpty ? await _columnsOf(sql) : [...rows.first.data.keys];
     // Značka na začiatku povie Excelu, že diakritika je v UTF-8.
     return '\uFEFF${[
-      names.join(';'),
-      for (final r in rows) [for (final n in names) csvCell(r.data[n])].join(';'),
+      names.map(tr).join(_separator),
+      for (final r in rows) [for (final n in names) csvCell(_fixed.contains(n) && r.data[n] is String ? tr(r.data[n] as String) : r.data[n])].join(_separator),
     ].join('\r\n')}\r\n';
   }
 
@@ -112,14 +113,20 @@ extension BackupDb on BefittingDb {
       (update(bodyMeasures)..where((m) => m.id.equals(id))).write(BodyMeasuresCompanion(value: Value(value)));
 }
 
-/// Bunka pre slovenský Excel: desatinná čiarka, oddeľovač je bodkočiarka.
+/// Stĺpce, v ktorých sú len slová appky. Názvy jedál sa neprekladajú.
+const _fixed = {'časť dňa', 'uzavretý', 'zdroj', 'miera', 'druh'};
+
+/// Kde je v číslach čiarka, čaká Excel medzi stĺpcami bodkočiarku.
+String get _separator => I18n.decimal == ',' ? ';' : ',';
+
+/// Bunka pre Excel v jazyku appky.
 String csvCell(Object? v) {
   if (v == null) return '';
-  if (v is double) return '${(v * 100).round() / 100}'.replaceAll('.', ',').replaceAll(RegExp(r',0$'), '');
+  if (v is double) return '${(v * 100).round() / 100}'.replaceFirst(RegExp(r'\.0$'), '').replaceAll('.', I18n.decimal);
   if (v is! String) return '$v';
   // Text z obalu alebo od AI sa v Exceli nesmie spustiť ako vzorec.
   final safe = v.startsWith(RegExp(r'[=+\-@\t\r]')) ? "'$v" : v;
-  return safe.contains(RegExp('[;"\r\n]')) ? '"${safe.replaceAll('"', '""')}"' : safe;
+  return safe.contains(RegExp('[$_separator"\r\n]')) ? '"${safe.replaceAll('"', '""')}"' : safe;
 }
 
 String _time(String at) => "strftime('%Y-%m-%d %H:%M', $at / 1000 + utc_offset_min * 60, 'unixepoch')";

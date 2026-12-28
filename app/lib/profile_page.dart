@@ -78,7 +78,8 @@ class _ProfilePageState extends State<ProfilePage> {
   }
 
   @override
-  Widget build(BuildContext context) => SettingsScaffold('Moje údaje a ciele', _profile == null ? null : _content());
+  Widget build(BuildContext context) =>
+      SettingsScaffold(tr('Moje údaje a ciele'), _profile == null ? null : _content());
 
   List<Widget> _content() {
     final p = _profile!;
@@ -101,19 +102,24 @@ class _ProfilePageState extends State<ProfilePage> {
         ? const <GoalWarning>{}
         : goalWarnings(p.sex!, goalKcal: goal, spentKcal: spent ?? goal, weightKg: _weight!);
     return [
-      const SettingsTitle('O mne'),
-      SettingsValue('Váha', _weight == null ? null : '${number(_weight!)} kg', _weigh),
-      SettingsAction(Icons.history_rounded, 'Zapísané váhy a pás', 'Oprava alebo zmazanie starých meraní', _measures),
-      SettingsValue(
-        'Výška',
-        p.heightCm == null ? null : '${p.heightCm!.round()} cm',
-        () => ask('Výška', 'cm', p.heightCm, 100, 250, (v) => p.copyWith(heightCm: Value(v))),
+      SettingsTitle(tr('O mne')),
+      SettingsValue(tr('Váha'), _weight == null ? null : '${number(_weight!)} kg', _weigh),
+      SettingsAction(
+        Icons.history_rounded,
+        tr('Zapísané váhy a pás'),
+        tr('Oprava alebo zmazanie starých meraní'),
+        _measures,
       ),
       SettingsValue(
-        'Rok narodenia',
+        tr('Výška'),
+        p.heightCm == null ? null : '${p.heightCm!.round()} cm',
+        () => ask(tr('Výška'), 'cm', p.heightCm, 100, 250, (v) => p.copyWith(heightCm: Value(v))),
+      ),
+      SettingsValue(
+        tr('Rok narodenia'),
         p.birthYear?.toString(),
         () => ask(
-          'Rok narodenia',
+          tr('Rok narodenia'),
           '',
           p.birthYear?.toDouble(),
           1900,
@@ -125,13 +131,13 @@ class _ProfilePageState extends State<ProfilePage> {
         alignment: WrapAlignment.spaceBetween,
         crossAxisAlignment: WrapCrossAlignment.center,
         children: [
-          Text('Pohlavie na výpočet', style: body(16, weight: 600)),
+          Text(tr('Pohlavie na výpočet'), style: body(16, weight: 600)),
           SegmentedButton<Sex>(
             emptySelectionAllowed: true,
             showSelectedIcon: false,
-            segments: const [
-              ButtonSegment(value: Sex.female, label: Text('žena')),
-              ButtonSegment(value: Sex.male, label: Text('muž')),
+            segments: [
+              ButtonSegment(value: Sex.female, label: Text(tr('žena'))),
+              ButtonSegment(value: Sex.male, label: Text(tr('muž'))),
             ],
             selected: {?p.sex},
             onSelectionChanged: (s) => _save(p.copyWith(sex: Value(s.firstOrNull))),
@@ -142,35 +148,40 @@ class _ProfilePageState extends State<ProfilePage> {
       DropdownButtonFormField<double>(
         initialValue: _activity.any((a) => a.$1 == p.activityFactor) ? p.activityFactor : null,
         isExpanded: true,
-        decoration: const InputDecoration(labelText: 'Môj bežný deň'),
+        decoration: InputDecoration(labelText: tr('Môj bežný deň')),
         items: [for (final (factor, label) in _activity) DropdownMenuItem(value: factor, child: Text(label))],
         onChanged: (v) => _save(p.copyWith(activityFactor: v)),
       ),
-      const SettingsTitle('Denný cieľ'),
+      SettingsTitle(tr('Denný cieľ')),
       SettingsValue(
-        'Kalórie za deň',
+        tr('Kalórie za deň'),
         goal == null ? null : '${grouped(goal.round())} kcal',
-        () => ask('Kalórie za deň', 'kcal', goal, 500, 10000, (v) => p.copyWith(goalKcal: Value(v))),
+        () => ask(tr('Kalórie za deň'), 'kcal', goal, 500, 10000, (v) => p.copyWith(goalKcal: Value(v))),
       ),
       SettingsValue(
-        'Bielkoviny za deň',
+        tr('Bielkoviny za deň'),
         p.goalProteinG == null ? null : '${p.goalProteinG!.round()} g',
-        () => ask('Bielkoviny za deň', 'g', p.goalProteinG, 10, 500, (v) => p.copyWith(goalProteinG: Value(v))),
+        () => ask(tr('Bielkoviny za deň'), 'g', p.goalProteinG, 10, 500, (v) => p.copyWith(goalProteinG: Value(v))),
       ),
       SettingsValue(
-        'Cieľová váha',
+        tr('Cieľová váha'),
         p.targetWeightKg == null ? null : '${number(p.targetWeightKg!)} kg',
-        () => ask('Cieľová váha', 'kg', p.targetWeightKg, 30, 300, (v) => p.copyWith(targetWeightKg: Value(v))),
+        () => ask(tr('Cieľová váha'), 'kg', p.targetWeightKg, 30, 300, (v) => p.copyWith(targetWeightKg: Value(v))),
       ),
       const SizedBox(height: 10),
       Text(
         measured != null && measured.usable
-            ? 'Z vašich údajov za ${measured.days} dní denne naozaj spálite '
-                  '${grouped((measured.low / 10).round() * 10)} až ${grouped((measured.high / 10).round() * 10)} kcal.'
+            ? tr('Z vašich údajov za {0} dní denne naozaj spálite {1} až {2} kcal.', [
+                measured.days,
+                grouped((measured.low / 10).round() * 10),
+                grouped((measured.high / 10).round() * 10),
+              ])
             : estimate == null
-            ? 'Po vyplnení výšky, roku narodenia, pohlavia a váhy ukážem odhad dennej spotreby.'
-            : 'Odhad dennej spotreby je ${grouped((estimate / 10).round() * 10)} kcal. '
-                  'Je z tabuľkového vzorca, neskôr ho nahradí výpočet z vašich údajov.',
+            ? tr('Po vyplnení výšky, roku narodenia, pohlavia a váhy ukážem odhad dennej spotreby.')
+            : tr(
+                'Odhad dennej spotreby je {0} kcal. Je z tabuľkového vzorca, neskôr ho nahradí výpočet z vašich údajov.',
+                [grouped((estimate / 10).round() * 10)],
+              ),
         style: body(14),
       ),
       if (warnings.isNotEmpty)
@@ -178,8 +189,8 @@ class _ProfilePageState extends State<ProfilePage> {
           padding: const EdgeInsets.only(top: 10),
           child: Notice(
             warnings.contains(GoalWarning.lowIntake)
-                ? 'Taký nízky príjem je bez dohľadu lekára rizikový.'
-                : 'Pri tomto cieli by ste chudli rýchlejšie než 1 % hmotnosti za týždeň.',
+                ? tr('Taký nízky príjem je bez dohľadu lekára rizikový.')
+                : tr('Pri tomto cieli by ste chudli rýchlejšie než 1 % hmotnosti za týždeň.'),
           ),
         ),
       GoalPlanView(
@@ -189,21 +200,21 @@ class _ProfilePageState extends State<ProfilePage> {
         today: _app.today,
         onGoal: (kcal) => _save(p.copyWith(goalKcal: Value(kcal))),
       ),
-      const SettingsTitle('Komorník'),
+      SettingsTitle(tr('Komorník')),
       SettingsSwitch(
-        'Pýtať sa každý deň na váhu',
+        tr('Pýtať sa každý deň na váhu'),
         _app.askWeight,
         (on) => setState(() => _app.askWeight = on),
-        note: 'Pri prvom otvorení dňa. Vypnite, ak chcete sledovať len pohyb.',
+        note: tr('Pri prvom otvorení dňa. Vypnite, ak chcete sledovať len pohyb.'),
       ),
       SettingsSwitch(
-        'Mám psa',
+        tr('Mám psa'),
         _app.voice.hasDog,
         (on) => setState(() {
           _app.voice.hasDog = on;
           _app.saveVoice();
         }),
-        note: 'Komorník ho smie spomenúť.',
+        note: tr('Komorník ho smie spomenúť.'),
       ),
     ];
   }

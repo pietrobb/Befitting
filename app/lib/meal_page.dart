@@ -11,19 +11,19 @@ import 'track_view.dart';
 import 'ask_number.dart';
 
 String partName(DayPart p) => switch (p) {
-  DayPart.breakfast => 'Raňajky',
-  DayPart.lunch => 'Obed',
-  DayPart.dinner => 'Večera',
-  DayPart.snack => 'Medzi jedlami',
+  DayPart.breakfast => tr('Raňajky'),
+  DayPart.lunch => tr('Obed'),
+  DayPart.dinner => tr('Večera'),
+  DayPart.snack => tr('Medzi jedlami'),
 };
 
 (String, Color) sourceTag(ValueSource s) => switch (s) {
-  ValueSource.packaging => ('z obalu', Palette.labelTint),
-  ValueSource.own => ('vlastné', Palette.labelTint),
-  ValueSource.database => ('z databázy', Palette.tableTint),
-  ValueSource.table => ('z tabuľky', Palette.tableTint),
-  ValueSource.aiEstimate => ('odhad AI', Palette.mustardTint),
-  ValueSource.manual => ('zadané ručne', Palette.mintTint),
+  ValueSource.packaging => (tr('z obalu'), Palette.labelTint),
+  ValueSource.own => (tr('vlastné'), Palette.labelTint),
+  ValueSource.database => (tr('z databázy'), Palette.tableTint),
+  ValueSource.table => (tr('z tabuľky'), Palette.tableTint),
+  ValueSource.aiEstimate => (tr('odhad AI'), Palette.mustardTint),
+  ValueSource.manual => (tr('zadané ručne'), Palette.mintTint),
 };
 
 /// Potvrdenie jedla. Každá zmena sa hneď uloží, do súčtu dňa sa jedlo ráta až po potvrdení.
@@ -78,7 +78,7 @@ class _MealPageState extends State<MealPage> {
     await _do(
       () => _db.addItem(
         widget.id,
-        FoodDraft(name: 'Olej na prípravu', amount: grams, per100: oil.per100, source: ValueSource.table),
+        FoodDraft(name: tr('Olej na prípravu'), amount: grams, per100: oil.per100, source: ValueSource.table),
       ),
     );
   }
@@ -116,7 +116,7 @@ class _MealPageState extends State<MealPage> {
   Future<void> _name(MealItem i) async {
     final name = await showDialog<String>(
       context: context,
-      builder: (_) => const _AnswerDialog('Ako sa výrobok volá?', button: 'Uložiť'),
+      builder: (_) => _AnswerDialog(tr('Ako sa výrobok volá?'), button: tr('Uložiť')),
     );
     if (name != null && name.isNotEmpty) await _do(() => _db.renameItem(i.id, name));
   }
@@ -158,11 +158,11 @@ class _MealPageState extends State<MealPage> {
     final yes = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text('Zmazať jedlo?'),
-        content: const Text('Z denníka zmizne hneď, z telefónu natrvalo do 30 dní.'),
+        title: Text(tr('Zmazať jedlo?')),
+        content: Text(tr('Z denníka zmizne hneď, z telefónu natrvalo do 30 dní.')),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(context, false), child: const Text('Nechať')),
-          TextButton(onPressed: () => Navigator.pop(context, true), child: const Text('Zmazať')),
+          TextButton(onPressed: () => Navigator.pop(context, false), child: Text(tr('Nechať'))),
+          TextButton(onPressed: () => Navigator.pop(context, true), child: Text(tr('Zmazať'))),
         ],
       ),
     );
@@ -219,7 +219,7 @@ class _MealPageState extends State<MealPage> {
                   children: [
                     Row(
                       children: [
-                        RoundButton(Icons.arrow_back_rounded, 'Späť', () => Navigator.maybePop(context)),
+                        RoundButton(Icons.arrow_back_rounded, tr('Späť'), () => Navigator.maybePop(context)),
                         Expanded(
                           child: Align(
                             alignment: Alignment.centerRight,
@@ -235,7 +235,7 @@ class _MealPageState extends State<MealPage> {
                           ),
                         ),
                         IconButton(
-                          tooltip: 'Zmazať jedlo',
+                          tooltip: tr('Zmazať jedlo'),
                           color: Palette.ink,
                           onPressed: _delete,
                           icon: const Icon(Icons.delete_outline),
@@ -253,7 +253,7 @@ class _MealPageState extends State<MealPage> {
                             fit: BoxFit.scaleDown,
                             alignment: Alignment.centerLeft,
                             child: Text(
-                              confirmed ? 'Zapísané jedlo' : 'Sedí to takto?',
+                              confirmed ? tr('Zapísané jedlo') : tr('Sedí to takto?'),
                               style: display(32, weight: 800),
                             ),
                           ),
@@ -269,7 +269,10 @@ class _MealPageState extends State<MealPage> {
                                   grouped(e.total.kcal.round()),
                                   style: display(44, weight: 800).copyWith(height: 1),
                                 ),
-                                Text('kcal, ${e.total.protein.round()} g bielkovín', style: body(13, weight: 600)),
+                                Text(
+                                  tr('kcal, {0} g bielkovín', [e.total.protein.round()]),
+                                  style: body(13, weight: 600),
+                                ),
                               ],
                             ),
                           ),
@@ -300,7 +303,7 @@ class _MealPageState extends State<MealPage> {
   static String _date(DateTime t) =>
       AppData.dayKeyOf(DateTime(t.year, t.month, t.day, t.hour)) == AppData.dayKeyOf(DateTime.now())
       ? ''
-      : '${t.day}. ${t.month}. ';
+      : '${dayMonth(t)} ';
 
   Widget _list(MealEntry e, bool fat, String? line) {
     final text = e.meal.originalText;
@@ -320,20 +323,20 @@ class _MealPageState extends State<MealPage> {
         if (e.items.isEmpty)
           Padding(
             padding: const EdgeInsets.symmetric(vertical: 16),
-            child: Text('Zatiaľ žiadna položka. Nájdete ju tlačidlom Pridať.', style: body(15)),
+            child: Text(tr('Zatiaľ žiadna položka. Nájdete ju tlačidlom Pridať.'), style: body(15)),
           ),
         const SizedBox(height: 14),
         if (lost.isNotEmpty && !confirmed)
           Padding(
             padding: const EdgeInsets.only(bottom: 10),
-            child: Notice('V správe je aj ${lost.join(', ')}, v položkách to nie je. Skontrolujte množstvá.'),
+            child: Notice(tr('V správe je aj {0}, v položkách to nie je. Skontrolujte množstvá.', [lost.join(', ')])),
           ),
         if (e.items.where((i) => i.name == unnamedFood).firstOrNull case final i? when !confirmed)
           Padding(
             padding: const EdgeInsets.only(bottom: 10),
             child: Notice(
-              'Na fotke nevidno, čo to je. S názvom si hodnoty zapamätám nabudúce.',
-              action: 'Pomenovať',
+              tr('Na fotke nevidno, čo to je. S názvom si hodnoty zapamätám nabudúce.'),
+              action: tr('Pomenovať'),
               onAction: () => _name(i),
             ),
           ),
@@ -341,7 +344,7 @@ class _MealPageState extends State<MealPage> {
         if (e.meal.question case final q? when !confirmed)
           Notice(
             q,
-            action: 'Odpovedať',
+            action: tr('Odpovedať'),
             onAction: () => _answer(q),
             onClose: () => _do(() => _db.clearQuestion(widget.id)),
           ),
@@ -351,7 +354,7 @@ class _MealPageState extends State<MealPage> {
             child: TextButton.icon(
               onPressed: _pot,
               icon: const Icon(Icons.soup_kitchen_outlined),
-              label: Text('Uvarené v hrnci, zjedená len časť', style: body(15, weight: 700)),
+              label: Text(tr('Uvarené v hrnci, zjedená len časť'), style: body(15, weight: 700)),
             ),
           ),
         if (line != null)
@@ -369,11 +372,11 @@ class _MealPageState extends State<MealPage> {
     child: Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text('Bol pri príprave aj olej alebo iný tuk?', style: body(16, weight: 700)),
+        Text(tr('Bol pri príprave aj olej alebo iný tuk?'), style: body(16, weight: 700)),
         Wrap(
           spacing: 8,
           children: [
-            for (final (label, grams) in const [('Lyžica, 10 g', 10.0), ('Lyžička, 5 g', 5.0), ('Bez tuku', 0.0)])
+            for (final (label, grams) in [(tr('Lyžica, 10 g'), 10.0), (tr('Lyžička, 5 g'), 5.0), (tr('Bez tuku'), 0.0)])
               ActionChip(
                 backgroundColor: Colors.white,
                 label: Text(label, style: body(14, weight: 600)),
@@ -404,14 +407,14 @@ class _MealPageState extends State<MealPage> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 spacing: 4,
                 children: [
-                  Text(i.name, style: body(16, weight: 600)),
+                  Text(i.name == unnamedFood ? tr(unnamedFood) : i.name, style: body(16, weight: 600)),
                   Wrap(
                     spacing: 6,
                     runSpacing: 4,
                     children: [
                       _tag(tag, color),
-                      if (guessed) _tag('množstvo je odhad', Palette.askedTint),
-                      if (off) _tag('kalórie nesedia so živinami', Palette.askedTint),
+                      if (guessed) _tag(tr('množstvo je odhad'), Palette.askedTint),
+                      if (off) _tag(tr('kalórie nesedia so živinami'), Palette.askedTint),
                     ],
                   ),
                 ],
@@ -459,7 +462,7 @@ class _MealPageState extends State<MealPage> {
             OutlinedButton(
               style: outlined.copyWith(minimumSize: const WidgetStatePropertyAll(Size(110, 56))),
               onPressed: _working ? null : _add,
-              child: Text('Pridať', style: body(16, weight: 700)),
+              child: Text(tr('Pridať'), style: body(16, weight: 700)),
             ),
             Expanded(
               child: FilledButton(
@@ -470,7 +473,7 @@ class _MealPageState extends State<MealPage> {
                     ? () => Navigator.pop(context)
                     : _confirm,
                 child: Text(
-                  confirmed ? 'Hotovo' : 'Potvrdiť jedlo',
+                  confirmed ? tr('Hotovo') : tr('Potvrdiť jedlo'),
                   style: body(17, weight: 700).copyWith(color: e.items.isEmpty ? null : Colors.white),
                 ),
               ),
@@ -513,12 +516,12 @@ class _AmountSheetState extends State<_AmountSheet> {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         spacing: 12,
         children: [
-          Text(i.name, style: display(24, weight: 800)),
+          Text(i.name == unnamedFood ? tr(unnamedFood) : i.name, style: display(24, weight: 800)),
           if (i.gramsMin != null)
             Row(
               spacing: 8,
               children: [
-                for (final (label, v) in [('Málo', i.gramsMin!), ('Bežne', i.grams), ('Veľa', i.gramsMax!)])
+                for (final (label, v) in [(tr('Málo'), i.gramsMin!), (tr('Bežne'), i.grams), (tr('Veľa'), i.gramsMax!)])
                   Expanded(
                     child: FilledButton(
                       style: FilledButton.styleFrom(
@@ -549,12 +552,12 @@ class _AmountSheetState extends State<_AmountSheet> {
               TextButton.icon(
                 onPressed: () => Navigator.pop(context, 0.0),
                 icon: const Icon(Icons.delete_outline),
-                label: const Text('Odstrániť'),
+                label: Text(tr('Odstrániť')),
               ),
               const Spacer(),
               FilledButton(
                 onPressed: amount == null ? null : () => Navigator.pop(context, amount),
-                child: const Text('Uložiť'),
+                child: Text(tr('Uložiť')),
               ),
             ],
           ),
@@ -565,10 +568,10 @@ class _AmountSheetState extends State<_AmountSheet> {
 }
 
 class _AnswerDialog extends StatefulWidget {
-  const _AnswerDialog(this.question, {this.button = 'Odoslať'});
+  const _AnswerDialog(this.question, {this.button});
 
   final String question;
-  final String button;
+  final String? button;
 
   @override
   State<_AnswerDialog> createState() => _AnswerDialogState();
@@ -588,8 +591,11 @@ class _AnswerDialogState extends State<_AnswerDialog> {
     title: Text(widget.question),
     content: TextField(controller: _text, autofocus: true, textCapitalization: TextCapitalization.sentences),
     actions: [
-      TextButton(onPressed: () => Navigator.pop(context), child: const Text('Zrušiť')),
-      TextButton(onPressed: () => Navigator.pop(context, _text.text.trim()), child: Text(widget.button)),
+      TextButton(onPressed: () => Navigator.pop(context), child: Text(tr('Zrušiť'))),
+      TextButton(
+        onPressed: () => Navigator.pop(context, _text.text.trim()),
+        child: Text(widget.button ?? tr('Odoslať')),
+      ),
     ],
   );
 }

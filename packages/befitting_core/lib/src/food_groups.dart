@@ -1,3 +1,6 @@
+import 'food_table.dart';
+import 'i18n.dart';
+
 /// Text bez diakritiky a veľkých písmen.
 String plain(String s) {
   const from = 'áäčďéěíĺľňóôöŕřšťúůüýž';
@@ -30,7 +33,11 @@ final _groups = [
 
 /// Skupina, pod ktorou sa potravina ráta medzi zdroje kalórií. Neznáma je sama za seba.
 String foodGroup(String name, {bool alcohol = false}) {
-  if (alcohol) return 'Alkohol';
-  final n = plain(name);
-  return _groups.where((g) => g.$2.hasMatch(n)).firstOrNull?.$1 ?? name;
+  if (alcohol) return tr('Alkohol');
+  // Vzory sú slovenské. V inom jazyku sa zoskupia len potraviny z tabuľky, ostatné sú samy za seba.
+  final source = I18n.language == 'sk' ? name : foodTable.where((f) => tr(f.name) == name).firstOrNull?.name;
+  if (source == null) return name;
+  final n = plain(source);
+  final group = _groups.where((g) => g.$2.hasMatch(n)).firstOrNull?.$1;
+  return group == null ? name : tr(group);
 }

@@ -20,7 +20,7 @@ class BackupFolder(private val context: Context, private val tree: Uri) {
 
     fun name(): String =
         resolver.query(root, arrayOf(Document.COLUMN_DISPLAY_NAME), null, null, null)
-            ?.use { if (it.moveToFirst()) it.getString(0) else null } ?: "vybraný priečinok"
+            ?.use { if (it.moveToFirst()) it.getString(0) else null } ?: context.text(R.string.folder_chosen)
 
     /** Uloží zálohu a až po úspechu zmaže staré, najnovšie [KEEP] zostanú. Cudzích súborov sa nedotkne. */
     fun save(file: File) {

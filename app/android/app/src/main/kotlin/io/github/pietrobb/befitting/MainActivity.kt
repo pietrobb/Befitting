@@ -68,6 +68,12 @@ class MainActivity : FlutterActivity() {
                 result.success(null)
             }
             "launchedBy" -> result.success(launchedBy())
+            "language" -> {
+                Language.save(this, call.arguments as String)
+                TodayWidget.refresh(this)
+                Tracking.arm(this) // Prepíše aj trvalé upozornenie.
+                result.success(null)
+            }
             "comeBack" -> {
                 val top = Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP
                 startActivity(Intent(this, MainActivity::class.java).addFlags(top))
@@ -134,7 +140,7 @@ class MainActivity : FlutterActivity() {
     private fun dictate(result: MethodChannel.Result) {
         val listen = Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH)
             .putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM)
-            .putExtra(RecognizerIntent.EXTRA_LANGUAGE, "sk-SK")
+            .putExtra(RecognizerIntent.EXTRA_LANGUAGE, Language.of(this).toLanguageTag())
         try {
             startActivityForResult(listen, DICTATION)
             dictation?.success(null)

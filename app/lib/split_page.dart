@@ -58,7 +58,7 @@ class _SplitPageState extends State<SplitPage> {
       appBar: AppBar(
         backgroundColor: Palette.mint,
         foregroundColor: Palette.ink,
-        title: Text('Rozdeliť trasu', style: display(22, weight: 800)),
+        title: Text(tr('Rozdeliť trasu'), style: display(22, weight: 800)),
       ),
       body: SafeArea(
         top: false,
@@ -73,10 +73,14 @@ class _SplitPageState extends State<SplitPage> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  Text('Rozdeliť o $_time', style: body(16, weight: 700)),
+                  Text(tr('Rozdeliť o {0}', [_time]), style: body(16, weight: 700)),
                   Text(
-                    'Prvá časť ${kmText(a.distanceM)} za ${clock(a.pace.moving)}, '
-                    'druhá ${kmText(b.distanceM)} za ${clock(b.pace.moving)}.',
+                    tr('Prvá časť {0} za {1}, druhá {2} za {3}.', [
+                      kmText(a.distanceM),
+                      clock(a.pace.moving),
+                      kmText(b.distanceM),
+                      clock(b.pace.moving),
+                    ]),
                     style: body(14),
                   ),
                   Slider(
@@ -88,13 +92,13 @@ class _SplitPageState extends State<SplitPage> {
                     onChanged: _saving ? null : (v) => setState(() => _at = v),
                     onChangeEnd: (_) => setState(() => _parts = _cut()),
                   ),
-                  Text('Časti sa dajú kedykoľvek spojiť späť.', style: body(13)),
+                  Text(tr('Časti sa dajú kedykoľvek spojiť späť.'), style: body(13)),
                   const SizedBox(height: 12),
                   FilledButton(
                     style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(52)),
                     onPressed: _saving || !good ? null : _save,
                     child: Text(
-                      'Rozdeliť na dve trasy',
+                      tr('Rozdeliť na dve trasy'),
                       style: body(17, weight: 700).copyWith(color: good ? Colors.white : null),
                     ),
                   ),

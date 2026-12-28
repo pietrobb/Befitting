@@ -1,3 +1,4 @@
+import 'package:befitting_core/befitting_core.dart';
 import 'dart:async';
 import 'dart:math';
 
@@ -125,13 +126,13 @@ class _ScanPageState extends State<ScanPage> {
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    RoundButton(Icons.arrow_back_rounded, 'Späť', () => Navigator.pop(context)),
+                    RoundButton(Icons.arrow_back_rounded, tr('Späť'), () => Navigator.pop(context)),
                     ValueListenableBuilder(
                       valueListenable: _camera,
                       builder: (_, camera, _) => switch (camera.torchState) {
                         TorchState.unavailable => const SizedBox(),
-                        TorchState.on => RoundButton(Icons.flashlight_off_rounded, 'Zhasnúť', _camera.toggleTorch),
-                        _ => RoundButton(Icons.flashlight_on_rounded, 'Zasvietiť', _camera.toggleTorch),
+                        TorchState.on => RoundButton(Icons.flashlight_off_rounded, tr('Zhasnúť'), _camera.toggleTorch),
+                        _ => RoundButton(Icons.flashlight_on_rounded, tr('Zasvietiť'), _camera.toggleTorch),
                       },
                     ),
                   ],
@@ -156,7 +157,7 @@ class _ScanPageState extends State<ScanPage> {
       borderRadius: BorderRadius.circular(20),
     ),
     child: Text(
-      _aimed == null ? 'Namierte krížik na čiarový kód.' : 'Mám ho, chvíľu podržte.',
+      _aimed == null ? tr('Namierte krížik na čiarový kód.') : tr('Mám ho, chvíľu podržte.'),
       textAlign: TextAlign.center,
       style: body(16, weight: 700),
     ),
@@ -176,9 +177,9 @@ class _Problem extends StatelessWidget {
         padding: const EdgeInsets.all(24),
         child: Notice(
           denied
-              ? 'Appka nemá povolený fotoaparát. Číslo kódu sa dá aj napísať do hľadania.'
-              : 'Fotoaparát sa nedá spustiť. Číslo kódu sa dá napísať do hľadania.',
-          action: denied ? 'Otvoriť nastavenia' : null,
+              ? tr('Appka nemá povolený fotoaparát. Číslo kódu sa dá aj napísať do hľadania.')
+              : tr('Fotoaparát sa nedá spustiť. Číslo kódu sa dá napísať do hľadania.'),
+          action: denied ? tr('Otvoriť nastavenia') : null,
           onAction: () => Tracking.fix('settings'),
         ),
       ),

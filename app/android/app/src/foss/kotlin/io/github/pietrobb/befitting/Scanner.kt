@@ -10,7 +10,7 @@ object Scanner {
     fun intent(context: Context): Intent? {
         val options = ScanOptions()
             .setDesiredBarcodeFormats(ScanOptions.EAN_13, ScanOptions.EAN_8, ScanOptions.UPC_A)
-            .setPrompt("Namierte na čiarový kód.\nSvetlo zapnete tlačidlom hlasitosti hore.")
+            .setPrompt(context.text(R.string.scan_hint))
             .setBeepEnabled(false)
             .setOrientationLocked(false)
         return ScanContract().createIntent(context, options)

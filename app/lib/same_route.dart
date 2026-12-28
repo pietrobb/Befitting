@@ -46,27 +46,34 @@ class SameRouteCard extends StatelessWidget {
         children: [
           Row(
             children: [
-              Expanded(child: Text(name ?? 'Rovnaká trasa', style: display(20))),
+              Expanded(child: Text(name ?? tr('Rovnaká trasa'), style: display(20))),
               if (name != null)
                 IconButton(
-                  tooltip: 'Premenovať trasu',
+                  tooltip: tr('Premenovať trasu'),
                   onPressed: () => _name(context, name),
                   icon: const Icon(Icons.edit_outlined),
                 ),
             ],
           ),
           Text(
-            '$order. prechod z ${passes.length}'
-            '${climbs.isEmpty ? '' : ', stúpanie zvyčajne ${(climbs.reduce((a, b) => a + b) / climbs.length).round()} m'}',
+            tr('{0}. prechod z {1}{2}', [
+              order,
+              passes.length,
+              climbs.isEmpty
+                  ? ''
+                  : tr(', stúpanie zvyčajne {0} m', [(climbs.reduce((a, b) => a + b) / climbs.length).round()]),
+            ]),
             style: body(14),
           ),
           const SizedBox(height: 6),
           Text(
             best == track && passes.length > 2
-                ? 'Toto je zatiaľ najrýchlejší prechod.'
+                ? tr('Toto je zatiaľ najrýchlejší prechod.')
                 : diff.inSeconds.abs() < 15
-                ? 'V pohybe rovnako dlho ako zvyčajne.'
-                : 'V pohybe o ${clock(diff.abs())} ${diff.isNegative ? 'kratšie' : 'dlhšie'} než zvyčajne.',
+                ? tr('V pohybe rovnako dlho ako zvyčajne.')
+                : diff.isNegative
+                ? tr('V pohybe o {0} kratšie než zvyčajne.', [clock(diff.abs())])
+                : tr('V pohybe o {0} dlhšie než zvyčajne.', [clock(diff.abs())]),
             style: body(15, weight: 700),
           ),
           const SizedBox(height: 4),
@@ -79,8 +86,7 @@ class SameRouteCard extends StatelessWidget {
                   children: [
                     Expanded(
                       child: Text(
-                        '${t.localStart.day}. ${t.localStart.month}. ${t.localStart.year}'
-                        '${t == best ? ', najrýchlejšie' : ''}',
+                        '${fullDate(t.localStart)}${t == best ? tr(', najrýchlejšie') : ''}',
                         style: body(14, weight: t == track ? 700 : 500),
                       ),
                     ),
@@ -95,7 +101,7 @@ class SameRouteCard extends StatelessWidget {
               child: TextButton.icon(
                 onPressed: () => _name(context, null),
                 icon: const Icon(Icons.label_outline_rounded),
-                label: Text('Pomenovať trasu', style: body(15, weight: 700)),
+                label: Text(tr('Pomenovať trasu'), style: body(15, weight: 700)),
               ),
             ),
         ],
@@ -125,21 +131,21 @@ class _NameDialogState extends State<_NameDialog> {
 
   @override
   Widget build(BuildContext context) => AlertDialog(
-    title: const Text('Názov trasy'),
+    title: Text(tr('Názov trasy')),
     content: TextField(
       controller: _name,
       autofocus: true,
       maxLength: 40,
       textCapitalization: TextCapitalization.sentences,
-      decoration: const InputDecoration(hintText: 'Napríklad: Okolo jazera'),
+      decoration: InputDecoration(hintText: tr('Napríklad: Okolo jazera')),
       onChanged: (_) => setState(() {}),
     ),
     actions: [
-      if (widget.old != null) TextButton(onPressed: () => Navigator.pop(context, ''), child: const Text('Zabudnúť')),
-      TextButton(onPressed: () => Navigator.pop(context), child: const Text('Zrušiť')),
+      if (widget.old != null) TextButton(onPressed: () => Navigator.pop(context, ''), child: Text(tr('Zabudnúť'))),
+      TextButton(onPressed: () => Navigator.pop(context), child: Text(tr('Zrušiť'))),
       TextButton(
         onPressed: _name.text.trim().isEmpty ? null : () => Navigator.pop(context, _name.text.trim()),
-        child: const Text('Uložiť'),
+        child: Text(tr('Uložiť')),
       ),
     ],
   );

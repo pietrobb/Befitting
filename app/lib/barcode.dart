@@ -20,7 +20,7 @@ Future<FoodDraft?> scanFood(BuildContext context, AppData app) async {
         ? await Navigator.push<String>(context, MaterialPageRoute(builder: (_) => const ScanPage()))
         : await Tracking.scan();
   } on PlatformException {
-    if (context.mounted) _tell(context, 'Čítačka sa nedá otvoriť. Číslo kódu sa dá napísať do hľadania.');
+    if (context.mounted) _tell(context, tr('Čítačka sa nedá otvoriť. Číslo kódu sa dá napísať do hľadania.'));
     return null;
   }
   if (code == null || !context.mounted) return null;
@@ -34,11 +34,11 @@ void _tell(BuildContext context, String text) =>
 Future<FoodDraft?> foodByCode(BuildContext context, AppData app, String raw) async {
   final code = productCode(raw);
   if (code == null) {
-    _tell(context, 'Toto nie je čiarový kód potraviny.');
+    _tell(context, tr('Toto nie je čiarový kód potraviny.'));
     return null;
   }
   if (isStoreCode(code)) {
-    _tell(context, 'Toto je vlastný kód predajne na vážený tovar. Potravinu nájdete podľa názvu.');
+    _tell(context, tr('Toto je vlastný kód predajne na vážený tovar. Potravinu nájdete podľa názvu.'));
     return null;
   }
   var food = await app.db.foodByBarcode(code);
@@ -46,7 +46,7 @@ Future<FoodDraft?> foodByCode(BuildContext context, AppData app, String raw) asy
 
   if (food == null) {
     Product? product;
-    var message = 'Tento výrobok v databáze nie je. Opíšte hodnoty z obalu, nabudúce ich appka spozná.';
+    var message = tr('Tento výrobok v databáze nie je. Opíšte hodnoty z obalu, nabudúce ich appka spozná.');
     showDialog<void>(
       context: context,
       barrierDismissible: false,
@@ -54,11 +54,13 @@ Future<FoodDraft?> foodByCode(BuildContext context, AppData app, String raw) asy
     );
     try {
       product = await app.facts.product(code);
-      if (product?.title != null) message = 'V databáze sú k výrobku len neúplné hodnoty. Doplňte ich z obalu.';
+      if (product?.title != null) message = tr('V databáze sú k výrobku len neúplné hodnoty. Doplňte ich z obalu.');
     } on LookupException catch (e) {
-      message =
-          '${e.failure == LookupFailure.offline ? 'Bez internetu sa výrobok nedá vyhľadať.' : 'Databáza výrobkov teraz neodpovedá.'}'
-          ' Skúste to neskôr alebo opíšte hodnoty z obalu.';
+      message = tr('{0} Skúste to neskôr alebo opíšte hodnoty z obalu.', [
+        e.failure == LookupFailure.offline
+            ? tr('Bez internetu sa výrobok nedá vyhľadať.')
+            : tr('Databáza výrobkov teraz neodpovedá.'),
+      ]);
     }
     if (!context.mounted) return null;
     Navigator.pop(context);
@@ -76,7 +78,7 @@ Future<FoodDraft?> foodByCode(BuildContext context, AppData app, String raw) asy
       final own = await showDialog<FoodDraft>(
         context: context,
         builder: (_) => FoodValuesDialog(
-          title: 'Hodnoty z obalu',
+          title: tr('Hodnoty z obalu'),
           message: message,
           name: product?.title ?? '',
           drink: product?.drink ?? false,

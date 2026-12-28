@@ -114,9 +114,8 @@ class _StatsPageState extends State<StatsPage> {
             children: [
               Row(
                 children: [
-                  Expanded(child: Text('Štatistiky', style: display(26, weight: 800))),
-                  if (d != null)
-                    Text('od ${d.from.day}. ${d.from.month}. ${_year(d.from)}', style: body(14, weight: 600)),
+                  Expanded(child: Text(tr('Štatistiky'), style: display(26, weight: 800))),
+                  if (d != null) Text(tr('od {0}', [shortDate(d.from, DateTime.now())]), style: body(14, weight: 600)),
                   AppMenu(_app),
                 ],
               ),
@@ -129,8 +128,6 @@ class _StatsPageState extends State<StatsPage> {
       ),
     );
   }
-
-  String _year(DateTime t) => t.year == _app.today.year ? '' : '${t.year}';
 
   Widget _periods() => Container(
     padding: const EdgeInsets.all(4),
@@ -151,7 +148,10 @@ class _StatsPageState extends State<StatsPage> {
                   setState(() => _period = p);
                   _load();
                 },
-                child: Text(p.label, style: body(15, weight: 700).copyWith(color: p == _period ? Colors.white : null)),
+                child: Text(
+                  tr(p.label),
+                  style: body(15, weight: 700).copyWith(color: p == _period ? Colors.white : null),
+                ),
               ),
             ),
           ),
@@ -201,15 +201,15 @@ class _StatsPageState extends State<StatsPage> {
   Widget _weight(_Data d) {
     if (d.weights.isEmpty) {
       return _card(Colors.white, [
-        Text('Váha', style: body(15, weight: 600)),
+        Text(tr('Váha'), style: body(15, weight: 600)),
         const SizedBox(height: 4),
-        Text('V tomto období nie je žiadne váženie.', style: body(15)),
+        Text(tr('V tomto období nie je žiadne váženie.'), style: body(15)),
       ]);
     }
     final trend = d.trend.values.toList();
     final change = trend.last - trend.first;
     return _card(Colors.white, [
-      Text('Váha, 7-dňový priemer', style: body(15, weight: 600)),
+      Text(tr('Váha, 7-dňový priemer'), style: body(15, weight: 600)),
       Row(
         children: [
           Expanded(child: _big(number(trend.last), 'kg')),
@@ -217,7 +217,7 @@ class _StatsPageState extends State<StatsPage> {
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 7),
               decoration: BoxDecoration(color: Palette.labelTint, borderRadius: BorderRadius.circular(17)),
-              child: Text(change.abs() < 0.05 ? 'bez zmeny' : _signed(change, 'kg'), style: body(15, weight: 700)),
+              child: Text(change.abs() < 0.05 ? tr('bez zmeny') : _signed(change, 'kg'), style: body(15, weight: 700)),
             ),
         ],
       ),
@@ -228,12 +228,15 @@ class _StatsPageState extends State<StatsPage> {
         dots: d.weights,
         line: d.trend,
         format: number,
-        label: 'Váha od ${number(trend.first)} do ${number(trend.last)} kg',
+        label: tr('Váha od {0} do {1} kg', [number(trend.first), number(trend.last)]),
       ),
       const SizedBox(height: 8),
       Wrap(
         spacing: 16,
-        children: [_legend(Palette.sky, 9, 9, 'jednotlivé dni'), _legend(Palette.ink, 16, 4, '7-dňový priemer')],
+        children: [
+          _legend(Palette.sky, 9, 9, tr('jednotlivé dni')),
+          _legend(Palette.ink, 16, 4, tr('7-dňový priemer')),
+        ],
       ),
     ]);
   }
@@ -262,12 +265,17 @@ class _StatsPageState extends State<StatsPage> {
     final closed = _closed(d);
     final mean = _mean(closed);
     return _card(Palette.tomatoTint, [
-      Text('Priemerne zjete', style: body(14, weight: 600)),
+      Text(tr('Priemerne zjete'), style: body(14, weight: 600)),
       if (mean != null) _big(grouped(mean.round()), '', size: 30),
       Text(
         mean == null
-            ? 'Ukáže sa po prvom uzavretom dni.'
-            : 'kcal denne, ${closed.length == 1 ? '1 uzavretý deň' : 'uzavretých dní ${closed.length}'}',
+            ? tr('Ukáže sa po prvom uzavretom dni.')
+            : trCount(
+                closed.length,
+                'kcal denne, {0} uzavretý deň',
+                'kcal denne, {0} uzavreté dni',
+                'kcal denne, {0} uzavretých dní',
+              ),
         style: body(13),
       ),
     ]);
@@ -278,7 +286,7 @@ class _StatsPageState extends State<StatsPage> {
     final white = body(13).copyWith(color: Colors.white);
     int tens(double v) => (v / 10).round() * 10;
     return _card(Palette.ink, [
-      Text('Naozaj spálite', style: body(14, weight: 600).copyWith(color: Colors.white)),
+      Text(tr('Naozaj spálite'), style: body(14, weight: 600).copyWith(color: Colors.white)),
       if (e != null) ...[
         FittedBox(
           fit: BoxFit.scaleDown,
@@ -289,20 +297,26 @@ class _StatsPageState extends State<StatsPage> {
           ),
         ),
         Text(
-          'kcal denne, stred ${grouped(tens(e.kcal))}, za ${e.days} dní${e.usable ? '' : ', zatiaľ hrubý výsledok'}',
+          tr('kcal denne, stred {0}, za {1} dní{2}', [
+            grouped(tens(e.kcal)),
+            e.days,
+            e.usable ? '' : tr(', zatiaľ hrubý výsledok'),
+          ]),
           style: white,
         ),
       ] else ...[
-        Text('čoskoro', style: display(28, weight: 800).copyWith(color: Palette.mustard)),
+        Text(tr('čoskoro'), style: display(28, weight: 800).copyWith(color: Palette.mustard)),
         Text(
-          'Treba 14 dní, z toho 80 % uzavretých, a 10 vážení. Za 4 týždne máte uzavretých dní '
-          '${d.recentClosed} a vážení ${d.recentWeighed}.',
+          tr('Treba 14 dní, z toho 80 % uzavretých, a 10 vážení. Za 4 týždne máte uzavretých dní {0} a vážení {1}.', [
+            d.recentClosed,
+            d.recentWeighed,
+          ]),
           style: white,
         ),
         if (d.estimate case final v?)
           Padding(
             padding: const EdgeInsets.only(top: 6),
-            child: Text('Zatiaľ odhad zo vzorca: ${grouped(tens(v))} kcal.', style: white),
+            child: Text(tr('Zatiaľ odhad zo vzorca: {0} kcal.', [grouped(tens(v))]), style: white),
           ),
       ],
     ]);
@@ -311,13 +325,13 @@ class _StatsPageState extends State<StatsPage> {
   Widget _suspects(_Data d) {
     final all = d.sources.fold(0.0, (s, x) => s + x.kcal);
     final top = d.sources.take(3).toList();
-    final line = top.length == 3 && top.any((s) => s.name == 'Sladké')
+    final line = top.length == 3 && top.any((s) => s.name == tr('Sladké'))
         ? _app.say('stats ${_app.today.month}', const [('monthly_overview', {})])
         : null;
     const colors = [Palette.tomato, Palette.ink, Palette.proteinBlue];
     return _card(Palette.pink, [
       line == null
-          ? Text('Najväčšie zdroje kalórií', style: body(15, weight: 600))
+          ? Text(tr('Najväčšie zdroje kalórií'), style: body(15, weight: 600))
           : Text(line, style: voice.copyWith(fontSize: 18)),
       const SizedBox(height: 8),
       for (final (i, s) in top.indexed)
@@ -337,8 +351,8 @@ class _StatsPageState extends State<StatsPage> {
       if (d.from.add(Duration(days: i)) case final start)
         (
           label: size == 1 && d.period == StatsPeriod.week
-              ? const ['Po', 'Ut', 'St', 'Št', 'Pi', 'So', 'Ne'][start.weekday - 1]
-              : '${start.day}.${start.month}.',
+              ? ['Po', 'Ut', 'St', tr('Št'), 'Pi', 'So', 'Ne'][start.weekday - 1]
+              : dayMonth(start).replaceAll(' ', ''),
           value: value([for (var k = 0; k < size; k++) start.add(Duration(days: k))]),
         ),
   ];
@@ -346,7 +360,7 @@ class _StatsPageState extends State<StatsPage> {
   Widget _intake(_Data d) {
     final weekly = d.period == StatsPeriod.year;
     return _card(Colors.white, [
-      Text(weekly ? 'Príjem, denný priemer po týždňoch' : 'Príjem po dňoch', style: body(15, weight: 600)),
+      Text(weekly ? tr('Príjem, denný priemer po týždňoch') : tr('Príjem po dňoch'), style: body(15, weight: 600)),
       const SizedBox(height: 10),
       BarChart(
         _bars(
@@ -362,7 +376,7 @@ class _StatsPageState extends State<StatsPage> {
         line: _mean(_closed(d)),
       ),
       const SizedBox(height: 6),
-      if (_closed(d).isNotEmpty) _legend(Palette.ink, 16, 4, 'priemer uzavretých dní'),
+      if (_closed(d).isNotEmpty) _legend(Palette.ink, 16, 4, tr('priemer uzavretých dní')),
     ]);
   }
 
@@ -371,7 +385,7 @@ class _StatsPageState extends State<StatsPage> {
     final all = sums.values.reduce((a, b) => a + b);
     final most = sums.values.reduce(max);
     return _card(Colors.white, [
-      Text('Príjem podľa častí dňa', style: body(15, weight: 600)),
+      Text(tr('Príjem podľa častí dňa'), style: body(15, weight: 600)),
       const SizedBox(height: 6),
       for (final MapEntry(:key, :value) in sums.entries)
         ShareBar(partName(key), value / all, of: most / all, color: Palette.tomato, back: Palette.field),
@@ -382,10 +396,16 @@ class _StatsPageState extends State<StatsPage> {
     final grams = d.intake.values.fold(0.0, (s, i) => s + i.alcoholG);
     final all = d.intake.values.fold(0.0, (s, i) => s + i.kcal);
     return _card(Colors.white, [
-      Text('Alkohol ${d.period == StatsPeriod.week ? 'po dňoch' : 'po týždňoch'}', style: body(15, weight: 600)),
+      Text(
+        tr('Alkohol {0}', [d.period == StatsPeriod.week ? tr('po dňoch') : tr('po týždňoch')]),
+        style: body(15, weight: 600),
+      ),
       _big('${grams.round()}', 'g', size: 30),
       Text(
-        'čistého alkoholu, ${grouped((grams * 7).round())} kcal, ${all == 0 ? 0 : (grams * 700 / all).round()} % príjmu',
+        tr('čistého alkoholu, {0} kcal, {1} % príjmu', [
+          grouped((grams * 7).round()),
+          all == 0 ? 0 : (grams * 700 / all).round(),
+        ]),
         style: body(13),
       ),
       const SizedBox(height: 10),
@@ -405,7 +425,7 @@ class _StatsPageState extends State<StatsPage> {
     final v = d.waist.values.toList();
     final change = v.last - v.first;
     return _card(Colors.white, [
-      Text('Pás', style: body(15, weight: 600)),
+      Text(tr('Pás'), style: body(15, weight: 600)),
       Row(
         children: [
           Expanded(child: _big(number(v.last), 'cm', size: 30)),
@@ -420,7 +440,7 @@ class _StatsPageState extends State<StatsPage> {
           dots: d.waist,
           line: d.waist,
           format: number,
-          label: 'Pás od ${number(v.first)} do ${number(v.last)} cm',
+          label: tr('Pás od {0} do {1} cm', [number(v.first), number(v.last)]),
         ),
       ],
     ]);
@@ -435,7 +455,7 @@ class _StatsPageState extends State<StatsPage> {
     final size = d.period == StatsPeriod.week ? 1 : 7;
     List<Track> of(List<DateTime> days) => [for (final day in days) ...?byDay[day]];
     return _card(Colors.white, [
-      Text('Pešo vonku ${size == 1 ? 'po dňoch' : 'po týždňoch'}', style: body(15, weight: 600)),
+      Text(tr('Pešo vonku {0}', [size == 1 ? tr('po dňoch') : tr('po týždňoch')]), style: body(15, weight: 600)),
       _big(number(sum.footM / 1000), 'km', size: 30),
       const SizedBox(height: 10),
       BarChart(
@@ -445,7 +465,7 @@ class _StatsPageState extends State<StatsPage> {
       ),
       if (sum.ascentM case final up?) ...[
         const SizedBox(height: 16),
-        Text('Stúpanie', style: body(15, weight: 600)),
+        Text(tr('Stúpanie'), style: body(15, weight: 600)),
         _big(grouped(up.round()), 'm', size: 30),
         const SizedBox(height: 10),
         BarChart(

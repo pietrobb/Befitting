@@ -4,11 +4,11 @@ import 'package:flutter/material.dart';
 import 'design.dart';
 
 String sportTitle(Sport s) => switch (s) {
-  Sport.walk => 'Prechádzka',
-  Sport.bike => 'Bicykel',
-  Sport.scooter => 'Kolobežka',
-  Sport.skates => 'Korčule',
-  Sport.other => 'Iný pohyb',
+  Sport.walk => tr('Prechádzka'),
+  Sport.bike => tr('Bicykel'),
+  Sport.scooter => tr('Kolobežka'),
+  Sport.skates => tr('Korčule'),
+  Sport.other => tr('Iný pohyb'),
 };
 
 IconData sportIcon(Sport s) => switch (s) {
@@ -32,7 +32,7 @@ Future<Sport?> askSport(BuildContext context) => showModalBottomSheet<Sport>(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         spacing: 8,
         children: [
-          Text('Ako idete?', style: display(24, weight: 800)),
+          Text(tr('Ako idete?'), style: display(24, weight: 800)),
           for (final s in Sport.values)
             Material(
               color: s == Sport.walk ? Palette.mint : Palette.mintTint,
@@ -42,11 +42,11 @@ Future<Sport?> askSport(BuildContext context) => showModalBottomSheet<Sport>(
                 minTileHeight: 58,
                 leading: Icon(sportIcon(s), color: Palette.ink),
                 title: Text(switch (s) {
-                  Sport.walk => 'Pešo',
-                  Sport.bike => 'Na bicykli',
-                  Sport.scooter => 'Na kolobežke',
-                  Sport.skates => 'Na korčuliach',
-                  Sport.other => 'Inak na vlastný pohon',
+                  Sport.walk => tr('Pešo'),
+                  Sport.bike => tr('Na bicykli'),
+                  Sport.scooter => tr('Na kolobežke'),
+                  Sport.skates => tr('Na korčuliach'),
+                  Sport.other => tr('Inak na vlastný pohon'),
                 }, style: body(17, weight: 700)),
                 onTap: () => Navigator.pop(context, s),
               ),

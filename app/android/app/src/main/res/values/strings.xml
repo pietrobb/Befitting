@@ -1,22 +1,26 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="channel_tracking">Sledovanie pohybu</string>
-    <string name="state_idle">Čakám na chôdzu</string>
-    <string name="state_candidate">Overujem chôdzu</string>
-    <string name="state_recording">Zaznamenávam trasu</string>
-    <string name="state_paused">Pauza, bez pohybu sa záznam sám uloží</string>
-    <string name="action_go_out">Idem von</string>
-    <string name="action_stop">Ukončiť zaznamenávanie</string>
-    <string name="share_label">Zapísať jedlo</string>
-    <string name="channel_reminders">Pripomienky</string>
-    <string name="remind_weigh">Dnešná váha</string>
-    <string name="remind_weigh_text">Ešte ste ju nezapísali. Stačí ťuknúť.</string>
-    <string name="remind_close">Uzavrieť deň</string>
-    <string name="remind_close_text">Je zapísané všetko, čo ste dnes jedli?</string>
-    <string name="widget_about">Dnešný príjem a rýchly zápis</string>
-    <string name="widget_kcal">%1$s kcal</string>
-    <string name="widget_preview">1 240 kcal</string>
-    <string name="widget_goal">dnes z %1$s</string>
-    <string name="widget_today">dnes</string>
-    <string name="widget_meal">Jedlo</string>
+    <string name="channel_tracking">Activity tracking</string>
+    <string name="state_idle">Waiting for a walk</string>
+    <string name="state_candidate">Checking for walking</string>
+    <string name="state_recording">Recording a route</string>
+    <string name="state_paused">Paused, without movement the route saves itself</string>
+    <string name="action_go_out">I\'m going out</string>
+    <string name="action_stop">Stop recording</string>
+    <string name="share_label">Enter meal</string>
+    <string name="channel_reminders">Reminders</string>
+    <string name="remind_weigh">Today\'s weight</string>
+    <string name="remind_weigh_text">You have not entered it yet. Just tap.</string>
+    <string name="remind_close">Close the day</string>
+    <string name="remind_close_text">Is everything you ate today entered?</string>
+    <string name="widget_about">Today\'s intake and quick entry</string>
+    <string name="widget_goal">today, of %1$s</string>
+    <string name="widget_today">today</string>
+    <string name="widget_meal">Food</string>
+    <string name="share_photo_lost">A photo could not be received, add it from the gallery.</string>
+    <string name="share_unusable">This cannot be added to a meal.</string>
+    <string name="folder_chosen">chosen folder</string>
+    <string name="scan_hint">Point at the barcode.\nTurn the light on with the volume up button.</string>
+    <string name="widget_kcal" translatable="false">%1$s kcal</string>
+    <string name="widget_preview" translatable="false">1 240 kcal</string>
 </resources>
