@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="channel_tracking">Beweging volgen</string>
+    <string name="state_idle">Wachten op een wandeling</string>
+    <string name="state_candidate">Controleren of u wandelt</string>
+    <string name="state_recording">Route wordt opgenomen</string>
+    <string name="state_paused">Pauze, zonder beweging wordt de opname vanzelf opgeslagen</string>
+    <string name="action_go_out">Ik ga naar buiten</string>
+    <string name="action_stop">Opname beëindigen</string>
+    <string name="share_label">Maaltijd invoeren</string>
+    <string name="channel_reminders">Herinneringen</string>
+    <string name="remind_weigh">Gewicht van vandaag</string>
+    <string name="remind_weigh_text">U hebt het nog niet ingevoerd. Eén tik is genoeg.</string>
+    <string name="remind_close">Dag afsluiten</string>
+    <string name="remind_close_text">Is alles wat u vandaag hebt gegeten ingevoerd?</string>
+    <string name="widget_about">Inname van vandaag en snel invoeren</string>
+    <string name="widget_goal">vandaag, van %1$s</string>
+    <string name="widget_today">vandaag</string>
+    <string name="widget_meal">Eten</string>
+    <string name="share_photo_lost">De foto kon niet worden ontvangen, voeg hem toe vanuit de galerij.</string>
+    <string name="share_unusable">Dit kan niet aan een maaltijd worden toegevoegd.</string>
+    <string name="folder_chosen">gekozen map</string>
+    <string name="scan_hint">Richt op de streepjescode.\nMet de knop volume omhoog zet u het licht aan.</string>
+    <string name="widget_kcal">%1$s kcal</string>
+</resources>
