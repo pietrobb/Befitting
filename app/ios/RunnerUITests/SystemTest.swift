@@ -29,7 +29,7 @@ final class SystemTest: AppCase {
     XCTAssertTrue(banner.waitForExistence(timeout: 130))
     shot("62 pripomienka")
     banner.tap()
-    XCTAssertNotNil(find("Uzavrieť deň"))
+    XCTAssertNotNil(find("Bielkoviny"))
     shot("63 po ťuknutí")
   }
 

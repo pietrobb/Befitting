@@ -56,6 +56,8 @@ final class FilesUITest: AppCase {
     tap("Vybrať priečinok")
     // Prvé otvorenie ukáže „Posledné“, kde žiadny priečinok nie je.
     if app.tabBars.buttons["Prechádzať"].waitForExistence(timeout: 5) { app.tabBars.buttons["Prechádzať"].tap() }
+    let phone = app.cells.matching(NSPredicate(format: "label BEGINSWITH %@", "Na mojom iPhone")).firstMatch
+    if phone.waitForExistence(timeout: 3) { phone.tap() }
     tapInFiles("Otvoriť")
     XCTAssertNotNil(find("Prvá záloha je v priečinku"))
     shot("43 týždenná záloha")
