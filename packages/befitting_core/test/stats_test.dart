@@ -146,6 +146,8 @@ void main() {
       ),
     );
     expect(await db.estimatedKcal(DateTime(2026, 5, 28)), closeTo(1880 * 1.375, 0.01));
+    expect(await db.restingAt(DateTime(2026, 5, 28)), closeTo(1880, 0.01));
+    expect(await db.usualKcal(today, DateTime(2026, 5, 28)), closeTo(1880 * 1.375, 0.01), reason: 'nie je čo merať');
   });
 
   test('váha po dňoch v poradí', () async {

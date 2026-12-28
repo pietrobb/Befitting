@@ -319,13 +319,21 @@ void main() {
     await settle(tester);
   });
 
-  testWidgets('preklep v starej váhe sa opraví, zmazaná sa dá vrátiť', (tester) async {
+  testWidgets('preklep v týždeň starej váhe sa opraví, zmazaná sa dá vrátiť, staršia je len na pozretie', (
+    tester,
+  ) async {
+    DateTime ago(int days) => DateTime(app.today.year, app.today.month, app.today.day - days, 7);
     await tester.runAsync(() async {
-      await app.db.setWeight(984 / 10, DateTime(2026, 5, 1, 7));
-      await app.db.setWeight(89, DateTime(2026, 5, 2, 7));
+      await app.db.setWeight(984 / 10, ago(8));
+      await app.db.setWeight(89, ago(7));
     });
     await show(tester, MeasuresPage(app), height: 640);
-    await tester.tap(find.text('2. 5. 2026'));
+    expect(find.text('98,4 kg'), findsOneWidget);
+    expect(find.byTooltip('Zmazať'), findsOneWidget);
+    await tester.tap(find.text(fullDate(ago(8))));
+    await settle(tester);
+    expect(find.byType(TextField), findsNothing);
+    await tester.tap(find.text(fullDate(ago(7))));
     await settle(tester);
     await tester.enterText(find.byType(TextField), '98');
     await tester.pump();

@@ -97,6 +97,13 @@ void main() {
     expect(restingKcal(Sex.female, weightKg: 70, heightCm: 165, age: 40), closeTo(1370.25, 0.001));
   });
 
+  test('výdaj dňa: prechádzka sa neráta dvakrát', () {
+    DayEnergy day(double factor) => DayEnergy(resting: 1880, activityFactor: factor, movement: 312.4);
+    expect((day(1.375).everyday, day(1.375).movement, day(1.375).spent), (376, 312, 1880 + 376 + 312));
+    expect(day(1.2).spent, day(1.375).spent);
+    expect(day(1.55).everyday, 1034);
+  });
+
   group('upozornenie na cieľ', () {
     Set<GoalWarning> warn(Sex sex, double goal, {double spent = 2500, double weight = 100}) =>
         goalWarnings(sex, goalKcal: goal, spentKcal: spent, weightKg: weight);

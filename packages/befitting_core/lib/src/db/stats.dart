@@ -104,12 +104,23 @@ extension StatsDb on BefittingDb {
     );
   }
 
-  /// Dočasný odhad podľa výšky, veku a poslednej váhy, `null` pri neúplných údajoch.
-  Future<double?> estimatedKcal(DateTime now) async {
+  /// Pokojová spotreba za deň podľa výšky, veku a váhy platnej vo chvíli [at], `null` pri neúplných údajoch.
+  Future<double?> restingAt(DateTime at) async {
     final p = await profile();
-    final weight = await weightAt(now.millisecondsSinceEpoch);
+    final weight = await weightAt(at.millisecondsSinceEpoch);
     if (p.sex == null || p.birthYear == null || p.heightCm == null || weight == null) return null;
-    final age = now.year - p.birthYear!;
-    return restingKcal(p.sex!, weightKg: weight, heightCm: p.heightCm!, age: age) * p.activityFactor;
+    return restingKcal(p.sex!, weightKg: weight, heightCm: p.heightCm!, age: at.year - p.birthYear!);
+  }
+
+  /// Dočasný odhad bežnej dennej spotreby, `null` pri neúplných údajoch.
+  Future<double?> estimatedKcal(DateTime now) async {
+    final resting = await restingAt(now);
+    return resting == null ? null : resting * (await profile()).activityFactor;
+  }
+
+  /// Bežná denná spotreba: zmeraná z denníka, a kým na to nie je dosť údajov, odhadnutá.
+  Future<double?> usualKcal(DateTime today, DateTime now) async {
+    final measured = await expenditureOn(today);
+    return measured != null && measured.usable ? measured.kcal : await estimatedKcal(now);
   }
 }

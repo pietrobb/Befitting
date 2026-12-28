@@ -110,8 +110,27 @@ class _MealPageState extends State<MealPage> {
       builder: (_) => _AmountSheet(i),
     );
     if (amount == null) return;
-    await _do(() => amount == 0 ? _db.trash(_db.mealItems, i.id, DateTime.now()) : _db.setAmount(i, amount));
+    await (amount == 0 ? _remove(i) : _do(() => _db.setAmount(i, amount)));
   }
+
+  Future<void> _remove(MealItem i) async {
+    final bar = ScaffoldMessenger.of(context);
+    await _do(() => _db.trash(_db.mealItems, i.id, DateTime.now()));
+    bar
+      ..hideCurrentSnackBar()
+      ..showSnackBar(
+        SnackBar(
+          persist: false,
+          // Nad tlačidlami, aby ich nezakryl.
+          behavior: SnackBarBehavior.floating,
+          margin: const EdgeInsets.fromLTRB(20, 0, 20, 90),
+          content: Text(tr('Z jedla je odobraté: {0}', [_nameOf(i)])),
+          action: SnackBarAction(label: tr('Vrátiť'), onPressed: () => _do(() => _db.restore(_db.mealItems, i.id))),
+        ),
+      );
+  }
+
+  static String _nameOf(MealItem i) => i.name == unnamedFood ? tr(unnamedFood) : i.name;
 
   Future<void> _name(MealItem i) async {
     final name = await showDialog<String>(
@@ -400,14 +419,14 @@ class _MealPageState extends State<MealPage> {
       child: Padding(
         padding: const EdgeInsets.symmetric(vertical: 8),
         child: Row(
-          spacing: 10,
+          spacing: 6,
           children: [
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 spacing: 4,
                 children: [
-                  Text(i.name == unnamedFood ? tr(unnamedFood) : i.name, style: body(16, weight: 600)),
+                  Text(_nameOf(i), style: body(16, weight: 600)),
                   Wrap(
                     spacing: 6,
                     runSpacing: 4,
@@ -437,6 +456,15 @@ class _MealPageState extends State<MealPage> {
                 alignment: Alignment.centerRight,
                 child: Text(grouped(i.kcal.round()), style: display(18)),
               ),
+            ),
+            IconButton(
+              tooltip: tr('Odobrať {0}', [_nameOf(i)]),
+              color: Palette.ink,
+              padding: EdgeInsets.zero,
+              constraints: const BoxConstraints(minWidth: 36, minHeight: 44),
+              style: IconButton.styleFrom(tapTargetSize: MaterialTapTargetSize.shrinkWrap),
+              onPressed: () => _remove(i),
+              icon: const Icon(Icons.delete_outline_rounded, size: 22),
             ),
           ],
         ),

@@ -98,6 +98,27 @@ Map<DateTime, double> weightTrend(Map<DateTime, double> weights) {
 double restingKcal(Sex sex, {required double weightKg, required double heightCm, required int age}) =>
     10 * weightKg + 6.25 * heightCm - 5 * age + (sex == Sex.male ? 5 : -161);
 
+/// Odhad výdaja jedného celého dňa. Časti sú v celých kcal, aby súčet na obrazovke sedel.
+class DayEnergy {
+  /// [movement] je energia zaznamenaného pohybu navyše oproti pokoju.
+  DayEnergy({required double resting, required double activityFactor, required double movement})
+    : resting = resting.round(),
+      everyday = (resting * (_withoutWalks(activityFactor) - 1)).round(),
+      movement = movement.round();
+
+  /// Aj keby človek celý deň ležal.
+  final int resting;
+
+  /// Trávenie, sedenie a bežné chodenie po dome alebo v práci.
+  final int everyday;
+  final int movement;
+
+  int get spent => resting + everyday + movement;
+
+  /// „Denne sa prejdem“ má prechádzku už v koeficiente, so zaznamenanou by sa rátala dvakrát.
+  static double _withoutWalks(double factor) => factor == 1.375 ? 1.2 : factor;
+}
+
 /// Pod týmto denným príjmom appka varuje a sama ho nenavrhne.
 double lowIntakeKcal(Sex sex) => sex == Sex.male ? 1500 : 1200;
 

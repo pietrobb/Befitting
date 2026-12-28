@@ -66,7 +66,7 @@ Používateľ povie alebo odfotí, čo zjedol, appka to rozloží na položky a 
 - **J6 Chýbajúce gramy.** Ponúkne typickú porciu a tri rýchle veľkosti. Neurčitosť sa premietne do rozsahu.
 - **J7 Alkohol.** Zadáva sa v decilitroch a percentách. Appka ráta kalórie aj gramy čistého alkoholu a ukazuje súčet od pondelka. Sacharidy nápoja sú predvyplnené podľa druhu a dajú sa zmeniť.
 - **J8 Opakovanie.** Obľúbené jedlá, „to isté ako včera“ a kópia celého dňa. Skopírované jedlo, ktoré má podľa hodín ešte len prísť, čaká na potvrdenie.
-- **J9 Oprava.** Každý záznam sa dá kedykoľvek zmeniť. Pôvodná verzia zostane v histórii.
+- **J9 Oprava.** Každý záznam sa dá kedykoľvek zmeniť. Z jedla sa položka odoberie košom v jej riadku, aj po potvrdení, a dá sa hneď vrátiť. Pôvodná verzia zostane v histórii.
 - **J10 Bez internetu.** Vstup sa uloží do frontu a spracuje neskôr. Deň je dovtedy označený ako neúplný.
 - **J11 Uzavretý deň.** Používateľ večer potvrdí, že zapísal všetko. Dnešok sa dá uzavrieť od 18:00, alebo skôr, ak je na skôr nastavená pripomienka; starší deň kedykoľvek. Uzavretie nič nezamyká, jedlo sa dá doplniť aj potom. Len uzavreté dni bez nepotvrdeného jedla vstupujú do výpočtu spotreby.
 - **J13 Čiarový kód.** Najprv sa hľadá medzi výrobkami uloženými v telefóne, potom v Open Food Facts. Pri známom balení stačí ťuknúť na celé alebo polovicu. Ak výrobok chýba alebo o ňom databáza nevie kalórie či hlavnú živinu, AI prečíta fotky obalu (alebo sa hodnoty opíšu), používateľ ich skontroluje a nabudúce sa použijú; chýbajúci údaj sa nikdy nenahradí nulou. Ak to používateľ pri výrobku zapne, údaje aj fotky obalu sa pod jeho účtom pošlú do Open Food Facts; údaje od iných sa neprepíšu a bez internetu to počká. V Potravinách a receptoch sa výrobok dá pridať aj bez zapísania jedla a poslať sa dá aj potravina zadaná skôr ručne; nuly z nej sa nepredvyplnia, lebo môžu znamenať nevyplnené pole. Kódy, ktoré si tlačí predajňa na vážený tovar (začínajú na 2, 02 alebo 04), sa nehľadajú.
@@ -78,6 +78,7 @@ Používateľ povie alebo odfotí, čo zjedol, appka to rozloží na položky a 
 - **V1 Denná otázka.** Pri prvom otvorení dňa sa appka opýta na váhu, kým dnešná chýba. Otázka sa dá na dnes odmietnuť alebo natrvalo vypnúť, napríklad keď používateľ sleduje len výdaj. V nastaveniach sa dá znova zapnúť.
 - **V2 Zápis.** Váha sa upravuje po 0,1 kg alebo sa napíše. Druhý zápis v ten istý deň je oprava prvého. Vedľa nej je týždenný priemer.
 - **V3 Pás.** Meria sa dobrovoľne, appka sa naň nepýta.
+- **V4 Prehľad.** Z obrazovky váženia aj z profilu sa otvorí zoznam všetkých meraní po dňoch. Opraviť alebo zmazať sa dajú merania za posledných 7 dní, staršie sú len na pozretie.
 
 ## Pohyb
 
@@ -204,6 +205,7 @@ Ide o jednu štandardnú odchýlku a denné výkyvy sa považujú za nezávislé
 
 - **Počiatočný odhad:** pokojová spotreba podľa Mifflina a St Jeora krát koeficient aktivity. Po 28 dňoch ho nahradí meranie.
 - **Dátum cieľovej váhy:** z denného cieľa a spotreby, 7 700 kcal na kilogram. Spotreba klesá o 10 kcal krát koeficient aktivity s každým kilogramom, preto sa chudnutie spomaľuje a malý deficit sa môže zastaviť nad cieľom. Appka ponúka tempo 0,25 %, 0,5 % (odporúčané) a 0,75 % hmotnosti týždenne, nikdy pod hranicou 1 500 a 1 200 kcal ani k podváhe (BMI pod 18,5).
+- **Energia dňa:** pokojová spotreba + bežné fungovanie + energia zaznamenaného pohybu = výdaj celého dňa; výdaj mínus zjedené je vychádzajúci deficit. Bežné fungovanie je pokojová spotreba krát (koeficient aktivity − 1); pri voľbe „denne sa prejdem“ sa berie koeficient 1,2, aby sa prechádzka nerátala dvakrát. Nastavený deficit je bežná denná spotreba (zmeraná, dovtedy odhad) mínus denný cieľ. Bez zapísaného jedla sa deficit dňa neukáže.
 - **Trend váhy:** kĺzavý 7-dňový priemer.
 - **Alkohol:** gramy = mililitre × percentá ÷ 100 × 0,789. Energia = gramy × 7 kcal plus zvyškový cukor × 4 kcal. Tri decilitre 12,5 % vína majú 29,6 g alkoholu a 207 kcal len z neho.
 - **Kontrola makier:** 4 × bielkoviny + 4 × sacharidy + 9 × tuky + 2 × vláknina + 7 × alkohol. Odchýlka nad 10 % od uvedených kalórií označí položku na kontrolu.
@@ -214,7 +216,7 @@ Appka má šesť obrazoviek a tlačidlo Pridať dostupné odvšadiaľ. Spodné m
 
 | Obrazovka | Čo ukazuje | Hlavná akcia |
 | --- | --- | --- |
-| Jedlo | deň: príjem oproti cieľu, bielkoviny, zoznam jedál, varovanie, ak sledovanie pohybu nefunguje | pridať jedlo, uzavrieť deň |
+| Jedlo | deň: príjem oproti cieľu, bielkoviny, energia dňa s deficitom, zoznam jedál, varovanie, ak sledovanie pohybu nefunguje | pridať jedlo, uzavrieť deň |
 | Pohyb | automatická chôdza a beh, trasa, prevýšenie, kroky, ručný zápis cvičenia | bicykel, hodinky, tepová frekvencia | sociálna sieť a rebríčky |
 | Potvrdenie jedla | položky, gramy, pôvod hodnôt, súčet, otázka na chýbajúci tuk | potvrdiť alebo opraviť |
 | Pohyb | deň: tvar trás, súčet, zoznam trás, týždenný cieľ po dňoch | Idem von |

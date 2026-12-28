@@ -5,6 +5,7 @@ import 'package:flutter_svg/flutter_svg.dart';
 
 import 'app_data.dart';
 import 'design.dart';
+import 'measures_page.dart';
 import 'track_view.dart';
 import 'ask_number.dart';
 
@@ -63,6 +64,11 @@ class _WeighPageState extends State<WeighPage> {
     setState(() => _waist = cm);
   }
 
+  Future<void> _history() async {
+    await Navigator.push(context, MaterialPageRoute<void>(builder: (_) => MeasuresPage(_app)));
+    await _load();
+  }
+
   Future<void> _save() async {
     await _app.db.setWeight(_kg!, DateTime.now());
     _app.changed();
@@ -107,9 +113,26 @@ class _WeighPageState extends State<WeighPage> {
                     Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        RoundButton(Icons.close_rounded, widget.daily ? tr('Dnes nie') : tr('Zavrieť'), _skip),
+                        Row(
+                          spacing: 12,
+                          children: [
+                            RoundButton(Icons.close_rounded, widget.daily ? tr('Dnes nie') : tr('Zavrieť'), _skip),
+                            Expanded(
+                              child: Align(
+                                alignment: Alignment.centerRight,
+                                child: TextButton.icon(
+                                  onPressed: _history,
+                                  icon: const Icon(Icons.history_rounded),
+                                  label: Text(tr('Zapísané váhy a pás'), style: body(15, weight: 700)),
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
                         const SizedBox(height: 14),
-                        FittedBox(child: Text('Step on it.', style: display(60, weight: 800).copyWith(height: 1.1))),
+                        FittedBox(
+                          child: Text(tr('Šliapnite na to.'), style: display(60, weight: 800).copyWith(height: 1.1)),
+                        ),
                         Text(_line ?? tr('Dnešná váha'), style: _line == null ? body(18, weight: 600) : voice),
                       ],
                     ),

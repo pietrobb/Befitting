@@ -8,7 +8,7 @@ import 'settings_ui.dart';
 import 'track_view.dart';
 import 'ask_number.dart';
 
-/// Všetky zapísané váhy a pás, na opravu preklepov.
+/// Všetky zapísané váhy a pás. Preklep sa dá opraviť týždeň dozadu, staršie merania sú len na pozretie.
 class MeasuresPage extends StatefulWidget {
   const MeasuresPage(this.app, {super.key});
 
@@ -42,6 +42,8 @@ class _MeasuresPageState extends State<MeasuresPage> {
     widget.app.changed();
     await _load();
   }
+
+  bool _fixable(BodyMeasure m) => !dayFromKey(m.day).isBefore(widget.app.today.subtract(const Duration(days: 7)));
 
   static String _date(BodyMeasure m) {
     final d = dayFromKey(m.day);
@@ -85,6 +87,7 @@ class _MeasuresPageState extends State<MeasuresPage> {
       },
     ),
     const SizedBox(height: 8),
+    Text(tr('Opraviť alebo zmazať sa dá meranie za posledných 7 dní.'), style: body(14)),
     if (_all?.isEmpty ?? false)
       Padding(
         padding: const EdgeInsets.only(top: 12),
@@ -94,17 +97,20 @@ class _MeasuresPageState extends State<MeasuresPage> {
       ListTile(
         contentPadding: EdgeInsets.zero,
         title: Text(_date(m), style: body(16, weight: 600)),
-        onTap: () => _edit(m),
+        onTap: _fixable(m) ? () => _edit(m) : null,
         trailing: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
             Text('${number(m.value)} ${tr(_unit)}', style: display(18)),
-            IconButton(
-              tooltip: tr('Zmazať'),
-              color: Palette.ink,
-              onPressed: () => _delete(m),
-              icon: const Icon(Icons.delete_outline_rounded),
-            ),
+            if (_fixable(m))
+              IconButton(
+                tooltip: tr('Zmazať'),
+                color: Palette.ink,
+                onPressed: () => _delete(m),
+                icon: const Icon(Icons.delete_outline_rounded),
+              )
+            else
+              const SizedBox(width: 48),
           ],
         ),
       ),

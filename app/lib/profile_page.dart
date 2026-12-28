@@ -107,7 +107,7 @@ class _ProfilePageState extends State<ProfilePage> {
       SettingsAction(
         Icons.history_rounded,
         tr('Zapísané váhy a pás'),
-        tr('Oprava alebo zmazanie starých meraní'),
+        tr('Opraviť alebo zmazať sa dá meranie za posledných 7 dní.'),
         _measures,
       ),
       SettingsValue(

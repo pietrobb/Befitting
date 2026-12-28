@@ -1031,6 +1031,67 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
+  testWidgets('zo zapísaného jedla sa položka odoberie a dá vrátiť', (tester) async {
+    final id = await tester.runAsync(() async {
+      final id = await app.db.addMeal(DateTime.now(), status: MealStatus.toConfirm);
+      for (final name in ['Tvaroh', 'Chlieb']) {
+        await app.db.addItem(
+          id,
+          FoodDraft(name: name, amount: 100, per100: const Nutrients(kcal: 100), source: ValueSource.manual),
+        );
+      }
+      await app.db.confirmMeal(id);
+      return id;
+    });
+    await show(tester, () => MealPage(app, id!));
+    expect(find.text('Zapísané jedlo'), findsOneWidget);
+    await tester.tap(find.byTooltip('Odobrať Tvaroh'));
+    await settle(tester);
+    expect(find.text('Tvaroh'), findsNothing);
+    expect((await tester.runAsync(() => app.db.mealById(id!)))!.total.kcal, 100);
+    await tester.tap(find.text('Vrátiť'));
+    await settle(tester);
+    expect(find.text('Tvaroh'), findsOneWidget);
+    expect((await tester.runAsync(() => app.db.mealById(id!)))!.total.kcal, 200);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('energia dňa: pokoj, výdaj, vychádzajúci a nastavený deficit', (tester) async {
+    await tester.runAsync(() async {
+      final now = DateTime.now();
+      await app.db.setWeight(100, now);
+      final p = await app.db.profile();
+      await app.db.saveProfile(
+        p.copyWith(sex: const Value(Sex.male), heightCm: const Value(180), birthYear: Value(app.today.year - 50)),
+      );
+    });
+    await show(
+      tester,
+      () => Scaffold(body: TodayPage(app, onMovement: () {})),
+      size: const Size(320, 1200),
+    );
+    expect(find.text('1\u00A0880 kcal'), findsOneWidget);
+    expect(find.text('2\u00A0256 kcal'), findsOneWidget);
+    expect(find.text('Vychádza deficit'), findsNothing, reason: 'nič nie je zapísané');
+    expect(find.text('zadať'), findsOneWidget);
+
+    await tester.runAsync(() async {
+      final id = await app.db.addMeal(DateTime.now(), status: MealStatus.toConfirm);
+      await app.db.addItem(
+        id,
+        FoodDraft(name: 'Obed', amount: 100, per100: const Nutrients(kcal: 800), source: ValueSource.manual),
+      );
+      await app.db.confirmMeal(id);
+      await app.db.saveProfile((await app.db.profile()).copyWith(goalKcal: const Value(2000)));
+    });
+    app.changed();
+    await settle(tester);
+    expect(find.text('− 800 kcal'), findsOneWidget);
+    expect(find.text('1\u00A0456 kcal'), findsOneWidget, reason: '2 256 − 800');
+    expect(find.text('585 kcal'), findsOneWidget, reason: '1 880 × 1,375 − 2 000');
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('Dnes ráta len potvrdené jedlá a dá sa uzavrieť', (tester) async {
     await tester.runAsync(() async {
       final m = await app.db.addMeal(DateTime.now(), text: 'vajcia');
