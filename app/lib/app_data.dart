@@ -56,10 +56,12 @@ class AppData extends ChangeNotifier {
     final app = AppData(dir, db, Voice(await rootBundle.loadString('assets/voices/komornik.json')), keys: keys);
     try {
       await useLanguage(app.language); // Aj hlásenie o chybe má byť v jazyku používateľa.
-      for (final photo in await db.purge(DateTime.now())) {
+      final now = DateTime.now();
+      for (final photo in await db.purge(now)) {
         final f = File('${dir.path}/$photo');
         if (f.existsSync()) f.deleteSync();
       }
+      Tracking.purge(s.tracksDir, now);
       await db.saveSteps({...s.stepDays}..remove(s.today)); // Dnešok sa ešte mení.
       await app.reload();
       return app;

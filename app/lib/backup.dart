@@ -31,7 +31,7 @@ class Backup {
 class WrongPassword implements Exception {}
 
 /// Iné súbory sa zo zálohy nezapíšu, ani keby v nej boli.
-final _known = RegExp(r'^(settings\.json|voice\.json|tracks/[\w-]+\.track|photos/[\w-]+\.jpg)$');
+final _known = RegExp(r'^(settings\.json|voice\.json|tracks/[\w-]+\.(track|\d+\.trash)|photos/[\w-]+\.jpg)$');
 
 Uint8List _zip((Map<String, Object?>, Map<String, String>, String?) job) {
   final (data, files, password) = job;

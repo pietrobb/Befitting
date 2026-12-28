@@ -151,9 +151,12 @@ class Movement extends ChangeNotifier {
     await refresh();
   }
 
+  /// Záznam aj súbor pôjdu do koša. Bežiaci záznam sa nemaže.
   Future<void> delete(Track t) async {
-    await _db.trashTrack(t.id, DateTime.now());
-    await Tracking.delete(t.id);
+    if (t.kind == null) return;
+    final now = DateTime.now();
+    await _db.trashTrack(t.id, now);
+    await Tracking.trash(status!.tracksDir, t.id, now);
     await refresh();
   }
 

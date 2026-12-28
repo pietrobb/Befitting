@@ -1,6 +1,7 @@
 import 'dart:io';
 
 import 'package:befitting_core/befitting_core.dart';
+import 'package:befitting_core/database.dart';
 import 'package:flutter/services.dart';
 
 const _channel = MethodChannel('befitting/tracking');
@@ -125,7 +126,27 @@ abstract final class Tracking {
 
   /// Zavrie prehliadač otvorený nad appkou, napríklad po prihlásení.
   static Future<void> comeBack() => _channel.invokeMethod('comeBack');
+
+  /// Zmaže súbor trasy natrvalo.
   static Future<void> delete(String id) => _channel.invokeMethod('delete', id);
+
+  /// Odloží súbor ukončenej trasy do koša. Služba ani zoznam trás ho už nevidia, čas zmazania je v názve.
+  static Future<void> trash(String dir, String id, DateTime now) async {
+    final f = File('$dir/$id.track');
+    if (f.existsSync()) await f.rename('$dir/$id.${now.millisecondsSinceEpoch}.trash');
+  }
+
+  /// Natrvalo zmaže súbory, ktoré sú v koši rovnako dlho ako záznamy, čo maže [BefittingDb.purge].
+  static void purge(String dir, DateTime now) {
+    final d = Directory(dir);
+    if (!d.existsSync()) return;
+    final limit = now.subtract(const Duration(days: BefittingDb.trashDays)).millisecondsSinceEpoch;
+    for (final f in d.listSync().whereType<File>()) {
+      final at = RegExp(r'\.(\d+)\.trash$').firstMatch(f.path)?[1];
+      if (at != null && int.parse(at) <= limit) f.deleteSync();
+    }
+  }
+
   static Future<void> decide(String id, {required bool keep}) =>
       _channel.invokeMethod('decide', {'id': id, 'keep': keep});
 

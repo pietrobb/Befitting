@@ -11,6 +11,7 @@ import 'package:befitting/data_page.dart';
 import 'package:befitting/design.dart';
 import 'package:befitting/measures_page.dart';
 import 'package:befitting/profile_page.dart';
+import 'package:befitting/tracking.dart';
 import 'package:befitting/tracking_page.dart';
 import 'package:befitting/tracking_settings_page.dart';
 import 'package:befitting/voice.dart';
@@ -189,6 +190,50 @@ void main() {
     expect(File('${fresh.dir.path}/photos/jedlo-1.jpg').readAsBytesSync(), [1, 2, 3]);
     expect((fresh.askWeight, fresh.voice.hasDog, fresh.hasAi), (false, true, true));
     await fresh.db.close();
+  });
+
+  group('zmazaná trasa', () {
+    List<String> files(AppData a) => [
+      for (final f in Directory('${a.dir.path}/tracks').listSync()) f.uri.pathSegments.last,
+    ];
+
+    test('zostane 30 dní v koši aj so súborom a prenesie ju aj záloha', () async {
+      await fill(app);
+      final original = File('${app.dir.path}/tracks/$start.track').readAsStringSync();
+      await app.movement.delete(app.movement.tracks.single);
+      expect(app.movement.tracks, isEmpty);
+      expect((await app.db.counts()).tracks, 0);
+      expect(files(app), [matches(RegExp('^$start\\.\\d+\\.trash\$'))]);
+      expect(File('${app.dir.path}/tracks/${files(app).single}').readAsStringSync(), original);
+      expect(calls.map((c) => c.$1), isNot(contains('delete')), reason: 'telefón by súbor zmazal natrvalo');
+
+      final fresh = open('novy');
+      use(fresh);
+      await fresh.restore(await readBackup((await _backupOf(app, root)).path));
+      expect(files(fresh), files(app));
+      expect(fresh.movement.tracks, isEmpty);
+      await fresh.db.close();
+    });
+
+    test('po 30 dňoch zmizne záznam aj súbor naraz', () async {
+      for (final (days, left) in [(29, 1), (31, 0)]) {
+        final dir = Directory('${root.path}/kos$days');
+        Directory('${dir.path}/tracks').createSync(recursive: true);
+        final db = BefittingDb.file(File('${dir.path}/${AppData.databaseFile}'));
+        final old = AppData(dir, db, Voice(pack), keys: MemoryKeys());
+        use(old);
+        await fill(old);
+        final deleted = DateTime.now().subtract(Duration(days: days));
+        await db.trashTrack('$start', deleted);
+        await Tracking.trash('${dir.path}/tracks', '$start', deleted);
+        await db.close();
+
+        final opened = await AppData.open(TrackingStatus(status), keys: MemoryKeys());
+        expect(await opened.db.select(opened.db.activities).get(), hasLength(left), reason: '$days dní');
+        expect(files(opened), hasLength(left), reason: '$days dní');
+        await opened.db.close();
+      }
+    });
   });
 
   test('obnova sa dá vrátiť', () async {
