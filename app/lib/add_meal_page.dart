@@ -7,9 +7,12 @@ import 'package:flutter/services.dart';
 import 'package:image_picker/image_picker.dart';
 
 import 'ai_page.dart';
+import 'alcohol.dart';
 import 'app_data.dart';
 import 'barcode.dart';
 import 'design.dart';
+import 'draft.dart';
+import 'food_picker.dart';
 import 'inbox.dart';
 import 'meal_page.dart';
 import 'photos.dart';
@@ -33,8 +36,8 @@ class _AddMealPageState extends State<AddMealPage> {
   AppData get _app => widget.app;
 
   /// Jedlo patrí do dňa, ktorý bol pri otvorení na obrazovke.
-  late final _day = _app.day;
-  late final _today = _day == _app.today;
+  late DateTime _day = _app.day;
+  bool get _today => _day == _app.today;
 
   DateTime get _time {
     final now = DateTime.now();
@@ -47,9 +50,23 @@ class _AddMealPageState extends State<AddMealPage> {
   List<MealEntry> _recent = const [];
   bool _working = false;
 
+  /// Zdieľaný obsah sa s rozpísaným jedlom nemieša.
+  late final _draft = widget.shared == null ? MealDraft(_app.dir) : null;
+
+  /// Na obrazovke je jedlo rozpísané pri minulej návšteve.
+  bool _restored = false;
+
   @override
   void initState() {
     super.initState();
+    if (_draft?.read() case final d?) {
+      _restored = true;
+      _day = d.day;
+      _text.text = d.text;
+      _photos.addAll(d.photos);
+    }
+    _text.addListener(_keep);
+    _recoverPhotos();
     _app.db.recentMeals().then((r) {
       if (mounted) setState(() => _recent = r);
     });
@@ -60,6 +77,18 @@ class _AddMealPageState extends State<AddMealPage> {
     _text.dispose();
     widget.shared?.delete();
     super.dispose();
+  }
+
+  void _keep() => _draft?.write(_day, _text.text, _photos);
+
+  void _startOver() {
+    setState(() {
+      _photos.clear();
+      _text.clear();
+      _day = _app.day;
+      _restored = false;
+    });
+    _draft?.clear();
   }
 
   void _tell(String text) => ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(text)));
@@ -83,7 +112,36 @@ class _AddMealPageState extends State<AddMealPage> {
     final got = source == ImageSource.camera || left == 1
         ? [?await picker.pickImage(source: source, maxWidth: 1600, maxHeight: 1600)]
         : await picker.pickMultiImage(maxWidth: 1600, maxHeight: 1600, limit: left);
-    if (mounted) setState(() => _photos.addAll(got.take(left).map((x) => x.path)));
+    await _take([for (final x in got.take(left)) x.path], toGallery: source == ImageSource.camera);
+  }
+
+  Future<void> _take(List<String> paths, {required bool toGallery}) async {
+    for (final p in paths) {
+      if (toGallery) {
+        try {
+          await Tracking.saveToGallery(p);
+        } on PlatformException {
+          if (mounted) _tell(tr('Fotka sa do galérie neuložila.'));
+        }
+      }
+      final kept = await _draft?.addPhoto(p, newId()) ?? p;
+      if (!mounted) return;
+      setState(() => _photos.add(kept));
+      _keep();
+    }
+  }
+
+  /// Keď systém appku počas fotenia zavrel, fotka na ňu čaká.
+  Future<void> _recoverPhotos() async {
+    if (!Platform.isAndroid) return;
+    final lost = await ImagePicker().retrieveLostData();
+    final left = _app.provider.maxImages - _photos.length;
+    await _take([for (final x in (lost.files ?? const <XFile>[]).take(left)) x.path], toGallery: true);
+  }
+
+  void _removePhoto(String path) {
+    setState(() => _photos.remove(path));
+    _keep();
   }
 
   Future<List<(String, PhotoKind)>> _storePhotos() async => [
@@ -91,19 +149,27 @@ class _AddMealPageState extends State<AddMealPage> {
     for (final p in _photos) (await storePhoto(_app.dir, p, newId()), PhotoKind.plate),
   ];
 
+  /// Uloží vstup ako jedlo, rozpísané tým prestane byť.
+  Future<String> _save({MealStatus status = MealStatus.toConfirm, bool dayChosen = false}) async {
+    final text = _text.text.trim();
+    final meal = await _app.db.addMeal(
+      _time,
+      text: text.isEmpty ? null : text,
+      status: status,
+      dayChosen: dayChosen,
+      photoPaths: await _storePhotos(),
+    );
+    _draft?.clear();
+    return meal;
+  }
+
   Future<void> _open(String meal) =>
       Navigator.pushReplacement(context, MaterialPageRoute<void>(builder: (_) => MealPage(_app, meal)));
 
   Future<void> _recognize() async {
     setState(() => _working = true);
     try {
-      final text = _text.text.trim();
-      final meal = await _app.db.addMeal(
-        _time,
-        text: text.isEmpty ? null : text,
-        dayChosen: !_today,
-        photoPaths: await _storePhotos(),
-      );
+      final meal = await _save(status: MealStatus.waiting, dayChosen: !_today);
       final failure = await _app.analyze(meal);
       if (!mounted) return;
       if (failure == null) return await _open(meal);
@@ -118,30 +184,31 @@ class _AddMealPageState extends State<AddMealPage> {
 
   /// Bez AI: text zostane pri jedle ako poznámka, položky sa vyberú z tabuľky.
   Future<void> _manual() async {
-    final text = _text.text.trim();
-    final meal = await _app.db.addMeal(
-      _time,
-      text: text.isEmpty ? null : text,
-      status: MealStatus.toConfirm,
-      photoPaths: await _storePhotos(),
-    );
+    final meal = await _save();
     if (mounted) await _open(meal);
   }
 
   /// Výrobok z čiarového kódu je hotová položka, AI netreba. Ďalšie sa pridajú v jedle.
   Future<void> _scan() async {
     final d = await scanFood(context, _app);
-    if (d == null) return;
-    final text = _text.text.trim();
-    final meal = await _app.db.addMeal(
-      _time,
-      text: text.isEmpty ? null : text,
-      status: MealStatus.toConfirm,
-      photoPaths: await _storePhotos(),
-    );
+    if (d != null) await _withItem(d);
+  }
+
+  Future<void> _withItem(FoodDraft d) async {
+    final meal = await _save();
     await _app.db.addItem(meal, d);
     _app.changed();
     if (mounted) await _open(meal);
+  }
+
+  /// K rozpísanému jedlu sa nápoj pripíše do textu, aby sa rozpoznal spolu s ním. Inak je hotovou položkou.
+  Future<void> _drink() async {
+    final d = await askDrink(context);
+    if (d == null || !mounted) return;
+    final before = _text.text.trim();
+    if (!_app.hasAi || before.isEmpty && _photos.isEmpty) return _withItem(d);
+    final drink = '${amountText(d.amount)} ${tr('ml')} ${d.name}';
+    setState(() => _text.text = before.isEmpty ? drink : '$before, $drink');
   }
 
   Future<void> _repeat(MealEntry e) async {
@@ -202,6 +269,11 @@ class _AddMealPageState extends State<AddMealPage> {
   Widget _form() => ListView(
     padding: const EdgeInsets.all(20),
     children: [
+      if (_restored)
+        Padding(
+          padding: const EdgeInsets.only(bottom: 12),
+          child: Notice(tr('Rozpísané jedlo tu na vás počkalo.'), action: tr('Začať odznova'), onAction: _startOver),
+        ),
       TextField(
         controller: _text,
         minLines: 3,
@@ -230,6 +302,8 @@ class _AddMealPageState extends State<AddMealPage> {
           _tool(Icons.qr_code_scanner_rounded, tr('Kód'), _scan),
         ],
       ),
+      const SizedBox(height: 8),
+      Row(children: [_tool(Icons.wine_bar_outlined, tr('Alkohol'), _drink)]),
       if (_photos.isNotEmpty)
         Padding(
           padding: const EdgeInsets.only(top: 12),
@@ -250,7 +324,7 @@ class _AddMealPageState extends State<AddMealPage> {
                       child: IconButton.filled(
                         tooltip: tr('Odobrať fotku'),
                         iconSize: 18,
-                        onPressed: () => setState(() => _photos.remove(p)),
+                        onPressed: () => _removePhoto(p),
                         icon: const Icon(Icons.close_rounded),
                       ),
                     ),

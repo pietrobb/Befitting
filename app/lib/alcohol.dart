@@ -6,9 +6,11 @@ import 'ask_number.dart';
 import 'design.dart';
 import 'food_picker.dart';
 
+typedef Drink = (String, double, double, double);
+
 /// Predvolené hodnoty nápojov: decilitre, percentá a gramy sacharidov na deciliter.
 /// Víno podľa hraníc zvyškového cukru v predpisoch EÚ, pivo podľa USDA. Všetko sa dá prepísať.
-const drinks = [
+const List<Drink> drinks = [
   ('Pivo', 5.0, 5.0, 3.6),
   ('Suché víno', 2.0, 12.5, 0.4),
   ('Polosladké víno', 2.0, 11.0, 3.0),
@@ -17,11 +19,13 @@ const drinks = [
 ];
 
 /// Alkohol v decilitroch a percentách (J7), `null` = používateľ si to rozmyslel.
-Future<FoodDraft?> askDrink(BuildContext context) =>
-    showDialog<FoodDraft>(context: context, builder: (_) => const _DrinkDialog());
+Future<FoodDraft?> askDrink(BuildContext context, [Drink? drink]) =>
+    showDialog<FoodDraft>(context: context, builder: (_) => _DrinkDialog(drink ?? drinks.first));
 
 class _DrinkDialog extends StatefulWidget {
-  const _DrinkDialog();
+  const _DrinkDialog(this.drink);
+
+  final Drink drink;
 
   @override
   State<_DrinkDialog> createState() => _DrinkDialogState();
@@ -36,7 +40,7 @@ class _DrinkDialogState extends State<_DrinkDialog> {
   @override
   void initState() {
     super.initState();
-    _choose(drinks.first);
+    _choose(widget.drink);
   }
 
   @override
@@ -47,7 +51,7 @@ class _DrinkDialogState extends State<_DrinkDialog> {
     super.dispose();
   }
 
-  void _choose((String, double, double, double) d) {
+  void _choose(Drink d) {
     _name = tr(d.$1);
     _dl.text = amountText(d.$2);
     _percent.text = amountText(d.$3);

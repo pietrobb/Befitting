@@ -5,7 +5,9 @@ import 'package:befitting/add_meal_page.dart';
 import 'package:befitting/ai_page.dart';
 import 'package:befitting/app_data.dart';
 import 'package:befitting/design.dart';
+import 'package:befitting/draft.dart';
 import 'package:befitting/food_picker.dart';
+import 'package:befitting/food_values.dart';
 import 'package:befitting/inbox.dart';
 import 'package:befitting/meal_page.dart';
 import 'package:befitting/photos.dart';
@@ -649,6 +651,112 @@ void main() {
     expect(share.existsSync(), isFalse);
     expect(await tester.runAsync(() => app.db.waitingMeals()), isEmpty);
     expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('rozpísané jedlo s fotkou počká po odchode a po uložení zmizne', (tester) async {
+    final yesterday = app.today.subtract(const Duration(days: 1));
+    final photo = File('${dir.path}/z_fotoaparatu.jpg')
+      ..writeAsBytesSync(img.encodeJpg(img.Image(width: 8, height: 8)));
+    await tester.runAsync(() async {
+      final draft = MealDraft(dir);
+      draft.write(yesterday, '', [await draft.addPhoto(photo.path, 'a')]);
+    });
+    photo.deleteSync(); // Dočasný priečinok vyprázdnil systém.
+
+    await show(tester, () => AddMealPage(app));
+    expect(find.text('Čo ste jedli včera?'), findsOneWidget);
+    expect(find.byTooltip('Odobrať fotku'), findsOneWidget);
+    await tester.enterText(find.byType(TextField), '217 g jelenia lopatka');
+    await tester.tap(find.byTooltip('Späť'));
+    await settle(tester);
+
+    await tester.tap(find.text('otvoriť'));
+    await settle(tester);
+    expect(find.text('217 g jelenia lopatka'), findsOneWidget);
+    expect(find.byTooltip('Odobrať fotku'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+    await tester.tap(find.text('Ručne'));
+    await settle(tester);
+    await settle(tester);
+    expect(find.byType(MealPage), findsOneWidget);
+    expect(MealDraft(dir).read(), isNull);
+    final saved = (await tester.runAsync(() => app.db.mealsOn(dayKey(yesterday))))!.single;
+    expect(saved.meal.originalText, '217 g jelenia lopatka');
+    expect(await tester.runAsync(() => app.db.select(app.db.photos).get()), hasLength(1));
+  });
+
+  testWidgets('rozpísané jedlo sa dá zahodiť', (tester) async {
+    MealDraft(dir).write(app.today.subtract(const Duration(days: 1)), 'vajcia', const []);
+    await show(tester, () => AddMealPage(app));
+    await tester.tap(find.text('Začať odznova'));
+    await tester.pump();
+    expect(find.text('Čo ste jedli?'), findsOneWidget);
+    expect(find.text('vajcia'), findsNothing);
+    expect(MealDraft(dir).read(), isNull);
+  });
+
+  testWidgets('víno na obrazovke Pridať jedlo: k textu sa pripíše, samotné je hotová položka', (tester) async {
+    await show(tester, () => AddMealPage(app), size: const Size(320, 900));
+    Future<void> wine() async {
+      await tester.tap(find.text('Alkohol'));
+      await settle(tester);
+      await tester.tap(find.text('Suché víno'));
+      await tester.pump();
+      await tester.enterText(find.widgetWithText(TextField, 'Množstvo'), '1,7');
+      await tester.pump();
+      await tester.tap(find.text('Pridať'));
+      await settle(tester);
+      expect(tester.takeException(), isNull);
+    }
+
+    await tester.enterText(find.byType(TextField), '187 g batáty');
+    await tester.pump();
+    await wine();
+    expect(find.text('187 g batáty, 170 ml Suché víno 12,5 %'), findsOneWidget);
+
+    await tester.enterText(find.byType(TextField), '');
+    await tester.pump();
+    await wine();
+    expect(find.byType(MealPage), findsOneWidget);
+    expect(find.text('Suché víno 12,5 %'), findsOneWidget);
+    expect(find.text('170 ml'), findsOneWidget);
+  });
+
+  testWidgets('víno sa nájde aj medzi potravinami a vlastné hodnoty nápoja majú percentá', (tester) async {
+    final own = await tester.runAsync(() => ownChoices(app.db));
+    await show(tester, () => FoodPicker(app, own!), size: const Size(320, 900));
+    await tester.enterText(find.byType(TextField), 'suche vino');
+    await tester.pump();
+    await tester.tap(find.text('Suché víno'));
+    await settle(tester);
+    expect(tester.widget<TextField>(find.widgetWithText(TextField, 'Alkohol')).controller!.text, '12,5');
+    await tester.tap(find.text('Zrušiť'));
+    await settle(tester);
+
+    FoodDraft? got;
+    await show(
+      tester,
+      () => Builder(
+        builder: (context) => TextButton(
+          onPressed: () async => got = await showDialog(
+            context: context,
+            builder: (_) => const FoodValuesDialog(name: '19 Crimes', drink: true),
+          ),
+          child: const Text('zadať'),
+        ),
+      ),
+      size: const Size(320, 900),
+    );
+    await tester.tap(find.text('zadať'));
+    await settle(tester);
+    for (final (label, text) in [('Zjedené množstvo', '170'), ('Kalórie na 100 ml', '75'), ('Alkohol', '12,5')]) {
+      await tester.enterText(find.widgetWithText(TextField, label), text);
+      await tester.pump();
+    }
+    await tester.tap(find.text('Pridať'));
+    await settle(tester);
+    expect(got!.unit, FoodUnit.ml);
+    expect(got!.total.alcohol, closeTo(16.8, 0.05));
   });
 
   testWidgets('alkohol v decilitroch a percentách, na Dnes aj týždenný súčet', (tester) async {

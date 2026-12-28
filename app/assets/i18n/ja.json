@@ -920,5 +920,8 @@
  "m": "m",
  "min": "分",
  "km/h": "km/h",
- "h": "時間"
+ "h": "時間",
+ "Rozpísané jedlo tu na vás počkalo.": "入力途中の食事はここに残っています。",
+ "Začať odznova": "最初からやり直す",
+ "Fotka sa do galérie neuložila.": "写真をギャラリーに保存できませんでした。"
 }

@@ -84,6 +84,9 @@ abstract final class Tracking {
 
   /// Uloží súbor tam, kde si používateľ vyberie, `false` = rozmyslel si to.
   static Future<bool> saveFile(String path) async => await _channel.invokeMethod<String>('saveFile', path) != null;
+
+  /// Kópia fotky v galérii telefónu, v albume Befitting.
+  static Future<void> saveToGallery(String path) => _channel.invokeMethod('saveToGallery', path);
   static Future<void> sendFile(String path) => _channel.invokeMethod('sendFile', path);
 
   /// Kópia súboru, ktorý používateľ vybral, `null` = žiadny.

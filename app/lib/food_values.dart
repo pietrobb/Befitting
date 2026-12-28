@@ -42,11 +42,17 @@ class _FoodValuesDialogState extends State<FoodValuesDialog> {
     })
       TextEditingController(text: v == null ? '' : amountText(v)),
   ];
+  late final _percent = TextEditingController(
+    text: switch (widget.per100?.alcohol ?? 0) {
+      0 => '',
+      final grams => amountText(grams / alcoholGrams(ml: 100, percent: 1)),
+    },
+  );
   late bool _drink = widget.drink;
 
   @override
   void dispose() {
-    for (final c in [_name, _amount, ..._values]) {
+    for (final c in [_name, _amount, _percent, ..._values]) {
       c.dispose();
     }
     super.dispose();
@@ -58,20 +64,15 @@ class _FoodValuesDialogState extends State<FoodValuesDialog> {
       for (final (i, c) in _values.indexed)
         parseNumber(c.text.isEmpty && i > 0 ? '0' : c.text, min: 0, max: i == 0 ? 905 : 100),
     ];
-    if (_name.text.trim().isEmpty || amount == null || v.contains(null)) return null;
-    if (v[1]! + v[2]! + v[3]! + v[4]! > 105) return null;
+    final percent = parseNumber(_percent.text.isEmpty ? '0' : _percent.text, min: 0, max: 96);
+    if (_name.text.trim().isEmpty || amount == null || percent == null || v.contains(null)) return null;
+    final alcohol = _drink ? alcoholGrams(ml: 100, percent: percent) : widget.per100?.alcohol ?? 0;
+    if (v[1]! + v[2]! + v[3]! + v[4]! + alcohol > 105) return null;
     return FoodDraft(
       name: _name.text.trim(),
       amount: amount,
       unit: _drink ? FoodUnit.ml : FoodUnit.g,
-      per100: Nutrients(
-        kcal: v[0]!,
-        protein: v[1]!,
-        carbs: v[2]!,
-        fat: v[3]!,
-        fiber: v[4]!,
-        alcohol: widget.per100?.alcohol ?? 0,
-      ),
+      per100: Nutrients(kcal: v[0]!, protein: v[1]!, carbs: v[2]!, fat: v[3]!, fiber: v[4]!, alcohol: alcohol),
       source: ValueSource.manual,
     );
   }
@@ -110,6 +111,7 @@ class _FoodValuesDialogState extends State<FoodValuesDialog> {
               value: _drink,
               onChanged: (on) => setState(() => _drink = on),
             ),
+            if (_drink) _number(_percent, tr('Alkohol'), '%'),
           ],
         ),
       ),

@@ -65,6 +65,16 @@ List<FoodChoice> searchFoods(String query, List<FoodChoice> own) {
   ];
 }
 
+/// Alkoholické nápoje podľa názvu, kým sa nič nehľadá, stačí spoločná voľba Alkohol.
+List<Drink> searchDrinks(String query) {
+  final words = plain(query).split(RegExp(r'\s+')).where((w) => w.isNotEmpty);
+  return [
+    if (words.isNotEmpty)
+      for (final d in drinks)
+        if (words.every(plain(tr(d.$1)).contains)) d,
+  ];
+}
+
 /// Koľko sa z potraviny zjedlo, pri známom balení stačí ťuknúť.
 Future<FoodDraft?> askAmount(BuildContext context, FoodChoice f) async {
   final unit = tr(f.unit.name);
@@ -172,6 +182,13 @@ class _FoodPickerState extends State<FoodPicker> {
               ),
             ),
           ],
+          for (final d in searchDrinks(query))
+            _action(
+              Icons.wine_bar_outlined,
+              tr(d.$1),
+              tr('v decilitroch a percentách'),
+              () => _finish(askDrink(context, d)),
+            ),
           for (final f in found)
             ListTile(
               title: Text(f.name, style: body(16, weight: 600)),

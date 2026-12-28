@@ -7,6 +7,7 @@ import 'package:befitting_core/database.dart';
 import 'package:flutter/foundation.dart';
 
 import 'app_data.dart';
+import 'draft.dart';
 import 'tracking.dart';
 
 /// Obsah zálohy: databáza ako JSON a súbory, ktoré k nej patria. Kľúč AI v nej nie je.
@@ -177,6 +178,7 @@ extension AppBackup on AppData {
   Future<void> wipe() async {
     await db.wipe();
     _deleteFiles();
+    MealDraft(dir).clear();
     if (canUndoRestore) _undo.deleteSync();
     if (provider == LlmProvider.chatgpt) await forgetKey();
     for (final p in LlmProvider.values) {

@@ -7,6 +7,7 @@ import 'package:befitting/alcohol.dart';
 import 'package:befitting/app_data.dart';
 import 'package:befitting/data_page.dart';
 import 'package:befitting/design.dart';
+import 'package:befitting/draft.dart';
 import 'package:befitting/food_picker.dart';
 import 'package:befitting/food_values.dart';
 import 'package:befitting/goal_card.dart';
@@ -194,6 +195,13 @@ void main() {
         ('Pohyb', () => TrackingPage(app)),
         ('Štatistiky', () => StatsPage(app)),
         ('Pridať jedlo', () => AddMealPage(app)),
+        (
+          'Rozpísané jedlo',
+          () {
+            MealDraft(dir).write(app.today, '1', const []);
+            return AddMealPage(app);
+          },
+        ),
         ('Jedlo', () => MealPage(app, meal)),
         ('Potravina', () => FoodPicker(app, choices)),
         ('Potraviny', () => FoodsPage(app)),

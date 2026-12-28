@@ -110,6 +110,13 @@ class MainActivity : FlutterActivity() {
                     runOnUiThread { done.fold({ result.success(null) }, { result.error("folder", it.message, null) }) }
                 }
             }
+            "saveToGallery" -> {
+                val photo = File(call.arguments as String)
+                thread {
+                    val done = runCatching { Gallery.save(this, photo) }
+                    runOnUiThread { done.fold({ result.success(null) }, { result.error("gallery", it.message, null) }) }
+                }
+            }
             "forgetSteps" -> {
                 Tracking.stepDays(this).forget(this)
                 Diag.file(this).delete()

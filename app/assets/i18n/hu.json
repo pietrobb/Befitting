@@ -920,5 +920,8 @@
  "m": "m",
  "min": "perc",
  "km/h": "km/h",
- "h": "óra"
+ "h": "óra",
+ "Rozpísané jedlo tu na vás počkalo.": "A félbehagyott étkezés itt várta Önt.",
+ "Začať odznova": "Újrakezdés",
+ "Fotka sa do galérie neuložila.": "A fotó nem mentődött a galériába."
 }
