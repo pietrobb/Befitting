@@ -1,0 +1,57 @@
+import XCTest
+
+/// Ovládanie appky podľa popisov, ktoré číta aj VoiceOver, a snímky do výsledku testu.
+class AppCase: XCTestCase {
+  let app = XCUIApplication()
+  let springboard = XCUIApplication(bundleIdentifier: "com.apple.springboard")
+
+  override func setUp() { continueAfterFailure = false }
+
+  func start() {
+    app.launchArguments = ["-AppleLanguages", "(sk)", "-AppleLocale", "sk_SK"]
+    app.launch()
+    XCTAssertTrue(app.wait(for: .runningForeground, timeout: 20))
+  }
+
+  func shot(_ name: String) {
+    Thread.sleep(forTimeInterval: 1)
+    let a = XCTAttachment(screenshot: XCUIScreen.main.screenshot())
+    a.name = name
+    a.lifetime = .keepAlways
+    add(a)
+  }
+
+  /// Posledný viditeľný prvok, ktorého popis sa začína textom [label].
+  func find(_ label: String, within seconds: TimeInterval = 10) -> XCUIElement? {
+    let all = app.descendants(matching: .any).matching(NSPredicate(format: "label BEGINSWITH %@", label))
+    let end = Date(timeIntervalSinceNow: seconds)
+    repeat {
+      if let e = all.allElementsBoundByIndex.last(where: { $0.isHittable }) { return e }
+      Thread.sleep(forTimeInterval: 0.3)
+    } while Date() < end
+    return nil
+  }
+
+  func tap(_ label: String, file: StaticString = #filePath, line: UInt = #line) {
+    guard let e = find(label) else {
+      shot("chyba \(label)")
+      XCTFail("Na obrazovke nie je „\(label)“", file: file, line: line)
+      return
+    }
+    e.tap()
+    Thread.sleep(forTimeInterval: 0.8)
+  }
+
+  func type(_ text: String, into index: Int = 0) {
+    let field = app.descendants(matching: .any)
+      .matching(NSPredicate(format: "elementType == %d OR elementType == %d", 49, 52)).element(boundBy: index)
+    XCTAssertTrue(field.waitForExistence(timeout: 5))
+    field.tap()
+    field.typeText(text)
+  }
+
+  func menu(_ item: String) {
+    tap("Menu")
+    tap(item)
+  }
+}

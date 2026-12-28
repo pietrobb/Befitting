@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:befitting_core/befitting_core.dart';
 import 'package:befitting_core/database.dart';
 import 'package:flutter/material.dart';
@@ -10,7 +12,8 @@ import 'scan_page.dart';
 import 'tracking.dart';
 
 /// ML Kit číta kódy lepšie, ale je to uzavretý kód. Zostava foss má preto čítačku ZXing.
-const _mlKit = appFlavor == 'play';
+/// Na iPhone číta kódy mobile_scanner systémovým Apple Vision.
+final _inApp = appFlavor == 'play' || Platform.isIOS;
 
 /// Naskenuje obal a vráti zjedenú potravinu, `null` = používateľ si to rozmyslel.
 Future<FoodDraft?> scanFood(BuildContext context, AppData app) async {
@@ -21,11 +24,18 @@ Future<FoodDraft?> scanFood(BuildContext context, AppData app) async {
 
 Future<String?> _scan(BuildContext context) async {
   try {
-    return _mlKit
-        ? await Navigator.push<String>(context, MaterialPageRoute(builder: (_) => const ScanPage()))
+    return _inApp
+        ? await Navigator.push<String>(
+            context,
+            MaterialPageRoute(builder: (_) => const ScanPage()),
+          )
         : await Tracking.scan();
   } on PlatformException {
-    if (context.mounted) _tell(context, tr('Čítačka sa nedá otvoriť. Číslo kódu sa dá napísať do hľadania.'));
+    if (context.mounted)
+      _tell(
+        context,
+        tr('Čítačka sa nedá otvoriť. Číslo kódu sa dá napísať do hľadania.'),
+      );
     return null;
   }
 }
@@ -41,23 +51,37 @@ String? _usable(BuildContext context, String raw) {
     context,
     code == null
         ? tr('Toto nie je čiarový kód potraviny.')
-        : tr('Toto je vlastný kód predajne na vážený tovar. Potravinu nájdete podľa názvu.'),
+        : tr(
+            'Toto je vlastný kód predajne na vážený tovar. Potravinu nájdete podľa názvu.',
+          ),
   );
   return null;
 }
 
 /// Čo o výrobku vie Open Food Facts a čo k tomu povedať, ak to nestačí.
-Future<(Product?, String)> _lookUp(BuildContext context, AppData app, String code) async {
+Future<(Product?, String)> _lookUp(
+  BuildContext context,
+  AppData app,
+  String code,
+) async {
   Product? product;
-  var message = tr('Tento výrobok v databáze nie je. Opíšte hodnoty z obalu, nabudúce ich appka spozná.');
+  var message = tr(
+    'Tento výrobok v databáze nie je. Opíšte hodnoty z obalu, nabudúce ich appka spozná.',
+  );
   showDialog<void>(
     context: context,
     barrierDismissible: false,
-    builder: (_) => const PopScope(canPop: false, child: Center(child: CircularProgressIndicator())),
+    builder: (_) => const PopScope(
+      canPop: false,
+      child: Center(child: CircularProgressIndicator()),
+    ),
   );
   try {
     product = await app.facts.product(code);
-    if (product?.title != null) message = tr('V databáze sú k výrobku len neúplné hodnoty. Doplňte ich z obalu.');
+    if (product?.title != null)
+      message = tr(
+        'V databáze sú k výrobku len neúplné hodnoty. Doplňte ich z obalu.',
+      );
   } on LookupException catch (e) {
     message = tr('{0} Skúste to neskôr alebo opíšte hodnoty z obalu.', [
       e.failure == LookupFailure.offline
@@ -84,7 +108,11 @@ Future<Food?> _keep(AppData app, Product? product) async => switch (product) {
 };
 
 /// Najprv výrobky uložené v telefóne, potom Open Food Facts, nakoniec obal odfotený alebo opísaný.
-Future<FoodDraft?> foodByCode(BuildContext context, AppData app, String raw) async {
+Future<FoodDraft?> foodByCode(
+  BuildContext context,
+  AppData app,
+  String raw,
+) async {
   final code = _usable(context, raw);
   if (code == null) return null;
   var food = await app.db.foodByBarcode(code);
@@ -97,7 +125,8 @@ Future<FoodDraft?> foodByCode(BuildContext context, AppData app, String raw) asy
     food ??= await Navigator.push(
       context,
       MaterialPageRoute<Food>(
-        builder: (_) => ProductPage(app, code, message: message, known: product),
+        builder: (_) =>
+            ProductPage(app, code, message: message, known: product),
       ),
     );
     if (food == null) return null;
@@ -118,13 +147,16 @@ Future<void> addProduct(BuildContext context, AppData app, {Food? food}) async {
   final mine = await app.db.foodByBarcode(code) ?? food;
   if (!context.mounted) return;
   final (product, message) = await _lookUp(context, app, code);
-  if (product?.title != null && product?.per100 != null || mine?.source == ValueSource.database) {
+  if (product?.title != null && product?.per100 != null ||
+      mine?.source == ValueSource.database) {
     if (mine == null) await _keep(app, product);
     if (!context.mounted) return;
     _tell(
       context,
       mine == null
-          ? tr('Výrobok už vo verejnej databáze je. Pribudol medzi vaše potraviny.')
+          ? tr(
+              'Výrobok už vo verejnej databáze je. Pribudol medzi vaše potraviny.',
+            )
           : tr('Výrobok už vo verejnej databáze je.'),
     );
     return;
@@ -138,7 +170,9 @@ Future<void> addProduct(BuildContext context, AppData app, {Food? food}) async {
         code!,
         message: mine == null
             ? message
-            : tr('Hodnoty sú z vášho telefónu. Porovnajte názov aj čísla s obalom a prázdne polia doplňte.'),
+            : tr(
+                'Hodnoty sú z vášho telefónu. Porovnajte názov aj čísla s obalom a prázdne polia doplňte.',
+              ),
         known: product,
         food: mine,
       ),
