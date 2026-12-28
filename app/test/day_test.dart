@@ -152,7 +152,13 @@ void main() {
     tester.view.physicalSize = Size(320, height);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
+    app.movement.status = null;
     await tester.pumpWidget(MaterialApp(theme: befittingTheme(), home: page));
+    await settle(tester);
+    // Pod záťažou trvá načítanie trás dlhšie.
+    for (var i = 0; i < 8 && app.movement.status == null; i++) {
+      await settle(tester);
+    }
     await settle(tester);
   }
 
@@ -190,7 +196,11 @@ void main() {
     save(ago(1), 9, minutes: 30);
     await show(tester, TrackingPage(app));
     expect(find.byType(TrackRow), findsNWidgets(2));
-    expect(find.text('2,5 km', findRichText: true), findsOneWidget); // 840 + 1680 m
+    // 840 + 1680 m, v pondelok je rovnaký aj týždenný súčet.
+    expect(
+      find.descendant(of: find.byType(DaySummary), matching: find.text('2,5 km', findRichText: true)),
+      findsOneWidget,
+    );
     expect(find.text('4\u00A0321', findRichText: true), findsOneWidget);
 
     await tester.tap(find.byTooltip('Predchádzajúci deň'));
@@ -237,7 +247,9 @@ void main() {
     await tester.tap(find.byTooltip('Zmenšiť mapu'));
     await settle(tester);
 
-    await tester.tap(find.byTooltip('Zmazať'));
+    await tester.tap(find.byTooltip('Upraviť trasu'));
+    await settle(tester);
+    await tester.tap(find.text('Zmazať'));
     await settle(tester);
     await tester.tap(find.text('Zmazať'));
     await settle(tester);
@@ -271,7 +283,9 @@ void main() {
     save(today, 8, minutes: 60);
     await show(tester, RoutesPage(app, day: today), height: 1800);
     expect(find.text('5,0 km', findRichText: true), findsOneWidget);
-    await tester.tap(find.byTooltip('Orezať trasu'));
+    await tester.tap(find.byTooltip('Upraviť trasu'));
+    await settle(tester);
+    await tester.tap(find.text('Orezať trasu'));
     await settle(tester);
     expect(tester.widget<FilledButton>(find.byType(FilledButton)).onPressed, isNull);
     final slider = tester.getRect(find.byType(RangeSlider));
@@ -285,12 +299,77 @@ void main() {
     expect(find.text('5,0 km', findRichText: true), findsNothing);
     expect(app.movement.tracks.single.distanceM, closeTo(2520, 200));
 
-    await tester.tap(find.byTooltip('Orezať trasu'));
+    await tester.tap(find.byTooltip('Upraviť trasu'));
+    await settle(tester);
+    await tester.tap(find.text('Orezať trasu'));
     await settle(tester);
     await tester.tap(find.text('Vrátiť celú trasu'));
     await settle(tester);
     await settle(tester);
     expect(find.text('5,0 km', findRichText: true), findsOneWidget);
+    await close(tester);
+  });
+
+  testWidgets('trasa sa dá rozdeliť na dve a zasa spojiť (P9)', (tester) async {
+    save(today, 8, minutes: 60);
+    await show(tester, RoutesPage(app, day: today), height: 1800);
+    Future<void> edit(String label) async {
+      await tester.tap(find.byTooltip('Upraviť trasu'));
+      await settle(tester);
+      await tester.tap(find.text(label));
+      await settle(tester);
+    }
+
+    await edit('Rozdeliť na dve');
+    expect(find.text('Rozdeliť o 8:30'), findsOneWidget);
+    await tester.tap(find.text('Rozdeliť na dve trasy'));
+    await settle(tester);
+    await settle(tester);
+    expect(app.movement.tracks.map((t) => t.distanceM), everyElement(closeTo(2520, 30)));
+    expect(find.widgetWithText(ChoiceChip, '8:30'), findsOneWidget);
+
+    await tester.tap(find.widgetWithText(ChoiceChip, '8:30'));
+    await settle(tester);
+    await edit('Spojiť rozdelené časti');
+    await settle(tester);
+    expect(app.movement.tracks.single.distanceM, closeTo(5040, 10));
+    expect(Directory('${dir.path}/tracks').listSync(), hasLength(1));
+    await close(tester);
+  });
+
+  testWidgets('pohyb sa dá pridať ručne aj k staršiemu dňu a opraviť (P9)', (tester) async {
+    app.showDay(ago(1));
+    await show(tester, TrackingPage(app));
+    await tester.tap(find.text('Pridať pohyb ručne'));
+    await settle(tester);
+    expect(find.textContaining('Včera'), findsOneWidget);
+    expect(tester.widget<FilledButton>(find.byType(FilledButton)).onPressed, isNull);
+    await tester.enterText(find.widgetWithText(TextField, 'Trvanie'), '6');
+    await tester.enterText(find.widgetWithText(TextField, 'Dĺžka, ak ju poznáte'), '4,5');
+    await tester.pump();
+    expect(find.textContaining('45 km/h'), findsOneWidget);
+    await tester.enterText(find.widgetWithText(TextField, 'Trvanie'), '60');
+    await tester.pump();
+    await tester.tap(find.text('Uložiť pohyb'));
+    await settle(tester);
+    await settle(tester);
+    final t = app.movement.tracks.single;
+    expect((t.day, t.distanceM, t.localStart.hour), (ago(1), 4500, 10));
+    await tester.tap(find.widgetWithText(TrackRow, '4,5 km'));
+    await settle(tester);
+    expect(find.text('Zapísané ručne, energia je odhad.'), findsOneWidget);
+    await tester.tap(find.byTooltip('Upraviť trasu'));
+    await settle(tester);
+    await tester.tap(find.text('Opraviť údaje'));
+    await settle(tester);
+    expect(find.text('4,5'), findsOneWidget);
+    await tester.tap(find.text('Bicykel'));
+    await tester.enterText(find.widgetWithText(TextField, 'Dĺžka, ak ju poznáte'), '');
+    await tester.pump();
+    await tester.tap(find.text('Uložiť pohyb'));
+    await settle(tester);
+    await settle(tester);
+    expect((app.movement.tracks.single.sport, app.movement.tracks.single.hasDistance), (Sport.bike, false));
     await close(tester);
   });
 

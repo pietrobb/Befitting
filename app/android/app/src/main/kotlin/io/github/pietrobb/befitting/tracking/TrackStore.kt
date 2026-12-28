@@ -17,6 +17,8 @@ import java.util.UUID
  *     N;čas;šírka;dĺžka;presnosť m   približná poloha z Wi-Fi a sietí, nepatrí do trasy
  *     M;čas;stav;dôvod    E;koniec;WALK|INDOOR|ASK|UNPLACED;dôvod
  *     T;od;do             používateľ trasu orezal, pripisuje ho appka až za E
+ *     D;od;do;značka      časť rozdeleného záznamu, časti majú rovnakú značku
+ *     H;metre|;stúpanie|  pohyb zapísaný ručne, bez bodov
  *
  * Časy sú UTC v ms. Do súboru sa len pripisuje, takže pád poškodí nanajvýš posledný riadok.
  */

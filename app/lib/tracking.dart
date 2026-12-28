@@ -21,6 +21,7 @@ class TrackingStatus {
   bool _is(String key) => _raw[key] == true;
 
   bool get enabled => _is('enabled');
+  bool get notificationsAllowed => _is('notifications');
   bool get recording => state == 'RECORDING' || state == 'PAUSED';
   String get state => _raw['state'] as String? ?? 'IDLE';
   String get tracksDir => _raw['tracksDir'] as String? ?? '';
@@ -99,22 +100,44 @@ abstract final class Tracking {
 
   /// Zmaže napočítané kroky a denník batérie, ktoré vedie natívna časť.
   static Future<void> forgetSteps() => _channel.invokeMethod('forgetSteps');
+
+  /// Čo telefón potrebuje vedieť bez otvorenej appky: widget na ploche a či treba pripomínať.
+  static Future<void> today({
+    required String day,
+    required int kcal,
+    required int? goal,
+    required bool weighed,
+    required bool closed,
+  }) => _channel.invokeMethod('today', {'day': day, 'kcal': kcal, 'goal': goal, 'weighed': weighed, 'closed': closed});
+
+  /// Časy pripomienok v minútach od polnoci, `null` = vypnutá.
+  static Future<void> reminders({int? weigh, int? close}) =>
+      _channel.invokeMethod('reminders', {'weigh': weigh, 'close': close});
+
+  /// Tlačidlo widgetu, ktorým sa appka otvorila: `meal`, `goOut` alebo `null`. Vráti ho len raz.
+  static Future<String?> launchedBy() => _channel.invokeMethod<String>('launchedBy');
   static Future<void> delete(String id) => _channel.invokeMethod('delete', id);
   static Future<void> decide(String id, {required bool keep}) =>
       _channel.invokeMethod('decide', {'id': id, 'keep': keep});
 
   /// Orezanie sa len pripíše, pôvodné body v súbore zostanú. Bez [range] sa trasa vráti celá.
   static Future<void> trim(String dir, String id, (int, int)? range) async {
-    final f = File('$dir/$id.track');
     final lines = [
-      for (final l in (await f.readAsString()).trimRight().split('\n'))
+      for (final l in (await read(dir, id)).trimRight().split('\n'))
         if (!l.startsWith('T;')) l,
       if (range case (final from, final to)?) 'T;$from;$to',
     ];
-    // Cez dočasný súbor, aby pád uprostred nezničil pôvodný.
-    final part = File('${f.path}.tmp');
-    await part.writeAsString('${lines.join('\n')}\n', flush: true);
-    await part.rename(f.path);
+    await write(dir, id, '${lines.join('\n')}\n');
+  }
+
+  static Future<String> read(String dir, String id) => File('$dir/$id.track').readAsString();
+
+  /// Uloží ukončenú trasu. Cez dočasný súbor, aby pád uprostred nezničil pôvodný.
+  static Future<void> write(String dir, String id, String text) async {
+    await Directory(dir).create(recursive: true);
+    final part = File('$dir/$id.track.tmp');
+    await part.writeAsString(text, flush: true);
+    await part.rename('$dir/$id.track');
     // Čas zmeny súboru je len na sekundy, druhá zmena v tej istej by sa nespoznala.
     _read.removeWhere((path, _) => path.endsWith('$id.track'));
   }

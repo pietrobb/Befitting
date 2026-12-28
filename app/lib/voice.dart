@@ -75,7 +75,8 @@ const _hillM = 30;
 /// Kým systém sledovanie zastavil, nič iné sa nehovorí.
 List<Cue> cuesFor(TrackingStatus s, Track? t, List<Track> all, DateTime now) {
   if (s.stoppedBySystem) return const [('tracking_stopped_by_system', {})];
-  if (t == null || t.sport != Sport.walk) return const []; // Hlášky sú zatiaľ len o chôdzi.
+  // Hlášky sú zatiaľ len o chôdzi, ktorú telefón naozaj videl.
+  if (t == null || t.sport != Sport.walk || t.byHand != null) return const [];
   switch (t.kind) {
     case null:
       return [if (t.manual) const ('walk_start', {})];

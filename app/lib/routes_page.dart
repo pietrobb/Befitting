@@ -7,8 +7,10 @@ import 'app_data.dart';
 import 'day_bar.dart';
 import 'day_map.dart';
 import 'design.dart';
+import 'manual_page.dart';
 import 'pace_view.dart';
 import 'same_route.dart';
+import 'split_page.dart';
 import 'sport.dart';
 import 'track_view.dart';
 import 'trim_page.dart';
@@ -83,8 +85,24 @@ class _RoutesPageState extends State<RoutesPage> {
     _pick(null);
   }
 
-  Future<void> _trim(Track t) =>
-      Navigator.push(context, MaterialPageRoute<void>(builder: (_) => TrimPage(widget.app, t)));
+  Future<void> _push(Widget page) => Navigator.push(context, MaterialPageRoute<void>(builder: (_) => page));
+
+  List<(IconData, String, VoidCallback)> _edits(Track t) => [
+    if (t.byHand != null) (Icons.edit_outlined, 'Opraviť údaje', () => _push(ManualPage(widget.app, track: t))),
+    if (t.kind == TrackKind.walk && t.outside) ...[
+      (Icons.content_cut_rounded, 'Orezať trasu', () => _push(TrimPage(widget.app, t))),
+      if (SplitPage.possible(t)) (Icons.call_split_rounded, 'Rozdeliť na dve', () => _push(SplitPage(widget.app, t))),
+      if (t.group != null)
+        (
+          Icons.merge_rounded,
+          'Spojiť rozdelené časti',
+          () async {
+            await _movement.join(t);
+            widget.app.changed();
+          },
+        ),
+    ],
+  ];
 
   @override
   Widget build(BuildContext context) => ListenableBuilder(
@@ -151,7 +169,7 @@ class _RoutesPageState extends State<RoutesPage> {
       energyKcal: _movement.energy[t],
       onWeight: _movement.setWeight,
       onDelete: () => _delete(t),
-      onTrim: t.kind == TrackKind.walk && t.outside ? () => _trim(t) : null,
+      edits: _edits(t),
       onDecide: (keep) => _movement.decide(t, keep: keep),
     ),
     SameRouteCard(widget.app, t, onOpen: (o) => RoutesPage.open(context, widget.app, o.day, o)),

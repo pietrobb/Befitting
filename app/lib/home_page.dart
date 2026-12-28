@@ -47,12 +47,15 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
     final app = await AppData.open(await Tracking.status());
     if (!mounted) return app.db.close();
     setState(() => _app = app);
+    app.addListener(app.tellPhone);
+    app.tellPhone();
     await _resumed();
   }
 
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
     if (state == AppLifecycleState.resumed && _app != null) _resumed();
+    if (state == AppLifecycleState.hidden) _app?.tellPhone();
   }
 
   Future<void> _resumed() async {
@@ -61,7 +64,7 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
     _opened = app.today;
     app.processWaiting();
     app.backUpWeekly(DateTime.now());
-    if (await _openShared(app)) return;
+    if (await _openShared(app) || await _openFromWidget(app)) return;
     if (_asking || !await app.weightDue(DateTime.now()) || !mounted) return;
     // Rozpísané jedlo ani inú otvorenú obrazovku otázka na váhu neprekryje.
     if (!(ModalRoute.of(context)?.isCurrent ?? true)) return;
@@ -81,6 +84,21 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
       if (!mounted) return true;
       await Navigator.push(context, MaterialPageRoute<void>(builder: (_) => AddMealPage(app, shared: s)));
     }
+    return true;
+  }
+
+  /// Tlačidlo widgetu na ploche.
+  Future<bool> _openFromWidget(AppData app) async {
+    final by = await Tracking.launchedBy();
+    if (by == null || !mounted) return false;
+    app.showDay(null);
+    if (by == 'meal') {
+      await Navigator.push(context, MaterialPageRoute<void>(builder: (_) => AddMealPage(app)));
+      return true;
+    }
+    Navigator.popUntil(context, (r) => r.isFirst);
+    setState(() => _tab = _Tab.movement);
+    if (!(await Tracking.status()).recording && mounted) await goOut(context, app);
     return true;
   }
 

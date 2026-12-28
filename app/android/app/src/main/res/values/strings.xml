@@ -8,4 +8,15 @@
     <string name="action_go_out">Idem von</string>
     <string name="action_stop">Ukončiť zaznamenávanie</string>
     <string name="share_label">Zapísať jedlo</string>
+    <string name="channel_reminders">Pripomienky</string>
+    <string name="remind_weigh">Dnešná váha</string>
+    <string name="remind_weigh_text">Ešte ste ju nezapísali. Stačí ťuknúť.</string>
+    <string name="remind_close">Uzavrieť deň</string>
+    <string name="remind_close_text">Je zapísané všetko, čo ste dnes jedli?</string>
+    <string name="widget_about">Dnešný príjem a rýchly zápis</string>
+    <string name="widget_kcal">%1$s kcal</string>
+    <string name="widget_preview">1 240 kcal</string>
+    <string name="widget_goal">dnes z %1$s</string>
+    <string name="widget_today">dnes</string>
+    <string name="widget_meal">Jedlo</string>
 </resources>

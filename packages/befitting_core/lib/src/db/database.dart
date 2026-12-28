@@ -193,7 +193,12 @@ class BefittingDb extends _$BefittingDb {
     final weight = await weightAt(t.startMs);
     final energy = weight == null || !t.hasRoute || t.sport != Sport.walk ? null : t.energyKcal(weight);
     if (t.kind == null || t.kind == TrackKind.ask) return energy;
-    final route = t.kind == TrackKind.walk;
+    final route = t.kind == TrackKind.walk && t.hasRoute;
+    final kind = switch (t.kind!) {
+      TrackKind.indoor => ActivityKind.indoor,
+      TrackKind.unplaced => ActivityKind.unplaced,
+      _ => ActivityKind.values.byName(t.sport.name),
+    };
     await transaction(() async {
       final origin = trackOrigin(t.id);
       final old = await (select(activities)..where((a) => a.origin.equals(origin))).getSingleOrNull();
@@ -202,9 +207,11 @@ class BefittingDb extends _$BefittingDb {
         final sameHeights = old.ascentM == climb?.ascentM && old.descentM == climb?.descentM;
         final distance = route ? t.distanceM : null;
         final sameTime = old.at == t.startMs && old.endAt == t.endMs;
-        if (old.energyKcal == energy && old.distanceM == distance && sameHeights && sameTime) return;
+        if (old.kind == kind && old.energyKcal == energy && old.distanceM == distance && sameHeights && sameTime)
+          return;
         await (update(activities)..where((a) => a.id.equals(old.id))).write(
           ActivitiesCompanion(
+            kind: Value(kind),
             at: Value(t.startMs),
             endAt: Value(t.endMs),
             day: Value(dayKey(t.day)),
@@ -228,17 +235,13 @@ class BefittingDb extends _$BefittingDb {
           day: dayKey(
             dayOf(DateTime.fromMillisecondsSinceEpoch(t.startMs, isUtc: true), t.utcOffset, endHour: dayEndHour),
           ),
-          kind: switch (t.kind!) {
-            TrackKind.indoor => ActivityKind.indoor,
-            TrackKind.unplaced => ActivityKind.unplaced,
-            _ => ActivityKind.values.byName(t.sport.name),
-          },
+          kind: kind,
           distanceM: Value(route ? t.distanceM : null),
           ascentM: Value(climb?.ascentM),
           descentM: Value(climb?.descentM),
           energyKcal: Value(energy),
           steps: Value(t.steps),
-          heightMethod: Value(climb == null ? null : HeightMethod.barometer),
+          heightMethod: Value(climb == null || t.byHand != null ? null : HeightMethod.barometer),
           origin: Value(origin),
         ),
       );

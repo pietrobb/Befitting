@@ -53,6 +53,21 @@ class MainActivity : FlutterActivity() {
             }
             "delete" -> { Tracking.store(this).delete(call.arguments as String); result.success(null) }
             "fix" -> { fix(call.arguments as String); result.success(null) }
+            "today" -> {
+                Today(this).save(
+                    call.argument<String>("day")!!, call.argument<Int>("kcal")!!, call.argument<Int>("goal"),
+                    call.argument<Boolean>("weighed")!!, call.argument<Boolean>("closed")!!,
+                )
+                TodayWidget.refresh(this)
+                Reminders.hideDone(this)
+                result.success(null)
+            }
+            "reminders" -> {
+                Reminders.set(this, Reminder.WEIGH, call.argument<Int>("weigh"))
+                Reminders.set(this, Reminder.CLOSE, call.argument<Int>("close"))
+                result.success(null)
+            }
+            "launchedBy" -> result.success(launchedBy())
             "dictate" -> dictate(result)
             "scan" -> scan(result)
             "share" -> { share(); result.success(null) }
@@ -122,6 +137,22 @@ class MainActivity : FlutterActivity() {
         } catch (e: ActivityNotFoundException) {
             result.error("missing", e.message, null)
         }
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        setIntent(intent)
+    }
+
+    /** Tlačidlo widgetu platí raz, návrat zo zoznamu posledných appiek ho nesmie zopakovať. */
+    private fun launchedBy(): String? {
+        val by = when (intent.action) {
+            TodayWidget.ADD_MEAL -> "meal"
+            TodayWidget.GO_OUT -> "goOut"
+            else -> null
+        }
+        if (by != null) intent.action = Intent.ACTION_MAIN
+        return by.takeIf { intent.flags and Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY == 0 }
     }
 
     /** Povolenie na fotoaparát si obrazovka čítačky vypýta sama. */

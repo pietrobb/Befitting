@@ -126,6 +126,29 @@ class AppData extends ChangeNotifier {
     return (await db.measures(MeasureKind.weight, limit: 1)).firstOrNull?.day != today;
   }
 
+  // Pripomienky
+
+  /// Minúty od polnoci, `null` = vypnutá.
+  int? get weighReminder => _settings['weighReminder'] as int?;
+  set weighReminder(int? minutes) => _set('weighReminder', minutes);
+  int? get closeReminder => _settings['closeReminder'] as int?;
+  set closeReminder(int? minutes) => _set('closeReminder', minutes);
+
+  /// Povie telefónu, čo má ukázať widget a či ešte treba pripomínať.
+  Future<void> tellPhone() async {
+    final day = dayKey(today);
+    final eaten = (await db.intakeByDay(today, today))[today];
+    final weighed = (await db.measures(MeasureKind.weight, limit: 1)).firstOrNull?.day == day;
+    await Tracking.today(
+      day: day,
+      kcal: (eaten?.kcal ?? 0).round(),
+      goal: (await db.profile()).goalKcal?.round(),
+      weighed: weighed || _settings['weightSkipped'] == day,
+      closed: eaten?.closed ?? false,
+    );
+    await Tracking.reminders(weigh: weighReminder, close: closeReminder);
+  }
+
   // Týždenná záloha
 
   /// Posledný pokus v tomto spustení. Neúspešný sa neopakuje pri každom otvorení appky.

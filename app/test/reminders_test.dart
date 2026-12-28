@@ -1,0 +1,73 @@
+import 'dart:io';
+
+import 'package:befitting/app_data.dart';
+import 'package:befitting/design.dart';
+import 'package:befitting/reminders_page.dart';
+import 'package:befitting/voice.dart';
+import 'package:befitting_core/befitting_core.dart';
+import 'package:befitting_core/database.dart';
+import 'package:drift/native.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+class NoKeys extends KeyStore {
+  @override
+  Future<String?> read(LlmProvider p) async => null;
+}
+
+void main() {
+  late Directory dir;
+  late AppData app;
+  late Map<String, Object?> sent;
+
+  setUp(() {
+    dir = Directory.systemTemp.createTempSync('befitting');
+    app = AppData(
+      dir,
+      BefittingDb(NativeDatabase.memory()),
+      Voice(File('assets/voices/komornik.json').readAsStringSync()),
+      keys: NoKeys(),
+    );
+    sent = {};
+    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger.setMockMethodCallHandler(
+      const MethodChannel('befitting/tracking'),
+      (call) async {
+        sent[call.method] = call.arguments;
+        return call.method == 'status' ? {'notifications': false} : null;
+      },
+    );
+  });
+
+  tearDown(() async {
+    await app.db.close();
+    dir.deleteSync(recursive: true);
+  });
+
+  test('widget dostane dnešný súčet, odmietnuté váženie sa už nepripomína', () async {
+    await app.tellPhone();
+    final day = dayKey(app.today);
+    expect(sent['today'], {'day': day, 'kcal': 0, 'goal': null, 'weighed': false, 'closed': false});
+    expect(sent['reminders'], {'weigh': null, 'close': null});
+    app.skipWeight(DateTime.now());
+    await app.db.setClosed(day, closed: true);
+    await app.tellPhone();
+    expect(sent['today'], containsPair('weighed', true));
+    expect(sent['today'], containsPair('closed', true));
+  });
+
+  testWidgets('pripomienka sa zapne s časom a vypýta si povolenie', (tester) async {
+    await tester.pumpWidget(MaterialApp(theme: befittingTheme(), home: RemindersPage(app)));
+    expect(find.text('Čas'), findsNothing);
+    await tester.tap(find.text('Uzavretie dňa'));
+    await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 300)));
+    await tester.pumpAndSettle();
+    expect(find.text('21:00'), findsOneWidget);
+    expect(sent['reminders'], {'weigh': null, 'close': 1260});
+    expect(sent['fix'], 'notifications');
+    await tester.tap(find.text('Uzavretie dňa'));
+    await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 300)));
+    await tester.pumpAndSettle();
+    expect(sent['reminders'], {'weigh': null, 'close': null});
+  });
+}

@@ -117,6 +117,33 @@ class Movement extends ChangeNotifier {
     await refresh();
   }
 
+  /// Rozdelí trasu na dve. Druhá časť vznikne skôr, aby pád uprostred nič nestratil.
+  Future<void> split(Track t, int atMs) async {
+    final dir = status!.tracksDir;
+    final (first, second) = splitTrack(await Tracking.read(dir, t.id), t, atMs);
+    await Tracking.write(dir, newId(), second);
+    await Tracking.write(dir, t.id, first);
+    await refresh();
+  }
+
+  /// Spojí všetky časti rozdelenej trasy späť do pôvodného záznamu.
+  Future<void> join(Track t) async {
+    final parts = [...tracks.where((o) => o.group == t.group)];
+    for (final o in parts.where((o) => o.id != t.id)) {
+      await _db.trashTrack(o.id, DateTime.now());
+      await Tracking.delete(o.id);
+    }
+    final dir = status!.tracksDir;
+    await Tracking.write(dir, t.id, joinTrack(await Tracking.read(dir, t.id), parts));
+    await refresh();
+  }
+
+  /// Uloží pohyb zapísaný ručne, s [id] opraví starší zápis.
+  Future<void> saveByHand(String text, {String? id}) async {
+    await Tracking.write((status ?? await Tracking.status()).tracksDir, id ?? newId(), text);
+    await refresh();
+  }
+
   Future<void> delete(Track t) async {
     await _db.trashTrack(t.id, DateTime.now());
     await Tracking.delete(t.id);

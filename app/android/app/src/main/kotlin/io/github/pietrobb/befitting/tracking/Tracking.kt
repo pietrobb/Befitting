@@ -14,6 +14,7 @@ import android.os.Build
 import android.os.PowerManager
 import android.os.SystemClock
 import io.github.pietrobb.befitting.BuildConfig
+import io.github.pietrobb.befitting.Reminders
 import java.io.File
 
 /** Zapnutie, obnovenie a stav sledovania; volá sa z obrazovky aj z prijímačov systému. */
@@ -132,5 +133,7 @@ class RearmReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
         Diag.log(context, "rearm", intent.action ?: "watchdog")
         Tracking.arm(context)
+        // Strážca chodí každú polhodinu bez akcie, oneskorený budík by zakaždým odložil na zajtra.
+        if (intent.action != null) Reminders.arm(context)
     }
 }

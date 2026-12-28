@@ -64,7 +64,7 @@ class Pace {
 
   /// Čas, o ktorom sa bez krokov a polohy nevie, či sa išlo. Pešo s krokomerom je nulový.
   Duration get unmeasured {
-    if (_bySteps) return Duration.zero;
+    if (_bySteps || _track.byHand != null) return Duration.zero;
     final known = _onRoute ? _path.last.timeMs - _path.first.timeMs : 0;
     return Duration(seconds: (_track.duration.inMilliseconds - known) ~/ 1000);
   }
@@ -75,6 +75,7 @@ class Pace {
 
   /// Priemer bez státia, `null` bez trasy. Pohyb bez polohy sa neráta, lebo nemá metre.
   double? get movingMps {
+    if (_track.byHand?.meters case final m?) return m * 1000 / max(1, _track.duration.inMilliseconds);
     if (_path.length < 2) return null;
     final (a, b) = (_path.first.timeMs, _path.last.timeMs);
     final ms = b - a - stoppedMs(a, b);
@@ -144,6 +145,10 @@ class Pace {
   }
 
   void _findTime() {
+    if (_track.byHand != null) {
+      time[Band.medium] = Duration(seconds: _track.duration.inSeconds);
+      return;
+    }
     final ms = {for (final b in Band.values) b: 0};
     void add(Band band, int n) => ms[band] = ms[band]! + n;
     if (_onRoute) {

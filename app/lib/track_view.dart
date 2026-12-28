@@ -43,14 +43,14 @@ class TrackDetail extends StatelessWidget {
     required this.onDecide,
     required this.onWeight,
     this.energyKcal,
-    this.onTrim,
+    this.edits = const [],
     super.key,
   });
 
   final Track track;
 
-  /// `null`, keď sa trasa orezať nedá.
-  final VoidCallback? onTrim;
+  /// Ďalšie úpravy okrem zmazania.
+  final List<(IconData, String, VoidCallback)> edits;
 
   /// `null`, kým nie je známa váha, a pri inom pohybe než chôdza.
   final double? energyKcal;
@@ -96,10 +96,10 @@ class TrackDetail extends StatelessWidget {
               textAlign: TextAlign.right,
               style: body(15, weight: 600).copyWith(height: 1.4),
             ),
-            if (onTrim != null)
-              IconButton(onPressed: onTrim, tooltip: 'Orezať trasu', icon: const Icon(Icons.content_cut_rounded)),
             if (t.kind != null)
-              IconButton(onPressed: onDelete, tooltip: 'Zmazať', icon: const Icon(Icons.delete_outline)),
+              edits.isEmpty
+                  ? IconButton(onPressed: onDelete, tooltip: 'Zmazať', icon: const Icon(Icons.delete_outline))
+                  : _editMenu(),
           ],
         ),
         Row(
@@ -115,7 +115,7 @@ class TrackDetail extends StatelessWidget {
                 missing: walk ? 'zadať váhu' : 'zatiaľ nerátam',
                 onTap: walk && energyKcal == null ? () => _askWeight(context) : null,
               ),
-            if (bare) _Tile('Kroky', grouped(t.steps), '', Palette.skyTint),
+            if (bare && t.byHand == null) _Tile('Kroky', grouped(t.steps), '', Palette.skyTint),
           ],
         ),
         if (!bare)
@@ -124,7 +124,8 @@ class TrackDetail extends StatelessWidget {
             children: [
               _Tile('Stúpanie', climb == null ? null : '${climb.ascentM.round()}', 'm', Palette.mintTint),
               if (climb != null) _Tile('Klesanie', '${climb.descentM.round()}', 'm', Palette.mintTint),
-              if (walk) _Tile('Kroky', grouped(t.steps), '', Palette.skyTint),
+              if (t.byHand != null) _Tile('Priemer', number(t.pace.movingMps! * 3.6), 'km/h', Palette.field),
+              if (walk && t.byHand == null) _Tile('Kroky', grouped(t.steps), '', Palette.skyTint),
             ],
           ),
         if ((bare ? null : t.pace.topMps) case final top?) ...[
@@ -139,9 +140,14 @@ class TrackDetail extends StatelessWidget {
           ),
           PaceLegend([t]),
         ],
-        if (!bare && climb != null) _Profile(t),
+        if (!bare && t.heights != null) _Profile(t),
         if (t.outside && t.distanceM >= 1000) _Splits(splitsOf(t)),
-        if (!bare && climb == null && energyKcal != null)
+        if (t.byHand != null)
+          Text(
+            bare ? 'Zapísané ručne. Bez kilometrov sa energia neráta.' : 'Zapísané ručne, energia je odhad.',
+            style: body(13),
+          )
+        else if (!bare && climb == null && energyKcal != null)
           Text('Bez barometra sa energia ráta ako po rovine.', style: body(13)),
         if (t.kind == TrackKind.ask) ...[
           Text('Nevzdialili ste sa ani 50 m od začiatku.', style: body(15)),
@@ -156,6 +162,26 @@ class TrackDetail extends StatelessWidget {
       ],
     );
   }
+
+  Widget _editMenu() => PopupMenuButton<VoidCallback>(
+    tooltip: 'Upraviť trasu',
+    color: Colors.white,
+    icon: const Icon(Icons.edit_outlined, color: Palette.ink),
+    onSelected: (action) => action(),
+    itemBuilder: (_) => [
+      for (final (icon, label, action) in [...edits, (Icons.delete_outline, 'Zmazať', onDelete)])
+        PopupMenuItem(
+          value: action,
+          child: Row(
+            spacing: 14,
+            children: [
+              Icon(icon, color: Palette.ink),
+              Flexible(child: Text(label, style: body(16, weight: 600))),
+            ],
+          ),
+        ),
+    ],
+  );
 }
 
 class TrackRow extends StatelessWidget {
@@ -228,7 +254,7 @@ class DaySummary extends StatelessWidget {
   Widget build(BuildContext context) {
     final sum = sumOf(tracks);
     final outside = sum.footM + sum.otherM > 0;
-    final walks = tracks.where((t) => t.outside && t.sport == Sport.walk);
+    final walks = tracks.where((t) => t.hasDistance && t.sport == Sport.walk);
     final noWeight = walks.any((t) => energy[t] == null);
     final kcal = walks.fold(0.0, (s, t) => s + (energy[t] ?? 0));
     final stepsTile = _Tile('Kroky za deň', steps == null ? null : grouped(steps!), '', Palette.skyTint);

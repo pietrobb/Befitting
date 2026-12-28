@@ -95,6 +95,31 @@ class SettingsAction extends StatelessWidget {
   );
 }
 
+class SettingsNote extends StatelessWidget {
+  const SettingsNote(this.text, {super.key});
+
+  final String text;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.only(top: 14),
+    child: Text(text, style: body(13)),
+  );
+}
+
+/// Výber času v 24-hodinovom tvare.
+Future<TimeOfDay?> askTime(BuildContext context, TimeOfDay time, String title) => showTimePicker(
+  context: context,
+  initialTime: time,
+  helpText: title,
+  cancelText: 'Zrušiť',
+  confirmText: 'Vybrať',
+  hourLabelText: 'Hodina',
+  minuteLabelText: 'Minúta',
+  builder: (context, child) =>
+      MediaQuery(data: MediaQuery.of(context).copyWith(alwaysUse24HourFormat: true), child: child!),
+);
+
 Future<bool> confirm(BuildContext context, {required String title, required String text, required String yes}) async =>
     await showDialog<bool>(
       context: context,

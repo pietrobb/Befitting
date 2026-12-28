@@ -16,3 +16,4 @@ export 'src/nutrition.dart';
 export 'src/pace.dart';
 export 'src/splits.dart';
 export 'src/track.dart';
+export 'src/track_edit.dart';

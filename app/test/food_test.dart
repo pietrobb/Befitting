@@ -138,7 +138,7 @@ void main() {
   /// Databáza beží mimo falošného času testu, preto sa na ňu čaká naozaj.
   Future<void> settle(WidgetTester tester) async {
     for (var i = 0; i < 12; i++) {
-      await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 15)));
+      await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 30)));
       await tester.pump(const Duration(milliseconds: 60));
     }
   }
@@ -534,7 +534,7 @@ void main() {
   });
 
   testWidgets('prázdny deň sa dá vyplniť tým istým ako včera', (tester) async {
-    final yesterday = DateTime.now().subtract(const Duration(days: 1));
+    final yesterday = app.today.subtract(const Duration(days: 1)); // Do 4:00 trvá ešte predošlý deň.;
     await tester.runAsync(() async {
       final m = await app.db.addMeal(DateTime(yesterday.year, yesterday.month, yesterday.day, 5), text: 'vajcia');
       await app.analyze(m);

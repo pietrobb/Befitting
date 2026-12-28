@@ -111,7 +111,7 @@ Tlačidlo „Idem von“ sa opýta, ako sa ide, preskočí overenie a spustí z�
 - **P6 Viditeľný stav.** Obrazovka Dnes ukazuje, či sledovanie beží, čaká, alebo ho zastavil systém, a ponúkne opravu.
 - **P7 Úspora batérie.** Sprievodca nastavením výnimky pre telefóny Sony, Samsung a Xiaomi.
 - **P8 Spotreba.** Cieľ je najviac 5 % batérie za hodinu záznamu a 2 % za deň v pokoji. Hodnoty sa overia v prvej etape.
-- **P9 Úpravy.** Trasa sa dá orezať, rozdeliť, zmazať alebo pridať ručne. Orezanie sa len pripíše k záznamu, pôvodné body zostanú a dá sa vrátiť.
+- **P9 Úpravy.** Trasa sa dá orezať, rozdeliť, zmazať alebo pridať ručne. Orezanie aj rozdelenie sa len pripíše k záznamu, pôvodné body zostanú a dá sa vrátiť. Ručný zápis má trvanie a nepovinnú dĺžku a stúpanie; body a energia chôdze sú z nich odhad, bez dĺžky sa ráta len čas.
 - **P10 Kroky.** Denný počet krokov sa berie zo systému a nikdy sa nespočíta dvakrát.
 - **P11 Mapa.** Podklad z OpenStreetMap s uvedením zdroja. Bez internetu sa trasa zobrazí aj bez podkladu. Pod mapou sú štatistiky celého dňa alebo vybranej trasy; trasa sa vyberá ťuknutím na jej čiaru alebo na čas začiatku.
 - **P12 Pohyb doma.** Ak sa používateľ počas záznamu nevzdiali aspoň 50 m od miesta, kde začal, trasa sa neuloží. Zapíše sa len čas a kroky ako „pohyb doma“, bez vzdialenosti, stúpania a energie. Vzdialenosť od začiatku sa posudzuje len z bodov s presnosťou do 30 m, aby skákanie GPS v budove nevyrobilo prechádzku. Záznam spustený tlačidlom „Idem von“ sa pred zahodením trasy opýta.
@@ -237,7 +237,7 @@ Appka má šesť obrazoviek a tlačidlo Pridať dostupné odvšadiaľ.
 ### Ovládanie
 
 - Widget na ploche: Pridať jedlo, Idem von, dnešný súčet.
-- Najviac dve pripomienky denne, obe vypínateľné: ranné váženie a uzavretie dňa.
+- Najviac dve pripomienky denne, obe vypínateľné: ranné váženie a uzavretie dňa. Na začiatku sú vypnuté a splnená sa neukáže.
 - Tmavý režim, veľké písmo, čítačka obrazovky. Farba nikdy nie je jediný nosič informácie.
 - Prekročenie cieľa sa zobrazí neutrálne, bez červenej.
 

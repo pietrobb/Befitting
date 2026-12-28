@@ -47,6 +47,8 @@ class Track {
     required this.pressures,
     required this.stepTimes,
     this.whole,
+    this.group,
+    this.byHand,
   });
 
   /// Nečitateľné riadky preskočí: pád telefónu môže posledný useknúť.
@@ -63,6 +65,8 @@ class Track {
     final pressures = <PressureSample>[];
     final steps = <int>[];
     (int, int)? kept;
+    ({int from, int to, String group})? part;
+    ({double? meters, double? ascentM})? byHand;
     for (final line in text.split('\n')) {
       final p = line.split(';');
       try {
@@ -93,6 +97,10 @@ class Track {
             reason = r;
           case ['T', final from, final to]:
             kept = (int.parse(from), int.parse(to));
+          case ['D', final from, final to, final g]:
+            part = (from: int.parse(from), to: int.parse(to), group: g);
+          case ['H', final m, final up]:
+            byHand = (meters: double.tryParse(m), ascentM: double.tryParse(up));
         }
       } on FormatException {
         continue;
@@ -102,7 +110,7 @@ class Track {
     }
     if (start == null) throw FormatException('Trasa $id nemá začiatok');
     final until = end ?? last;
-    final all = Track._(
+    var all = Track._(
       id: id,
       startMs: start,
       endMs: until,
@@ -114,7 +122,9 @@ class Track {
       points: [...points.where((p) => p.timeMs <= until)],
       pressures: [...pressures.where((p) => p.timeMs <= until)],
       stepTimes: [...steps.where((s) => s <= until)]..sort(),
+      byHand: byHand,
     );
+    if (part != null && end != null) all = all._slice(part.from, part.to, null, part.group);
     return kept == null || end == null ? all : all.cut(kept.$1, kept.$2);
   }
 
@@ -123,6 +133,10 @@ class Track {
     final from = max(fromMs, startMs);
     final to = min(toMs, endMs);
     if (from == startMs && to == endMs || from >= to) return this;
+    return _slice(from, to, whole ?? this, group);
+  }
+
+  Track _slice(int from, int to, Track? whole, String? group) {
     bool inside(int t) => t >= from && t <= to;
     return Track._(
       id: id,
@@ -136,12 +150,20 @@ class Track {
       points: [...points.where((p) => inside(p.timeMs))],
       pressures: [...pressures.where((p) => inside(p.timeMs))],
       stepTimes: [...stepTimes.where(inside)],
-      whole: whole ?? this,
+      whole: whole,
+      group: group,
+      byHand: byHand,
     );
   }
 
   /// Pôvodný záznam orezanej trasy, `null` = trasa je celá.
   final Track? whole;
+
+  /// Spoločná značka častí, na ktoré používateľ rozdelil jeden záznam. `null` = trasa sa nedelila.
+  final String? group;
+
+  /// Údaje pohybu, ktorý používateľ zapísal ručne. `null` = trasa je zmeraná.
+  final ({double? meters, double? ascentM})? byHand;
 
   static const maxAccuracyM = 30.0;
 
@@ -156,7 +178,11 @@ class Track {
   final TrackKind? kind;
 
   /// Bez trasy ostáva len čas a kroky.
-  bool get hasRoute => kind != TrackKind.indoor && kind != TrackKind.unplaced;
+  bool get hasRoute =>
+      kind != TrackKind.indoor && kind != TrackKind.unplaced && (byHand == null || byHand!.meters != null);
+
+  /// Kilometre sa rátajú do súčtov, aj keď ich niekto len zapísal a na mape nie sú.
+  bool get hasDistance => outside || byHand?.meters != null;
   final String? endReason;
   final List<TrackPoint> points;
   final List<PressureSample> pressures;
@@ -229,7 +255,7 @@ class Track {
   }();
 
   /// Prejdená dĺžka po svahu, nie vodorovná dĺžka z mapy. Bez barometra sú rovnaké.
-  late final double distanceM = segments.fold(0.0, (sum, s) => sum + s.meters);
+  late final double distanceM = byHand != null ? byHand!.meters ?? 0 : segments.fold(0.0, (sum, s) => sum + s.meters);
 
   late final Pace pace = Pace(this);
 
@@ -242,10 +268,25 @@ class Track {
   late final List<double>? heights = relief(pressures, closedLoop: closedLoop);
 
   /// `null` bez barometra.
-  late final Climb? climbing = heights == null ? null : climb(heights!);
+  late final Climb? climbing = switch (byHand?.ascentM) {
+    final up? => Climb(ascentM: up, descentM: up),
+    _ => heights == null ? null : climb(heights!),
+  };
 
   /// Úseky na výpočet energie, dlhé aspoň 25 m. Bez barometra majú sklon nula.
-  late final List<Segment> segments = [for (final s in timedSegments) s.segment];
+  late final List<Segment> segments = byHand == null ? [for (final s in timedSegments) s.segment] : _guessed;
+
+  /// Zapísaný pohyb: polovica cesty hore, polovica dolu. Od 7,5 km/h je to beh.
+  List<Segment> get _guessed {
+    final meters = byHand!.meters;
+    if (meters == null || meters <= 0) return const [];
+    final running = meters * 3600 / max(1, endMs - startMs) >= 7.5 ? 1.0 : 0.0;
+    final slope = (byHand!.ascentM ?? 0) / (meters / 2);
+    return [
+      (meters: meters / 2, slope: slope, running: running),
+      (meters: meters / 2, slope: -slope, running: running),
+    ];
+  }
 
   late final List<({Segment segment, int fromMs, int toMs})> timedSegments = () {
     final out = <({Segment segment, int fromMs, int toMs})>[];

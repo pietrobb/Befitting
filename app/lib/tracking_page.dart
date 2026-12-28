@@ -11,6 +11,7 @@ import 'day_bar.dart';
 import 'design.dart';
 import 'goal_card.dart';
 import 'history_page.dart';
+import 'manual_page.dart';
 import 'movement.dart';
 import 'routes_page.dart';
 import 'sport.dart';
@@ -19,6 +20,18 @@ import 'track_view.dart';
 import 'tracking.dart';
 import 'tracking_settings_page.dart';
 import 'voice.dart';
+
+/// Opýta sa, čím sa ide, a začne zaznamenávať.
+Future<void> goOut(BuildContext context, AppData app) async {
+  final sport = await askSport(context);
+  if (sport == null) return;
+  final started = await Tracking.goOut(sport);
+  if (started) app.showDay(null);
+  if (!started && context.mounted) {
+    ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Najprv povoľte polohu.')));
+  }
+  await app.movement.refresh();
+}
 
 /// Obrazovka Pohyb: jeden deň, jeho trasy a týždeň, do ktorého patrí.
 class TrackingPage extends StatefulWidget {
@@ -88,17 +101,6 @@ class _TrackingPageState extends State<TrackingPage> with WidgetsBindingObserver
 
   Future<void> _do(Future<void> Function() action) async {
     await action();
-    await _movement.refresh();
-  }
-
-  Future<void> _goOut() async {
-    final sport = await askSport(context);
-    if (sport == null) return;
-    final started = await Tracking.goOut(sport);
-    if (started) _app.showDay(null);
-    if (!started && mounted) {
-      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Najprv povoľte polohu.')));
-    }
     await _movement.refresh();
   }
 
@@ -172,7 +174,9 @@ class _TrackingPageState extends State<TrackingPage> with WidgetsBindingObserver
                                   TrackRow(t, name: _movement.nameOf(t)?.name, selected: false, onTap: () => _open(t)),
                                 if (line != null) Text(line, style: voice),
                                 GoalCard(_movement.tracks, day: day, today: _app.today, onDay: _app.showDay),
-                                if (_movement.tracks.isNotEmpty) _all(),
+                                _link(Icons.edit_note_rounded, 'Pridať pohyb ručne', () => ManualPage(_app)),
+                                if (_movement.tracks.isNotEmpty)
+                                  _link(Icons.format_list_bulleted_rounded, 'Všetky trasy', () => HistoryPage(_app)),
                               ],
                             ),
                           ),
@@ -190,14 +194,14 @@ class _TrackingPageState extends State<TrackingPage> with WidgetsBindingObserver
     },
   );
 
-  Widget _all() => Material(
+  Widget _link(IconData icon, String label, Widget Function() page) => Material(
     color: Palette.mintTint,
     borderRadius: BorderRadius.circular(20),
     clipBehavior: Clip.antiAlias,
     child: ListTile(
-      onTap: () => Navigator.push(context, MaterialPageRoute<void>(builder: (_) => HistoryPage(_app))),
-      leading: const Icon(Icons.format_list_bulleted_rounded, color: Palette.ink),
-      title: Text('Všetky trasy', style: body(15, weight: 600)),
+      onTap: () => Navigator.push(context, MaterialPageRoute<void>(builder: (_) => page())),
+      leading: Icon(icon, color: Palette.ink),
+      title: Text(label, style: body(15, weight: 600)),
       trailing: const Icon(Icons.chevron_right_rounded, color: Palette.ink),
     ),
   );
@@ -278,7 +282,7 @@ class _TrackingPageState extends State<TrackingPage> with WidgetsBindingObserver
           backgroundColor: s.recording ? Palette.mustard : Palette.mint,
           foregroundColor: Palette.ink,
         ),
-        onPressed: s.recording ? () => _do(Tracking.stop) : _goOut,
+        onPressed: s.recording ? () => _do(Tracking.stop) : () => goOut(context, _app),
         icon: Icon(s.recording ? Icons.stop_rounded : Icons.directions_walk, size: 24),
         label: Text(s.recording ? 'Ukončiť zaznamenávanie' : 'Idem von', style: body(18, weight: 700)),
       ),
