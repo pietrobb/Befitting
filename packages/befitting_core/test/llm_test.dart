@@ -11,6 +11,31 @@ import 'package:test/test.dart';
 http.Response json(Object body, [int status = 200]) =>
     http.Response.bytes(utf8.encode(jsonEncode(body)), status, headers: {'content-type': 'application/json'});
 
+/// Odpoveď po častiach, ako ju posiela predplatné ChatGPT.
+http.Response stream(List<Object> events) => http.Response.bytes(
+  utf8.encode([for (final e in events) 'event: x\ndata: ${jsonEncode(e)}\n\n'].join()),
+  200,
+  headers: {'content-type': 'text/event-stream'},
+);
+
+http.Response reply(LlmProvider p) => p == LlmProvider.chatgpt ? stream(planAnswer) : json(answers[p]!);
+
+final planAnswer = [
+  {'type': 'response.created', 'response': <String, Object>{}},
+  {'type': 'response.output_text.delta', 'delta': 'ča'},
+  {'type': 'response.output_text.delta', 'delta': 'j'},
+  {
+    'type': 'response.completed',
+    'response': {
+      'usage': {
+        'input_tokens': 10,
+        'output_tokens': 5,
+        'input_tokens_details': {'cached_tokens': 7},
+      },
+    },
+  },
+];
+
 final answers = <LlmProvider, Object>{
   LlmProvider.gemini: {
     'candidates': [
@@ -63,12 +88,12 @@ void main() {
       late http.Request sent;
       final c = client((r) async {
         sent = r;
-        return json(answers[p]!);
+        return reply(p);
       });
       final jpeg = Uint8List.fromList([255, 216, 1, 2]);
-      final reply = await c.ask(p, 'tajne', 'Čo je to?', system: 'Stále pokyny', jpegs: [jpeg]);
+      final got = await c.ask(p, 'tajne', 'Čo je to?', system: 'Stále pokyny', jpegs: [jpeg]);
       expect(
-        (reply.text, reply.model, reply.inputTokens, reply.cachedTokens, reply.outputTokens),
+        (got.text, got.model, got.inputTokens, got.cachedTokens, got.outputTokens),
         ('čaj', p.defaultModel, 10, 7, 5),
       );
       expect('${sent.url}', isNot(contains('tajne')));
@@ -202,6 +227,63 @@ void main() {
       }),
     );
     expect(await c.models(LlmProvider.gemini, 'k'), ['gemini-helium']);
+  });
+
+  group('predplatné ChatGPT', () {
+    test('neposiela polia, ktoré OpenAI odmieta, a neukladá rozhovor', () async {
+      late Map<String, dynamic> sent;
+      final c = client((r) async {
+        sent = jsonDecode(utf8.decode(r.bodyBytes)) as Map<String, dynamic>;
+        return stream(planAnswer);
+      });
+      await c.ask(LlmProvider.chatgpt, 'k', 'x', system: 'Stále pokyny');
+      expect((sent['store'], sent['stream']), (false, true));
+      expect(sent.keys.toSet(), {'model', 'store', 'stream', 'text', 'input'});
+      expect([for (final m in sent['input'] as List) (m as Map)['role']], ['developer', 'user']);
+    });
+
+    test('ponúkne len modely určené na výber, v poradí od OpenAI', () async {
+      final c = client(
+        (_) async => json({
+          'models': [
+            for (final (id, v) in [('gpt-6.2-sol', 'list'), ('skryty', 'hide'), ('gpt-6-luna', 'list')])
+              {'slug': id, 'visibility': v},
+          ],
+        }),
+      );
+      expect(await c.models(LlmProvider.chatgpt, 'k'), ['gpt-6.2-sol', 'gpt-6-luna']);
+    });
+
+    test('vyčerpaný limit sa neopakuje, aj keď príde až v odpovedi', () async {
+      for (final late in [true, false]) {
+        var calls = 0;
+        final error = {'code': 'subscription_sharing_usage_limit_exceeded', 'message': 'limit'};
+        final c = client((_) async {
+          calls++;
+          return late
+              ? stream([
+                  {
+                    'type': 'response.failed',
+                    'response': {'error': error},
+                  },
+                ])
+              : json({'error': error}, 429);
+        });
+        await expectLater(c.ask(LlmProvider.chatgpt, 'k', 'x'), fails(LlmFailure.rateLimited));
+        expect(calls, 1);
+      }
+    });
+
+    test('účet bez nároku a prerušená odpoveď sa rozlíšia', () async {
+      final none = client(
+        (_) async => json({
+          'error': {'code': 'subscription_sharing_user_not_eligible', 'message': 'x'},
+        }, 403),
+      );
+      await expectLater(none.ask(LlmProvider.chatgpt, 'k', 'x'), fails(LlmFailure.noPlan));
+      final cut = client((_) async => stream(planAnswer.sublist(0, 2)));
+      await expectLater(cut.ask(LlmProvider.chatgpt, 'k', 'x'), fails(LlmFailure.server));
+    });
   });
 
   test('prázdna odpoveď je chyba, nie prázdne jedlo', () async {

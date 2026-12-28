@@ -3,6 +3,7 @@ library;
 
 export 'src/ascent.dart';
 export 'src/battery_report.dart';
+export 'src/chatgpt_login.dart';
 export 'src/day.dart';
 export 'src/effort.dart';
 export 'src/energy.dart';

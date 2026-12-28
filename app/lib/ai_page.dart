@@ -1,11 +1,13 @@
 import 'package:befitting_core/befitting_core.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import 'app_data.dart';
 import 'design.dart';
 import 'settings_ui.dart';
 import 'track_view.dart';
+import 'tracking.dart';
 
 /// Poskytovateľ AI, kľúč používateľa alebo adresa jeho servera, a model.
 class AiPage extends StatefulWidget {
@@ -34,6 +36,7 @@ class _AiPageState extends State<AiPage> {
 
   @override
   void dispose() {
+    _app.chatGpt.cancel();
     _key.dispose();
     _server.dispose();
     super.dispose();
@@ -91,7 +94,56 @@ class _AiPageState extends State<AiPage> {
     if (mounted) setState(() => _testing = false);
   }
 
+  Future<void> _signIn() async {
+    setState(() {
+      _testing = true;
+      _keyError = null;
+    });
+    var done = false;
+    try {
+      _models = await _app.signInChatGpt((url) async {
+        if (!await launchUrl(url, mode: LaunchMode.inAppBrowserView)) {
+          throw const SignInException(SignInFailure.failed, 'prehliadač');
+        }
+      }, donePage: 'Hotovo, vráťte sa do appky Befitting.');
+      done = true;
+    } on SignInException catch (e) {
+      _keyError = switch (e.failure) {
+        SignInFailure.cancelled => null,
+        SignInFailure.planNotAllowed =>
+          'Prihlásenie prešlo, ale bez povolenia používať predplatné. Skúste to znova a povoľte ho.',
+        SignInFailure.offline => 'Prihlásiť sa dá len s internetom.',
+        SignInFailure.failed => 'Prihlásenie sa nepodarilo (${e.detail}). Skúste to znova.',
+      };
+    } on PlatformException catch (e) {
+      _keyError = 'Prehliadač sa nedá otvoriť (${e.message}).';
+    }
+    if (!mounted) return;
+    setState(() => _testing = false);
+    if (!done) return;
+    await Tracking.comeBack();
+    if (!mounted) return;
+    await showDialog<void>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text('Používate svoje predplatné ChatGPT'),
+        content: const Text(
+          'Jedlá odteraz spracúva ChatGPT v rámci vášho predplatného. Koľko z neho smie Befitting minúť, nastavíte '
+          'v ChatGPT.',
+        ),
+        actions: [
+          TextButton(onPressed: _openUsage, child: const Text('Spravovať spotrebu')),
+          FilledButton(onPressed: () => Navigator.pop(context), child: const Text('Rozumiem')),
+        ],
+      ),
+    );
+  }
+
+  static Future<void> _openUsage() =>
+      launchUrl(Uri.parse('https://chatgpt.com/settings/usage'), mode: LaunchMode.externalApplication);
+
   Future<void> _setProvider(LlmProvider p) async {
+    _app.chatGpt.cancel();
     await _app.setProvider(p);
     setState(() {
       _models = const [];
@@ -108,13 +160,18 @@ class _AiPageState extends State<AiPage> {
     final provider = _app.provider;
     final usage = _app.usage;
     final local = provider == LlmProvider.local;
+    final plan = provider == LlmProvider.chatgpt;
+    final account = _app.chatGptAccount;
     return [
       const SizedBox(height: 12),
       DropdownButtonFormField<LlmProvider>(
         initialValue: provider,
         isExpanded: true,
         decoration: const InputDecoration(labelText: 'Poskytovateľ'),
-        items: [for (final p in LlmProvider.values) DropdownMenuItem(value: p, child: Text(p.label))],
+        items: [
+          for (final p in LlmProvider.values)
+            DropdownMenuItem(value: p, child: Text(p == LlmProvider.chatgpt ? 'ChatGPT (vaše predplatné)' : p.label)),
+        ],
         onChanged: (p) => _setProvider(p!),
       ),
       const SizedBox(height: 12),
@@ -123,13 +180,22 @@ class _AiPageState extends State<AiPage> {
           spacing: 8,
           children: [
             const Icon(Icons.check_circle_outline, color: Palette.hillGreen),
-            Expanded(child: Text(local ? _app.server! : 'Kľúč je uložený v telefóne', style: body(15, weight: 600))),
+            Expanded(
+              child: Text(
+                local
+                    ? _app.server!
+                    : plan
+                    ? 'Používa sa predplatné ChatGPT${account?.email == null ? '' : '\n${account!.email}'}'
+                    : 'Kľúč je uložený v telefóne',
+                style: body(15, weight: 600),
+              ),
+            ),
             TextButton(
               onPressed: () async {
                 await _app.forgetKey();
                 if (mounted) setState(() => _models = const []);
               },
-              child: const Text('Odstrániť'),
+              child: Text(plan ? 'Odhlásiť' : 'Odstrániť'),
             ),
           ],
         ),
@@ -150,6 +216,36 @@ class _AiPageState extends State<AiPage> {
           ' a ${grouped(usage.output)} prijatých.',
           style: body(14),
         ),
+        if (plan)
+          const Align(
+            alignment: Alignment.centerLeft,
+            child: TextButton(onPressed: _openUsage, child: Text('Spravovať spotrebu')),
+          ),
+      ] else if (plan) ...[
+        Text(
+          'Ak máte ChatGPT, nepotrebujete žiadny kľúč. Prihlásite sa v prehliadači, heslo appka nevidí.',
+          style: body(15),
+        ),
+        const SizedBox(height: 12),
+        FilledButton(
+          style: FilledButton.styleFrom(backgroundColor: Colors.black, foregroundColor: Colors.white),
+          onPressed: _testing ? null : _signIn,
+          child: Text(_testing ? 'Čakám na prihlásenie…' : 'Pokračovať cez ChatGPT'),
+        ),
+        if (_testing) TextButton(onPressed: _app.chatGpt.cancel, child: const Text('Zrušiť')),
+        if (!_testing && account != null)
+          TextButton(
+            onPressed: () async {
+              await _app.forgetChatGptAccount();
+              if (mounted) setState(() {});
+            },
+            child: Text('Použiť iný účet než ${account.email ?? 'doterajší'}'),
+          ),
+        if (_keyError case final e?)
+          Padding(
+            padding: const EdgeInsets.only(top: 8),
+            child: Text(e, style: body(14).copyWith(color: Theme.of(context).colorScheme.error)),
+          ),
       ] else if (local) ...[
         TextField(
           controller: _server,
@@ -209,6 +305,9 @@ class _AiPageState extends State<AiPage> {
         local
             ? 'Model beží na vašom počítači, napríklad v programe Ollama. Posiela sa mu text a fotky jedla, čas a názvy '
                   'vašich potravín. Váha, trasy ani meno nie. Malé modely sa mýlia častejšie, množstvá skontrolujte.'
+            : plan
+            ? 'Do ChatGPT sa posiela text a fotky jedla, čas a názvy vašich potravín. Váha ani trasy nie. Z fotiek sa '
+                  'pred odoslaním odstráni poloha. Prihlásenie zostáva len v tomto telefóne a v zálohe nie je.'
             : 'Poskytovateľovi sa posiela text a fotky jedla, čas a názvy vašich potravín. Váha, trasy ani meno nie. '
                   'Z fotiek sa pred odoslaním odstráni poloha. Pri bezplatných kľúčoch môže poskytovateľ údaje použiť na '
                   'zlepšovanie svojich služieb.',

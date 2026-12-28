@@ -5,10 +5,12 @@ import 'dart:typed_data';
 
 import 'package:http/http.dart' as http;
 
-/// Poskytovatelia AI, každý s vlastným kľúčom používateľa.
+/// Poskytovatelia AI, každý s vlastným kľúčom používateľa, ChatGPT s jeho predplatným.
 ///
 /// Predvolené modely sú z dokumentácie poskytovateľov (december 2026) a všetky vidia fotky.
 enum LlmProvider {
+  /// Predplatné používateľa cez [ChatGptAuth], kľúčom je prihlasovací token.
+  chatgpt('ChatGPT', 'gpt-6-luna', '', 6, timeout: Duration(minutes: 2)),
   gemini('Google Gemini', 'gemini-helium', 'https://aistudio.google.com/apikey', 6),
   anthropic('Anthropic Claude', 'claude-haiku-5-5', 'https://platform.claude.com/settings/keys', 6),
   openai('OpenAI', 'gpt-6-luna', 'https://platform.openai.com/api-keys', 6),
@@ -64,7 +66,7 @@ bool _atHome(String host) {
       b[0] == 100 && b[1] & 0xc0 == 64; // Tailscale
 }
 
-enum LlmFailure { offline, timeout, unauthorized, rateLimited, server, modelGone, rejected, badAnswer }
+enum LlmFailure { offline, timeout, unauthorized, rateLimited, server, modelGone, noPlan, rejected, badAnswer }
 
 class LlmException implements Exception {
   const LlmException(this.failure, [this.detail = '']);
@@ -135,11 +137,18 @@ class LlmClient {
     final url = switch (provider) {
       LlmProvider.gemini => 'https://generativelanguage.googleapis.com/v1beta/models?pageSize=1000',
       LlmProvider.anthropic => 'https://api.anthropic.com/v1/models?limit=1000',
-      LlmProvider.openai => 'https://api.openai.com/v1/models',
+      LlmProvider.openai || LlmProvider.chatgpt => 'https://api.openai.com/v1/models',
       LlmProvider.groq => 'https://api.groq.com/openai/v1/models',
       LlmProvider.local => '$server/models',
     };
     final data = await _send(provider, () => _http.get(Uri.parse(url), headers: _headers(provider, key)));
+    // Zoznam pre predplatné je už vybratý a zoradený.
+    if (provider == LlmProvider.chatgpt) {
+      return [
+        for (final m in data['models'] as List? ?? const [])
+          if (m['visibility'] == 'list') m['slug'] as String,
+      ];
+    }
     final unfit = RegExp(
       r'embed|\be5\b|\bbge\b|tts|whisper|transcri|audio|speech|live|realtime|image|video|imagen|veo|lyria|moderation|guard|orpheus|'
       r'translate|robotics|aqa|dall-e|sora|codex|cyber',
@@ -170,7 +179,7 @@ class LlmClient {
     ...switch (provider) {
       LlmProvider.gemini => {'x-goog-api-key': key},
       LlmProvider.anthropic => {'x-api-key': key, 'anthropic-version': '2023-06-01'},
-      LlmProvider.openai || LlmProvider.groq => {'authorization': 'Bearer $key'},
+      LlmProvider.openai || LlmProvider.groq || LlmProvider.chatgpt => {'authorization': 'Bearer $key'},
       LlmProvider.local => {if (key.isNotEmpty) 'authorization': 'Bearer $key'},
     },
   };
@@ -192,6 +201,28 @@ class LlmClient {
     final marks = provider == LlmProvider.openai && _marksCache.hasMatch(model);
     final images = [for (final j in jpegs.take(provider.maxImages)) base64Encode(j)];
     final (url, body) = switch (provider) {
+      // Dĺžka odpovede ani teplota sa pri predplatnom zadať nedajú.
+      LlmProvider.chatgpt => (
+        'https://api.openai.com/v1/responses',
+        {
+          'model': model,
+          'store': false,
+          'stream': true,
+          'text': {
+            'format': {'type': 'json_object'},
+          },
+          'input': [
+            if (system != null) {'role': 'developer', 'content': system},
+            {
+              'role': 'user',
+              'content': [
+                {'type': 'input_text', 'text': prompt},
+                for (final i in images) {'type': 'input_image', 'image_url': 'data:image/jpeg;base64,$i'},
+              ],
+            },
+          ],
+        },
+      ),
       LlmProvider.gemini => (
         'https://generativelanguage.googleapis.com/v1beta/models/$model:generateContent',
         {
@@ -295,6 +326,12 @@ class LlmClient {
     final details = (data['usage'] as Map?)?['prompt_tokens_details'] as Map?;
     // Odpoveď môže mať viac častí, prvá býva uvažovanie modelu.
     final (parts, input, cached, output) = switch (provider) {
+      LlmProvider.chatgpt => (
+        [data['text']],
+        tokens('usage', 'input_tokens'),
+        (((data['usage'] as Map?)?['input_tokens_details'] as Map?)?['cached_tokens'] as num?)?.toInt() ?? 0,
+        tokens('usage', 'output_tokens'),
+      ),
       LlmProvider.gemini => (
         [
           for (final p in (data['candidates'] as List?)?.firstOrNull?['content']?['parts'] as List? ?? const [])
@@ -337,6 +374,8 @@ class LlmClient {
         if (!e.temporary || e.failure == LlmFailure.offline || attempt == attempts) rethrow;
         // Pomalý domáci počítač nebude na druhý raz rýchlejší.
         if (provider == LlmProvider.local && e.failure == LlmFailure.timeout) rethrow;
+        // Limit predplatného sa neuvoľní za sekundu.
+        if (provider == LlmProvider.chatgpt && e.failure == LlmFailure.rateLimited) rethrow;
         await Future<void>.delayed(retryDelay * (1 << (attempt - 1)));
       }
     }
@@ -361,12 +400,58 @@ class LlmClient {
       data = null;
     }
     if (r.statusCode == 200 && data is Map<String, dynamic>) return data;
+    if (r.statusCode == 200 && text.contains('data:')) return _fromStream(text);
     final error = data is Map ? data['error'] : null;
-    final detail = error is Map && error['message'] is String ? error['message'] as String : 'HTTP ${r.statusCode}';
+    final detail = error is Map && error['message'] is String
+        ? error['message'] as String
+        : data is Map && data['detail'] is String
+        ? data['detail'] as String
+        : 'HTTP ${r.statusCode}';
     throw LlmException(_classify(r.statusCode, text.toLowerCase()), detail);
   }
 
+  /// Odpoveď po častiach. Platí, len ak prišla až po `response.completed`.
+  static Map<String, dynamic> _fromStream(String stream) {
+    final text = StringBuffer();
+    for (final line in const LineSplitter().convert(stream)) {
+      if (!line.startsWith('data:')) continue;
+      final Object? e;
+      try {
+        e = jsonDecode(line.substring(5));
+      } on FormatException {
+        continue; // Záverečné [DONE] alebo prerušený riadok.
+      }
+      if (e is! Map) continue;
+      final response = e['response'] as Map?;
+      switch (e['type']) {
+        case 'response.output_text.delta':
+          text.write(e['delta']);
+        case 'response.completed':
+          return {'text': '$text', 'usage': response?['usage']};
+        case 'response.incomplete':
+          throw const LlmException(LlmFailure.badAnswer, 'neúplná odpoveď');
+        case 'response.failed' || 'error':
+          final error = response?['error'] as Map? ?? e['error'] as Map? ?? e;
+          throw LlmException(_classify(500, jsonEncode(error).toLowerCase()), '${error['message'] ?? error['code']}');
+      }
+    }
+    throw const LlmException(LlmFailure.server, 'prerušená odpoveď');
+  }
+
+  /// Chyby predplatného ChatGPT majú vlastné kódy, stav HTTP pri nich nestačí.
+  static LlmFailure? _planFailure(String body) => switch (body) {
+    _ when body.contains('subscription_sharing_usage_limit_exceeded') => LlmFailure.rateLimited,
+    _ when body.contains('subscription_sharing_user_not_eligible') || body.contains('chatpass_v2_') =>
+      LlmFailure.noPlan,
+    _ when body.contains('subscription_sharing_invalid_user') => LlmFailure.unauthorized,
+    _ when body.contains('subscription_sharing_unsupported_capability') =>
+      RegExp(r'"param":\s*"model"').hasMatch(body) ? LlmFailure.modelGone : LlmFailure.rejected,
+    _ when body.contains('subscription_sharing_route_not_supported') => LlmFailure.rejected,
+    _ => null,
+  };
+
   static LlmFailure _classify(int status, String body) {
+    if (_planFailure(body) case final f?) return f;
     final aboutModel =
         body.contains('model') &&
         RegExp(

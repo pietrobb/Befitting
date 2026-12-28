@@ -30,9 +30,17 @@ typedef WeeklyBackup = ({String uri, String folder, DateTime? last, bool failed}
 
 /// Spoločné dáta obrazoviek: databáza, hlas, nastavenia a AI.
 class AppData extends ChangeNotifier {
-  AppData(this.dir, this.db, this.voice, {this.keys = const KeyStore(), LlmClient? llm, FoodFacts? facts})
-    : llm = llm ?? LlmClient(),
-      facts = facts ?? FoodFacts() {
+  AppData(
+    this.dir,
+    this.db,
+    this.voice, {
+    this.keys = const KeyStore(),
+    LlmClient? llm,
+    FoodFacts? facts,
+    ChatGptAuth? chatGpt,
+  }) : llm = llm ?? LlmClient(),
+       chatGpt = chatGpt ?? ChatGptAuth(),
+       facts = facts ?? FoodFacts() {
     _readSettings();
   }
 
@@ -75,6 +83,7 @@ class AppData extends ChangeNotifier {
   final KeyStore keys;
   final LlmClient llm;
   final FoodFacts facts;
+  final ChatGptAuth chatGpt;
 
   late final movement = Movement(db);
 
@@ -196,8 +205,85 @@ class AppData extends ChangeNotifier {
   bool get hasAi => provider == LlmProvider.local ? server != null : _key != null;
 
   Future<void> loadKey() async {
-    _key = await keys.read(provider);
+    final saved = await keys.read(provider);
+    if (provider == LlmProvider.chatgpt) {
+      _readAccount(saved);
+    } else {
+      _key = saved;
+    }
     llm.server = server ?? '';
+  }
+
+  // Predplatné ChatGPT. V úložisku je pod kľúčom poskytovateľa účet aj označenie telefónu.
+
+  ChatGptAccount? _account;
+  String? _host;
+  Future<void>? _refreshing;
+
+  /// Prihlásený účet, alebo účet, ktorý sa v telefóne už prihlasoval.
+  ChatGptAccount? get chatGptAccount => _account;
+
+  void _readAccount(String? saved) {
+    _account = null;
+    _host = null;
+    if (saved != null) {
+      try {
+        final m = jsonDecode(saved) as Map<String, dynamic>;
+        _host = m['host'] as String?;
+        if (m['account'] case final Map<String, dynamic> a) _account = ChatGptAccount.fromJson(a);
+      } on FormatException {
+        // Poškodený zápis: treba sa prihlásiť znova.
+      }
+    }
+    _key = _account?.access;
+  }
+
+  Future<void> _saveAccount(ChatGptAccount? a) async {
+    await keys.write(LlmProvider.chatgpt, jsonEncode({'host': _host, 'account': a?.toJson()}));
+    _account = a;
+    if (provider == LlmProvider.chatgpt) _key = a?.access;
+    notifyListeners();
+  }
+
+  /// Prihlási cez prehliadač a vráti modely, ktoré predplatné ponúka.
+  Future<List<String>> signInChatGpt(Future<void> Function(Uri url) openBrowser, {required String donePage}) async {
+    _host ??= chatGpt.newHostId();
+    await _saveAccount(
+      await chatGpt.signIn(hostId: _host!, known: _account, openBrowser: openBrowser, donePage: donePage),
+    );
+    try {
+      final offered = await models();
+      if (offered.isNotEmpty && !offered.contains(model)) {
+        final small = RegExp('luna|mini');
+        setModel(offered.where(small.hasMatch).firstOrNull ?? offered.first);
+      }
+      return offered;
+    } on LlmException {
+      return const []; // Prihlásenie platí, zoznam sa načíta nabudúce.
+    }
+  }
+
+  /// Aby sa dalo prihlásiť iným účtom, zabudne sa aj registrácia toho doterajšieho.
+  Future<void> forgetChatGptAccount() => _saveAccount(null);
+
+  /// Kľúč na jedno volanie. Pri predplatnom sa token pred vypršaním obnoví, súbežné volania čakajú na jednu obnovu.
+  Future<String> _freshKey() async {
+    if (provider != LlmProvider.chatgpt) return _key ?? '';
+    if (_account?.staleAt(DateTime.now()) ?? false) {
+      await (_refreshing ??= _refreshAccount().whenComplete(() => _refreshing = null));
+    }
+    return _account?.access ?? (throw const LlmException(LlmFailure.unauthorized, 'neprihlásený'));
+  }
+
+  Future<void> _refreshAccount() async {
+    final a = _account!;
+    if (!a.signedIn) return;
+    try {
+      await _saveAccount(await chatGpt.refresh(a));
+    } on LlmException catch (e) {
+      if (e.failure == LlmFailure.unauthorized) await _saveAccount(a.signedOut);
+      rethrow;
+    }
   }
 
   Future<void> setProvider(LlmProvider p) async {
@@ -231,10 +317,17 @@ class AppData extends ChangeNotifier {
     }
   }
 
-  Future<List<String>> models() => llm.models(provider, _key ?? '');
+  Future<List<String>> models() async => llm.models(provider, await _freshKey());
 
-  /// Zabudne kľúč zvoleného poskytovateľa, pri vlastnom serveri aj adresu.
+  /// Zabudne kľúč zvoleného poskytovateľa, pri vlastnom serveri aj adresu. Z ChatGPT sa odhlási.
   Future<void> forgetKey() async {
+    if (provider == LlmProvider.chatgpt) {
+      final a = _account;
+      if (a == null) return;
+      await _saveAccount(a.signedOut);
+      await chatGpt.signOut(a);
+      return;
+    }
     await keys.write(provider, null);
     _key = null;
     if (provider == LlmProvider.local) _set('server', null);
@@ -256,7 +349,7 @@ class AppData extends ChangeNotifier {
   }
 
   Future<String> _ask(String system, String prompt, List<Uint8List> jpegs) async {
-    final r = await llm.ask(provider, _key ?? '', prompt, system: system, model: model, jpegs: jpegs);
+    final r = await llm.ask(provider, await _freshKey(), prompt, system: system, model: model, jpegs: jpegs);
     final u = usage;
     _settings['usage'] = {
       'month': _month(DateTime.now()),
@@ -308,8 +401,13 @@ String failureText(LlmException e, LlmProvider provider) => switch (e.failure) {
     'Váš server s AI neodpovedá. Jedlo je uložené, spracuje sa, keď bude dostupný.',
   LlmFailure.offline => 'Bez internetu. Jedlo je uložené, spracuje sa po pripojení.',
   LlmFailure.timeout => 'AI odpovedala príliš dlho. Jedlo je uložené, skúsi sa znova.',
+  LlmFailure.rateLimited when provider == LlmProvider.chatgpt =>
+    'Limit vášho ChatGPT je vyčerpaný. Jedlo je uložené, skúsi sa neskôr.',
   LlmFailure.rateLimited => 'Vyčerpaný limit poskytovateľa AI. Jedlo je uložené, skúsi sa neskôr.',
   LlmFailure.server => 'Poskytovateľ AI má výpadok. Jedlo je uložené, skúsi sa neskôr.',
+  LlmFailure.unauthorized when provider == LlmProvider.chatgpt =>
+    'Prihlásenie do ChatGPT vypršalo. Jedlo je uložené, prihláste sa znova v nastaveniach AI.',
+  LlmFailure.noPlan => 'Váš účet ChatGPT nedovoľuje používať predplatné v iných appkách.',
   LlmFailure.unauthorized => 'Poskytovateľ odmietol kľúč AI. Skontrolujte ho v nastaveniach.',
   LlmFailure.modelGone => 'Zvolený model AI nie je dostupný. Vyberte iný v nastaveniach.',
   LlmFailure.rejected => 'Poskytovateľ AI požiadavku odmietol: ${e.detail}',

@@ -68,6 +68,11 @@ class MainActivity : FlutterActivity() {
                 result.success(null)
             }
             "launchedBy" -> result.success(launchedBy())
+            "comeBack" -> {
+                val top = Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP
+                startActivity(Intent(this, MainActivity::class.java).addFlags(top))
+                result.success(null)
+            }
             "dictate" -> dictate(result)
             "scan" -> scan(result)
             "share" -> { share(); result.success(null) }

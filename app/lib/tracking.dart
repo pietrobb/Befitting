@@ -116,6 +116,9 @@ abstract final class Tracking {
 
   /// Tlačidlo widgetu, ktorým sa appka otvorila: `meal`, `goOut` alebo `null`. Vráti ho len raz.
   static Future<String?> launchedBy() => _channel.invokeMethod<String>('launchedBy');
+
+  /// Zavrie prehliadač otvorený nad appkou, napríklad po prihlásení.
+  static Future<void> comeBack() => _channel.invokeMethod('comeBack');
   static Future<void> delete(String id) => _channel.invokeMethod('delete', id);
   static Future<void> decide(String id, {required bool keep}) =>
       _channel.invokeMethod('decide', {'id': id, 'keep': keep});

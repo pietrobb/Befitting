@@ -60,6 +60,48 @@ class FakeLlm extends LlmClient {
       : throw const LlmException(LlmFailure.unauthorized);
 }
 
+/// Prihlásenie bez prehliadača a bez OpenAI.
+class FakeChatGpt extends ChatGptAuth {
+  Object? signInError, refreshError;
+  final known = <ChatGptAccount?>[];
+  int refreshes = 0, signOuts = 0;
+  Duration life = const Duration(hours: 1);
+
+  ChatGptAccount account(String access) => ChatGptAccount(
+    clientId: 'oaiapp_1',
+    subject: 'user-1',
+    email: 'niekto.s.dlhou.adresou@example.com',
+    access: access,
+    refresh: 'obnova',
+    expires: DateTime.now().add(life),
+  );
+
+  @override
+  Future<ChatGptAccount> signIn({
+    required String hostId,
+    required Future<void> Function(Uri url) openBrowser,
+    ChatGptAccount? known,
+    String donePage = '',
+    Duration timeout = Duration.zero,
+  }) async {
+    this.known.add(known);
+    if (signInError case final e?) throw e;
+    return account('dobry');
+  }
+
+  @override
+  Future<ChatGptAccount> refresh(ChatGptAccount a) async {
+    refreshes++;
+    await Future<void>.delayed(const Duration(milliseconds: 5));
+    if (refreshError case final e?) throw e;
+    life = const Duration(hours: 1);
+    return account('dobry');
+  }
+
+  @override
+  Future<bool> signOut(ChatGptAccount a) async => ++signOuts > 0;
+}
+
 class FakeFacts extends FoodFacts {
   Object? answer;
   final asked = <String>[];
@@ -96,10 +138,19 @@ void main() {
   late FakeKeys keys;
   late FakeLlm llm;
   late FakeFacts facts;
+  late FakeChatGpt chatGpt;
   String? scanned;
   late AppData app;
 
-  AppData open() => AppData(dir, BefittingDb(NativeDatabase.memory()), Voice(pack), keys: keys, llm: llm, facts: facts);
+  AppData open() => AppData(
+    dir,
+    BefittingDb(NativeDatabase.memory()),
+    Voice(pack),
+    keys: keys,
+    llm: llm,
+    facts: facts,
+    chatGpt: chatGpt,
+  );
 
   // Skutočné písma: s náhradným písmom testov by šírka textov nič nedokazovala.
   setUpAll(() async {
@@ -118,6 +169,7 @@ void main() {
     keys = FakeKeys('dobry');
     llm = FakeLlm(eggs);
     facts = FakeFacts();
+    chatGpt = FakeChatGpt();
     scanned = null;
     app = open();
     await app.loadKey();
@@ -251,6 +303,78 @@ void main() {
     expect((app.usage.calls, app.usage.input, app.usage.cached, app.model), (1, 900, 600, 'novy-model'));
     final settings = File('${dir.path}/settings.json').readAsStringSync();
     expect(settings, isNot(contains('dobry')));
+  });
+
+  group('predplatné ChatGPT', () {
+    setUp(() async {
+      keys.key = null;
+      await app.setProvider(LlmProvider.chatgpt);
+    });
+
+    test('token sa pred vypršaním obnoví raz aj pri dvoch jedlách naraz a do nastavení sa nedostane', () async {
+      chatGpt.life = const Duration(minutes: 1);
+      expect(app.hasAi, isFalse);
+      await app.signInChatGpt((_) async {}, donePage: '');
+      expect((app.hasAi, app.model, chatGpt.refreshes), (true, 'novy-model', 1));
+
+      chatGpt.life = const Duration(minutes: 1);
+      keys.key = jsonEncode({'host': 'h', 'account': chatGpt.account('stary').toJson()});
+      await app.loadKey();
+      final meals = [
+        for (final t in ['vajcia', 'káva']) await app.db.addMeal(DateTime.now(), text: t),
+      ];
+      expect(await Future.wait(meals.map(app.analyze)), [null, null]);
+      expect(chatGpt.refreshes, 2);
+      expect(File('${dir.path}/settings.json').readAsStringSync(), isNot(contains('obnova')));
+
+      final again = open();
+      await again.loadKey();
+      expect((again.hasAi, again.chatGptAccount?.clientId), (true, 'oaiapp_1'));
+      await again.db.close();
+    });
+
+    test('po skončení prihlásenia jedlo čaká a ďalšie prihlásenie použije tú istú registráciu', () async {
+      chatGpt.life = Duration.zero;
+      keys.key = jsonEncode({'host': 'h', 'account': chatGpt.account('stary').toJson()});
+      await app.loadKey();
+      chatGpt.refreshError = const LlmException(LlmFailure.offline);
+      final meal = await app.db.addMeal(DateTime.now(), text: 'vajcia');
+      expect((await app.analyze(meal))?.failure, LlmFailure.offline);
+      expect(app.hasAi, isTrue, reason: 'výpadok siete neodhlasuje');
+      chatGpt.refreshError = const LlmException(LlmFailure.unauthorized);
+      expect((await app.analyze(meal))?.failure, LlmFailure.unauthorized);
+      expect(app.hasAi, isFalse);
+      expect(await app.db.waitingMeals(), [meal]);
+      await app.signInChatGpt((_) async {}, donePage: '');
+      expect(chatGpt.known.single?.clientId, 'oaiapp_1');
+    });
+
+    testWidgets('prihlásenie, chyba aj odhlásenie sa zmestia na malý telefón', (tester) async {
+      tester.view.physicalSize = const Size(320, 900);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      await tester.pumpWidget(MaterialApp(theme: befittingTheme(), home: AiPage(app)));
+      Future<void> press(String text) async {
+        await tester.tap(find.text(text));
+        await tester.pumpAndSettle();
+        expect(tester.takeException(), isNull);
+      }
+
+      chatGpt.signInError = const SignInException(SignInFailure.planNotAllowed);
+      await press('Pokračovať cez ChatGPT');
+      expect(find.textContaining('bez povolenia používať predplatné'), findsOneWidget);
+      chatGpt.signInError = null;
+      await press('Pokračovať cez ChatGPT');
+      await press('Rozumiem');
+      expect(find.textContaining('niekto.s.dlhou.adresou@example.com'), findsOneWidget);
+      expect(app.hasAi, isTrue);
+
+      await press('Odhlásiť');
+      expect((app.hasAi, chatGpt.signOuts), (false, 1));
+      await press('Použiť iný účet než niekto.s.dlhou.adresou@example.com');
+      await press('Pokračovať cez ChatGPT');
+      expect(chatGpt.known.last, isNull);
+    });
   });
 
   testWidgets('vlastný server stačí zadať adresou, zlá sa neuloží a prežije reštart', (tester) async {

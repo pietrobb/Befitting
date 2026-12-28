@@ -260,7 +260,8 @@ class _AddMealPageState extends State<AddMealPage> {
         Padding(
           padding: const EdgeInsets.only(top: 16),
           child: Notice(
-            'Aby appka jedlo rozpoznala z textu alebo fotky, potrebuje váš kľúč AI. Bez neho sa dá jedlo zapísať ručne.',
+            'Aby appka jedlo rozpoznala z textu alebo fotky, prihláste sa cez ChatGPT alebo zadajte kľúč AI. Bez toho sa dá '
+            'jedlo zapísať ručne.',
             action: 'Nastaviť AI',
             onAction: _setUpAi,
           ),

@@ -178,6 +178,7 @@ extension AppBackup on AppData {
     await db.wipe();
     _deleteFiles();
     if (canUndoRestore) _undo.deleteSync();
+    if (provider == LlmProvider.chatgpt) await forgetKey();
     for (final p in LlmProvider.values) {
       await keys.write(p, null);
     }
