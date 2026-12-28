@@ -100,6 +100,9 @@ class Meals extends Table with Record, Moment {
 
   /// Otázka modelu, na ktorú používateľ ešte neodpovedal.
   TextColumn get question => text().nullable()();
+
+  /// Čas jedla už určil model alebo používateľ, ďalšie spracovanie ho nemení.
+  BoolColumn get timeKnown => boolean().withDefault(const Constant(false))();
 }
 
 /// Hodnoty sú uložené priamo tu, takže oprava potraviny nezmení históriu.

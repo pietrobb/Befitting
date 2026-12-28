@@ -3,7 +3,7 @@ import 'dart:typed_data';
 
 import 'package:befitting_core/befitting_core.dart';
 import 'package:befitting_core/database.dart';
-import 'package:drift/drift.dart' show driftRuntimeOptions;
+import 'package:drift/drift.dart' show Value, driftRuntimeOptions;
 import 'package:drift/native.dart';
 import 'package:test/test.dart';
 
@@ -284,6 +284,66 @@ void main() {
         answer([food('káva', 200), food('mlieko', 50)]),
       ]);
       expect((await db.mealById(id))!.items.map((i) => i.name), ['káva', 'mlieko']);
+    });
+
+    group('„včera na obed“', () {
+      /// Model, ktorý sa drží pokynu: včera je deň pred „Local time now“.
+      Future<void> obedient(String id, {String? question, Future<void> Function()? meanwhile}) => db.analyzeMeal(
+        id,
+        readPhoto: (_) async => Uint8List(0),
+        ask: (_, prompt, _) async {
+          await meanwhile?.call();
+          final now = DateTime.parse(RegExp(r'Local time now: (\S+)\.').firstMatch(prompt)![1]!);
+          final eaten = DateTime(now.year, now.month, now.day - 1, 12, 30).toIso8601String();
+          return answer([food('ryža', 200)], eatenAt: eaten, part: 'lunch', question: question);
+        },
+      );
+      Future<Meal> meal(String id) async => (await db.mealById(id))!.meal;
+      Future<String> add() => db.addMeal(noon, text: 'včera na obed ryža');
+      final evening = DateTime(2026, 4, 28, 19);
+
+      test('zostane včera aj po odpovedi na otázku, aj keď odpoveď čaká na internet', () async {
+        final id = await add();
+        await obedient(id, question: 'S maslom?');
+        final first = await meal(id);
+        expect(first.day, '2026-05-01');
+        await db.answerQuestion(first, 'nie');
+        await expectLater(analyze(id, [const LlmException(LlmFailure.offline)]), throwsA(isA<LlmException>()));
+        await obedient(id);
+        final last = await meal(id);
+        expect((last.day, last.at, last.part), ('2026-05-01', first.at, DayPart.lunch));
+      });
+
+      test('čas opravený ručne platí aj po odpovedi', () async {
+        final id = await add();
+        await obedient(id, question: 'S maslom?');
+        await db.setMealTime(id, evening);
+        await db.answerQuestion(await meal(id), 'nie');
+        await obedient(id);
+        final m = await meal(id);
+        expect((m.at, m.part), (evening.millisecondsSinceEpoch, DayPart.dinner));
+      });
+
+      test('čas opravený, kým jedlo čaká alebo sa práve spracúva, platí', () async {
+        final waiting = await add();
+        await db.setMealTime(waiting, evening);
+        await obedient(waiting);
+        final running = await add();
+        await obedient(running, meanwhile: () => db.setMealTime(running, evening));
+        for (final id in [waiting, running]) {
+          final m = await meal(id);
+          expect((m.at, m.part), (evening.millisecondsSinceEpoch, DayPart.dinner));
+        }
+      });
+
+      test('otázka zo staršej verzie databázy jedlo tiež neposunie', () async {
+        final id = await add();
+        await obedient(id, question: 'S maslom?');
+        await db.update(db.meals).write(const MealsCompanion(timeKnown: Value(false)));
+        await db.answerQuestion(await meal(id), 'nie');
+        await obedient(id);
+        expect((await meal(id)).day, '2026-05-01');
+      });
     });
 
     test('zopakované jedlo je samostatné a rovnaké sa ponúkne raz (J8)', () async {

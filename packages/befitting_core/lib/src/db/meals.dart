@@ -187,6 +187,7 @@ extension MealsDb on BefittingDb {
       utcOffsetMin: Value(at.timeZoneOffset.inMinutes),
       day: Value(_day(at)),
       part: Value(partAt(at)),
+      timeKnown: const Value(true),
     ),
   );
 
@@ -199,6 +200,7 @@ extension MealsDb on BefittingDb {
       originalText: Value('${m.originalText ?? ''}\n${m.question} $answer'.trim()),
       question: const Value(null),
       status: const Value(MealStatus.waiting),
+      timeKnown: const Value(true),
     ),
   );
 
@@ -264,16 +266,19 @@ extension MealsDb on BefittingDb {
     final at = said != null && !said.isAfter(recorded) && recorded.difference(said).inDays <= 31 ? said : recorded;
     await transaction(() async {
       final now = DateTime.now();
-      for (final old in (await mealById(id))?.items ?? const <MealItem>[]) {
+      final current = await mealById(id);
+      for (final old in current?.items ?? const <MealItem>[]) {
         await trash(mealItems, old.id, now);
       }
       for (final d in result.items) {
         await addItem(id, d);
       }
-      await setMealTime(id, at);
+      // Po odpovedi na otázku by „včera“ posunulo jedlo o ďalší deň. Čas mohol používateľ opraviť aj počas čakania.
+      final timeKnown = current?.meal.timeKnown ?? m.timeKnown;
+      if (!timeKnown) await setMealTime(id, at);
       await (update(meals)..where((m) => m.id.equals(id))).write(
         MealsCompanion(
-          part: result.part == null ? const Value.absent() : Value(result.part!),
+          part: timeKnown || result.part == null ? const Value.absent() : Value(result.part!),
           status: const Value(MealStatus.toConfirm),
           question: Value(result.question),
         ),
