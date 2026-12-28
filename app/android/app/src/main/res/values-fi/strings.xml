@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="channel_tracking">Liikkumisen seuranta</string>
+    <string name="state_idle">Odotan kävelyä</string>
+    <string name="state_candidate">Tarkistan, käveletkö</string>
+    <string name="state_recording">Tallennan reittiä</string>
+    <string name="state_paused">Tauko, ilman liikettä reitti tallentuu itsestään</string>
+    <string name="action_go_out">Lähden ulos</string>
+    <string name="action_stop">Lopeta tallennus</string>
+    <string name="share_label">Kirjaa ateria</string>
+    <string name="channel_reminders">Muistutukset</string>
+    <string name="remind_weigh">Tämän päivän paino</string>
+    <string name="remind_weigh_text">Et ole kirjannut sitä vielä. Yksi napautus riittää.</string>
+    <string name="remind_close">Sulje päivä</string>
+    <string name="remind_close_text">Onko kaikki tänään syömäsi kirjattu?</string>
+    <string name="widget_about">Päivän saanti ja nopea kirjaus</string>
+    <string name="widget_goal">tänään, tavoite %1$s</string>
+    <string name="widget_today">tänään</string>
+    <string name="widget_meal">Ruoka</string>
+    <string name="share_photo_lost">Kuvaa ei voitu vastaanottaa, lisää se galleriasta.</string>
+    <string name="share_unusable">Tätä ei voi lisätä ateriaan.</string>
+    <string name="folder_chosen">valittu kansio</string>
+    <string name="scan_hint">Kohdista viivakoodiin.\nValo syttyy äänenvoimakkuuden lisäyspainikkeella.</string>
+    <string name="widget_kcal">%1$s kcal</string>
+</resources>
