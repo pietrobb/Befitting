@@ -274,39 +274,9 @@ class _AddMealPageState extends State<AddMealPage> {
           padding: const EdgeInsets.only(bottom: 12),
           child: Notice(tr('Rozpísané jedlo tu na vás počkalo.'), action: tr('Začať odznova'), onAction: _startOver),
         ),
-      TextField(
-        controller: _text,
-        minLines: 3,
-        maxLines: 8,
-        textCapitalization: TextCapitalization.sentences,
-        style: body(17),
-        onChanged: (_) => setState(() {}),
-        decoration: InputDecoration(
-          hintText: tr('Napríklad: 50 g ovsených vločiek, dve vajcia, 10 g olivového oleja'),
-          hintMaxLines: 3,
-          filled: true,
-          fillColor: Palette.field,
-          border: OutlineInputBorder(borderRadius: BorderRadius.circular(20), borderSide: BorderSide.none),
-        ),
-      ),
-      const SizedBox(height: 10),
-      Row(
-        spacing: 8,
-        children: [
-          _tool(Icons.mic_none_rounded, tr('Diktovať'), () async {
-            await _dictate();
-            if (mounted) setState(() {});
-          }),
-          _tool(Icons.photo_camera_outlined, tr('Odfotiť'), () => _photo(ImageSource.camera)),
-          _tool(Icons.photo_library_outlined, tr('Galéria'), () => _photo(ImageSource.gallery)),
-          _tool(Icons.qr_code_scanner_rounded, tr('Kód'), _scan),
-        ],
-      ),
-      const SizedBox(height: 8),
-      Row(children: [_tool(Icons.wine_bar_outlined, tr('Alkohol'), _drink)]),
       if (_photos.isNotEmpty)
         Padding(
-          padding: const EdgeInsets.only(top: 12),
+          padding: const EdgeInsets.only(bottom: 12),
           child: Wrap(
             spacing: 8,
             runSpacing: 8,
@@ -333,6 +303,38 @@ class _AddMealPageState extends State<AddMealPage> {
             ],
           ),
         ),
+      TextField(
+        controller: _text,
+        minLines: 3,
+        maxLines: 8,
+        textCapitalization: TextCapitalization.sentences,
+        style: body(17),
+        onChanged: (_) => setState(() {}),
+        decoration: InputDecoration(
+          hintText: _photos.isEmpty
+              ? tr('Napríklad: 50 g ovsených vločiek, dve vajcia, 10 g olivového oleja')
+              : tr('Dopíšte, čo z fotky nevidno: ako je to pripravené, na akom tuku, čo je v omáčke'),
+          hintMaxLines: 3,
+          filled: true,
+          fillColor: Palette.field,
+          border: OutlineInputBorder(borderRadius: BorderRadius.circular(20), borderSide: BorderSide.none),
+        ),
+      ),
+      const SizedBox(height: 10),
+      Row(
+        spacing: 8,
+        children: [
+          _tool(Icons.mic_none_rounded, tr('Diktovať'), () async {
+            await _dictate();
+            if (mounted) setState(() {});
+          }),
+          _tool(Icons.photo_camera_outlined, tr('Odfotiť'), () => _photo(ImageSource.camera)),
+          _tool(Icons.photo_library_outlined, tr('Galéria'), () => _photo(ImageSource.gallery)),
+          _tool(Icons.qr_code_scanner_rounded, tr('Kód'), _scan),
+        ],
+      ),
+      const SizedBox(height: 8),
+      Row(children: [_tool(Icons.wine_bar_outlined, tr('Alkohol'), _drink)]),
       if (!_app.hasAi)
         Padding(
           padding: const EdgeInsets.only(top: 16),

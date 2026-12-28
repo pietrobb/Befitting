@@ -666,6 +666,7 @@ void main() {
     await show(tester, () => AddMealPage(app));
     expect(find.text('Čo ste jedli včera?'), findsOneWidget);
     expect(find.byTooltip('Odobrať fotku'), findsOneWidget);
+    expect(find.textContaining('Dopíšte, čo z fotky nevidno'), findsOneWidget);
     await tester.enterText(find.byType(TextField), '217 g jelenia lopatka');
     await tester.tap(find.byTooltip('Späť'));
     await settle(tester);

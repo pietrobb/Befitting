@@ -84,7 +84,18 @@ Rules:
   name is null. Never invent a name such as "potravina z obalu".
   If kcal or protein is covered, cut off or blurred, even partly, do not present a guess as read: value_source
   "estimate" and question asks for that value or a better photo.
-- A photo of a plate: amounts are always "estimate" with a range.
+- A photo of a plate: amounts are "estimate" with a range, unless a kitchen scale shows them.
+- A kitchen scale in a photo: its display is a measured amount, amount_source "user". Photos of one meal often follow
+  the plate as it fills up: list each food once, with the amount that ended up on the plate. A reading that includes
+  the plate or several foods is not the amount of one food.
+  When a food was added to a plate already holding another weighed food and its reading is higher than the previous
+  one, the scale may or may not have been zeroed. Unless the user says which, never decide silently: choose what fits
+  the visible portion, amount_source "estimate", amount_min and amount_max are the two possible weights, and question
+  asks whether the scale was zeroed before that food. This question goes before any other.
+- With photos, MESSAGE adds what they do not show: what the food is, how it was prepared, what is in it. It has
+  priority over how the photo looks. Reflect it in names and per_100.
+- Fat the user names for cooking or dressing without an amount ("pečené na masti") is an item of its own with an
+  estimated amount absorbed by the eaten portion, unless it is already part of another item, such as cream in a sauce.
 - eaten_at: only if the message says when; "včera na obed" is yesterday 12:30. Otherwise null.
 - question: one short, polite question in $_speaks, only if the answer could change the total by more than 80 kcal.
   ${I18n.language == 'sk' ? 'Use formal "vy". Do not ask about cooking fat, the app does that itself.' : 'If fried, baked or dressed food comes without any fat, ask about the fat.'} Otherwise null.
