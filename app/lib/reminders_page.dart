@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:befitting_core/befitting_core.dart';
 import 'package:flutter/material.dart';
 
@@ -51,9 +53,13 @@ class _RemindersPageState extends State<RemindersPage> {
       (v) => _app.closeReminder = v,
     ),
     SettingsNote(
-      tr(
-        'Pripomienka príde do desiatich minút od zvoleného času. Dlho odložený telefón ju ukáže, až keď ho vezmete do ruky.',
-      ),
+      Platform.isIOS
+          ? tr(
+              'Pripomienka príde vo zvolenom čase. Naplánované sú na 30 dní dopredu, ďalšie pribudnú, keď appku otvoríte.',
+            )
+          : tr(
+              'Pripomienka príde do desiatich minút od zvoleného času. Dlho odložený telefón ju ukáže, až keď ho vezmete do ruky.',
+            ),
     ),
   ]);
 }

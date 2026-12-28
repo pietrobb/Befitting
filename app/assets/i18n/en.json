@@ -391,6 +391,7 @@
  "Uzavretie dňa": "Closing the day",
  "Keď deň ešte nie je uzavretý. Len uzavreté dni sa rátajú do skutočnej spotreby.": "If the day is not closed yet. Only closed days count towards what you really burn.",
  "Pripomienka príde do desiatich minút od zvoleného času. Dlho odložený telefón ju ukáže, až keď ho vezmete do ruky.": "The reminder comes within ten minutes of the chosen time. A phone left lying for long shows it only when you pick it up.",
+ "Pripomienka príde vo zvolenom čase. Naplánované sú na 30 dní dopredu, ďalšie pribudnú, keď appku otvoríte.": "The reminder comes at the chosen time. Reminders are scheduled 30 days ahead; more are added when you open the app.",
  "Zmazať trasu?": "Delete the route?",
  "Zo zoznamu zmizne hneď, z telefónu natrvalo do 30 dní.": "It disappears from the list right away, from the phone for good within 30 days.",
  "Opraviť údaje": "Correct the data",
