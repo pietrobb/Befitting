@@ -90,7 +90,8 @@ class _DataPageState extends State<DataPage> {
         if (await Tracking.saveFile(file.path) && mounted) _say(tr('Uložené: {0}', [name]));
       });
 
-  static String get _today => AppData.dayKeyOf(DateTime.now());
+  /// Skutočný dátum a čas do názvu súboru, napr. `2026-12-28-2034`.
+  static String get _stamp => DateTime.now().toString().substring(0, 16).replaceFirst(' ', '-').replaceFirst(':', '');
 
   static String _size(int bytes) => bytes < 1000000 ? '${(bytes / 1000).ceil()} kB' : '${number(bytes / 1000000)} MB';
 
@@ -105,7 +106,7 @@ class _DataPageState extends State<DataPage> {
     );
     if (password == null) return;
     await _export(
-      'befitting-zaloha-$_today.zip',
+      'befitting-zaloha-$_stamp.zip',
       (f) => _app.writeBackup(f, password: password.isEmpty ? null : password),
       note: password.isEmpty
           ? tr('. Záloha nie je chránená heslom, uložte ju na súkromné miesto.')
@@ -302,7 +303,7 @@ class _DataPageState extends State<DataPage> {
                 Icons.table_chart_outlined,
                 tr('Tabuľky pre Excel (CSV)'),
                 tr('Dni, jedlá, položky, merania a aktivity'),
-                on(() => _export('befitting-tabulky-$_today.zip', _app.writeCsv)),
+                on(() => _export('befitting-tabulky-$_stamp.zip', _app.writeCsv)),
               ),
               SettingsAction(
                 Icons.route_outlined,
@@ -310,7 +311,7 @@ class _DataPageState extends State<DataPage> {
                 tr('Otvoria ich napríklad Mapy.com, Garmin alebo Strava'),
                 on(
                   () => _export(
-                    'befitting-trasy-$_today.gpx',
+                    'befitting-trasy-$_stamp.gpx',
                     (f) => _app.writeGpx(f, hideHome: _hideHome),
                     note: _hideHome ? '' : tr('. Vidno v ňom aj miesto, kde bývate.'),
                   ),
