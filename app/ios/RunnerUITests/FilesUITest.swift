@@ -16,7 +16,11 @@ final class FilesUITest: AppCase {
     tap("Uložiť")
     tapInFiles("Uložiť")
     if find("Nahradiť", within: 2) != nil { tap("Nahradiť") }
-    XCTAssertNotNil(find("Uložené: befitting-zaloha"))
+    let saved = find("Uložené: befitting-zaloha")?.label ?? ""
+    // Súbory môžu príponu skrývať, preto sa hľadá názov bez nej.
+    guard let name = saved.firstMatch(of: "befitting-zaloha-[0-9]{4}-[0-9]{2}-[0-9]{2}-[0-9]{4}") else {
+      return XCTFail("V hlásení nie je názov zálohy: „\(saved)“")
+    }
     shot("40 záloha uložená")
 
     app.swipeUp()
@@ -29,7 +33,7 @@ final class FilesUITest: AppCase {
     shot("41 zmazané")
 
     tap("Obnoviť zo zálohy")
-    tapInFiles("befitting-zaloha")
+    tapInFiles(name)
     type("zle")
     tap("Otvoriť")
     XCTAssertNotNil(find("Heslo nesedí"))
@@ -76,7 +80,16 @@ final class FilesUITest: AppCase {
     XCTAssertTrue(files.waitForExistence(timeout: 15))
     sleep(2)
     let file = app.cells.matching(NSPredicate(format: "label BEGINSWITH %@", label)).firstMatch
-    (file.exists ? file : files.buttons[label]).tap()
+    let button = files.buttons[label]
+    // Zoznam načíta len riadky na obrazovke, novšia záloha môže byť nižšie.
+    for _ in 0..<5 where !file.exists && !button.exists { app.swipeUp() }
+    (file.exists ? file : button).tap()
     Thread.sleep(forTimeInterval: 1)
+  }
+}
+
+private extension String {
+  func firstMatch(of pattern: String) -> String? {
+    range(of: pattern, options: .regularExpression).map { String(self[$0]) }
   }
 }
