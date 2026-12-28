@@ -908,5 +908,12 @@
  "Fotku sa nepodarilo prevziať, pridajte ju z galérie.": "Das Foto konnte nicht übernommen werden, fügen Sie es aus der Galerie hinzu.",
  "Toto sa do jedla pridať nedá.": "Das lässt sich nicht zu einer Mahlzeit hinzufügen.",
  "vybraný priečinok": "gewählter Ordner",
- "Namierte na čiarový kód.\nSvetlo zapnete tlačidlom hlasitosti hore.": "Richten Sie die Kamera auf den Barcode.\nLicht schalten Sie mit der Lauter-Taste ein."
+ "Namierte na čiarový kód.\nSvetlo zapnete tlačidlom hlasitosti hore.": "Richten Sie die Kamera auf den Barcode.\nLicht schalten Sie mit der Lauter-Taste ein.",
+ "celkovo {0}": "insgesamt {0}",
+ "Vlastný server": "Eigener Server",
+ "{0} · zostava {1}": "{0} · Build {1}",
+ "neúplná odpoveď": "unvollständige Antwort",
+ "iná registrácia": "andere Registrierung",
+ "iný účet": "anderes Konto",
+ "neplatná totožnosť": "ungültige Identität"
 }

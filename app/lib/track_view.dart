@@ -91,7 +91,9 @@ class TrackDetail extends StatelessWidget {
               TextSpan(
                 text:
                     '${hourMinute(t.localStart)} – ${hourMinute(t.localStart.add(t.duration))}\n${bare ? tr('v pohybe') : tr('{0} v pohybe', [clock(t.pace.moving)])}',
-                children: [TextSpan(text: '\ncelkovo ${clock(t.duration)}', style: body(13))],
+                children: [
+                  TextSpan(text: '\n${tr('celkovo {0}', [clock(t.duration)])}', style: body(13)),
+                ],
               ),
               textAlign: TextAlign.right,
               style: body(15, weight: 600).copyWith(height: 1.4),

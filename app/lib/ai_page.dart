@@ -114,7 +114,7 @@ class _AiPageState extends State<AiPage> {
           'Prihlásenie prešlo, ale bez povolenia používať predplatné. Skúste to znova a povoľte ho.',
         ),
         SignInFailure.offline => tr('Prihlásiť sa dá len s internetom.'),
-        SignInFailure.failed => tr('Prihlásenie sa nepodarilo ({0}). Skúste to znova.', [e.detail]),
+        SignInFailure.failed => tr('Prihlásenie sa nepodarilo ({0}). Skúste to znova.', [tr(e.detail)]),
       };
     } on PlatformException catch (e) {
       _keyError = tr('Prehliadač sa nedá otvoriť ({0}).', [e.message]);
@@ -174,7 +174,7 @@ class _AiPageState extends State<AiPage> {
           for (final p in LlmProvider.values)
             DropdownMenuItem(
               value: p,
-              child: Text(p == LlmProvider.chatgpt ? tr('ChatGPT (vaše predplatné)') : p.label),
+              child: Text(p == LlmProvider.chatgpt ? tr('ChatGPT (vaše predplatné)') : tr(p.label)),
             ),
         ],
         onChanged: (p) => _setProvider(p!),

@@ -908,5 +908,12 @@
  "Fotku sa nepodarilo prevziať, pridajte ju z galérie.": "A photo could not be received, add it from the gallery.",
  "Toto sa do jedla pridať nedá.": "This cannot be added to a meal.",
  "vybraný priečinok": "chosen folder",
- "Namierte na čiarový kód.\nSvetlo zapnete tlačidlom hlasitosti hore.": "Point at the barcode.\nTurn the light on with the volume up button."
+ "Namierte na čiarový kód.\nSvetlo zapnete tlačidlom hlasitosti hore.": "Point at the barcode.\nTurn the light on with the volume up button.",
+ "celkovo {0}": "{0} in total",
+ "Vlastný server": "Your own server",
+ "{0} · zostava {1}": "{0} · build {1}",
+ "neúplná odpoveď": "incomplete response",
+ "iná registrácia": "different registration",
+ "iný účet": "different account",
+ "neplatná totožnosť": "invalid identity"
 }

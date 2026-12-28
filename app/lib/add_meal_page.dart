@@ -78,7 +78,7 @@ class _AddMealPageState extends State<AddMealPage> {
 
   Future<void> _photo(ImageSource source) async {
     final left = _app.provider.maxImages - _photos.length;
-    if (left <= 0) return _tell(tr('Viac fotiek {0} naraz neprijme.', [_app.provider.label]));
+    if (left <= 0) return _tell(tr('Viac fotiek {0} naraz neprijme.', [tr(_app.provider.label)]));
     final picker = ImagePicker();
     final got = source == ImageSource.camera || left == 1
         ? [?await picker.pickImage(source: source, maxWidth: 1600, maxHeight: 1600)]

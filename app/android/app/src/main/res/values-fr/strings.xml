@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="channel_tracking">Suivi de l\'activité</string>
+    <string name="state_idle">En attente d\'une marche</string>
+    <string name="state_candidate">Vérification de la marche</string>
+    <string name="state_recording">Parcours en cours d\'enregistrement</string>
+    <string name="state_paused">Pause, sans mouvement l\'enregistrement se terminera tout seul</string>
+    <string name="action_go_out">Je sors</string>
+    <string name="action_stop">Arrêter l\'enregistrement</string>
+    <string name="share_label">Saisir un repas</string>
+    <string name="channel_reminders">Rappels</string>
+    <string name="remind_weigh">Poids du jour</string>
+    <string name="remind_weigh_text">Vous ne l\'avez pas encore saisi. Il suffit de toucher.</string>
+    <string name="remind_close">Clôturer la journée</string>
+    <string name="remind_close_text">Avez-vous saisi tout ce que vous avez mangé aujourd\'hui ?</string>
+    <string name="widget_about">Apports du jour et saisie rapide</string>
+    <string name="widget_goal">aujourd\'hui, sur %1$s</string>
+    <string name="widget_today">aujourd\'hui</string>
+    <string name="widget_meal">Repas</string>
+    <string name="share_photo_lost">Impossible de recevoir la photo, ajoutez-la depuis la galerie.</string>
+    <string name="share_unusable">Impossible d\'ajouter cela au repas.</string>
+    <string name="folder_chosen">dossier choisi</string>
+    <string name="scan_hint">Visez le code-barres.\nAllumez la lampe avec le bouton de volume haut.</string>
+</resources>

@@ -914,5 +914,12 @@
  "Fotku sa nepodarilo prevziať, pridajte ju z galérie.": "Fotku se nepodařilo převzít, přidejte ji z galerie.",
  "Toto sa do jedla pridať nedá.": "Toto se k jídlu přidat nedá.",
  "vybraný priečinok": "vybraná složka",
- "Namierte na čiarový kód.\nSvetlo zapnete tlačidlom hlasitosti hore.": "Namiřte na čárový kód.\nSvětlo zapnete tlačítkem hlasitosti nahoru."
+ "Namierte na čiarový kód.\nSvetlo zapnete tlačidlom hlasitosti hore.": "Namiřte na čárový kód.\nSvětlo zapnete tlačítkem hlasitosti nahoru.",
+ "celkovo {0}": "celkem {0}",
+ "Vlastný server": "Vlastní server",
+ "{0} · zostava {1}": "{0} · sestavení {1}",
+ "neúplná odpoveď": "neúplná odpověď",
+ "iná registrácia": "jiná registrace",
+ "iný účet": "jiný účet",
+ "neplatná totožnosť": "neplatná totožnost"
 }

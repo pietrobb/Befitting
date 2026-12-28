@@ -25,7 +25,7 @@ class TrackingStatus {
   bool get recording => state == 'RECORDING' || state == 'PAUSED';
   String get state => _raw['state'] as String? ?? 'IDLE';
   String get tracksDir => _raw['tracksDir'] as String? ?? '';
-  String get phone => '${_raw['phone']} · zostava ${_raw['flavor']}';
+  String get phone => tr('{0} · zostava {1}', [_raw['phone'], _raw['flavor']]);
 
   /// Kroky podľa dní vrátane dneška, kľúč je RRRR-MM-DD. Deň sa končí o 4:00.
   Map<String, int> get stepDays => (_raw['stepDays'] as Map?)?.cast<String, int>() ?? const {};

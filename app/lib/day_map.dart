@@ -94,9 +94,10 @@ class MapBase {
         return response.transform(utf8.decoder).join();
       }().timeout(const Duration(seconds: 8));
       jsonDecode(text);
-      final slovak = text.replaceAll('"name_en"', '"name:sk"'); // Bez slovenského názvu ostane miestny.
-      await _cache.writeAsString(slovak);
-      return slovak;
+      // Názvy miest v jazyku appky; kde taký nie je, ostane miestny.
+      final local = text.replaceAll('"name_en"', '"name:${I18n.language == 'nb' ? 'no' : I18n.language}"');
+      await _cache.writeAsString(local);
+      return local;
     } on Exception {
       return _cache.existsSync() ? _cache.readAsString() : plain;
     } finally {
