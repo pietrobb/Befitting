@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="channel_tracking">Praćenje kretanja</string>
+    <string name="state_idle">Čekam hodanje</string>
+    <string name="state_candidate">Provjeravam hodanje</string>
+    <string name="state_recording">Snimam rutu</string>
+    <string name="state_paused">Pauza, bez kretanja zapis se sprema sam</string>
+    <string name="action_go_out">Idem van</string>
+    <string name="action_stop">Završi snimanje</string>
+    <string name="share_label">Unesi obrok</string>
+    <string name="channel_reminders">Podsjetnici</string>
+    <string name="remind_weigh">Današnja težina</string>
+    <string name="remind_weigh_text">Još je niste unijeli. Dovoljan je dodir.</string>
+    <string name="remind_close">Zatvori dan</string>
+    <string name="remind_close_text">Je li uneseno sve što ste danas jeli?</string>
+    <string name="widget_about">Današnji unos i brzi zapis</string>
+    <string name="widget_goal">danas od %1$s</string>
+    <string name="widget_today">danas</string>
+    <string name="widget_meal">Hrana</string>
+    <string name="share_photo_lost">Fotografija se nije mogla preuzeti, dodajte je iz galerije.</string>
+    <string name="share_unusable">Ovo se ne može dodati obroku.</string>
+    <string name="folder_chosen">odabrana mapa</string>
+    <string name="scan_hint">Usmjerite na crtični kod.\nSvjetlo se pali tipkom za pojačavanje zvuka.</string>
+    <string name="widget_kcal">%1$s kcal</string>
+</resources>
