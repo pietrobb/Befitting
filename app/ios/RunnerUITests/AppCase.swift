@@ -74,7 +74,6 @@ class AppCase: XCTestCase {
   func addEgg() {
     tap("Pridať jedlo")
     tap("Ručne")
-    tap("Pridať")
     type("vajce")
     shot("30 hľadanie")
     tap("Vajce")
