@@ -916,5 +916,15 @@
  "iná registrácia": "autre enregistrement",
  "iný účet": "autre compte",
  "neplatná totožnosť": "identité non valide",
- "{0} {1}": "{0} {1}"
+ "{0} {1}": "{0} {1}",
+ "{0} kcal": "{0} kcal",
+ "{0} na 100 {1}": "{0} pour 100 {1}",
+ "{0} z {1} g": "{0} sur {1} g",
+ "g": "g",
+ "ml": "ml",
+ "dl": "dl",
+ "m": "m",
+ "min": "min",
+ "km/h": "km/h",
+ "h": "h"
 }

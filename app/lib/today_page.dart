@@ -304,7 +304,7 @@ class _TodayPageState extends State<TodayPage> with WidgetsBindingObserver {
           padding: const EdgeInsets.symmetric(horizontal: 16),
         ),
         onPressed: () => _push(WeighPage(_app)),
-        child: Text(_weight == null ? tr('Váha') : '${number(_weight!)} kg', style: body(15, weight: 700)),
+        child: Text(_weight == null ? tr('Váha') : '${number(_weight!)} ${tr('kg')}', style: body(15, weight: 700)),
       ),
       AppMenu(_app),
     ],
@@ -388,7 +388,7 @@ class _Protein extends StatelessWidget {
         children: [
           Text(tr('Bielkoviny'), style: body(15, weight: 600)),
           Text(
-            goal == null ? '${eaten.round()} g' : '${eaten.round()} z ${goal!.round()} g',
+            goal == null ? '${eaten.round()} ${tr('g')}' : tr('{0} z {1} g', [eaten.round(), goal!.round()]),
             style: body(15, weight: 600),
           ),
         ],

@@ -21,4 +21,5 @@
     <string name="share_unusable">Isto não pode ser adicionado à refeição.</string>
     <string name="folder_chosen">pasta escolhida</string>
     <string name="scan_hint">Aponte para o código de barras.\nAcenda a luz com o botão de aumentar o volume.</string>
+    <string name="widget_kcal">%1$s kcal</string>
 </resources>

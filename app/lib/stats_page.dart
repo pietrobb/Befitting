@@ -191,12 +191,12 @@ class _StatsPageState extends State<StatsPage> {
       TextSpan(
         text: value,
         style: display(size, weight: 800),
-        children: [TextSpan(text: ' $unit', style: display(18))],
+        children: [TextSpan(text: ' ${tr(unit)}', style: display(18))],
       ),
     ),
   );
 
-  static String _signed(double v, String unit) => '${v > 0 ? '+' : '−'}${number(v.abs())} $unit';
+  static String _signed(double v, String unit) => '${v > 0 ? '+' : '−'}${number(v.abs())} ${tr(unit)}';
 
   Widget _weight(_Data d) {
     if (d.weights.isEmpty) {

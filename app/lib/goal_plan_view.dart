@@ -160,7 +160,7 @@ class GoalPlanView extends StatelessWidget {
                     spacing: 12,
                     children: [
                       Text(tr(label), style: display(18)),
-                      Text('${grouped(p.goalKcal.round())} kcal', style: display(18)),
+                      Text('${grouped(p.goalKcal.round())} ${tr('kcal')}', style: display(18)),
                     ],
                   ),
                   Text(

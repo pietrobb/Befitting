@@ -98,7 +98,7 @@ class _MeasuresPageState extends State<MeasuresPage> {
         trailing: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Text('${number(m.value)} $_unit', style: display(18)),
+            Text('${number(m.value)} ${tr(_unit)}', style: display(18)),
             IconButton(
               tooltip: tr('Zmazať'),
               color: Palette.ink,

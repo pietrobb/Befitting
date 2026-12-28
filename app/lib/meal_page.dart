@@ -390,7 +390,7 @@ class _MealPageState extends State<MealPage> {
 
   Widget _item(MealItem i) {
     final (tag, color) = sourceTag(i.source);
-    final unit = i.unit.name;
+    final unit = tr(i.unit.name);
     final guessed = i.gramsMin != null;
     final off = i.source != ValueSource.table && i.kcal > 30 && i.nutrients.needsReview;
     return DecoratedBox(
@@ -532,7 +532,7 @@ class _AmountSheetState extends State<_AmountSheet> {
                       ),
                       onPressed: () => Navigator.pop(context, v),
                       child: Text(
-                        '$label\n${amountText(v)} ${i.unit.name}',
+                        '$label\n${amountText(v)} ${tr(i.unit.name)}',
                         textAlign: TextAlign.center,
                         style: body(14, weight: 600),
                       ),
@@ -544,7 +544,10 @@ class _AmountSheetState extends State<_AmountSheet> {
             controller: _text,
             autofocus: true,
             keyboardType: const TextInputType.numberWithOptions(decimal: true),
-            decoration: InputDecoration(suffixText: i.unit.name, helperText: kcal == null ? null : '$kcal kcal'),
+            decoration: InputDecoration(
+              suffixText: tr(i.unit.name),
+              helperText: kcal == null ? null : '$kcal ${tr('kcal')}',
+            ),
             onChanged: (_) => setState(() {}),
           ),
           Row(

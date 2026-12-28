@@ -30,6 +30,17 @@ void main() {
     expect(missing, isEmpty);
   });
 
+  test('jednotky a spojky medzi číslami idú cez preklad', () {
+    final fixed = RegExp(r"(?:\}|\$\w+) (kcal|kg|g|km|m|cm|min|h|ml|dl|z|na|za|od|do)\b[^(]*'");
+    final found = [
+      for (final f in Directory('lib').listSync(recursive: true).whereType<File>())
+        for (final line in f.readAsLinesSync())
+          if (line.contains(r'$') && fixed.hasMatch(line.replaceAll(RegExp(r"\btr\(\s*'(?:[^'\\]|\\.)*'"), '')))
+            '${f.path}: ${line.trim()}',
+    ];
+    expect(found, isEmpty);
+  });
+
   for (final language in files) {
     test('$language: rovnaké texty, premenné a počet tvarov', () {
       expect(languages, contains(language));

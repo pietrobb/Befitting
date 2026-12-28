@@ -26,7 +26,7 @@ String bandLabel(Band b, Iterable<Sport> sports) {
 String clock(Duration d) {
   String two(int n) => '$n'.padLeft(2, '0');
   final tail = '${d.inMinutes % 60}:${two(d.inSeconds % 60)}';
-  return d.inHours == 0 ? '$tail min' : '${d.inHours}:${tail.padLeft(5, '0')} h';
+  return d.inHours == 0 ? '$tail ${tr('min')}' : '${d.inHours}:${tail.padLeft(5, '0')} ${tr('h')}';
 }
 
 String _stops(int n) => trCount(n, '{0} zastávka', '{0} zastávky', '{0} zastávok');

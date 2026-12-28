@@ -67,7 +67,7 @@ List<FoodChoice> searchFoods(String query, List<FoodChoice> own) {
 
 /// Koľko sa z potraviny zjedlo, pri známom balení stačí ťuknúť.
 Future<FoodDraft?> askAmount(BuildContext context, FoodChoice f) async {
-  final unit = f.unit.name;
+  final unit = tr(f.unit.name);
   final amount = await askNumber(
     context,
     title: f.name,
@@ -179,7 +179,7 @@ class _FoodPickerState extends State<FoodPicker> {
                 tr('{0} kcal, {1} g bielkovín na 100 {2} · {3}', [
                   f.per100.kcal.round(),
                   f.per100.protein.round(),
-                  f.unit.name,
+                  tr(f.unit.name),
                   sourceTag(f.source).$1,
                 ]),
                 style: body(13),

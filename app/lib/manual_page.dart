@@ -104,7 +104,7 @@ class _ManualPageState extends State<ManualPage> {
     autofocus: first,
     keyboardType: const TextInputType.numberWithOptions(decimal: true),
     textInputAction: TextInputAction.next,
-    decoration: InputDecoration(labelText: label, suffixText: unit),
+    decoration: InputDecoration(labelText: label, suffixText: tr(unit)),
     onChanged: (_) => setState(() {}),
   );
 

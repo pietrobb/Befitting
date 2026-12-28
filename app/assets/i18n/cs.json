@@ -922,5 +922,15 @@
  "iná registrácia": "jiná registrace",
  "iný účet": "jiný účet",
  "neplatná totožnosť": "neplatná totožnost",
- "{0} {1}": "{0} {1}"
+ "{0} {1}": "{0} {1}",
+ "{0} kcal": "{0} kcal",
+ "{0} na 100 {1}": "{0} na 100 {1}",
+ "{0} z {1} g": "{0} z {1} g",
+ "g": "g",
+ "ml": "ml",
+ "dl": "dl",
+ "m": "m",
+ "min": "min",
+ "km/h": "km/h",
+ "h": "h"
 }

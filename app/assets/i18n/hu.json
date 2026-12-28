@@ -910,5 +910,15 @@
  "iná registrácia": "másik regisztráció",
  "iný účet": "másik fiók",
  "neplatná totožnosť": "érvénytelen azonosító",
- "{0} {1}": "{1}. {0}"
+ "{0} {1}": "{1}. {0}",
+ "{0} kcal": "{0} kcal",
+ "{0} na 100 {1}": "{0} / 100 {1}",
+ "{0} z {1} g": "{0} / {1} g",
+ "g": "g",
+ "ml": "ml",
+ "dl": "dl",
+ "m": "m",
+ "min": "perc",
+ "km/h": "km/h",
+ "h": "óra"
 }

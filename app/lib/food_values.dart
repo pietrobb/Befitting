@@ -79,7 +79,7 @@ class _FoodValuesDialogState extends State<FoodValuesDialog> {
   Widget _number(TextEditingController c, String label, String unit) => TextField(
     controller: c,
     keyboardType: const TextInputType.numberWithOptions(decimal: true),
-    decoration: InputDecoration(labelText: label, suffixText: unit),
+    decoration: InputDecoration(labelText: label, suffixText: tr(unit)),
     onChanged: (_) => setState(() {}),
   );
 
@@ -102,7 +102,8 @@ class _FoodValuesDialogState extends State<FoodValuesDialog> {
               onChanged: (_) => setState(() {}),
             ),
             if (widget.askAmount) _number(_amount, tr('Zjedené množstvo'), unit),
-            for (final (i, label) in _labels.indexed) _number(_values[i], '$label na 100 $unit', i == 0 ? 'kcal' : 'g'),
+            for (final (i, label) in _labels.indexed)
+              _number(_values[i], tr('{0} na 100 {1}', [tr(label), tr(unit)]), i == 0 ? 'kcal' : 'g'),
             SwitchListTile(
               contentPadding: EdgeInsets.zero,
               title: Text(tr('Nápoj')),

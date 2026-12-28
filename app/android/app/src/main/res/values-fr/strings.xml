@@ -21,4 +21,5 @@
     <string name="share_unusable">Impossible d\'ajouter cela au repas.</string>
     <string name="folder_chosen">dossier choisi</string>
     <string name="scan_hint">Visez le code-barres.\nAllumez la lampe avec le bouton de volume haut.</string>
+    <string name="widget_kcal">%1$s kcal</string>
 </resources>

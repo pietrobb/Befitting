@@ -21,6 +21,6 @@
     <string name="share_unusable">This cannot be added to a meal.</string>
     <string name="folder_chosen">chosen folder</string>
     <string name="scan_hint">Point at the barcode.\nTurn the light on with the volume up button.</string>
-    <string name="widget_kcal" translatable="false">%1$s kcal</string>
+    <string name="widget_kcal">%1$s kcal</string>
     <string name="widget_preview" translatable="false">1 240 kcal</string>
 </resources>

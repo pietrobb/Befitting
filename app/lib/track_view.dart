@@ -15,7 +15,7 @@ String number(double v, [int digits = 1]) => v.toStringAsFixed(digits).replaceAl
 /// Celé číslo s medzerou medzi tisíckami.
 String grouped(int n) => '$n'.replaceAllMapped(RegExp(r'(?<=\d)(?=(\d{3})+$)'), (_) => '\u00A0');
 
-String kmText(double meters) => '${number(meters / 1000, meters < 1000 ? 2 : 1)} km';
+String kmText(double meters) => '${number(meters / 1000, meters < 1000 ? 2 : 1)} ${tr('km')}';
 
 String trackTitle(Track t) => switch (t.kind) {
   null => t.sport == Sport.walk ? tr('Práve teraz') : sportTitle(t.sport),
@@ -35,7 +35,7 @@ String _date(Track t) {
 }
 
 String _length(Duration d) =>
-    d.inHours == 0 ? '${d.inMinutes} min' : tr('{0} h {1} min', [d.inHours, d.inMinutes % 60]);
+    d.inHours == 0 ? '${d.inMinutes} ${tr('min')}' : tr('{0} h {1} min', [d.inHours, d.inMinutes % 60]);
 
 class TrackDetail extends StatelessWidget {
   const TrackDetail(
@@ -338,7 +338,11 @@ class _Splits extends StatelessWidget {
               children: [
                 SizedBox(
                   width: 50,
-                  child: Text(s.meters > 999 ? '${i + 1}. km' : kmText(s.meters), maxLines: 1, style: body(13)),
+                  child: Text(
+                    s.meters > 999 ? '${i + 1}. ${tr('km')}' : kmText(s.meters),
+                    maxLines: 1,
+                    style: body(13),
+                  ),
                 ),
                 Expanded(
                   child: LinearProgressIndicator(
@@ -354,7 +358,11 @@ class _Splits extends StatelessWidget {
                   SizedBox(
                     width: 48,
                     child: Text(
-                      rise == 0 ? '0 m' : '${rise > 0 ? '+' : '−'}${rise.abs()} m',
+                      '${rise == 0
+                          ? ''
+                          : rise > 0
+                          ? '+'
+                          : '−'}${rise.abs()} ${tr('m')}',
                       textAlign: TextAlign.right,
                       style: body(13),
                     ),
@@ -379,7 +387,7 @@ class _Amount extends StatelessWidget {
     TextSpan(
       text: value,
       style: display(size, weight: size > 40 ? 800 : 700),
-      children: [if (unit.isNotEmpty) TextSpan(text: ' $unit', style: display(size > 40 ? 25 : 14))],
+      children: [if (unit.isNotEmpty) TextSpan(text: ' ${tr(unit)}', style: display(size > 40 ? 25 : 14))],
     ),
     maxLines: 1,
   );

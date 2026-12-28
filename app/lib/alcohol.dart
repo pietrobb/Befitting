@@ -71,7 +71,7 @@ class _DrinkDialogState extends State<_DrinkDialog> {
   Widget _number(TextEditingController c, String label, String unit) => TextField(
     controller: c,
     keyboardType: const TextInputType.numberWithOptions(decimal: true),
-    decoration: InputDecoration(labelText: label, suffixText: unit),
+    decoration: InputDecoration(labelText: label, suffixText: tr(unit)),
     onChanged: (_) => setState(() {}),
   );
 

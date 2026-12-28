@@ -898,5 +898,15 @@
 "iná registrácia",
 "iný účet",
 "neplatná totožnosť",
-"{0} {1}"
+"{0} {1}",
+"{0} kcal",
+"{0} na 100 {1}",
+"{0} z {1} g",
+"g",
+"ml",
+"dl",
+"m",
+"min",
+"km/h",
+"h"
 ]

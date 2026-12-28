@@ -130,7 +130,7 @@ class _FoodsPageState extends State<FoodsPage> {
                   contentPadding: EdgeInsets.zero,
                   title: Text(f.name, style: body(16, weight: 600)),
                   subtitle: Text(
-                    tr('{0} kcal na 100 {1} · {2}', [f.per100.kcal.round(), f.unit.name, sourceTag(f.source).$1]),
+                    tr('{0} kcal na 100 {1} · {2}', [f.per100.kcal.round(), tr(f.unit.name), sourceTag(f.source).$1]),
                     style: body(13),
                   ),
                   trailing: IconButton(
@@ -249,7 +249,7 @@ class _RecipePageState extends State<RecipePage> {
                 ]),
                 style: body(15, weight: 600),
               ),
-              SettingsValue(tr('Hotové jedlo'), '${grouped(e.recipe.cookedGrams.round())} g', _change),
+              SettingsValue(tr('Hotové jedlo'), '${grouped(e.recipe.cookedGrams.round())} ${tr('g')}', _change),
               SettingsTitle(tr('Suroviny')),
               for (final i in e.ingredients)
                 ListTile(
@@ -258,7 +258,7 @@ class _RecipePageState extends State<RecipePage> {
                   subtitle: Text(
                     tr('{0} {1}, {2} kcal', [
                       amountText(i.item.grams),
-                      i.food.unit.name,
+                      tr(i.food.unit.name),
                       grouped(i.total.kcal.round()),
                     ]),
                     style: body(13),
@@ -319,7 +319,7 @@ class _PotDialogState extends State<PotDialog> {
   Widget _grams(TextEditingController c, String label, {String? help}) => TextField(
     controller: c,
     keyboardType: const TextInputType.numberWithOptions(decimal: true),
-    decoration: InputDecoration(labelText: label, suffixText: 'g', helperText: help, helperMaxLines: 3),
+    decoration: InputDecoration(labelText: label, suffixText: tr('g'), helperText: help, helperMaxLines: 3),
     onChanged: (_) => setState(() {}),
   );
 

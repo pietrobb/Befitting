@@ -226,7 +226,7 @@ class _WeighPageState extends State<WeighPage> {
                         style: display(88, weight: 700).copyWith(color: Palette.mustard, height: 1),
                         children: [
                           TextSpan(
-                            text: ' kg',
+                            text: ' ${tr('kg')}',
                             style: display(26).copyWith(color: Colors.white),
                           ),
                         ],

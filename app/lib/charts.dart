@@ -113,7 +113,7 @@ class BarChart extends StatelessWidget {
     return Semantics(
       label: [
         for (final b in bars)
-          if (b.value != null) '${b.label} ${_amount(b.value!)} $unit',
+          if (b.value != null) '${b.label} ${_amount(b.value!)} ${tr(unit)}',
       ].join(', '),
       excludeSemantics: true,
       child: Column(

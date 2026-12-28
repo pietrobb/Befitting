@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="channel_tracking">運動の記録</string>
+    <string name="state_idle">歩行を待っています</string>
+    <string name="state_candidate">歩行か確認中</string>
+    <string name="state_recording">ルートを記録中</string>
+    <string name="state_paused">一時停止中、動きがなければ自動で保存されます</string>
+    <string name="action_go_out">出かけます</string>
+    <string name="action_stop">記録を終了</string>
+    <string name="share_label">食事を記録</string>
+    <string name="channel_reminders">リマインダー</string>
+    <string name="remind_weigh">今日の体重</string>
+    <string name="remind_weigh_text">まだ体重を記録していません。タップするだけです。</string>
+    <string name="remind_close">一日を締める</string>
+    <string name="remind_close_text">今日食べたものはすべて記録しましたか？</string>
+    <string name="widget_about">今日の摂取量とすばやい記録</string>
+    <string name="widget_goal">今日、目標 %1$s</string>
+    <string name="widget_today">今日</string>
+    <string name="widget_meal">食事</string>
+    <string name="share_photo_lost">写真を受け取れませんでした。ギャラリーから追加してください。</string>
+    <string name="share_unusable">これは食事に追加できません。</string>
+    <string name="folder_chosen">選んだフォルダ</string>
+    <string name="scan_hint">バーコードに向けてください。\n音量を上げるボタンでライトがつきます。</string>
+    <string name="widget_kcal">%1$s kcal</string>
+</resources>

@@ -76,7 +76,7 @@ class _NumberDialogState extends State<_NumberDialog> {
                 controller: _text,
                 autofocus: true,
                 keyboardType: const TextInputType.numberWithOptions(decimal: true),
-                decoration: InputDecoration(suffixText: widget.unit),
+                decoration: InputDecoration(suffixText: tr(widget.unit)),
                 onSubmitted: (_) {
                   if (v != null) Navigator.pop(context, v);
                 },

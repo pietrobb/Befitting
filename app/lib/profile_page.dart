@@ -103,7 +103,7 @@ class _ProfilePageState extends State<ProfilePage> {
         : goalWarnings(p.sex!, goalKcal: goal, spentKcal: spent ?? goal, weightKg: _weight!);
     return [
       SettingsTitle(tr('O mne')),
-      SettingsValue(tr('Váha'), _weight == null ? null : '${number(_weight!)} kg', _weigh),
+      SettingsValue(tr('Váha'), _weight == null ? null : '${number(_weight!)} ${tr('kg')}', _weigh),
       SettingsAction(
         Icons.history_rounded,
         tr('Zapísané váhy a pás'),
@@ -112,7 +112,7 @@ class _ProfilePageState extends State<ProfilePage> {
       ),
       SettingsValue(
         tr('Výška'),
-        p.heightCm == null ? null : '${p.heightCm!.round()} cm',
+        p.heightCm == null ? null : '${p.heightCm!.round()} ${tr('cm')}',
         () => ask(tr('Výška'), 'cm', p.heightCm, 100, 250, (v) => p.copyWith(heightCm: Value(v))),
       ),
       SettingsValue(
@@ -155,17 +155,17 @@ class _ProfilePageState extends State<ProfilePage> {
       SettingsTitle(tr('Denný cieľ')),
       SettingsValue(
         tr('Kalórie za deň'),
-        goal == null ? null : '${grouped(goal.round())} kcal',
+        goal == null ? null : '${grouped(goal.round())} ${tr('kcal')}',
         () => ask(tr('Kalórie za deň'), 'kcal', goal, 500, 10000, (v) => p.copyWith(goalKcal: Value(v))),
       ),
       SettingsValue(
         tr('Bielkoviny za deň'),
-        p.goalProteinG == null ? null : '${p.goalProteinG!.round()} g',
+        p.goalProteinG == null ? null : '${p.goalProteinG!.round()} ${tr('g')}',
         () => ask(tr('Bielkoviny za deň'), 'g', p.goalProteinG, 10, 500, (v) => p.copyWith(goalProteinG: Value(v))),
       ),
       SettingsValue(
         tr('Cieľová váha'),
-        p.targetWeightKg == null ? null : '${number(p.targetWeightKg!)} kg',
+        p.targetWeightKg == null ? null : '${number(p.targetWeightKg!)} ${tr('kg')}',
         () => ask(tr('Cieľová váha'), 'kg', p.targetWeightKg, 30, 300, (v) => p.copyWith(targetWeightKg: Value(v))),
       ),
       const SizedBox(height: 10),

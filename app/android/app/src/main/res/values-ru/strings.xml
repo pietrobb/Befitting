@@ -21,4 +21,5 @@
     <string name="share_unusable">Это нельзя добавить к еде.</string>
     <string name="folder_chosen">выбранная папка</string>
     <string name="scan_hint">Наведите на штрихкод.\nСвет включается кнопкой увеличения громкости.</string>
+    <string name="widget_kcal">%1$s ккал</string>
 </resources>
