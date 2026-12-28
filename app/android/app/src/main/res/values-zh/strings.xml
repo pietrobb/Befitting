@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="channel_tracking">运动追踪</string>
+    <string name="state_idle">等待步行</string>
+    <string name="state_candidate">正在确认是否步行</string>
+    <string name="state_recording">正在记录路线</string>
+    <string name="state_paused">已暂停，不再移动时会自动保存</string>
+    <string name="action_go_out">我要出门</string>
+    <string name="action_stop">结束记录</string>
+    <string name="share_label">记录饮食</string>
+    <string name="channel_reminders">提醒</string>
+    <string name="remind_weigh">今天的体重</string>
+    <string name="remind_weigh_text">您还没有记录体重。点一下就行。</string>
+    <string name="remind_close">结束这一天</string>
+    <string name="remind_close_text">今天吃的都记录了吗？</string>
+    <string name="widget_about">今日摄入与快速记录</string>
+    <string name="widget_goal">今天，目标 %1$s</string>
+    <string name="widget_today">今天</string>
+    <string name="widget_meal">饮食</string>
+    <string name="share_photo_lost">无法接收照片，请从相册添加。</string>
+    <string name="share_unusable">这个无法添加到饮食中。</string>
+    <string name="folder_chosen">所选文件夹</string>
+    <string name="scan_hint">对准条码。\n按音量加键开灯。</string>
+    <string name="widget_kcal">%1$s 千卡</string>
+</resources>
