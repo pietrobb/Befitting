@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
@@ -39,6 +40,30 @@ class MemoryKeys extends KeyStore {
   @override
   Future<void> writeFacts(String? account) async => facts = account;
   String? facts;
+}
+
+/// Súbor, pri ktorého zápise appka spadne na polceste.
+class DyingFile implements File {
+  DyingFile(this._real);
+
+  final File _real;
+
+  @override
+  String get path => _real.path;
+
+  @override
+  void writeAsStringSync(
+    String contents, {
+    FileMode mode = FileMode.write,
+    Encoding encoding = utf8,
+    bool flush = false,
+  }) {
+    _real.writeAsStringSync(contents.substring(0, contents.length ~/ 2));
+    throw const FileSystemException('koniec');
+  }
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) => throw UnimplementedError('${invocation.memberName}');
 }
 
 void main() {
@@ -181,6 +206,21 @@ void main() {
     expect(app.movement.tracks, hasLength(1));
     expect(File('${app.dir.path}/photos/jedlo-1.jpg').existsSync(), isTrue);
     expect((app.askWeight, app.voice.hasDog, app.canUndoRestore), (false, true, false));
+  });
+
+  test('pád uprostred zápisu nestratí nastavenia ani pamäť hlások', () async {
+    app.askWeight = false;
+    app.voice.hasDog = true;
+    app.saveVoice();
+    IOOverrides.runZoned(() {
+      expect(() => app.weighReminder = 480, throwsA(isA<FileSystemException>()));
+      expect(app.saveVoice, throwsA(isA<FileSystemException>()));
+    }, createFile: (path) => DyingFile(Zone.root.run(() => File(path))));
+    await app.reload();
+    expect((app.askWeight, app.weighReminder, app.voice.hasDog), (false, null, true));
+    app.weighReminder = 480;
+    await app.reload();
+    expect((app.askWeight, app.weighReminder), (false, 480));
   });
 
   test('heslo zálohu naozaj zamkne', () async {

@@ -987,5 +987,16 @@
  "Opraviť alebo zmazať sa dá meranie za posledných 7 dní.": "Viimeisten 7 päivän mittauksia voi korjata tai poistaa.",
  "Z jedla je odobraté: {0}": "Poistettu ateriasta: {0}",
  "Cieľ zvýšený za pohyb": "Tavoitetta nostettu liikunnasta",
- "Bežný pohyb za {0} kcal je už v dennom cieli, zvyšuje ho len to, čo je navyše.": "Tavallinen liikunta, {0} kcal, sisältyy jo päivätavoitteeseen, vain sen ylittävä osa nostaa sitä."
+ "Bežný pohyb za {0} kcal je už v dennom cieli, zvyšuje ho len to, čo je navyše.": "Tavallinen liikunta, {0} kcal, sisältyy jo päivätavoitteeseen, vain sen ylittävä osa nostaa sitä.",
+ "Dáta sa neotvorili": "Tiedot eivät avautuneet",
+ "Súbor s jedlami a meraniami sa nepodarilo otvoriť. Zaznamenané trasy a fotky sú uložené zvlášť, tie v telefóne zostali.": "Aterioiden ja mittausten tiedostoa ei voitu avata. Tallennetut reitit ja kuvat ovat erillään, ja ne ovat yhä puhelimessa.",
+ "Skúsiť znova": "Yritä uudelleen",
+ "Niekedy stačí uvoľniť miesto v telefóne": "Joskus riittää, että vapautat tilaa puhelimesta",
+ "Vyberiete súbor so zálohou": "Valitset kopiotiedoston",
+ "Poslať podklady k chybe": "Lähetä virheen tiedot",
+ "Je v nich aj poškodený súbor s vašimi jedlami, meraniami a polohou trás": "Mukana on myös vioittunut tiedosto, jossa ovat ateriasi, mittauksesi ja reittien sijainnit",
+ "Keď zálohu nemáte": "Jos sinulla ei ole kopiota",
+ "Začať odznova?": "Aloitetaanko alusta?",
+ "Jedlá, merania a ciele budú prázdne, trasy sa doplnia zo svojich súborov. Poškodený súbor sa odloží, nezmaže sa.": "Ateriat, mittaukset ja tavoitteet ovat tyhjiä, reitit täydennetään omista tiedostoistaan. Vioittunut tiedosto siirretään sivuun, sitä ei poisteta.",
+ "V zálohe: jedlá {0}, trasy {1}, merania {2}.\n\nNovšie trasy a fotky v telefóne zostanú. Poškodený súbor sa odloží, nezmaže sa.": "Kopiossa: aterioita {0}, reittejä {1}, mittauksia {2}.\n\nPuhelimen uudemmat reitit ja kuvat säilyvät. Vioittunut tiedosto siirretään sivuun, sitä ei poisteta."
 }

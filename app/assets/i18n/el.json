@@ -987,5 +987,16 @@
  "Opraviť alebo zmazať sa dá meranie za posledných 7 dní.": "Μπορείτε να διορθώσετε ή να διαγράψετε μετρήσεις των τελευταίων 7 ημερών.",
  "Z jedla je odobraté: {0}": "Αφαιρέθηκε από το γεύμα: {0}",
  "Cieľ zvýšený za pohyb": "Αύξηση στόχου λόγω κίνησης",
- "Bežný pohyb za {0} kcal je už v dennom cieli, zvyšuje ho len to, čo je navyše.": "Η συνηθισμένη κίνηση των {0} kcal περιλαμβάνεται ήδη στον ημερήσιο στόχο, τον αυξάνει μόνο ό,τι είναι επιπλέον."
+ "Bežný pohyb za {0} kcal je už v dennom cieli, zvyšuje ho len to, čo je navyše.": "Η συνηθισμένη κίνηση των {0} kcal περιλαμβάνεται ήδη στον ημερήσιο στόχο, τον αυξάνει μόνο ό,τι είναι επιπλέον.",
+ "Dáta sa neotvorili": "Τα δεδομένα δεν άνοιξαν",
+ "Súbor s jedlami a meraniami sa nepodarilo otvoriť. Zaznamenané trasy a fotky sú uložené zvlášť, tie v telefóne zostali.": "Το αρχείο με τα γεύματα και τις μετρήσεις δεν άνοιξε. Οι καταγεγραμμένες διαδρομές και οι φωτογραφίες αποθηκεύονται ξεχωριστά και έμειναν στο τηλέφωνο.",
+ "Skúsiť znova": "Δοκιμάστε ξανά",
+ "Niekedy stačí uvoľniť miesto v telefóne": "Μερικές φορές αρκεί να ελευθερώσετε χώρο στο τηλέφωνο",
+ "Vyberiete súbor so zálohou": "Θα επιλέξετε το αρχείο με το αντίγραφο",
+ "Poslať podklady k chybe": "Αποστολή στοιχείων για το σφάλμα",
+ "Je v nich aj poškodený súbor s vašimi jedlami, meraniami a polohou trás": "Περιέχουν και το κατεστραμμένο αρχείο με τα γεύματα, τις μετρήσεις και τη θέση των διαδρομών σας",
+ "Keď zálohu nemáte": "Αν δεν έχετε αντίγραφο",
+ "Začať odznova?": "Να ξεκινήσετε από την αρχή;",
+ "Jedlá, merania a ciele budú prázdne, trasy sa doplnia zo svojich súborov. Poškodený súbor sa odloží, nezmaže sa.": "Τα γεύματα, οι μετρήσεις και οι στόχοι θα είναι κενά, οι διαδρομές θα συμπληρωθούν από τα αρχεία τους. Το κατεστραμμένο αρχείο φυλάσσεται ξεχωριστά, δεν διαγράφεται.",
+ "V zálohe: jedlá {0}, trasy {1}, merania {2}.\n\nNovšie trasy a fotky v telefóne zostanú. Poškodený súbor sa odloží, nezmaže sa.": "Στο αντίγραφο: γεύματα {0}, διαδρομές {1}, μετρήσεις {2}.\n\nΟι νεότερες διαδρομές και φωτογραφίες στο τηλέφωνο θα μείνουν. Το κατεστραμμένο αρχείο φυλάσσεται ξεχωριστά, δεν διαγράφεται."
 }

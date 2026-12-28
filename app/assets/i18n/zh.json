@@ -981,5 +981,16 @@
  "Opraviť alebo zmazať sa dá meranie za posledných 7 dní.": "最近 7 天的测量可以更正或删除。",
  "Z jedla je odobraté: {0}": "已从这餐中移除：{0}",
  "Cieľ zvýšený za pohyb": "因运动提高的目标",
- "Bežný pohyb za {0} kcal je už v dennom cieli, zvyšuje ho len to, čo je navyše.": "平时的运动 {0} 千卡已包含在每日目标中，只有超出的部分才会提高目标。"
+ "Bežný pohyb za {0} kcal je už v dennom cieli, zvyšuje ho len to, čo je navyše.": "平时的运动 {0} 千卡已包含在每日目标中，只有超出的部分才会提高目标。",
+ "Dáta sa neotvorili": "数据无法打开",
+ "Súbor s jedlami a meraniami sa nepodarilo otvoriť. Zaznamenané trasy a fotky sú uložené zvlášť, tie v telefóne zostali.": "无法打开保存饮食和测量的文件。已记录的路线和照片是单独保存的，仍在手机中。",
+ "Skúsiť znova": "重试",
+ "Niekedy stačí uvoľniť miesto v telefóne": "有时只需腾出手机空间即可",
+ "Vyberiete súbor so zálohou": "您将选择备份文件",
+ "Poslať podklady k chybe": "发送错误资料",
+ "Je v nich aj poškodený súbor s vašimi jedlami, meraniami a polohou trás": "其中包含损坏的文件，里面有您的饮食、测量和路线位置",
+ "Keď zálohu nemáte": "如果没有备份",
+ "Začať odznova?": "要重新开始吗？",
+ "Jedlá, merania a ciele budú prázdne, trasy sa doplnia zo svojich súborov. Poškodený súbor sa odloží, nezmaže sa.": "饮食、测量和目标将为空，路线会从各自的文件中补全。损坏的文件会另外保留，不会删除。",
+ "V zálohe: jedlá {0}, trasy {1}, merania {2}.\n\nNovšie trasy a fotky v telefóne zostanú. Poškodený súbor sa odloží, nezmaže sa.": "备份中：饮食 {0}，路线 {1}，测量 {2}。\n\n手机中较新的路线和照片会保留。损坏的文件会另外保留，不会删除。"
 }

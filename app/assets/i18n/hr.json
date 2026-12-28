@@ -993,5 +993,16 @@
  "Opraviť alebo zmazať sa dá meranie za posledných 7 dní.": "Mogu se ispraviti ili izbrisati mjerenja iz posljednjih 7 dana.",
  "Z jedla je odobraté: {0}": "Uklonjeno iz obroka: {0}",
  "Cieľ zvýšený za pohyb": "Cilj povećan zbog kretanja",
- "Bežný pohyb za {0} kcal je už v dennom cieli, zvyšuje ho len to, čo je navyše.": "Uobičajeno kretanje od {0} kcal već je u dnevnom cilju, povećava ga samo ono što je iznad toga."
+ "Bežný pohyb za {0} kcal je už v dennom cieli, zvyšuje ho len to, čo je navyše.": "Uobičajeno kretanje od {0} kcal već je u dnevnom cilju, povećava ga samo ono što je iznad toga.",
+ "Dáta sa neotvorili": "Podaci se nisu otvorili",
+ "Súbor s jedlami a meraniami sa nepodarilo otvoriť. Zaznamenané trasy a fotky sú uložené zvlášť, tie v telefóne zostali.": "Datoteku s obrocima i mjerenjima nije bilo moguće otvoriti. Snimljene rute i fotografije spremljene su zasebno i ostale su u telefonu.",
+ "Skúsiť znova": "Pokušajte ponovno",
+ "Niekedy stačí uvoľniť miesto v telefóne": "Ponekad je dovoljno osloboditi prostor u telefonu",
+ "Vyberiete súbor so zálohou": "Odabrat ćete datoteku s kopijom",
+ "Poslať podklady k chybe": "Pošalji podatke o pogrešci",
+ "Je v nich aj poškodený súbor s vašimi jedlami, meraniami a polohou trás": "U njima je i oštećena datoteka s vašim obrocima, mjerenjima i lokacijom ruta",
+ "Keď zálohu nemáte": "Ako nemate kopiju",
+ "Začať odznova?": "Početi ispočetka?",
+ "Jedlá, merania a ciele budú prázdne, trasy sa doplnia zo svojich súborov. Poškodený súbor sa odloží, nezmaže sa.": "Obroci, mjerenja i ciljevi bit će prazni, a rute će se dopuniti iz svojih datoteka. Oštećena datoteka se odlaže, ne briše se.",
+ "V zálohe: jedlá {0}, trasy {1}, merania {2}.\n\nNovšie trasy a fotky v telefóne zostanú. Poškodený súbor sa odloží, nezmaže sa.": "U kopiji: obroci {0}, rute {1}, mjerenja {2}.\n\nNovije rute i fotografije u telefonu ostat će. Oštećena datoteka se odlaže, ne briše se."
 }

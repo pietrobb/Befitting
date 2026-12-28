@@ -981,5 +981,16 @@
  "Opraviť alebo zmazať sa dá meranie za posledných 7 dní.": "直近7日間の測定は修正または削除できます。",
  "Z jedla je odobraté: {0}": "食事から外しました：{0}",
  "Cieľ zvýšený za pohyb": "運動による目標の増加",
- "Bežný pohyb za {0} kcal je už v dennom cieli, zvyšuje ho len to, čo je navyše.": "普段の運動 {0} kcal は1日の目標に含まれています。それを超えた分だけ目標が増えます。"
+ "Bežný pohyb za {0} kcal je už v dennom cieli, zvyšuje ho len to, čo je navyše.": "普段の運動 {0} kcal は1日の目標に含まれています。それを超えた分だけ目標が増えます。",
+ "Dáta sa neotvorili": "データを開けませんでした",
+ "Súbor s jedlami a meraniami sa nepodarilo otvoriť. Zaznamenané trasy a fotky sú uložené zvlášť, tie v telefóne zostali.": "食事と測定のファイルを開けませんでした。記録したルートと写真は別に保存されていて、スマートフォンに残っています。",
+ "Skúsiť znova": "もう一度試す",
+ "Niekedy stačí uvoľniť miesto v telefóne": "スマートフォンの空き容量を増やすだけで直ることもあります",
+ "Vyberiete súbor so zálohou": "バックアップのファイルを選びます",
+ "Poslať podklady k chybe": "エラーの資料を送る",
+ "Je v nich aj poškodený súbor s vašimi jedlami, meraniami a polohou trás": "食事、測定、ルートの位置情報が入った破損ファイルも含まれます",
+ "Keď zálohu nemáte": "バックアップがない場合",
+ "Začať odznova?": "最初からやり直しますか？",
+ "Jedlá, merania a ciele budú prázdne, trasy sa doplnia zo svojich súborov. Poškodený súbor sa odloží, nezmaže sa.": "食事、測定、目標は空になり、ルートはそれぞれのファイルから補われます。破損したファイルは削除せず、別に保存します。",
+ "V zálohe: jedlá {0}, trasy {1}, merania {2}.\n\nNovšie trasy a fotky v telefóne zostanú. Poškodený súbor sa odloží, nezmaže sa.": "バックアップの内容：食事 {0}、ルート {1}、測定 {2}。\n\nスマートフォンにある新しいルートと写真は残ります。破損したファイルは削除せず、別に保存します。"
 }

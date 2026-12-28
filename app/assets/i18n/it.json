@@ -987,5 +987,16 @@
  "Opraviť alebo zmazať sa dá meranie za posledných 7 dní.": "Si possono correggere o eliminare le misurazioni degli ultimi 7 giorni.",
  "Z jedla je odobraté: {0}": "Tolto dal pasto: {0}",
  "Cieľ zvýšený za pohyb": "Obiettivo aumentato per il movimento",
- "Bežný pohyb za {0} kcal je už v dennom cieli, zvyšuje ho len to, čo je navyše.": "Il movimento abituale di {0} kcal è già nell’obiettivo giornaliero, lo aumenta solo quello in più."
+ "Bežný pohyb za {0} kcal je už v dennom cieli, zvyšuje ho len to, čo je navyše.": "Il movimento abituale di {0} kcal è già nell’obiettivo giornaliero, lo aumenta solo quello in più.",
+ "Dáta sa neotvorili": "I dati non si sono aperti",
+ "Súbor s jedlami a meraniami sa nepodarilo otvoriť. Zaznamenané trasy a fotky sú uložené zvlášť, tie v telefóne zostali.": "Non è stato possibile aprire il file con i pasti e le misurazioni. I percorsi registrati e le foto sono salvati a parte e sono ancora nel telefono.",
+ "Skúsiť znova": "Riprova",
+ "Niekedy stačí uvoľniť miesto v telefóne": "A volte basta liberare spazio nel telefono",
+ "Vyberiete súbor so zálohou": "Sceglierà il file di backup",
+ "Poslať podklady k chybe": "Invia i dettagli dell'errore",
+ "Je v nich aj poškodený súbor s vašimi jedlami, meraniami a polohou trás": "Contengono anche il file danneggiato con i suoi pasti, le misurazioni e la posizione dei percorsi",
+ "Keď zálohu nemáte": "Se non ha un backup",
+ "Začať odznova?": "Ricominciare?",
+ "Jedlá, merania a ciele budú prázdne, trasy sa doplnia zo svojich súborov. Poškodený súbor sa odloží, nezmaže sa.": "Pasti, misurazioni e obiettivi saranno vuoti, i percorsi verranno completati dai loro file. Il file danneggiato viene messo da parte, non eliminato.",
+ "V zálohe: jedlá {0}, trasy {1}, merania {2}.\n\nNovšie trasy a fotky v telefóne zostanú. Poškodený súbor sa odloží, nezmaže sa.": "Nel backup: pasti {0}, percorsi {1}, misurazioni {2}.\n\nI percorsi e le foto più recenti nel telefono resteranno. Il file danneggiato viene messo da parte, non eliminato."
 }

@@ -987,5 +987,16 @@
  "Opraviť alebo zmazať sa dá meranie za posledných 7 dní.": "Metingen van de laatste 7 dagen kunnen worden verbeterd of verwijderd.",
  "Z jedla je odobraté: {0}": "Uit de maaltijd gehaald: {0}",
  "Cieľ zvýšený za pohyb": "Doel verhoogd door beweging",
- "Bežný pohyb za {0} kcal je už v dennom cieli, zvyšuje ho len to, čo je navyše.": "Gewone beweging van {0} kcal zit al in het dagdoel, alleen wat daar bovenop komt verhoogt het."
+ "Bežný pohyb za {0} kcal je už v dennom cieli, zvyšuje ho len to, čo je navyše.": "Gewone beweging van {0} kcal zit al in het dagdoel, alleen wat daar bovenop komt verhoogt het.",
+ "Dáta sa neotvorili": "De gegevens gingen niet open",
+ "Súbor s jedlami a meraniami sa nepodarilo otvoriť. Zaznamenané trasy a fotky sú uložené zvlášť, tie v telefóne zostali.": "Het bestand met maaltijden en metingen kon niet worden geopend. Vastgelegde routes en foto's worden apart bewaard en staan nog op de telefoon.",
+ "Skúsiť znova": "Opnieuw proberen",
+ "Niekedy stačí uvoľniť miesto v telefóne": "Soms is het genoeg om ruimte vrij te maken op de telefoon",
+ "Vyberiete súbor so zálohou": "U kiest het bestand met de back-up",
+ "Poslať podklady k chybe": "Gegevens over de fout versturen",
+ "Je v nich aj poškodený súbor s vašimi jedlami, meraniami a polohou trás": "Daarin zit ook het beschadigde bestand met uw maaltijden, metingen en de locatie van de routes",
+ "Keď zálohu nemáte": "Als u geen back-up hebt",
+ "Začať odznova?": "Opnieuw beginnen?",
+ "Jedlá, merania a ciele budú prázdne, trasy sa doplnia zo svojich súborov. Poškodený súbor sa odloží, nezmaže sa.": "Maaltijden, metingen en doelen zijn dan leeg, de routes worden aangevuld uit hun eigen bestanden. Het beschadigde bestand wordt apart gezet, niet gewist.",
+ "V zálohe: jedlá {0}, trasy {1}, merania {2}.\n\nNovšie trasy a fotky v telefóne zostanú. Poškodený súbor sa odloží, nezmaže sa.": "In de back-up: maaltijden {0}, routes {1}, metingen {2}.\n\nNieuwere routes en foto's op de telefoon blijven staan. Het beschadigde bestand wordt apart gezet, niet gewist."
 }

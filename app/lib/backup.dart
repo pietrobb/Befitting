@@ -67,6 +67,62 @@ String _gpx(({String dir, List<String> ids, double hideM}) job) =>
 
 Future<Backup> readBackup(String path, {String? password}) => compute(_unzip, (path, password));
 
+const _databaseParts = ['', '-journal', '-wal', '-shm'];
+const _broken = 'befitting-poskodena-';
+
+/// Odloží databázu, ktorá sa nedá otvoriť, a novú naplní zo zálohy [b]. Bez nej začne appka s prázdnou.
+///
+/// Nezmaže nič: poškodená databáza zostane pod iným názvom a trasy, fotky a nastavenia, ktoré v telefóne
+/// sú, majú prednosť pred zálohou, lebo sú novšie. Keď záloha nesedí, vráti sa všetko späť.
+Future<void> recover(Directory dir, Backup? b) async {
+  final db = '${dir.path}/${AppData.databaseFile}';
+  final aside = '${dir.path}/$_broken${DateTime.now().millisecondsSinceEpoch}.db';
+  void move(String from, String to) {
+    for (final part in _databaseParts) {
+      final f = File('$from$part');
+      if (f.existsSync()) f.renameSync('$to$part');
+    }
+  }
+
+  move(db, aside);
+  if (b == null) return;
+  try {
+    final fresh = BefittingDb.file(File(db));
+    try {
+      await fresh.load(b.data);
+    } finally {
+      await fresh.close();
+    }
+  } on Object {
+    for (final part in _databaseParts) {
+      final f = File('$db$part');
+      if (f.existsSync()) f.deleteSync();
+    }
+    move(aside, db);
+    rethrow;
+  }
+  for (final MapEntry(:key, :value) in b.files.entries) {
+    final f = File('${dir.path}/$key');
+    if (f.existsSync()) continue;
+    await f.parent.create(recursive: true);
+    await f.writeAsBytes(value, flush: true);
+  }
+}
+
+/// Podklady k chybe databázy: celé znenie chyby a poškodený súbor.
+Future<void> writeTrouble(File to, Directory dir, Object error) =>
+    compute(_zipTrouble, (to.path, dir.path, '$error\n${Platform.operatingSystemVersion}\n'));
+
+void _zipTrouble((String, String, String) job) {
+  final (to, dir, error) = job;
+  final a = Archive()..addFile(ArchiveFile.string('chyba.txt', error));
+  for (final part in _databaseParts) {
+    final f = File('$dir/${AppData.databaseFile}$part');
+    if (f.existsSync()) a.addFile(ArchiveFile.bytes('${AppData.databaseFile}$part', f.readAsBytesSync()));
+  }
+  File(to).writeAsBytesSync(ZipEncoder().encodeBytes(a), flush: true);
+}
+
 /// Záloha, exporty a mazanie. Volajúci stráži, že sa práve nezaznamenáva trasa.
 extension AppBackup on AppData {
   File get _undo => File('${dir.path}/pred-obnovou.zip');
@@ -187,6 +243,9 @@ extension AppBackup on AppData {
     outbox.clear();
     await keys.writeFacts(null);
     if (canUndoRestore) _undo.deleteSync();
+    for (final f in _filesIn('.')) {
+      if (f.uri.pathSegments.last.startsWith(_broken)) f.deleteSync();
+    }
     if (provider == LlmProvider.chatgpt) await forgetKey();
     for (final p in LlmProvider.values) {
       await keys.write(p, null);

@@ -49,18 +49,27 @@ class AppData extends ChangeNotifier {
     _readSettings();
   }
 
-  static Future<AppData> open(TrackingStatus s) async {
+  /// Keď sa databáza nedá otvoriť, vyhodí jej chybu a súbor zostane, ako bol.
+  static Future<AppData> open(TrackingStatus s, {KeyStore keys = const KeyStore()}) async {
     final dir = Directory(s.tracksDir).parent;
-    final db = BefittingDb.file(File('${dir.path}/befitting.db'));
-    for (final photo in await db.purge(DateTime.now())) {
-      final f = File('${dir.path}/$photo');
-      if (f.existsSync()) f.deleteSync();
+    final db = BefittingDb.file(File('${dir.path}/$databaseFile'));
+    final app = AppData(dir, db, Voice(await rootBundle.loadString('assets/voices/komornik.json')), keys: keys);
+    try {
+      await useLanguage(app.language); // Aj hlásenie o chybe má byť v jazyku používateľa.
+      for (final photo in await db.purge(DateTime.now())) {
+        final f = File('${dir.path}/$photo');
+        if (f.existsSync()) f.deleteSync();
+      }
+      await db.saveSteps({...s.stepDays}..remove(s.today)); // Dnešok sa ešte mení.
+      await app.reload();
+      return app;
+    } on Object {
+      await db.close();
+      rethrow;
     }
-    await db.saveSteps({...s.stepDays}..remove(s.today)); // Dnešok sa ešte mení.
-    final app = AppData(dir, db, Voice(await rootBundle.loadString('assets/voices/komornik.json')));
-    await app.reload();
-    return app;
   }
+
+  static const databaseFile = 'befitting.db';
 
   void _readSettings() {
     _settings = {};
@@ -111,11 +120,18 @@ class AppData extends ChangeNotifier {
 
   void _set(String key, Object? value) {
     _settings[key] = value;
-    _settingsFile.writeAsStringSync(jsonEncode(_settings));
+    _writeWhole(_settingsFile, jsonEncode(_settings));
     notifyListeners();
   }
 
-  void saveVoice() => File('${dir.path}/voice.json').writeAsStringSync(voice.memory);
+  void saveVoice() => _writeWhole(File('${dir.path}/voice.json'), voice.memory);
+
+  /// Cez dočasný súbor: po páde uprostred zápisu platí celý starý obsah, nie polovica nového.
+  static void _writeWhole(File to, String text) {
+    File('${to.path}.tmp')
+      ..writeAsStringSync(text, flush: true)
+      ..renameSync(to.path);
+  }
 
   /// Hláška k udalosti, pamäť sa uloží len pri zmene.
   String? say(String event, List<Cue> cues) {

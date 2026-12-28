@@ -987,5 +987,16 @@
  "Opraviť alebo zmazať sa dá meranie za posledných 7 dní.": "É possível corrigir ou excluir as medições dos últimos 7 dias.",
  "Z jedla je odobraté: {0}": "Retirado da refeição: {0}",
  "Cieľ zvýšený za pohyb": "Objetivo aumentado pelo movimento",
- "Bežný pohyb za {0} kcal je už v dennom cieli, zvyšuje ho len to, čo je navyše.": "O movimento habitual de {0} kcal já está no objetivo diário, só o que for além disso o aumenta."
+ "Bežný pohyb za {0} kcal je už v dennom cieli, zvyšuje ho len to, čo je navyše.": "O movimento habitual de {0} kcal já está no objetivo diário, só o que for além disso o aumenta.",
+ "Dáta sa neotvorili": "Os dados não abriram",
+ "Súbor s jedlami a meraniami sa nepodarilo otvoriť. Zaznamenané trasy a fotky sú uložené zvlášť, tie v telefóne zostali.": "Não foi possível abrir o arquivo com as refeições e medidas. As rotas gravadas e as fotos ficam guardadas à parte e continuam no celular.",
+ "Skúsiť znova": "Tentar de novo",
+ "Niekedy stačí uvoľniť miesto v telefóne": "Às vezes basta liberar espaço no celular",
+ "Vyberiete súbor so zálohou": "Você escolhe o arquivo do backup",
+ "Poslať podklady k chybe": "Enviar dados do erro",
+ "Je v nich aj poškodený súbor s vašimi jedlami, meraniami a polohou trás": "Eles incluem o arquivo danificado com suas refeições, medidas e a localização das rotas",
+ "Keď zálohu nemáte": "Se você não tem backup",
+ "Začať odznova?": "Começar de novo?",
+ "Jedlá, merania a ciele budú prázdne, trasy sa doplnia zo svojich súborov. Poškodený súbor sa odloží, nezmaže sa.": "Refeições, medidas e metas ficarão vazias; as rotas serão completadas a partir dos próprios arquivos. O arquivo danificado fica guardado à parte, não é apagado.",
+ "V zálohe: jedlá {0}, trasy {1}, merania {2}.\n\nNovšie trasy a fotky v telefóne zostanú. Poškodený súbor sa odloží, nezmaže sa.": "No backup: refeições {0}, rotas {1}, medidas {2}.\n\nAs rotas e fotos mais recentes do celular serão mantidas. O arquivo danificado fica guardado à parte, não é apagado."
 }

@@ -987,5 +987,16 @@
  "Opraviť alebo zmazať sa dá meranie za posledných 7 dní.": "Målinger fra de siste 7 dagene kan rettes eller slettes.",
  "Z jedla je odobraté: {0}": "Fjernet fra måltidet: {0}",
  "Cieľ zvýšený za pohyb": "Mål hevet for bevegelse",
- "Bežný pohyb za {0} kcal je už v dennom cieli, zvyšuje ho len to, čo je navyše.": "Vanlig bevegelse på {0} kcal er allerede med i dagsmålet, bare det som kommer i tillegg, hever det."
+ "Bežný pohyb za {0} kcal je už v dennom cieli, zvyšuje ho len to, čo je navyše.": "Vanlig bevegelse på {0} kcal er allerede med i dagsmålet, bare det som kommer i tillegg, hever det.",
+ "Dáta sa neotvorili": "Dataene kunne ikke åpnes",
+ "Súbor s jedlami a meraniami sa nepodarilo otvoriť. Zaznamenané trasy a fotky sú uložené zvlášť, tie v telefóne zostali.": "Filen med måltider og målinger kunne ikke åpnes. Registrerte ruter og bilder lagres for seg og er fortsatt på telefonen.",
+ "Skúsiť znova": "Prøv igjen",
+ "Niekedy stačí uvoľniť miesto v telefóne": "Noen ganger holder det å frigjøre plass på telefonen",
+ "Vyberiete súbor so zálohou": "Du velger filen med kopien",
+ "Poslať podklady k chybe": "Send opplysninger om feilen",
+ "Je v nich aj poškodený súbor s vašimi jedlami, meraniami a polohou trás": "De inneholder også den skadede filen med måltidene, målingene og rutenes posisjon",
+ "Keď zálohu nemáte": "Hvis du ikke har en kopi",
+ "Začať odznova?": "Starte på nytt?",
+ "Jedlá, merania a ciele budú prázdne, trasy sa doplnia zo svojich súborov. Poškodený súbor sa odloží, nezmaže sa.": "Måltider, målinger og mål blir tomme, rutene fylles inn fra sine egne filer. Den skadede filen legges til side og slettes ikke.",
+ "V zálohe: jedlá {0}, trasy {1}, merania {2}.\n\nNovšie trasy a fotky v telefóne zostanú. Poškodený súbor sa odloží, nezmaže sa.": "I kopien: måltider {0}, ruter {1}, målinger {2}.\n\nNyere ruter og bilder på telefonen blir værende. Den skadede filen legges til side og slettes ikke."
 }

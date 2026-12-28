@@ -981,5 +981,16 @@
  "Opraviť alebo zmazať sa dá meranie za posledných 7 dní.": "Son 7 günün ölçümleri düzeltilebilir veya silinebilir.",
  "Z jedla je odobraté: {0}": "Öğünden çıkarıldı: {0}",
  "Cieľ zvýšený za pohyb": "Hareket için artırılan hedef",
- "Bežný pohyb za {0} kcal je už v dennom cieli, zvyšuje ho len to, čo je navyše.": "{0} kcal tutarındaki olağan hareket günlük hedefe zaten dahildir, hedefi yalnızca fazlası artırır."
+ "Bežný pohyb za {0} kcal je už v dennom cieli, zvyšuje ho len to, čo je navyše.": "{0} kcal tutarındaki olağan hareket günlük hedefe zaten dahildir, hedefi yalnızca fazlası artırır.",
+ "Dáta sa neotvorili": "Veriler açılmadı",
+ "Súbor s jedlami a meraniami sa nepodarilo otvoriť. Zaznamenané trasy a fotky sú uložené zvlášť, tie v telefóne zostali.": "Öğün ve ölçüm dosyası açılamadı. Kaydedilen rotalar ve fotoğraflar ayrı saklanır, telefonda duruyor.",
+ "Skúsiť znova": "Yeniden dene",
+ "Niekedy stačí uvoľniť miesto v telefóne": "Bazen telefonda yer açmak yeterlidir",
+ "Vyberiete súbor so zálohou": "Yedek dosyasını seçersiniz",
+ "Poslať podklady k chybe": "Hata bilgilerini gönder",
+ "Je v nich aj poškodený súbor s vašimi jedlami, meraniami a polohou trás": "İçinde öğünlerinizin, ölçümlerinizin ve rota konumlarınızın bulunduğu hasarlı dosya da var",
+ "Keď zálohu nemáte": "Yedeğiniz yoksa",
+ "Začať odznova?": "Baştan başlansın mı?",
+ "Jedlá, merania a ciele budú prázdne, trasy sa doplnia zo svojich súborov. Poškodený súbor sa odloží, nezmaže sa.": "Öğünler, ölçümler ve hedefler boş olur, rotalar kendi dosyalarından tamamlanır. Hasarlı dosya silinmez, bir kenara konur.",
+ "V zálohe: jedlá {0}, trasy {1}, merania {2}.\n\nNovšie trasy a fotky v telefóne zostanú. Poškodený súbor sa odloží, nezmaže sa.": "Yedekte: öğün {0}, rota {1}, ölçüm {2}.\n\nTelefondaki daha yeni rotalar ve fotoğraflar kalır. Hasarlı dosya silinmez, bir kenara konur."
 }

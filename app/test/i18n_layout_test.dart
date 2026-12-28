@@ -31,6 +31,7 @@ import 'package:befitting/track_view.dart';
 import 'package:befitting/tracking_page.dart';
 import 'package:befitting/tracking_settings_page.dart';
 import 'package:befitting/trim_page.dart';
+import 'package:befitting/trouble_page.dart';
 import 'package:befitting/voice.dart';
 import 'package:befitting/weigh_page.dart';
 import 'package:befitting_core/befitting_core.dart';
@@ -240,6 +241,7 @@ void main() {
         ('Ručný pohyb', () => ManualPage(app)),
         ('AI', () => AiPage(app)),
         ('Zálohy', () => DataPage(app)),
+        ('Poškodené dáta', () => TroublePage(dir, 'SqliteException(26)', onRetry: () async {})),
         ('Pripomienky', () => RemindersPage(app)),
         ('Sledovanie', () => TrackingSettingsPage(app)),
         ('Jazyk', () => LanguagePage(app)),

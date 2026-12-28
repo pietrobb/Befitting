@@ -987,5 +987,16 @@
  "Opraviť alebo zmazať sa dá meranie za posledných 7 dní.": "Messungen der letzten 7 Tage lassen sich korrigieren oder löschen.",
  "Z jedla je odobraté: {0}": "Aus der Mahlzeit entfernt: {0}",
  "Cieľ zvýšený za pohyb": "Ziel wegen Bewegung erhöht",
- "Bežný pohyb za {0} kcal je už v dennom cieli, zvyšuje ho len to, čo je navyše.": "Übliche Bewegung von {0} kcal ist schon im Tagesziel enthalten, nur was darüber hinausgeht, erhöht es."
+ "Bežný pohyb za {0} kcal je už v dennom cieli, zvyšuje ho len to, čo je navyše.": "Übliche Bewegung von {0} kcal ist schon im Tagesziel enthalten, nur was darüber hinausgeht, erhöht es.",
+ "Dáta sa neotvorili": "Die Daten ließen sich nicht öffnen",
+ "Súbor s jedlami a meraniami sa nepodarilo otvoriť. Zaznamenané trasy a fotky sú uložené zvlášť, tie v telefóne zostali.": "Die Datei mit Mahlzeiten und Messungen ließ sich nicht öffnen. Aufgezeichnete Routen und Fotos sind getrennt gespeichert und noch auf dem Telefon.",
+ "Skúsiť znova": "Erneut versuchen",
+ "Niekedy stačí uvoľniť miesto v telefóne": "Manchmal reicht es, Speicherplatz auf dem Telefon freizugeben",
+ "Vyberiete súbor so zálohou": "Sie wählen die Datei mit dem Backup",
+ "Poslať podklady k chybe": "Unterlagen zum Fehler senden",
+ "Je v nich aj poškodený súbor s vašimi jedlami, meraniami a polohou trás": "Sie enthalten auch die beschädigte Datei mit Ihren Mahlzeiten, Messungen und dem Standort der Routen",
+ "Keď zálohu nemáte": "Wenn Sie kein Backup haben",
+ "Začať odznova?": "Neu beginnen?",
+ "Jedlá, merania a ciele budú prázdne, trasy sa doplnia zo svojich súborov. Poškodený súbor sa odloží, nezmaže sa.": "Mahlzeiten, Messungen und Ziele werden leer sein, die Routen werden aus ihren Dateien ergänzt. Die beschädigte Datei wird beiseitegelegt, nicht gelöscht.",
+ "V zálohe: jedlá {0}, trasy {1}, merania {2}.\n\nNovšie trasy a fotky v telefóne zostanú. Poškodený súbor sa odloží, nezmaže sa.": "Im Backup: Mahlzeiten {0}, Routen {1}, Messungen {2}.\n\nNeuere Routen und Fotos auf dem Telefon bleiben erhalten. Die beschädigte Datei wird beiseitegelegt, nicht gelöscht."
 }

@@ -993,5 +993,16 @@
  "Opraviť alebo zmazať sa dá meranie za posledných 7 dní.": "Poprawić lub usunąć można pomiary z ostatnich 7 dni.",
  "Z jedla je odobraté: {0}": "Usunięto z posiłku: {0}",
  "Cieľ zvýšený za pohyb": "Cel zwiększony za ruch",
- "Bežný pohyb za {0} kcal je už v dennom cieli, zvyšuje ho len to, čo je navyše.": "Zwykły ruch, {0} kcal, jest już w celu dziennym, zwiększa go tylko to, co ponad to."
+ "Bežný pohyb za {0} kcal je už v dennom cieli, zvyšuje ho len to, čo je navyše.": "Zwykły ruch, {0} kcal, jest już w celu dziennym, zwiększa go tylko to, co ponad to.",
+ "Dáta sa neotvorili": "Dane się nie otworzyły",
+ "Súbor s jedlami a meraniami sa nepodarilo otvoriť. Zaznamenané trasy a fotky sú uložené zvlášť, tie v telefóne zostali.": "Nie udało się otworzyć pliku z posiłkami i pomiarami. Zapisane trasy i zdjęcia są przechowywane osobno i zostały w telefonie.",
+ "Skúsiť znova": "Spróbuj ponownie",
+ "Niekedy stačí uvoľniť miesto v telefóne": "Czasem wystarczy zwolnić miejsce w telefonie",
+ "Vyberiete súbor so zálohou": "Wybierzesz plik z kopią",
+ "Poslať podklady k chybe": "Wyślij dane o błędzie",
+ "Je v nich aj poškodený súbor s vašimi jedlami, meraniami a polohou trás": "Jest w nich też uszkodzony plik z twoimi posiłkami, pomiarami i położeniem tras",
+ "Keď zálohu nemáte": "Gdy nie masz kopii",
+ "Začať odznova?": "Zacząć od nowa?",
+ "Jedlá, merania a ciele budú prázdne, trasy sa doplnia zo svojich súborov. Poškodený súbor sa odloží, nezmaže sa.": "Posiłki, pomiary i cele będą puste, a trasy uzupełnią się ze swoich plików. Uszkodzony plik zostanie odłożony, nie usunięty.",
+ "V zálohe: jedlá {0}, trasy {1}, merania {2}.\n\nNovšie trasy a fotky v telefóne zostanú. Poškodený súbor sa odloží, nezmaže sa.": "W kopii: posiłki {0}, trasy {1}, pomiary {2}.\n\nNowsze trasy i zdjęcia w telefonie zostaną. Uszkodzony plik zostanie odłożony, nie usunięty."
 }

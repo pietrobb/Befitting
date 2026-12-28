@@ -119,7 +119,7 @@ class _DataPageState extends State<DataPage> {
     required String text,
     required String yes,
     bool optional = false,
-  }) => showDialog<String>(context: context, builder: (_) => _PasswordDialog(title, text, yes, optional));
+  }) => _password(context, title: title, text: text, yes: yes, optional: optional);
 
   Future<void> _weekly() async {
     final w = _app.weekly;
@@ -146,8 +146,9 @@ class _DataPageState extends State<DataPage> {
       final folder = await Tracking.pickFolder();
       if (folder == null) return;
       final done = await _app.startWeekly(uri: folder.uri, folder: folder.name, password: password);
-      if (mounted)
+      if (mounted) {
         _say(done ? tr('Prvá záloha je v priečinku „{0}“.', [folder.name]) : tr('Do priečinka sa nepodarilo zapísať.'));
+      }
     });
   }
 
@@ -171,24 +172,9 @@ class _DataPageState extends State<DataPage> {
 
   Future<void> _restore() => _run(tr('Čítam zálohu…'), () async {
     if (await _recording()) return;
-    final path = await Tracking.openFile();
-    if (path == null) return;
-    Backup? b;
-    String? password;
-    while (b == null) {
-      try {
-        b = await readBackup(path, password: password);
-      } on WrongPassword {
-        if (!mounted) return;
-        password = await _askPassword(
-          title: tr('Záloha má heslo'),
-          text: password == null ? tr('Zadajte heslo, ktorým ste ju chránili.') : tr('Heslo nesedí, skúste to znova.'),
-          yes: tr('Otvoriť'),
-        );
-        if (password == null) return;
-      }
-    }
     if (!mounted) return;
+    final b = await openBackup(context);
+    if (b == null || !mounted) return;
     final d = b.created;
     final yes = await confirm(
       context,
@@ -332,6 +318,35 @@ class _DataPageState extends State<DataPage> {
               ),
             ],
     );
+  }
+}
+
+Future<String?> _password(
+  BuildContext context, {
+  required String title,
+  required String text,
+  required String yes,
+  bool optional = false,
+}) => showDialog<String>(context: context, builder: (_) => _PasswordDialog(title, text, yes, optional));
+
+/// Záloha, ktorú používateľ vybral a odomkol, `null` = rozmyslel si to.
+Future<Backup?> openBackup(BuildContext context) async {
+  final path = await Tracking.openFile();
+  if (path == null) return null;
+  String? password;
+  while (true) {
+    try {
+      return await readBackup(path, password: password);
+    } on WrongPassword {
+      if (!context.mounted) return null;
+      password = await _password(
+        context,
+        title: tr('Záloha má heslo'),
+        text: password == null ? tr('Zadajte heslo, ktorým ste ju chránili.') : tr('Heslo nesedí, skúste to znova.'),
+        yes: tr('Otvoriť'),
+      );
+      if (password == null) return null;
+    }
   }
 }
 

@@ -987,5 +987,16 @@
  "Opraviť alebo zmazať sa dá meranie za posledných 7 dní.": "Les mesures des 7 derniers jours peuvent être corrigées ou supprimées.",
  "Z jedla je odobraté: {0}": "Retiré du repas : {0}",
  "Cieľ zvýšený za pohyb": "Objectif relevé pour l’activité",
- "Bežný pohyb za {0} kcal je už v dennom cieli, zvyšuje ho len to, čo je navyše.": "L’activité habituelle de {0} kcal est déjà dans l’objectif quotidien, seul ce qui la dépasse l’augmente."
+ "Bežný pohyb za {0} kcal je už v dennom cieli, zvyšuje ho len to, čo je navyše.": "L’activité habituelle de {0} kcal est déjà dans l’objectif quotidien, seul ce qui la dépasse l’augmente.",
+ "Dáta sa neotvorili": "Les données ne se sont pas ouvertes",
+ "Súbor s jedlami a meraniami sa nepodarilo otvoriť. Zaznamenané trasy a fotky sú uložené zvlášť, tie v telefóne zostali.": "Le fichier des repas et des mesures n'a pas pu être ouvert. Les parcours enregistrés et les photos sont stockés à part et sont toujours dans le téléphone.",
+ "Skúsiť znova": "Réessayer",
+ "Niekedy stačí uvoľniť miesto v telefóne": "Il suffit parfois de libérer de la place dans le téléphone",
+ "Vyberiete súbor so zálohou": "Vous choisirez le fichier de sauvegarde",
+ "Poslať podklady k chybe": "Envoyer les détails de l'erreur",
+ "Je v nich aj poškodený súbor s vašimi jedlami, meraniami a polohou trás": "Ils contiennent aussi le fichier endommagé avec vos repas, vos mesures et la position des parcours",
+ "Keď zálohu nemáte": "Si vous n'avez pas de sauvegarde",
+ "Začať odznova?": "Recommencer ?",
+ "Jedlá, merania a ciele budú prázdne, trasy sa doplnia zo svojich súborov. Poškodený súbor sa odloží, nezmaže sa.": "Les repas, les mesures et les objectifs seront vides, les parcours seront complétés à partir de leurs fichiers. Le fichier endommagé est mis de côté, pas supprimé.",
+ "V zálohe: jedlá {0}, trasy {1}, merania {2}.\n\nNovšie trasy a fotky v telefóne zostanú. Poškodený súbor sa odloží, nezmaže sa.": "Dans la sauvegarde : repas {0}, parcours {1}, mesures {2}.\n\nLes parcours et les photos plus récents du téléphone seront conservés. Le fichier endommagé est mis de côté, pas supprimé."
 }

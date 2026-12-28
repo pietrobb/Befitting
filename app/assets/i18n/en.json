@@ -987,5 +987,16 @@
  "Opraviť alebo zmazať sa dá meranie za posledných 7 dní.": "Measurements from the last 7 days can be corrected or deleted.",
  "Z jedla je odobraté: {0}": "Removed from the meal: {0}",
  "Cieľ zvýšený za pohyb": "Goal raised for activity",
- "Bežný pohyb za {0} kcal je už v dennom cieli, zvyšuje ho len to, čo je navyše.": "Your usual activity of {0} kcal is already in the daily goal, only what goes beyond it raises the goal."
+ "Bežný pohyb za {0} kcal je už v dennom cieli, zvyšuje ho len to, čo je navyše.": "Your usual activity of {0} kcal is already in the daily goal, only what goes beyond it raises the goal.",
+ "Dáta sa neotvorili": "The data did not open",
+ "Súbor s jedlami a meraniami sa nepodarilo otvoriť. Zaznamenané trasy a fotky sú uložené zvlášť, tie v telefóne zostali.": "The file with meals and measurements could not be opened. Recorded routes and photos are stored separately and are still on the phone.",
+ "Skúsiť znova": "Try again",
+ "Niekedy stačí uvoľniť miesto v telefóne": "Sometimes it is enough to free up space on the phone",
+ "Vyberiete súbor so zálohou": "You choose the backup file",
+ "Poslať podklady k chybe": "Send details of the error",
+ "Je v nich aj poškodený súbor s vašimi jedlami, meraniami a polohou trás": "They include the damaged file with your meals, measurements and route locations",
+ "Keď zálohu nemáte": "If you have no backup",
+ "Začať odznova?": "Start over?",
+ "Jedlá, merania a ciele budú prázdne, trasy sa doplnia zo svojich súborov. Poškodený súbor sa odloží, nezmaže sa.": "Meals, measurements and goals will be empty, routes will be filled in from their own files. The damaged file is set aside, not deleted.",
+ "V zálohe: jedlá {0}, trasy {1}, merania {2}.\n\nNovšie trasy a fotky v telefóne zostanú. Poškodený súbor sa odloží, nezmaže sa.": "In the backup: meals {0}, routes {1}, measurements {2}.\n\nNewer routes and photos on the phone will stay. The damaged file is set aside, not deleted."
 }

@@ -981,5 +981,16 @@
  "Opraviť alebo zmazať sa dá meranie za posledných 7 dní.": "Az utolsó 7 nap mérései javíthatók vagy törölhetők.",
  "Z jedla je odobraté: {0}": "Kivéve az étkezésből: {0}",
  "Cieľ zvýšený za pohyb": "A cél emelése a mozgásért",
- "Bežný pohyb za {0} kcal je už v dennom cieli, zvyšuje ho len to, čo je navyše.": "A szokásos, {0} kcal értékű mozgás már benne van a napi célban, csak az ezen felüli emeli."
+ "Bežný pohyb za {0} kcal je už v dennom cieli, zvyšuje ho len to, čo je navyše.": "A szokásos, {0} kcal értékű mozgás már benne van a napi célban, csak az ezen felüli emeli.",
+ "Dáta sa neotvorili": "Az adatok nem nyíltak meg",
+ "Súbor s jedlami a meraniami sa nepodarilo otvoriť. Zaznamenané trasy a fotky sú uložené zvlášť, tie v telefóne zostali.": "Az étkezéseket és méréseket tartalmazó fájlt nem sikerült megnyitni. A rögzített útvonalak és a fényképek külön vannak tárolva, a telefonon maradtak.",
+ "Skúsiť znova": "Újra",
+ "Niekedy stačí uvoľniť miesto v telefóne": "Néha elég helyet felszabadítani a telefonon",
+ "Vyberiete súbor so zálohou": "Kiválasztja a mentés fájlját",
+ "Poslať podklady k chybe": "A hiba adatainak elküldése",
+ "Je v nich aj poškodený súbor s vašimi jedlami, meraniami a polohou trás": "Benne van a sérült fájl is az étkezéseivel, méréseivel és az útvonalak helyével",
+ "Keď zálohu nemáte": "Ha nincs mentése",
+ "Začať odznova?": "Újrakezdi?",
+ "Jedlá, merania a ciele budú prázdne, trasy sa doplnia zo svojich súborov. Poškodený súbor sa odloží, nezmaže sa.": "Az étkezések, mérések és célok üresek lesznek, az útvonalak a saját fájljaikból kiegészülnek. A sérült fájlt félretesszük, nem töröljük.",
+ "V zálohe: jedlá {0}, trasy {1}, merania {2}.\n\nNovšie trasy a fotky v telefóne zostanú. Poškodený súbor sa odloží, nezmaže sa.": "A mentésben: étkezések {0}, útvonalak {1}, mérések {2}.\n\nA telefonon lévő újabb útvonalak és fényképek megmaradnak. A sérült fájlt félretesszük, nem töröljük."
 }

@@ -987,5 +987,16 @@
  "Opraviť alebo zmazať sa dá meranie za posledných 7 dní.": "Могат да се поправят или изтрият измерванията от последните 7 дни.",
  "Z jedla je odobraté: {0}": "Премахнато от храненето: {0}",
  "Cieľ zvýšený za pohyb": "Целта е увеличена заради движението",
- "Bežný pohyb za {0} kcal je už v dennom cieli, zvyšuje ho len to, čo je navyše.": "Обичайното движение за {0} kcal вече е включено в дневната цел, увеличава я само това над него."
+ "Bežný pohyb za {0} kcal je už v dennom cieli, zvyšuje ho len to, čo je navyše.": "Обичайното движение за {0} kcal вече е включено в дневната цел, увеличава я само това над него.",
+ "Dáta sa neotvorili": "Данните не се отвориха",
+ "Súbor s jedlami a meraniami sa nepodarilo otvoriť. Zaznamenané trasy a fotky sú uložené zvlášť, tie v telefóne zostali.": "Файлът с храненията и измерванията не можа да се отвори. Записаните маршрути и снимките се пазят отделно и са останали в телефона.",
+ "Skúsiť znova": "Опитайте отново",
+ "Niekedy stačí uvoľniť miesto v telefóne": "Понякога е достатъчно да освободите място в телефона",
+ "Vyberiete súbor so zálohou": "Ще изберете файла с копието",
+ "Poslať podklady k chybe": "Изпращане на данни за грешката",
+ "Je v nich aj poškodený súbor s vašimi jedlami, meraniami a polohou trás": "Съдържат и повредения файл с вашите хранения, измервания и местоположението на маршрутите",
+ "Keď zálohu nemáte": "Ако нямате копие",
+ "Začať odznova?": "Да започнете ли отначало?",
+ "Jedlá, merania a ciele budú prázdne, trasy sa doplnia zo svojich súborov. Poškodený súbor sa odloží, nezmaže sa.": "Храненията, измерванията и целите ще са празни, а маршрутите ще се допълнят от своите файлове. Повреденият файл се отделя, не се изтрива.",
+ "V zálohe: jedlá {0}, trasy {1}, merania {2}.\n\nNovšie trasy a fotky v telefóne zostanú. Poškodený súbor sa odloží, nezmaže sa.": "В копието: хранения {0}, маршрути {1}, измервания {2}.\n\nПо-новите маршрути и снимки в телефона ще останат. Повреденият файл се отделя, не се изтрива."
 }
