@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="channel_tracking">움직임 추적</string>
+    <string name="state_idle">걷기를 기다리는 중</string>
+    <string name="state_candidate">걷는지 확인하는 중</string>
+    <string name="state_recording">경로를 기록하는 중</string>
+    <string name="state_paused">일시정지, 움직임이 없으면 기록이 저절로 저장됩니다</string>
+    <string name="action_go_out">밖에 나갑니다</string>
+    <string name="action_stop">기록 끝내기</string>
+    <string name="share_label">식사 입력</string>
+    <string name="channel_reminders">알림</string>
+    <string name="remind_weigh">오늘의 체중</string>
+    <string name="remind_weigh_text">아직 입력하지 않았습니다. 한 번만 누르면 됩니다.</string>
+    <string name="remind_close">하루 마감하기</string>
+    <string name="remind_close_text">오늘 드신 것을 모두 입력하셨나요?</string>
+    <string name="widget_about">오늘의 섭취량과 빠른 입력</string>
+    <string name="widget_goal">오늘, 목표 %1$s</string>
+    <string name="widget_today">오늘</string>
+    <string name="widget_meal">음식</string>
+    <string name="share_photo_lost">사진을 받지 못했습니다. 갤러리에서 추가하세요.</string>
+    <string name="share_unusable">식사에 추가할 수 없는 항목입니다.</string>
+    <string name="folder_chosen">선택한 폴더</string>
+    <string name="scan_hint">바코드에 맞추세요.\n볼륨 높이기 버튼으로 조명을 켭니다.</string>
+    <string name="widget_kcal">%1$s kcal</string>
+</resources>
