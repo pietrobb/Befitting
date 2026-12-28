@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'app_data.dart';
 import 'ask_number.dart';
 import 'design.dart';
+import 'facts_account.dart';
 import 'food_picker.dart';
 import 'food_values.dart';
 import 'meal_page.dart';
@@ -140,6 +141,7 @@ class _FoodsPageState extends State<FoodsPage> {
                   ),
                   onTap: () => _edit(f),
                 ),
+              FactsSection(widget.app),
               if (_foods.any((f) => f.source == ValueSource.database))
                 Padding(
                   padding: const EdgeInsets.only(top: 12),

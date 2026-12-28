@@ -24,6 +24,10 @@ class KeyStore {
   /// Heslo týždennej zálohy.
   Future<String?> readBackupPassword() => _storage.read(key: 'backup_password');
   Future<void> writeBackupPassword(String? password) => _storage.write(key: 'backup_password', value: password);
+
+  /// Účet na Open Food Facts.
+  Future<String?> readFacts() => _storage.read(key: 'open_food_facts');
+  Future<void> writeFacts(String? account) => _storage.write(key: 'open_food_facts', value: account);
 }
 
 /// Kam a kedy sa ukladá týždenná záloha.
@@ -76,6 +80,7 @@ class AppData extends ChangeNotifier {
     failures.clear();
     await useLanguage(language);
     await loadKey();
+    await _loadFacts();
     notifyListeners();
   }
 
@@ -199,6 +204,48 @@ class AppData extends ChangeNotifier {
   Future<void> setLanguage(String? code) async {
     _set('language', code);
     await useLanguage(code);
+    notifyListeners();
+  }
+
+  // Open Food Facts
+
+  /// `null` = neprihlásený, výrobky zostávajú len v telefóne.
+  FactsAccount? factsAccount;
+
+  /// Práve bežiace odosielanie výrobkov.
+  Future<LookupException?>? sending;
+
+  /// Či sa mal posledný nový výrobok poslať aj do verejnej databázy.
+  bool get shareProducts => _settings['shareProducts'] == true;
+  set shareProducts(bool on) => _set('shareProducts', on);
+
+  /// Náhodné označenie inštalácie, ktoré databáza chce pri zápise proti zneužitiu.
+  String get installId {
+    if (_settings['installId'] == null) _set('installId', newId());
+    return _settings['installId'] as String;
+  }
+
+  Future<void> _loadFacts() async {
+    factsAccount = switch (await keys.readFacts()) {
+      final String saved => switch (jsonDecode(saved)) {
+        {'user': final String user, 'password': final String password} => (user: user, password: password),
+        _ => null,
+      },
+      _ => null,
+    };
+  }
+
+  /// Overí účet a až potom ho uloží.
+  Future<void> signInFacts(FactsAccount a) async {
+    await facts.signIn(a);
+    await keys.writeFacts(jsonEncode({'user': a.user, 'password': a.password}));
+    factsAccount = a;
+    notifyListeners();
+  }
+
+  Future<void> forgetFacts() async {
+    await keys.writeFacts(null);
+    factsAccount = null;
     notifyListeners();
   }
 
@@ -374,6 +421,25 @@ class AppData extends ChangeNotifier {
     // Vyradený model sa nahradil iným, nabudúce sa ide rovno naň.
     setModel(r.model);
     return r.text;
+  }
+
+  /// Prečíta fotky obalu. Poskytovateľ, ktorý berie naraz menej fotiek, ich dostane postupne.
+  Future<ProductLabel> readLabel(List<Uint8List> jpegs) async {
+    var all = const ProductLabel();
+    for (var i = 0; i < jpegs.length; i += provider.maxImages) {
+      final some = jpegs.skip(i).take(provider.maxImages).toList();
+      try {
+        all = all.or(parseLabel(await _ask(labelRules, labelPrompt, some)));
+      } on FormatException catch (e) {
+        final again = '$labelPrompt\nYour previous answer was rejected: ${e.message}. Return the corrected JSON only.';
+        try {
+          all = all.or(parseLabel(await _ask(labelRules, again, some)));
+        } on FormatException catch (e) {
+          throw LlmException(LlmFailure.badAnswer, e.message);
+        }
+      }
+    }
+    return all;
   }
 
   /// Jedlá, ktoré sa práve spracúvajú, a posledná chyba tých, čo čakajú.

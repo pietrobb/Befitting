@@ -17,6 +17,7 @@ export 'src/known_route.dart';
 export 'src/llm.dart';
 export 'src/nutrition.dart';
 export 'src/pace.dart';
+export 'src/product_label.dart';
 export 'src/splits.dart';
 export 'src/track.dart';
 export 'src/track_edit.dart';

@@ -8,6 +8,7 @@ import 'package:befitting/app_data.dart';
 import 'package:befitting/data_page.dart';
 import 'package:befitting/design.dart';
 import 'package:befitting/draft.dart';
+import 'package:befitting/facts_account.dart';
 import 'package:befitting/food_picker.dart';
 import 'package:befitting/food_values.dart';
 import 'package:befitting/goal_card.dart';
@@ -16,6 +17,8 @@ import 'package:befitting/language.dart';
 import 'package:befitting/manual_page.dart';
 import 'package:befitting/meal_page.dart';
 import 'package:befitting/measures_page.dart';
+import 'package:befitting/outbox.dart';
+import 'package:befitting/product_page.dart';
 import 'package:befitting/profile_page.dart';
 import 'package:befitting/recipes_page.dart';
 import 'package:befitting/reminders_page.dart';
@@ -204,7 +207,26 @@ void main() {
         ),
         ('Jedlo', () => MealPage(app, meal)),
         ('Potravina', () => FoodPicker(app, choices)),
-        ('Potraviny', () => FoodsPage(app)),
+        (
+          'Potraviny',
+          () {
+            app.outbox.add('1', const ProductLabel(), const {});
+            return FoodsPage(app);
+          },
+        ),
+        (
+          'Nový výrobok',
+          () {
+            app.shareProducts = true;
+            return ProductPage(
+              app,
+              '1',
+              message: '',
+              known: const Product('1', name: '1', drink: true),
+            );
+          },
+        ),
+        ('Účet databázy', () => _Opened((context) => askFactsAccount(context, app))),
         ('Údaje', () => ProfilePage(app)),
         ('Merania', () => MeasuresPage(app)),
         ('Váženie', () => WeighPage(app, daily: true)),

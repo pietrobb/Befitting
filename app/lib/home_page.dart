@@ -6,6 +6,7 @@ import 'app_data.dart';
 import 'backup.dart';
 import 'design.dart';
 import 'inbox.dart';
+import 'outbox.dart';
 import 'stats_page.dart';
 import 'today_page.dart';
 import 'tracking.dart';
@@ -64,6 +65,7 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
     if (_opened != app.today) app.showDay(null);
     _opened = app.today;
     app.processWaiting();
+    app.sendProducts();
     app.backUpWeekly(DateTime.now());
     if (await _openShared(app) || await _openFromWidget(app)) return;
     if (_asking || !await app.weightDue(DateTime.now()) || !mounted) return;

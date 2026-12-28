@@ -5,7 +5,7 @@ import 'package:flutter/services.dart';
 
 import 'app_data.dart';
 import 'food_picker.dart';
-import 'food_values.dart';
+import 'product_page.dart';
 import 'scan_page.dart';
 import 'tracking.dart';
 
@@ -30,7 +30,7 @@ Future<FoodDraft?> scanFood(BuildContext context, AppData app) async {
 void _tell(BuildContext context, String text) =>
     ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(text)));
 
-/// Najprv výrobky uložené v telefóne, potom Open Food Facts, nakoniec hodnoty opísané z obalu.
+/// Najprv výrobky uložené v telefóne, potom Open Food Facts, nakoniec obal odfotený alebo opísaný.
 Future<FoodDraft?> foodByCode(BuildContext context, AppData app, String raw) async {
   final code = productCode(raw);
   if (code == null) {
@@ -75,26 +75,13 @@ Future<FoodDraft?> foodByCode(BuildContext context, AppData app, String raw) asy
         pack: product.pack,
       );
     } else {
-      final own = await showDialog<FoodDraft>(
-        context: context,
-        builder: (_) => FoodValuesDialog(
-          title: tr('Hodnoty z obalu'),
-          message: message,
-          name: product?.title ?? '',
-          drink: product?.drink ?? false,
+      food = await Navigator.push(
+        context,
+        MaterialPageRoute<Food>(
+          builder: (_) => ProductPage(app, code, message: message, known: product),
         ),
       );
-      if (own == null) return null;
-      await app.db.saveFood(
-        name: own.name,
-        per100: own.per100,
-        source: ValueSource.manual,
-        unit: own.unit,
-        barcode: code,
-        brand: product?.brand,
-        pack: product?.pack,
-      );
-      return own;
+      if (food == null) return null;
     }
   }
   if (!context.mounted) return null;

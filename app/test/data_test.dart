@@ -34,6 +34,11 @@ class MemoryKeys extends KeyStore {
   Future<String?> readBackupPassword() async => password;
   @override
   Future<void> writeBackupPassword(String? password) async => this.password = password;
+  @override
+  Future<String?> readFacts() async => facts;
+  @override
+  Future<void> writeFacts(String? account) async => facts = account;
+  String? facts;
 }
 
 void main() {

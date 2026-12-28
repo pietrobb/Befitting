@@ -10,6 +10,7 @@ import 'package:befitting/food_picker.dart';
 import 'package:befitting/food_values.dart';
 import 'package:befitting/inbox.dart';
 import 'package:befitting/meal_page.dart';
+import 'package:befitting/outbox.dart';
 import 'package:befitting/photos.dart';
 import 'package:befitting/profile_page.dart';
 import 'package:befitting/recipes_page.dart';
@@ -32,6 +33,12 @@ class FakeKeys extends KeyStore {
   Future<String?> read(LlmProvider p) async => key;
   @override
   Future<void> write(LlmProvider p, String? key) async => this.key = key;
+
+  String? facts;
+  @override
+  Future<String?> readFacts() async => facts;
+  @override
+  Future<void> writeFacts(String? account) async => facts = account;
 }
 
 class FakeLlm extends LlmClient {
@@ -116,6 +123,33 @@ class FakeFacts extends FoodFacts {
       final a => a as Product?,
     };
   }
+
+  /// Čo prišlo do databázy. Po [failAfter] zápisoch vypadne sieť.
+  final written = <String>[];
+  int? failAfter;
+
+  void _write(String what) {
+    if (written.length == failAfter) throw const LookupException(LookupFailure.offline);
+    written.add(what);
+  }
+
+  @override
+  Future<void> signIn(FactsAccount a) async {
+    if (a.password != 'dobre') throw const LookupException(LookupFailure.unauthorized);
+  }
+
+  @override
+  Future<void> saveProduct(
+    FactsAccount a,
+    String code,
+    ProductLabel label, {
+    required Product? known,
+    required String install,
+  }) async => _write('$code ${label.name} ${label.values[LabelValue.salt]}');
+
+  @override
+  Future<void> savePhoto(FactsAccount a, String code, LabelPhoto kind, String language, Uint8List jpeg) async =>
+      _write('$code ${kind.name}_$language');
 }
 
 final eggs = jsonEncode({
@@ -566,9 +600,27 @@ void main() {
       per100: Nutrients(kcal: 60, protein: 4, carbs: 5, fat: 3),
     );
 
+    Future<void> fillIn(WidgetTester tester, Map<String, String> values) async {
+      for (final MapEntry(:key, :value) in values.entries) {
+        final field = find.widgetWithText(TextField, key);
+        await tester.ensureVisible(field);
+        await tester.enterText(field, value);
+        await tester.pump();
+      }
+      expect(tester.takeException(), isNull);
+    }
+
+    Future<void> press(WidgetTester tester, String text) async {
+      await tester.ensureVisible(find.text(text));
+      await tester.pump();
+      await tester.tap(find.text(text));
+      await settle(tester);
+      expect(tester.takeException(), isNull);
+    }
+
     Future<void> scan(WidgetTester tester, String code) async {
       scanned = code;
-      await show(tester, () => AddMealPage(app));
+      await show(tester, () => AddMealPage(app), size: const Size(320, 1700));
       await tester.tap(find.text('Kód'));
       await settle(tester);
     }
@@ -599,15 +651,83 @@ void main() {
     testWidgets('neznámy výrobok sa opíše z obalu a nabudúce sa spozná', (tester) async {
       await scan(tester, '96385074');
       expect(find.textContaining('v databáze nie je'), findsOneWidget);
-      expect(tester.takeException(), isNull);
-      for (final (label, text) in [('Názov', 'Sušienka'), ('Zjedené množstvo', '30'), ('Kalórie na 100 g', '480')]) {
-        await tester.enterText(find.widgetWithText(TextField, label), text);
-        await tester.pump();
-      }
-      await tester.tap(find.text('Pridať'));
+      await fillIn(tester, {'Názov': 'Sušienka', 'Obsah balenia, napríklad 250 g': '4 x 25 g', 'Kalórie': '480'});
+      await press(tester, 'Uložiť');
+      expect(app.outbox.length, 0, reason: 'bez súhlasu sa nič neposiela');
+      await tester.tap(find.text('Celé balenie, 100 g'));
       await settle(tester);
       expect(find.text('Sušienka'), findsOneWidget);
       expect((await tester.runAsync(() => app.db.foodByBarcode('96385074')))!.kcal, 480);
+    });
+
+    testWidgets('odfotený obal vyplní AI, po prihlásení sa odošle a po výpadku sa dokončí', (tester) async {
+      final jpeg = File('${dir.path}/obal.jpg')..writeAsBytesSync(img.encodeJpg(img.Image(width: 8, height: 8)));
+      const picker = MethodChannel('plugins.flutter.io/image_picker');
+      final messenger = TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
+      messenger.setMockMethodCallHandler(picker, (_) async => jpeg.path);
+      addTearDown(() => messenger.setMockMethodCallHandler(picker, null));
+      llm.answer = jsonEncode({
+        'name': 'Tvaroh',
+        'language': 'sk',
+        'brand': 'Rajo',
+        'quantity': '250 g',
+        'drink': false,
+        'per_100': {'kcal': 98, 'fat': 3.5, 'carbs': 4, 'protein': 12, 'salt': 0.1, 'fiber': null},
+      });
+      await scan(tester, '96385074');
+      for (final photo in ['Predná strana', 'Tabuľka hodnôt']) {
+        await tester.tap(find.text(photo));
+        await settle(tester);
+        await settle(tester);
+      }
+      String value(String label) => tester.widget<TextField>(find.widgetWithText(TextField, label)).controller!.text;
+      expect(['Názov', 'Značka', 'Tuky', 'Soľ', 'Vláknina'].map(value), ['Tvaroh', 'Rajo', '3,5', '0,1', '']);
+      expect(app.usage.calls, 1);
+
+      await press(tester, 'Pridať aj do verejnej databázy');
+      facts.failAfter = 2;
+      await press(tester, 'Uložiť a odoslať');
+      await fillIn(tester, {'Používateľské meno, nie e-mail': 'jano', 'Heslo': 'zle'});
+      await press(tester, 'Prihlásiť');
+      expect(find.text('Meno alebo heslo nesedí.'), findsOneWidget);
+      await fillIn(tester, {'Heslo': 'dobre'});
+      await press(tester, 'Prihlásiť');
+      await settle(tester);
+      expect(facts.written, ['96385074 Tvaroh 0.1', '96385074 front_sk']);
+      expect(app.outbox.length, 1);
+      expect(find.text('Celé balenie, 250 g'), findsOneWidget, reason: 'jedlo na sieť nečaká');
+      expect(File('${dir.path}/settings.json').readAsStringSync(), isNot(contains('dobre')));
+
+      facts.failAfter = null;
+      expect(await tester.runAsync(app.sendProducts), isNull);
+      expect(facts.written.last, '96385074 nutrition_sk');
+      expect(facts.written.where((w) => w.contains('front')), hasLength(1));
+      expect(app.outbox.length, 0);
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('do databázy nejde neúplný výrobok a na čudné čísla sa upozorní', (tester) async {
+      app.shareProducts = true;
+      await scan(tester, '96385074');
+      await fillIn(tester, {'Názov': 'Tvaroh', 'Kalórie': '890'});
+      expect(find.textContaining('Do databázy treba'), findsOneWidget);
+      await fillIn(tester, {'Tuky': '3,5', 'Sacharidy': '4', 'Bielkoviny': '12'});
+      expect(find.textContaining('Do databázy treba'), findsNothing);
+      expect(find.textContaining('Čísla spolu nesedia'), findsOneWidget);
+      await fillIn(tester, {'Kalórie': '98'});
+      expect(find.textContaining('Čísla spolu nesedia'), findsNothing);
+    });
+
+    test('odmietnutý výrobok nezablokuje ďalšie a bez prihlásenia všetko počká', () async {
+      const label = ProductLabel(name: 'Tvaroh', language: 'sk');
+      app.outbox.add('1', label, const {});
+      app.outbox.add('2', label, {LabelPhoto.front: Uint8List(3)});
+      expect((await app.sendProducts())?.failure, LookupFailure.unauthorized);
+      expect(app.outbox.length, 2);
+      await app.signInFacts((user: 'jano', password: 'dobre'));
+      facts.answer = const LookupException(LookupFailure.rejected, 'x');
+      expect((await app.sendProducts())?.failure, LookupFailure.rejected);
+      expect(app.outbox.length, 0);
     });
 
     testWidgets('kód predajne sa nehľadá a výpadok ponúkne ručný zápis', (tester) async {
@@ -619,7 +739,7 @@ void main() {
       await tester.tap(find.text('Kód'));
       await settle(tester);
       expect(find.textContaining('Bez internetu'), findsOneWidget);
-      await tester.tap(find.text('Zrušiť'));
+      await tester.pageBack();
       await settle(tester);
       expect(await tester.runAsync(() => app.db.mealsOn(AppData.dayKeyOf(DateTime.now()))), isEmpty);
     });
