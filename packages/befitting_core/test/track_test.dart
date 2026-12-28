@@ -1,3 +1,5 @@
+import 'dart:math';
+
 import 'package:befitting_core/befitting_core.dart';
 import 'package:test/test.dart';
 
@@ -57,6 +59,42 @@ void main() {
   test('po dlhšom výpadku GPS sa priama vzdialenosť započíta', () {
     final t = Track.parse('x', 'S;1000;0;0\n${points(11, 7)}\n${points(11, 7, from: 100)}\n');
     expect(t.distanceM, closeTo(770, 1));
+  });
+
+  group('výpadok GPS s odhadom podľa krokov', () {
+    // Ide sa rovno na sever 1,4 m/s. Od 100. do 300. sekundy sa odhad stáča o [drift] stupňov na východ.
+    Track walk({double drift = 30, double speed = 1.4, bool fading = true}) {
+      final lines = <String>[];
+      var x = 0.0;
+      var y = 0.0;
+      for (var s = 0; s <= 400; s += 5) {
+        final lost = s > 100 && s <= 300;
+        if (lost) {
+          x += 7 * sin(drift * pi / 180);
+          y += 7 * cos(drift * pi / 180);
+        } else {
+          x = 0;
+          y = s <= 100 ? s * 1.4 : 140 + (s - 100) * speed;
+        }
+        final acc = lost && fading ? 6 + (s - 100) * 0.05 : (s % 10 == 0 ? 5.0 : 6.0);
+        lines.add('P;${s * 1000};${10 + y / 111194.93};${20 + x / 111194.93 / cos(10 * pi / 180)};$acc;;');
+      }
+      return Track.parse('x', 'S;0;0;0\n${lines.join('\n')}\nE;400000;WALK;still\n');
+    }
+
+    double aside(Track t) => t.points.map((p) => (p.lon - 20).abs() * 111194.93).reduce(max);
+
+    test('stočený úsek sa vráti na cestu a skok nepridá metre', () {
+      final t = walk();
+      expect(aside(t), lessThan(4), reason: 'prvý odhadnutý bod je vedľa už o 3,5 m');
+      expect(t.distanceM, closeTo(560, 5));
+    });
+
+    test('bez plynulo klesajúcej presnosti sa body nehýbu', () => expect(aside(walk(fading: false)), greaterThan(100)));
+
+    test('malá odchýlka ostane, ako je', () => expect(aside(walk(drift: 3)), closeTo(14.4, 1)));
+
+    test('odvoz počas výpadku sa za stočenie nepovažuje', () => expect(aside(walk(speed: 9)), greaterThan(100)));
   });
 
   test('body, tlak a kroky po konci trasy sa ignorujú', () {
