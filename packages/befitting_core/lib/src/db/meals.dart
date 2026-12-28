@@ -177,6 +177,7 @@ extension MealsDb on BefittingDb {
         source: d.source,
         confidence: Value(d.confidence),
         edited: Value(byUser),
+        foodGroup: Value(d.group ?? groupOf(d.name)),
       ),
     );
   }
@@ -207,7 +208,12 @@ extension MealsDb on BefittingDb {
   }
 
   Future<void> renameItem(String id, String name) => (update(mealItems)..where((i) => i.id.equals(id))).write(
-    MealItemsCompanion(name: Value(name), edited: const Value(true), food: const Value(null)),
+    MealItemsCompanion(
+      name: Value(name),
+      edited: const Value(true),
+      food: const Value(null),
+      foodGroup: Value.absentIfNull(groupOf(name)),
+    ),
   );
 
   Future<void> setMealTime(String id, DateTime at) => (update(meals)..where((m) => m.id.equals(id))).write(
@@ -249,6 +255,7 @@ extension MealsDb on BefittingDb {
         source: i.source,
         unit: i.unit,
         state: i.state,
+        group: i.foodGroup,
       );
       await (update(mealItems)..where((o) => o.id.equals(i.id))).write(MealItemsCompanion(food: Value(f.id)));
     }

@@ -21,6 +21,7 @@ typedef FoodChoice = ({
   FoodState state,
   ValueSource source,
   double? pack,
+  FoodGroup? group,
 });
 
 FoodChoice choiceOf(Food f) => (
@@ -30,6 +31,7 @@ FoodChoice choiceOf(Food f) => (
   state: f.state,
   source: f.source == ValueSource.database ? ValueSource.database : ValueSource.own,
   pack: f.pack,
+  group: f.foodGroup,
 );
 
 /// Recepty a potom vlastné potraviny. Recept zakryje potravinu s rovnakým názvom.
@@ -45,6 +47,7 @@ Future<List<FoodChoice>> ownChoices(BefittingDb db) async {
         state: FoodState.cooked,
         source: ValueSource.own,
         pack: null,
+        group: null,
       ),
     for (final f in await db.ownFoods())
       if (!names.contains(f.name)) choiceOf(f),
@@ -57,7 +60,15 @@ List<FoodChoice> searchFoods(String query, List<FoodChoice> own) {
   final all = <FoodChoice>[
     ...own,
     for (final f in foodTable)
-      (name: tr(f.name), per100: f.per100, unit: FoodUnit.g, state: f.state, source: ValueSource.table, pack: null),
+      (
+        name: tr(f.name),
+        per100: f.per100,
+        unit: FoodUnit.g,
+        state: f.state,
+        source: ValueSource.table,
+        pack: null,
+        group: groupOf(f.name),
+      ),
   ];
   return [
     for (final f in all)
@@ -97,7 +108,15 @@ Future<FoodDraft?> askAmount(BuildContext context, FoodChoice f) async {
     ],
   );
   if (amount == null) return null;
-  return FoodDraft(name: f.name, amount: amount, per100: f.per100, unit: f.unit, state: f.state, source: f.source);
+  return FoodDraft(
+    name: f.name,
+    amount: amount,
+    per100: f.per100,
+    unit: f.unit,
+    state: f.state,
+    source: f.source,
+    group: f.group,
+  );
 }
 
 Future<FoodDraft?> pickFood(BuildContext context, AppData app) async {

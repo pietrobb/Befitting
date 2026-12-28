@@ -86,6 +86,7 @@ extension FoodsDb on BefittingDb {
     String? barcode,
     String? brand,
     double? pack,
+    FoodGroup? group,
   }) => transaction(() async {
     if (id == null && barcode == null) {
       final named = await (_own..where((f) => f.name.equals(name) & f.unit.equalsValue(unit))).get();
@@ -110,6 +111,7 @@ extension FoodsDb on BefittingDb {
       barcode: barcode == null ? const Value.absent() : Value(barcode),
       brand: brand == null ? const Value.absent() : Value(brand),
       pack: pack == null ? const Value.absent() : Value(pack),
+      foodGroup: Value.absentIfNull(group),
     );
     if (known == null) return into(foods).insertReturning(values);
     await (update(foods)..where((f) => f.id.equals(known.id))).write(values);
@@ -160,6 +162,7 @@ extension FoodsDb on BefittingDb {
             unit: Value(d.unit),
             state: Value(d.state),
             source: d.source,
+            foodGroup: Value(d.group),
           ),
         );
     await into(recipeItems).insert(RecipeItemsCompanion.insert(recipe: recipe, food: food.id, grams: d.amount));
@@ -186,6 +189,7 @@ extension FoodsDb on BefittingDb {
               state: i.state,
               per100: i.nutrients.portion(100, of: i.grams),
               source: i.source,
+              group: i.foodGroup,
             ),
           );
           await removeItem(i.id, now);

@@ -12,6 +12,9 @@ enum FoodState { raw, cooked, asEaten }
 
 enum FoodUnit { g, ml }
 
+/// Skupina medzi zdrojmi kalórií. [other] = určite do žiadnej nepatrí.
+enum FoodGroup { sweets, nuts, cheese, bread, fats, meat, fish, other }
+
 enum DayPart { breakfast, lunch, dinner, snack }
 
 enum MealStatus { waiting, toConfirm, confirmed }
@@ -78,6 +81,9 @@ class Foods extends Table with Record, NutrientColumns {
 
   /// Obsah celého balenia v [unit].
   RealColumn get pack => real().nullable()();
+
+  /// `null` = nevie sa, skúsi sa podľa názvu.
+  TextColumn get foodGroup => textEnum<FoodGroup>().nullable()();
 }
 
 class Recipes extends Table with Record {
@@ -132,6 +138,10 @@ class MealItems extends Table with Record, NutrientColumns {
 
   /// Potravina, do ktorej sa hodnoty položky už uložili. Bez cudzieho kľúča: zmazaná potravina sa nemá vrátiť.
   TextColumn get food => text().nullable()();
+
+  /// Skupinu určila AI, databáza výrobkov alebo názov v čase zápisu, preto platí aj po zmene jazyka.
+  /// `null` = nevie sa, skúsi sa podľa názvu.
+  TextColumn get foodGroup => textEnum<FoodGroup>().nullable()();
 }
 
 @TableIndex(name: 'photos_meal', columns: {#meal})

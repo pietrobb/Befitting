@@ -78,16 +78,20 @@ extension StatsDb on BefittingDb {
   Future<List<({String name, double kcal})>> sources(DateTime from, DateTime to) async {
     final rows = await customSelect(
       '''
-      SELECT i.name AS name, sum(i.kcal) AS kcal, sum(i.alcohol) AS alcohol
+      SELECT i.name AS name, i.food_group AS food_group, sum(i.kcal) AS kcal, sum(i.alcohol) AS alcohol
       FROM meals m JOIN meal_items i ON i.meal = m.id
       WHERE m.day BETWEEN ? AND ? AND m.status = 'confirmed' AND m.deleted_at IS NULL AND i.deleted_at IS NULL
-      GROUP BY i.name''',
+      GROUP BY i.name, i.food_group''',
       variables: [Variable(dayKey(from)), Variable(dayKey(to))],
       readsFrom: {meals, mealItems},
     ).get();
     final sums = <String, double>{};
     for (final r in rows) {
-      final group = foodGroup(r.read<String>('name'), alcohol: r.read<double>('alcohol') > 1);
+      final group = foodGroup(
+        r.read<String>('name'),
+        group: FoodGroup.values.asNameMap()[r.read<String?>('food_group')],
+        alcohol: r.read<double>('alcohol') > 1,
+      );
       sums[group] = (sums[group] ?? 0) + r.read<double>('kcal');
     }
     return [for (final MapEntry(:key, :value) in sums.entries) (name: key, kcal: value)]

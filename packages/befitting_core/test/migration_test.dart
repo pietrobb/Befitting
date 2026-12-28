@@ -41,6 +41,10 @@ void main() {
         expect(await db.ownFoods(), isEmpty);
         expect(item.edited, isTrue);
       }
+      if (version < 7) {
+        expect(item.foodGroup, isNull);
+        expect((await db.sources(DateTime.utc(2026, 5), DateTime.utc(2026, 5))).single.name, 'Pečivo');
+      }
       expect((await db.mealById('m1'))!.meal.part, DayPart.lunch);
       expect(await db.weightAt(1777604400000), 98.4);
       await db.close();

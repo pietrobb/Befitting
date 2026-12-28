@@ -5,6 +5,7 @@ import 'dart:typed_data';
 
 import 'package:http/http.dart' as http;
 
+import 'db/tables.dart';
 import 'i18n.dart';
 import 'nutrition.dart';
 import 'product_label.dart';
@@ -38,6 +39,7 @@ class Product {
     this.per100,
     this.hasFront = false,
     this.hasTable = false,
+    this.group,
   });
 
   final String code;
@@ -59,6 +61,9 @@ class Product {
   /// V databáze je fotka prednej strany a tabuľky hodnôt.
   final bool hasFront;
   final bool hasTable;
+
+  /// Skupina podľa kategórií v databáze, `null` = nevie sa.
+  final FoodGroup? group;
 
   /// Názov so značkou, aby sa dva tvarohy dali rozlíšiť.
   String? get title =>
@@ -102,7 +107,8 @@ class FoodFacts {
     // Od verzie 3.5 je tvar živín iný a podľa dokumentácie sa ešte mení.
     final url = Uri.parse(
       '$site/api/v3.4/product/$code?fields=product_name,product_name_${I18n.language},product_name_sk,product_name_cs,'
-      'brands,quantity,product_quantity,product_quantity_unit,nutriments,image_front_url,image_nutrition_url',
+      'brands,quantity,product_quantity,product_quantity_unit,nutriments,categories_tags,image_front_url,'
+      'image_nutrition_url',
     );
     final http.Response r;
     try {
@@ -213,6 +219,19 @@ class FoodFacts {
   }
 }
 
+/// Kategórie Open Food Facts sú v každom jazyku rovnaké a výrobok má aj všetky nadradené. Prvá zhoda vyhráva:
+/// orechový olej je medzi orechmi aj tukmi.
+const _categories = [
+  (FoodGroup.other, ['beverages', 'meals', 'sandwiches']),
+  (FoodGroup.fish, ['seafood', 'fishes-and-their-products']),
+  (FoodGroup.fats, ['fats', 'margarines', 'mayonnaises']),
+  (FoodGroup.cheese, ['cheeses']),
+  (FoodGroup.bread, ['breads']),
+  (FoodGroup.nuts, ['nut-butters', 'legume-butters', 'nuts', 'seeds']),
+  (FoodGroup.sweets, ['sweet-snacks', 'sweeteners', 'sweet-spreads', 'ice-creams-and-sorbets']),
+  (FoodGroup.meat, ['meats-and-their-products']),
+];
+
 Product parseProduct(String code, Map p) {
   String? text(String key) => switch (p[key]) {
     final String s when s.trim().isNotEmpty => s.trim(),
@@ -231,6 +250,7 @@ Product parseProduct(String code, Map p) {
   final alcohol = alcoholGrams(ml: 100, percent: value('alcohol', 100) ?? 0);
   final known = kcal != null && protein != null && carbs != null && fat != null && protein + carbs + fat <= 105;
   final quantity = p['product_quantity'];
+  final tags = p['categories_tags'] is List ? p['categories_tags'] as List : const [];
   final pack = quantity is num ? quantity.toDouble() : double.tryParse('$quantity');
   return Product(
     code,
@@ -242,6 +262,7 @@ Product parseProduct(String code, Map p) {
     quantity: text('quantity'),
     hasFront: text('image_front_url') != null,
     hasTable: text('image_nutrition_url') != null,
+    group: _categories.where((c) => c.$2.any((t) => tags.contains('en:$t'))).firstOrNull?.$1,
     drink:
         p['product_quantity_unit'] == 'ml' ||
         RegExp(r'\d\s*(ml|cl|dl|l)\b', caseSensitive: false).hasMatch(text('quantity') ?? ''),

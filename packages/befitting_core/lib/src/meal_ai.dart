@@ -1,6 +1,7 @@
 import 'dart:convert';
 
 import 'db/tables.dart';
+import 'food_groups.dart';
 import 'food_table.dart';
 import 'i18n.dart';
 import 'nutrition.dart';
@@ -21,6 +22,7 @@ class FoodDraft {
     this.min,
     this.max,
     this.confidence,
+    this.group,
   });
 
   final String name;
@@ -34,6 +36,9 @@ class FoodDraft {
   final double? min;
   final double? max;
   final double? confidence;
+
+  /// `null` = nevie sa.
+  final FoodGroup? group;
 
   Nutrients get total => per100.portion(amount);
 }
@@ -65,7 +70,8 @@ Return ONLY a JSON object, minified on one line:
    "amount_source": "user"|"packaging"|"estimate", "amount_min": 8, "amount_max": 15,
    "list_name": "exact name from OWN or TABLE" or null,
    "per_100": {"kcal": 884, "protein": 0, "carbs": 0, "fat": 100, "fiber": 0, "alcohol": 0},
-   "value_source": "packaging"|"estimate", "confidence": 0.9}],
+   "value_source": "packaging"|"estimate", "confidence": 0.9,
+   "group": "sweets"|"nuts"|"cheese"|"bread"|"fats"|"meat"|"fish"|"other"}],
  "question": null}
 
 Rules:
@@ -77,6 +83,10 @@ Rules:
 - list_name: only if it is the same food in the same state (raw, cooked). Otherwise null. OWN has priority over TABLE.
 - per_100 is always required. carbs are WITHOUT fiber, as on European labels. alcohol is grams of pure alcohol per 100
   (ml of drink x percent / 100 x 0.789) and its energy (7 kcal per g) must be included in kcal.
+- group: what the food itself is, not its flavour, preparation or side. sweets: also sugar, honey, jam, ice cream, sweet
+  pastry. nuts: also seeds and nut butters. bread: also rolls and tortillas. fats: every oil, butter, lard, mayonnaise.
+  meat: also cold cuts. fish: also seafood. Everything else, such as potatoes, sweetcorn, yogurt, drinks or a mixed
+  dish, is other.
 - If the user states the energy or nutrients of a food, use them with value_source "packaging" and list_name null.
 - A photo of packaging: read the nutrition table exactly, value_source "packaging", list_name null. Use the per 100 column.
   The size of the package is not the eaten amount, unless the user says so.
@@ -253,6 +263,7 @@ FoodDraft _item(
     min: guessed && min > 0 && min <= amount ? min : (guessed ? amount : null),
     max: guessed && max >= amount ? max : (guessed ? amount : null),
     confidence: confidence is num ? confidence.toDouble().clamp(0, 1) : null,
+    group: table != null ? groupOf(table.name) : FoodGroup.values.asNameMap()[item['group']],
   );
 }
 

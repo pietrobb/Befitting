@@ -78,7 +78,13 @@ class _MealPageState extends State<MealPage> {
     await _do(
       () => _db.addItem(
         widget.id,
-        FoodDraft(name: tr('Olej na prípravu'), amount: grams, per100: oil.per100, source: ValueSource.table),
+        FoodDraft(
+          name: tr('Olej na prípravu'),
+          amount: grams,
+          per100: oil.per100,
+          source: ValueSource.table,
+          group: FoodGroup.fats,
+        ),
       ),
     );
   }

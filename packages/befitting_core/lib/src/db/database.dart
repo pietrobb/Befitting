@@ -40,7 +40,7 @@ class BefittingDb extends _$BefittingDb {
   static const trashDays = 30;
 
   @override
-  int get schemaVersion => 6;
+  int get schemaVersion => 7;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -57,6 +57,10 @@ class BefittingDb extends _$BefittingDb {
         await m.addColumn(schema.mealItems, schema.mealItems.edited);
         await m.addColumn(schema.mealItems, schema.mealItems.food);
         await protectOldItems();
+      },
+      from6To7: (m, schema) async {
+        await m.addColumn(schema.foods, schema.foods.foodGroup);
+        await m.addColumn(schema.mealItems, schema.mealItems.foodGroup);
       },
     ),
     beforeOpen: (details) async {

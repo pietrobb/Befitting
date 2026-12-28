@@ -184,6 +184,7 @@ class _ProductPageState extends State<ProductPage> {
       barcode: widget.code,
       brand: label.brand,
       pack: packSize(label.quantity),
+      group: widget.known?.group,
     );
     if (_share) _app.outbox.add(widget.code, label, _photos);
     if (widget.food == null && _share != _app.shareProducts) _app.shareProducts = _share;
