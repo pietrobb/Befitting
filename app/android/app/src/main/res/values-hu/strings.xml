@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="channel_tracking">Mozgáskövetés</string>
+    <string name="state_idle">Sétára várok</string>
+    <string name="state_candidate">Séta ellenőrzése</string>
+    <string name="state_recording">Útvonal rögzítése</string>
+    <string name="state_paused">Szünet, mozgás nélkül a rögzítés magától mentődik</string>
+    <string name="action_go_out">Elindulok</string>
+    <string name="action_stop">Rögzítés befejezése</string>
+    <string name="share_label">Étkezés beírása</string>
+    <string name="channel_reminders">Emlékeztetők</string>
+    <string name="remind_weigh">Mai súly</string>
+    <string name="remind_weigh_text">Még nem írta be. Elég egy koppintás.</string>
+    <string name="remind_close">Nap lezárása</string>
+    <string name="remind_close_text">Beírt mindent, amit ma evett?</string>
+    <string name="widget_about">Mai bevitel és gyors beírás</string>
+    <string name="widget_goal">ma, cél: %1$s</string>
+    <string name="widget_today">ma</string>
+    <string name="widget_meal">Étel</string>
+    <string name="share_photo_lost">A fotót nem sikerült átvenni, adja hozzá a galériából.</string>
+    <string name="share_unusable">Ezt nem lehet étkezéshez hozzáadni.</string>
+    <string name="folder_chosen">kiválasztott mappa</string>
+    <string name="scan_hint">Irányítsa a vonalkódra.\nA fényt a hangerő fel gombbal kapcsolhatja be.</string>
+</resources>
