@@ -51,11 +51,11 @@ class _TodayPageState extends State<TodayPage> with WidgetsBindingObserver {
   List<MealEntry> _before = const [];
   DayEnergy? _energy;
 
-  /// Bežná denná spotreba, z ktorej vychádza nastavený deficit.
-  double? _usual;
+  /// Energia pohybu prezeraného dňa.
+  double _moved = 0;
 
-  /// Pohyb, ktorý je už v bežnej spotrebe, a teda aj v dennom cieli.
-  double? _included;
+  /// Bežná spotreba, z ktorej vychádza výdaj dňa aj nastavený deficit.
+  UsualDay? _usual;
   bool _loaded = false;
 
   DateTime get _day => _app.day;
@@ -83,7 +83,7 @@ class _TodayPageState extends State<TodayPage> with WidgetsBindingObserver {
   Future<void> _load() async {
     final day = dayKey(_day);
     final meals = await _app.db.mealsOn(day);
-    final closed = await _app.db.isClosed(day);
+    final closed = await _app.db.isClosed(day, today: _app.today);
     final profile = await _app.db.profile();
     final weight = (await _app.db.measures(MeasureKind.weight, limit: 1)).firstOrNull?.value;
     final all = await _app.db.confirmedMeals();
@@ -94,11 +94,10 @@ class _TodayPageState extends State<TodayPage> with WidgetsBindingObserver {
         if (m.meal.status == MealStatus.confirmed) m,
     ];
     await _app.movement.refresh();
-    final resting = await _app.db.restingAt(DateTime(_day.year, _day.month, _day.day + 1, 4));
-    final usual = await _app.db.usualKcal(_app.today, DateTime.now());
-    final included = await _app.db.walksInUsual(_app.today, DateTime.now());
+    final usual = await _app.db.usualOn(_day, today: _app.today);
     if (!mounted || day != dayKey(_day)) return;
     final movement = _app.movement;
+    final moved = movement.energyOn(_day);
     setState(() {
       _meals = meals;
       _closed = closed;
@@ -109,10 +108,11 @@ class _TodayPageState extends State<TodayPage> with WidgetsBindingObserver {
       _before = before;
       _status = movement.status;
       _usual = usual;
-      _included = included;
-      _energy = resting == null
-          ? null
-          : DayEnergy(resting: resting, activityFactor: profile.activityFactor, movement: movement.energyOn(_day));
+      _moved = moved;
+      _energy = switch (usual) {
+        UsualDay(:final resting?) => DayEnergy(usual, resting: resting, movement: moved),
+        _ => null,
+      };
       _loaded = true;
     });
   }
@@ -180,7 +180,7 @@ class _TodayPageState extends State<TodayPage> with WidgetsBindingObserver {
     final alcohol = eaten.fold(0.0, (s, m) => s + m.total.alcohol);
     final kcal = eaten.fold(0.0, (s, m) => s + m.total.kcal);
     final goal = _profile?.goalKcal;
-    final bonus = goalBonus(movement: _energy?.movement.toDouble() ?? 0, included: _included);
+    final bonus = goalBonus(movement: _moved, included: _usual?.movement);
     final line = _app.say('today ${dayKey(_day)}${_closed ? ' closed' : ''}', _cues());
     return AnnotatedRegion<SystemUiOverlayStyle>(
       value: SystemUiOverlayStyle.dark,
@@ -234,9 +234,9 @@ class _TodayPageState extends State<TodayPage> with WidgetsBindingObserver {
                                 DayEnergyCard(
                                   _energy,
                                   eaten: eaten.isEmpty && !_closed ? null : kcal.round(),
-                                  planned: goal == null || _usual == null ? null : (_usual! - goal).round(),
+                                  usual: _usual,
+                                  planned: goal == null || _usual == null ? null : _usual!.kcal.round() - goal.round(),
                                   bonus: goal == null ? null : bonus,
-                                  included: _included?.round() ?? 0,
                                   open: _day == _app.today && !_closed,
                                   onProfile: () => _push(ProfilePage(_app)),
                                 ),
@@ -355,6 +355,10 @@ class _TodayPageState extends State<TodayPage> with WidgetsBindingObserver {
       title: e.title,
       subtitle: switch (e.meal.status) {
         _ when busy => tr('{0}, spracúva sa…', [time]),
+        MealStatus.waiting when _app.hasAi && e.meal.failure != null => tr(
+          '{0}, AI to nezvládla, ťuknutím skúsiť znova',
+          [time],
+        ),
         MealStatus.waiting =>
           _app.hasAi ? tr('{0}, čaká na AI, ťuknutím skúsiť znova', [time]) : tr('{0}, čaká na zapísanie', [time]),
         MealStatus.toConfirm => tr('{0}, treba potvrdiť', [time]),
@@ -459,17 +463,38 @@ class _Row extends StatelessWidget {
     color: color,
     borderRadius: BorderRadius.circular(20),
     clipBehavior: Clip.antiAlias,
-    child: ListTile(
-      minTileHeight: 70,
-      onTap: onTap,
-      leading: CircleAvatar(
-        radius: 16,
-        backgroundColor: iconColor,
-        child: Icon(icon, size: 20, color: Palette.ink),
+    // ListTile tu byť nesmie: IntrinsicHeight by nezarátal druhý riadok názvu a spodok obrazovky by sa odrezal.
+    child: MergeSemantics(
+      child: InkWell(
+        onTap: onTap,
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(minHeight: 70),
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(16, 8, 24, 8),
+            child: Row(
+              spacing: 16,
+              children: [
+                CircleAvatar(
+                  radius: 16,
+                  backgroundColor: iconColor,
+                  child: Icon(icon, size: 20, color: Palette.ink),
+                ),
+                Expanded(
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(title, maxLines: 2, overflow: TextOverflow.ellipsis, style: body(16, weight: 700)),
+                      Text(subtitle, style: body(13)),
+                    ],
+                  ),
+                ),
+                if (trailing != null) Text(trailing!, style: display(20)),
+              ],
+            ),
+          ),
+        ),
       ),
-      title: Text(title, maxLines: 2, overflow: TextOverflow.ellipsis, style: body(16, weight: 700)),
-      subtitle: Text(subtitle, style: body(13)),
-      trailing: trailing == null ? null : Text(trailing!, style: display(20)),
     ),
   );
 }

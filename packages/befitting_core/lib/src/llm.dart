@@ -66,7 +66,20 @@ bool _atHome(String host) {
       b[0] == 100 && b[1] & 0xc0 == 64; // Tailscale
 }
 
-enum LlmFailure { offline, timeout, unauthorized, rateLimited, server, modelGone, noPlan, rejected, badAnswer }
+enum LlmFailure {
+  offline,
+  timeout,
+  unauthorized,
+  rateLimited,
+  server,
+  modelGone,
+  noPlan,
+  rejected,
+  badAnswer,
+
+  /// Fotka jedla v telefóne chýba alebo sa nedá prečítať.
+  photoMissing,
+}
 
 class LlmException implements Exception {
   const LlmException(this.failure, [this.detail = '']);
@@ -77,6 +90,12 @@ class LlmException implements Exception {
   /// Oplatí sa to skúsiť znova bez zásahu používateľa.
   bool get temporary => switch (failure) {
     LlmFailure.offline || LlmFailure.timeout || LlmFailure.rateLimited || LlmFailure.server => true,
+    _ => false,
+  };
+
+  /// Chyba je v jedle samotnom, ostatné jedlá môžu prejsť.
+  bool get aboutMeal => switch (failure) {
+    LlmFailure.rejected || LlmFailure.badAnswer || LlmFailure.photoMissing => true,
     _ => false,
   };
 

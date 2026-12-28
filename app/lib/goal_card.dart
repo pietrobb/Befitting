@@ -125,30 +125,31 @@ class _GoalCardState extends State<GoalCard> {
           const SizedBox(height: 10),
           _days(monday),
           const SizedBox(height: 12),
-          Row(
+          // Na úzkom telefóne a s dlhými slovami sú kilometre nad tlačidlami.
+          Wrap(
+            alignment: WrapAlignment.spaceBetween,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            spacing: 10,
             children: [
-              Expanded(
-                child: FittedBox(
-                  fit: BoxFit.scaleDown,
-                  alignment: Alignment.centerLeft,
-                  child: Text(kmText(sum.footM), style: display(24, weight: 800)),
-                ),
-              ),
-              const SizedBox(width: 10),
-              for (final p in Period.values)
-                Semantics(
-                  selected: p == _period,
-                  child: TextButton(
-                    style: TextButton.styleFrom(
-                      minimumSize: const Size(0, 44),
-                      padding: const EdgeInsets.symmetric(horizontal: 10),
-                      backgroundColor: p == _period ? Colors.white : null,
-                      foregroundColor: Palette.ink,
+              Text(kmText(sum.footM), style: display(24, weight: 800)),
+              Wrap(
+                children: [
+                  for (final p in Period.values)
+                    Semantics(
+                      selected: p == _period,
+                      child: TextButton(
+                        style: TextButton.styleFrom(
+                          minimumSize: const Size(0, 44),
+                          padding: const EdgeInsets.symmetric(horizontal: 10),
+                          backgroundColor: p == _period ? Colors.white : null,
+                          foregroundColor: Palette.ink,
+                        ),
+                        onPressed: () => setState(() => _period = p),
+                        child: Text(_name(p), style: body(14, weight: p == _period ? 700 : 500)),
+                      ),
                     ),
-                    onPressed: () => setState(() => _period = p),
-                    child: Text(_name(p), style: body(14, weight: p == _period ? 700 : 500)),
-                  ),
-                ),
+                ],
+              ),
             ],
           ),
           Text(

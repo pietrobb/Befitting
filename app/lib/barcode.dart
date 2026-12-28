@@ -82,6 +82,7 @@ Future<Food?> _keep(AppData app, Product? product) async => switch (product) {
     barcode: product.code,
     brand: product.brand,
     pack: product.pack,
+    group: product.group,
   ),
   _ => null,
 };

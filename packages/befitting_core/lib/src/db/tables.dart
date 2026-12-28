@@ -1,6 +1,7 @@
 import 'package:drift/drift.dart';
 
 import '../expenditure.dart';
+import '../llm.dart';
 import 'ids.dart';
 
 /// Odkiaľ je hodnota jedla.
@@ -10,6 +11,9 @@ enum ValueSource { packaging, own, database, table, aiEstimate, manual }
 enum FoodState { raw, cooked, asEaten }
 
 enum FoodUnit { g, ml }
+
+/// Skupina medzi zdrojmi kalórií. [other] = určite do žiadnej nepatrí.
+enum FoodGroup { sweets, nuts, cheese, bread, fats, meat, fish, other }
 
 enum DayPart { breakfast, lunch, dinner, snack }
 
@@ -77,6 +81,9 @@ class Foods extends Table with Record, NutrientColumns {
 
   /// Obsah celého balenia v [unit].
   RealColumn get pack => real().nullable()();
+
+  /// `null` = nevie sa, skúsi sa podľa názvu.
+  TextColumn get foodGroup => textEnum<FoodGroup>().nullable()();
 }
 
 class Recipes extends Table with Record {
@@ -106,6 +113,9 @@ class Meals extends Table with Record, Moment {
 
   /// Deň vybral používateľ pri zápise staršieho dňa, zo správy sa berie len hodina.
   BoolColumn get dayChosen => boolean().withDefault(const Constant(false))();
+
+  /// Chyba, pre ktorú sa čakajúce jedlo samo znova neposiela. Skúsi to až používateľ.
+  TextColumn get failure => textEnum<LlmFailure>().nullable()();
 }
 
 /// Hodnoty sú uložené priamo tu, takže oprava potraviny nezmení históriu.
@@ -122,6 +132,16 @@ class MealItems extends Table with Record, NutrientColumns {
   TextColumn get state => textEnum<FoodState>().withDefault(const Constant('asEaten'))();
   TextColumn get source => textEnum<ValueSource>()();
   RealColumn get confidence => real().nullable()();
+
+  /// Položku pridal, opravil alebo odobral používateľ, ďalšie spracovanie ju nemení.
+  BoolColumn get edited => boolean().withDefault(const Constant(false))();
+
+  /// Potravina, do ktorej sa hodnoty položky už uložili. Bez cudzieho kľúča: zmazaná potravina sa nemá vrátiť.
+  TextColumn get food => text().nullable()();
+
+  /// Skupinu určila AI, databáza výrobkov alebo názov v čase zápisu, preto platí aj po zmene jazyka.
+  /// `null` = nevie sa, skúsi sa podľa názvu.
+  TextColumn get foodGroup => textEnum<FoodGroup>().nullable()();
 }
 
 @TableIndex(name: 'photos_meal', columns: {#meal})

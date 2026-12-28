@@ -144,7 +144,8 @@ void main() {
   });
 
   Future<void> settle(WidgetTester tester) async {
-    for (var i = 0; i < 12; i++) {
+    // Uloženie zmenenej trasy je rad krokov so súbormi, na každý treba jedno kolo.
+    for (var i = 0; i < 18; i++) {
       await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 15)));
       await tester.pump(const Duration(milliseconds: 60));
     }

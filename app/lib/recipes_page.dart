@@ -84,6 +84,7 @@ class _FoodsPageState extends State<FoodsPage> {
             fat: d.per100.fat,
             fiber: d.per100.fiber,
             source: ValueSource.manual,
+            foodGroup: Value(d.name == f.name ? f.foodGroup : groupOf(d.name) ?? f.foodGroup),
           ),
         );
     await _load();

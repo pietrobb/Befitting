@@ -49,18 +49,29 @@ class AppData extends ChangeNotifier {
     _readSettings();
   }
 
-  static Future<AppData> open(TrackingStatus s) async {
+  /// Keď sa databáza nedá otvoriť, vyhodí jej chybu a súbor zostane, ako bol.
+  static Future<AppData> open(TrackingStatus s, {KeyStore keys = const KeyStore()}) async {
     final dir = Directory(s.tracksDir).parent;
-    final db = BefittingDb.file(File('${dir.path}/befitting.db'));
-    for (final photo in await db.purge(DateTime.now())) {
-      final f = File('${dir.path}/$photo');
-      if (f.existsSync()) f.deleteSync();
+    final db = BefittingDb.file(File('${dir.path}/$databaseFile'));
+    final app = AppData(dir, db, Voice(await rootBundle.loadString('assets/voices/komornik.json')), keys: keys);
+    try {
+      await useLanguage(app.language); // Aj hlásenie o chybe má byť v jazyku používateľa.
+      final now = DateTime.now();
+      for (final photo in await db.purge(now)) {
+        final f = File('${dir.path}/$photo');
+        if (f.existsSync()) f.deleteSync();
+      }
+      Tracking.purge(s.tracksDir, now);
+      await db.saveSteps({...s.stepDays}..remove(s.today)); // Dnešok sa ešte mení.
+      await app.reload();
+      return app;
+    } on Object {
+      await db.close();
+      rethrow;
     }
-    await db.saveSteps({...s.stepDays}..remove(s.today)); // Dnešok sa ešte mení.
-    final app = AppData(dir, db, Voice(await rootBundle.loadString('assets/voices/komornik.json')));
-    await app.reload();
-    return app;
   }
+
+  static const databaseFile = 'befitting.db';
 
   void _readSettings() {
     _settings = {};
@@ -111,11 +122,18 @@ class AppData extends ChangeNotifier {
 
   void _set(String key, Object? value) {
     _settings[key] = value;
-    _settingsFile.writeAsStringSync(jsonEncode(_settings));
+    _writeWhole(_settingsFile, jsonEncode(_settings));
     notifyListeners();
   }
 
-  void saveVoice() => File('${dir.path}/voice.json').writeAsStringSync(voice.memory);
+  void saveVoice() => _writeWhole(File('${dir.path}/voice.json'), voice.memory);
+
+  /// Cez dočasný súbor: po páde uprostred zápisu platí celý starý obsah, nie polovica nového.
+  static void _writeWhole(File to, String text) {
+    File('${to.path}.tmp')
+      ..writeAsStringSync(text, flush: true)
+      ..renameSync(to.path);
+  }
 
   /// Hláška k udalosti, pamäť sa uloží len pri zmene.
   String? say(String event, List<Cue> cues) {
@@ -169,7 +187,7 @@ class AppData extends ChangeNotifier {
     final bonus = goalBonus(
       // Hneď po štarte ešte trasy nie sú načítané, uložené v databáze sú.
       movement: movement.status == null ? await db.walkedKcal(today, today) : movement.energyOn(today),
-      included: await db.walksInUsual(today, DateTime.now()),
+      included: (await db.usualOn(today, today: today))?.movement,
     );
     await Tracking.today(
       day: day,
@@ -452,15 +470,25 @@ class AppData extends ChangeNotifier {
   final busy = <String>{};
   final failures = <String, LlmException>{};
 
+  Future<Uint8List> _photo(String path) async {
+    try {
+      return await File('${dir.path}/$path').readAsBytes();
+    } on FileSystemException catch (e) {
+      throw LlmException(LlmFailure.photoMissing, e.message);
+    }
+  }
+
   /// Pošle čakajúce jedlo modelu, `null` = podarilo sa. Pri chybe jedlo zostane čakať.
   Future<LlmException?> analyze(String meal) async {
     if (!busy.add(meal)) return failures[meal];
     failures.remove(meal);
     notifyListeners();
     try {
-      await db.analyzeMeal(meal, ask: _ask, readPhoto: (path) => File('${dir.path}/$path').readAsBytes());
+      await db.setMealFailure(meal, null);
+      await db.analyzeMeal(meal, ask: _ask, readPhoto: _photo);
       return null;
     } on LlmException catch (e) {
+      if (e.aboutMeal) await db.setMealFailure(meal, e.failure);
       return failures[meal] = e;
     } finally {
       busy.remove(meal);
@@ -468,13 +496,13 @@ class AppData extends ChangeNotifier {
     }
   }
 
-  /// Front jedál uložených bez internetu (J10). Prvá chyba siete alebo kľúča by čakala aj ostatné.
+  /// Front jedál uložených bez internetu (J10). Chyba siete, kľúča alebo modelu by čakala aj ostatné.
   Future<void> processWaiting() async {
     if (!hasAi) return;
     for (final id in await db.waitingMeals()) {
       if (busy.contains(id)) continue;
       final e = await analyze(id);
-      if (e != null && (e.temporary || e.failure == LlmFailure.unauthorized)) return;
+      if (e != null && !e.aboutMeal) return;
     }
   }
 
@@ -500,4 +528,5 @@ String failureText(LlmException e, LlmProvider provider) => switch (e.failure) {
   LlmFailure.modelGone => tr('Zvolený model AI nie je dostupný. Vyberte iný v nastaveniach.'),
   LlmFailure.rejected => tr('Poskytovateľ AI požiadavku odmietol: {0}', [e.detail]),
   LlmFailure.badAnswer => tr('AI jedlo nerozpoznala. Skúste to znova alebo ho zapíšte ručne.'),
+  LlmFailure.photoMissing => tr('Fotka jedla sa nedá prečítať. Zapíšte ho ručne.'),
 };

@@ -18,5 +18,7 @@ double runningCost(double slope) {
 /// Energia úseku v J na kilogram.
 double segmentCost(Segment s) => s.meters * (s.running * runningCost(s.slope) + (1 - s.running) * walkingCost(s.slope));
 
-double onFootKcal(double weightKg, Iterable<Segment> segments) =>
-    weightKg / 4184 * segments.fold(0.0, (sum, s) => sum + segmentCost(s));
+/// Energia všetkých úsekov v J na kilogram.
+double jouleCost(Iterable<Segment> segments) => segments.fold(0.0, (sum, s) => sum + segmentCost(s));
+
+double onFootKcal(double weightKg, Iterable<Segment> segments) => weightKg / 4184 * jouleCost(segments);

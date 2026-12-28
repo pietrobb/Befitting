@@ -1,6 +1,7 @@
 import 'dart:io';
 
 import 'package:befitting_core/befitting_core.dart';
+import 'package:befitting_core/database.dart';
 import 'package:flutter/services.dart';
 
 const _channel = MethodChannel('befitting/tracking');
@@ -103,7 +104,7 @@ abstract final class Tracking {
   static Future<void> saveToFolder(String folder, String path) =>
       _channel.invokeMethod('saveToFolder', {'folder': folder, 'path': path});
 
-  /// Zmaže napočítané kroky a denník batérie, ktoré vedie natívna časť.
+  /// Zmaže napočítané kroky, denník batérie a dočasné súbory, ktoré vedie natívna časť.
   static Future<void> forgetSteps() => _channel.invokeMethod('forgetSteps');
 
   /// Čo telefón potrebuje vedieť bez otvorenej appky: widget na ploche a či treba pripomínať.
@@ -127,7 +128,27 @@ abstract final class Tracking {
 
   /// Zavrie prehliadač otvorený nad appkou, napríklad po prihlásení.
   static Future<void> comeBack() => _channel.invokeMethod('comeBack');
+
+  /// Zmaže súbor trasy natrvalo.
   static Future<void> delete(String id) => _channel.invokeMethod('delete', id);
+
+  /// Odloží súbor ukončenej trasy do koša. Služba ani zoznam trás ho už nevidia, čas zmazania je v názve.
+  static Future<void> trash(String dir, String id, DateTime now) async {
+    final f = File('$dir/$id.track');
+    if (f.existsSync()) await f.rename('$dir/$id.${now.millisecondsSinceEpoch}.trash');
+  }
+
+  /// Natrvalo zmaže súbory, ktoré sú v koši rovnako dlho ako záznamy, čo maže [BefittingDb.purge].
+  static void purge(String dir, DateTime now) {
+    final d = Directory(dir);
+    if (!d.existsSync()) return;
+    final limit = now.subtract(const Duration(days: BefittingDb.trashDays)).millisecondsSinceEpoch;
+    for (final f in d.listSync().whereType<File>()) {
+      final at = RegExp(r'\.(\d+)\.trash$').firstMatch(f.path)?[1];
+      if (at != null && int.parse(at) <= limit) f.deleteSync();
+    }
+  }
+
   static Future<void> decide(String id, {required bool keep}) =>
       _channel.invokeMethod('decide', {'id': id, 'keep': keep});
 
@@ -149,38 +170,27 @@ abstract final class Tracking {
     final part = File('$dir/$id.track.tmp');
     await part.writeAsString(text, flush: true);
     await part.rename('$dir/$id.track');
-    // Čas zmeny súboru je len na sekundy, druhá zmena v tej istej by sa nespoznala.
-    _read.removeWhere((path, _) => path.endsWith('$id.track'));
+    _filesIn(dir).forget(id);
   }
 
-  static final _read = <String, (DateTime, Track)>{};
+  static TrackFiles? _files;
+  static TrackFiles _filesIn(String dir) =>
+      _files?.dir == dir ? _files! : _files = TrackFiles(dir, File('${Directory(dir).parent.path}/$trackResults'));
 
-  /// Po výmene súborov trás.
-  static void reread() => _read.clear();
+  /// Výsledky trás vedľa ich priečinka. Dajú sa kedykoľvek vypočítať znova, v zálohe nie sú.
+  static const trackResults = 'tracks.json';
 
-  /// Trasy od najnovšej, zo súborov sa čítajú len zmenené. Nečitateľný súbor nesmie skryť ostatné.
-  static Future<List<Track>> tracks(String dir) async {
-    final d = Directory(dir);
-    if (!d.existsSync()) return [];
-    final out = <Track>[];
-    for (final f in d.listSync().whereType<File>().where((f) => f.path.endsWith('.track'))) {
-      try {
-        final changed = f.lastModifiedSync();
-        var known = _read[f.path];
-        if (known?.$1 != changed) {
-          final id = f.uri.pathSegments.last.replaceAll('.track', '');
-          known = _read[f.path] = (changed, Track.parse(id, await f.readAsString()));
-        }
-        out.add(known!.$2);
-      } on FormatException {
-        continue;
-      }
-    }
-    return out..sort((a, b) => b.startMs.compareTo(a.startMs));
-  }
+  /// Po výmene súborov trás a zmazaní [trackResults].
+  static void reread() => _files = null;
 
-  static Future<BatteryReport> battery(String tracksDir) async {
-    final f = File('${Directory(tracksDir).parent.path}/diag.csv');
-    return BatteryReport.parse(f.existsSync() ? await f.readAsString() : '');
+  /// Trasy od najnovšej, zo súborov sa čítajú len zmenené.
+  static Future<List<Track>> tracks(String dir) => _filesIn(dir).load();
+
+  static (String, BatteryLog)? _battery;
+
+  static Future<BatteryReport> battery(String tracksDir) {
+    final path = '${Directory(tracksDir).parent.path}/diag.csv';
+    if (_battery?.$1 != path) _battery = (path, BatteryLog(File(path)));
+    return _battery!.$2.load();
   }
 }

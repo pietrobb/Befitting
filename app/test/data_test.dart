@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
@@ -10,6 +11,7 @@ import 'package:befitting/data_page.dart';
 import 'package:befitting/design.dart';
 import 'package:befitting/measures_page.dart';
 import 'package:befitting/profile_page.dart';
+import 'package:befitting/tracking.dart';
 import 'package:befitting/tracking_page.dart';
 import 'package:befitting/tracking_settings_page.dart';
 import 'package:befitting/voice.dart';
@@ -39,6 +41,45 @@ class MemoryKeys extends KeyStore {
   @override
   Future<void> writeFacts(String? account) async => facts = account;
   String? facts;
+}
+
+/// Súbor, pri ktorého zápise appka spadne na polceste.
+class DyingFile implements File {
+  DyingFile(this._real);
+
+  final File _real;
+
+  @override
+  String get path => _real.path;
+
+  @override
+  void writeAsStringSync(
+    String contents, {
+    FileMode mode = FileMode.write,
+    Encoding encoding = utf8,
+    bool flush = false,
+  }) {
+    _real.writeAsStringSync(contents.substring(0, contents.length ~/ 2));
+    throw const FileSystemException('koniec');
+  }
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) => throw UnimplementedError('${invocation.memberName}');
+}
+
+/// Celá databáza naraz v tvare zálohy verzie 1, akú robili staršie appky.
+extension WholeDump on BefittingDb {
+  Future<Map<String, Object?>> dump() async {
+    final tables = <String, Map<String, Object?>>{
+      for (final t in allTables)
+        t.actualTableName: {
+          'columns': [for (final c in t.$columns) c.name],
+          'rows': <Object?>[],
+        },
+    };
+    await dumpParts((p) => (tables[p['table']]!['rows']! as List).addAll(p['rows']! as List));
+    return {'format': 1, 'schema': schemaVersion, 'tables': tables};
+  }
 }
 
 void main() {
@@ -148,7 +189,11 @@ void main() {
       'voice.json',
       'tracks/$start.track',
       'photos/jedlo-1.jpg',
+      // Profil, jedlo, fotka, váha, trasa a jej body, história.
+      for (final f in zip.files)
+        if (f.name.startsWith('db/')) f.name,
     });
+    expect(zip.files.where((f) => f.name.startsWith('db/')), isNotEmpty);
     for (final f in zip.files) {
       expect(latin1.decode(f.content), isNot(contains('-kluc')));
     }
@@ -159,11 +204,55 @@ void main() {
     expect((b.meals, b.tracks, b.measures), (1, 1, 1));
     await fresh.restore(b);
     expect(await fresh.db.counts(), await app.db.counts());
-    expect(await fresh.db.csvFiles(), await app.db.csvFiles());
+    expect(await fresh.db.csvFiles(app.today), await app.db.csvFiles(app.today));
     expect(fresh.movement.tracks.single.distanceM, app.movement.tracks.single.distanceM);
     expect(File('${fresh.dir.path}/photos/jedlo-1.jpg').readAsBytesSync(), [1, 2, 3]);
     expect((fresh.askWeight, fresh.voice.hasDog, fresh.hasAi), (false, true, true));
     await fresh.db.close();
+  });
+
+  group('zmazaná trasa', () {
+    List<String> files(AppData a) => [
+      for (final f in Directory('${a.dir.path}/tracks').listSync()) f.uri.pathSegments.last,
+    ];
+
+    test('zostane 30 dní v koši aj so súborom a prenesie ju aj záloha', () async {
+      await fill(app);
+      final original = File('${app.dir.path}/tracks/$start.track').readAsStringSync();
+      await app.movement.delete(app.movement.tracks.single);
+      expect(app.movement.tracks, isEmpty);
+      expect((await app.db.counts()).tracks, 0);
+      expect(files(app), [matches(RegExp('^$start\\.\\d+\\.trash\$'))]);
+      expect(File('${app.dir.path}/tracks/${files(app).single}').readAsStringSync(), original);
+      expect(calls.map((c) => c.$1), isNot(contains('delete')), reason: 'telefón by súbor zmazal natrvalo');
+
+      final fresh = open('novy');
+      use(fresh);
+      await fresh.restore(await readBackup((await _backupOf(app, root)).path));
+      expect(files(fresh), files(app));
+      expect(fresh.movement.tracks, isEmpty);
+      await fresh.db.close();
+    });
+
+    test('po 30 dňoch zmizne záznam aj súbor naraz', () async {
+      for (final (days, left) in [(29, 1), (31, 0)]) {
+        final dir = Directory('${root.path}/kos$days');
+        Directory('${dir.path}/tracks').createSync(recursive: true);
+        final db = BefittingDb.file(File('${dir.path}/${AppData.databaseFile}'));
+        final old = AppData(dir, db, Voice(pack), keys: MemoryKeys());
+        use(old);
+        await fill(old);
+        final deleted = DateTime.now().subtract(Duration(days: days));
+        await db.trashTrack('$start', deleted);
+        await Tracking.trash('${dir.path}/tracks', '$start', deleted);
+        await db.close();
+
+        final opened = await AppData.open(TrackingStatus(status), keys: MemoryKeys());
+        expect(await opened.db.select(opened.db.activities).get(), hasLength(left), reason: '$days dní');
+        expect(files(opened), hasLength(left), reason: '$days dní');
+        await opened.db.close();
+      }
+    });
   });
 
   test('obnova sa dá vrátiť', () async {
@@ -181,6 +270,21 @@ void main() {
     expect(app.movement.tracks, hasLength(1));
     expect(File('${app.dir.path}/photos/jedlo-1.jpg').existsSync(), isTrue);
     expect((app.askWeight, app.voice.hasDog, app.canUndoRestore), (false, true, false));
+  });
+
+  test('pád uprostred zápisu nestratí nastavenia ani pamäť hlások', () async {
+    app.askWeight = false;
+    app.voice.hasDog = true;
+    app.saveVoice();
+    IOOverrides.runZoned(() {
+      expect(() => app.weighReminder = 480, throwsA(isA<FileSystemException>()));
+      expect(app.saveVoice, throwsA(isA<FileSystemException>()));
+    }, createFile: (path) => DyingFile(Zone.root.run(() => File(path))));
+    await app.reload();
+    expect((app.askWeight, app.weighReminder, app.voice.hasDog), (false, null, true));
+    app.weighReminder = 480;
+    await app.reload();
+    expect((app.askWeight, app.weighReminder), (false, 480));
   });
 
   test('heslo zálohu naozaj zamkne', () async {
@@ -207,7 +311,57 @@ void main() {
           ..addFile(ArchiveFile.string('befitting.db', 'x')),
       ),
     );
-    expect((await readBackup(file.path)).files, isEmpty);
+    await app.restore(await readBackup(file.path));
+    expect(root.listSync(recursive: true).where((f) => f.path.contains('utok')), isEmpty);
+    expect(app.dir.listSync().whereType<File>().map((f) => f.uri.pathSegments.last), ['pred-obnovou.zip']);
+  });
+
+  for (final password in [null, 'abc']) {
+    test('záloha zo staršej appky ${password == null ? 'bez hesla' : 's heslom'} sa obnoví', () async {
+      await fill(app);
+      final old = Archive()
+        ..addFile(
+          ArchiveFile.string(
+            'befitting.json',
+            jsonEncode({'app': 'befitting', 'created': start, ...await app.db.dump()}),
+          ),
+        );
+      for (final name in ['settings.json', 'voice.json', 'tracks/$start.track', 'photos/jedlo-1.jpg']) {
+        old.addFile(ArchiveFile.bytes(name, File('${app.dir.path}/$name').readAsBytesSync()));
+      }
+      final file = File('${root.path}/stara.zip')..writeAsBytesSync(ZipEncoder(password: password).encodeBytes(old));
+
+      final fresh = open('novy');
+      use(fresh);
+      final b = await readBackup(file.path, password: password);
+      expect((b.meals, b.tracks, b.measures, b.created.millisecondsSinceEpoch), (1, 1, 1, start));
+      await fresh.restore(b);
+      expect(await fresh.db.dump(), await app.db.dump());
+      expect(fresh.movement.tracks.single.distanceM, app.movement.tracks.single.distanceM);
+      expect(File('${fresh.dir.path}/photos/jedlo-1.jpg').readAsBytesSync(), [1, 2, 3]);
+      expect(fresh.askWeight, isFalse);
+      await fresh.db.close();
+    });
+  }
+
+  test('poškodená fotka v zálohe obnovu zastaví skôr, než sa niečo zmení', () async {
+    await fill(app);
+    File('${app.dir.path}/photos/jedlo-1.jpg').writeAsStringSync('fotka' * 1000);
+    final file = await _backupOf(app, root);
+    final bytes = file.readAsBytesSync();
+    final at = latin1.decode(bytes).indexOf('fotkafotka') + 2000;
+    bytes[at] ^= 0xff;
+    file.writeAsBytesSync(bytes);
+    final before = await app.db.dump();
+    await expectLater(app.restore(await readBackup(file.path)), throwsFormatException);
+    expect(await app.db.dump(), before);
+    expect(File('${app.dir.path}/photos/jedlo-1.jpg').lengthSync(), 5000);
+    expect(app.movement.tracks, hasLength(1));
+    expect(app.canUndoRestore, isFalse, reason: 'nie je čo vracať');
+    expect(app.dir.listSync().whereType<Directory>().map((d) => d.uri.pathSegments.reversed.elementAt(1)).toSet(), {
+      'tracks',
+      'photos',
+    });
   });
 
   group('týždenná záloha', () {
@@ -266,13 +420,33 @@ void main() {
   test('zmazanie nenechá nič, ani kľúče', () async {
     await fill(app);
     await app.restore(await readBackup((await _backupOf(app, root)).path));
+    // Zdieľané z inej appky, rozpísané jedlo, výrobky na odoslanie, zvyšky po páde a mapa miest, kde sa chodilo.
+    for (final name in [
+      'inbox/1798355400000/text.txt',
+      'inbox/1798355400000/0.img',
+      'inbox/1798355500000.part/0.img',
+      'draft/meal.json',
+      'outbox/3017620422003/front.jpg',
+      'zaloha/db/00000.json',
+      'obnova/photos/jedlo-1.jpg',
+      'tyzdenna/befitting-tyzdenna.zip',
+      'tracks/$start.$start.trash',
+      'settings.json.tmp',
+      'pred-obnovou.zip.part',
+      'befitting-poskodena-1.db',
+      'map_style.json',
+      'mbgl-offline.db',
+    ]) {
+      File('${app.dir.path}/$name')
+        ..createSync(recursive: true)
+        ..writeAsStringSync('súkromné');
+    }
     await app.wipe();
     expect(await app.db.counts(), (meals: 0, tracks: 0, measures: 0, photos: 0));
     expect((app.keys as MemoryKeys).keys, isEmpty);
     expect((app.hasAi, app.askWeight, app.canUndoRestore), (false, true, false));
     expect(calls.map((c) => c.$1), contains('forgetSteps'));
-    final left = app.dir.listSync(recursive: true).whereType<File>().map((f) => f.uri.pathSegments.last);
-    expect(left, isEmpty);
+    expect(app.dir.listSync(recursive: true).map((f) => f.path), isEmpty);
   });
 
   Future<void> settle(WidgetTester tester) async {

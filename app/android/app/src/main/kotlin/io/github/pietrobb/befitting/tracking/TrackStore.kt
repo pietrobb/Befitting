@@ -2,6 +2,7 @@ package io.github.pietrobb.befitting.tracking
 
 import java.io.File
 import java.io.FileOutputStream
+import java.io.RandomAccessFile
 import java.nio.file.Files
 import java.nio.file.StandardCopyOption
 import java.util.TimeZone
@@ -21,6 +22,7 @@ import java.util.UUID
  *     H;metre|;stúpanie|  pohyb zapísaný ručne, bez bodov
  *
  * Časy sú UTC v ms. Do súboru sa len pripisuje, takže pád poškodí nanajvýš posledný riadok.
+ * V appke sa volá len cez [TrackWorker].
  */
 class TrackStore(private val dir: File) {
     private var file: File? = null
@@ -82,8 +84,16 @@ class TrackStore(private val dir: File) {
 
     fun hasOpen() = openFiles().isNotEmpty()
 
-    private fun openFiles() = dir.listFiles { x -> x.extension == EXT }.orEmpty()
-        .filter { x -> x.useLines { l -> l.none { it.startsWith("E;") } } }
+    private fun openFiles() = dir.listFiles { x -> x.extension == EXT }.orEmpty().filter { !ended(it) }
+
+    /** Za koncom záznamu môže byť už len orezanie a rozdelenie, preto stačí koniec súboru. */
+    private fun ended(f: File) = RandomAccessFile(f, "r").use { r ->
+        val from = maxOf(0, r.length() - TAIL)
+        r.seek(from)
+        val lines = ByteArray((r.length() - from).toInt()).also { r.readFully(it) }.toString(Charsets.UTF_8).split('\n')
+        // Prvý riadok je useknutý, ak sa nečíta od začiatku súboru.
+        lines.drop(if (from > 0) 1 else 0).any { it.startsWith("E;") }
+    }
 
     fun decide(id: String, keep: Boolean) {
         val f = byId(id) ?: return
@@ -166,6 +176,7 @@ class TrackStore(private val dir: File) {
     }
 
     companion object {
+        const val TAIL = 4096
         private const val EXT = "track"
         private val ROUTE_LINES = setOf("P;", "N;", "B;")
         private const val SYNC_MS = 15_000L

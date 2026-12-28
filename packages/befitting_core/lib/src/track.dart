@@ -5,6 +5,7 @@ import 'day.dart';
 import 'dead_reckoning.dart';
 import 'effort.dart';
 import 'energy.dart';
+import 'known_route.dart';
 import 'pace.dart';
 
 /// [ask]: záznam z tlačidla „Idem von“ neopustil okolie začiatku, rozhodne používateľ.
@@ -33,6 +34,20 @@ double distanceBetween(TrackPoint a, TrackPoint b) {
   return 2 * 6371000 * asin(sqrt(min(1, h)));
 }
 
+typedef _Raw = ({List<TrackPoint> points, List<PressureSample> pressures, List<int> stepTimes, Track? whole});
+
+/// Výsledky, ktoré stačia zoznamom, súčtom a porovnaniu trás.
+typedef _Results = ({
+  int steps,
+  bool outside,
+  double distanceM,
+  double effort,
+  Duration moving,
+  Climb? climbing,
+  double joulesPerKg,
+  String? shape,
+});
+
 /// Trasa prečítaná zo súboru `.track`. Formát opisuje TrackStore.kt.
 class Track {
   Track._({
@@ -44,13 +59,12 @@ class Track {
     required this.utcOffset,
     required this.kind,
     required this.endReason,
-    required this.points,
-    required this.pressures,
-    required this.stepTimes,
-    this.whole,
+    required _Raw Function() raw,
     this.group,
     this.byHand,
-  });
+    _Results? results,
+  }) : _load = raw,
+       _results = results;
 
   /// Nečitateľné riadky preskočí: pád telefónu môže posledný useknúť.
   factory Track.parse(String id, String text) {
@@ -111,6 +125,12 @@ class Track {
     }
     if (start == null) throw FormatException('Trasa $id nemá začiatok');
     final until = end ?? last;
+    final raw = (
+      points: straightenGuesses([...points.where((p) => p.timeMs <= until)]),
+      pressures: [...pressures.where((p) => p.timeMs <= until)],
+      stepTimes: [...steps.where((s) => s <= until)]..sort(),
+      whole: null,
+    );
     var all = Track._(
       id: id,
       startMs: start,
@@ -120,14 +140,72 @@ class Track {
       utcOffset: offset,
       kind: kind,
       endReason: reason,
-      points: straightenGuesses([...points.where((p) => p.timeMs <= until)]),
-      pressures: [...pressures.where((p) => p.timeMs <= until)],
-      stepTimes: [...steps.where((s) => s <= until)]..sort(),
+      raw: () => raw,
       byHand: byHand,
     );
     if (part != null && end != null) all = all._slice(part.from, part.to, null, part.group);
     return kept == null || end == null ? all : all.cut(kept.$1, kept.$2);
   }
+
+  /// Ukončená trasa z výsledkov [toJson]. Body, tlak a kroky dodá [load], až keď ich niekto potrebuje.
+  factory Track.saved(String id, Map<String, Object?> json, Track Function() load) {
+    double? number(String key) => (json[key] as num?)?.toDouble();
+    return Track._(
+      id: id,
+      startMs: json['start'] as int,
+      endMs: json['end'] as int,
+      manual: json['manual'] as bool,
+      sport: Sport.values.byName(json['sport'] as String),
+      utcOffset: Duration(minutes: json['offset'] as int),
+      kind: TrackKind.values.byName(json['kind'] as String),
+      endReason: json['reason'] as String?,
+      group: json['group'] as String?,
+      byHand: json['byHand'] == true ? (meters: number('handM'), ascentM: number('handUp')) : null,
+      raw: () => load()._raw,
+      results: (
+        steps: json['steps'] as int,
+        outside: json['outside'] as bool,
+        distanceM: number('distance')!,
+        effort: number('effort')!,
+        moving: Duration(milliseconds: json['moving'] as int),
+        climbing: switch ((number('up'), number('down'))) {
+          (final up?, final down?) => Climb(ascentM: up, descentM: down),
+          _ => null,
+        },
+        joulesPerKg: number('joules')!,
+        shape: json['shape'] as String?,
+      ),
+    );
+  }
+
+  /// Údaje a výsledky ukončenej trasy bez jednotlivých bodov.
+  Map<String, Object?> toJson() => {
+    'start': startMs,
+    'end': endMs,
+    'manual': manual,
+    'sport': sport.name,
+    'offset': utcOffset.inMinutes,
+    'kind': kind!.name,
+    'reason': ?endReason,
+    'group': ?group,
+    if (byHand case final h?) ...{'byHand': true, 'handM': ?h.meters, 'handUp': ?h.ascentM},
+    'steps': steps,
+    'outside': outside,
+    'distance': distanceM,
+    'effort': effort,
+    'moving': moving.inMilliseconds,
+    if (climbing case final c?) ...{'up': c.ascentM, 'down': c.descentM},
+    'joules': joulesPerKg,
+    'shape': ?RouteShape.of(this)?.encode(),
+  };
+
+  final _Raw Function() _load;
+  late final _Raw _raw = _load();
+  final _Results? _results;
+
+  /// Tvar uložený pri výpočte výsledkov.
+  String? get savedShape => _results?.shape;
+  bool get hasResults => _results != null;
 
   /// Len časť od [fromMs] po [toMs]. Celý záznam zostáva v [whole], takže sa orezanie dá vrátiť (P9).
   Track cut(int fromMs, int toMs) {
@@ -139,6 +217,12 @@ class Track {
 
   Track _slice(int from, int to, Track? whole, String? group) {
     bool inside(int t) => t >= from && t <= to;
+    final raw = (
+      points: [...points.where((p) => inside(p.timeMs))],
+      pressures: [...pressures.where((p) => inside(p.timeMs))],
+      stepTimes: [...stepTimes.where(inside)],
+      whole: whole,
+    );
     return Track._(
       id: id,
       startMs: from,
@@ -148,17 +232,14 @@ class Track {
       utcOffset: utcOffset,
       kind: kind,
       endReason: endReason,
-      points: [...points.where((p) => inside(p.timeMs))],
-      pressures: [...pressures.where((p) => inside(p.timeMs))],
-      stepTimes: [...stepTimes.where(inside)],
-      whole: whole,
+      raw: () => raw,
       group: group,
       byHand: byHand,
     );
   }
 
   /// Pôvodný záznam orezanej trasy, `null` = trasa je celá.
-  final Track? whole;
+  Track? get whole => _raw.whole;
 
   /// Spoločná značka častí, na ktoré používateľ rozdelil jeden záznam. `null` = trasa sa nedelila.
   final String? group;
@@ -187,12 +268,12 @@ class Track {
   final String? endReason;
 
   /// Body z GPS, odhadnuté úseky opravené podľa [straightenGuesses].
-  final List<TrackPoint> points;
-  final List<PressureSample> pressures;
+  List<TrackPoint> get points => _raw.points;
+  List<PressureSample> get pressures => _raw.pressures;
 
   /// Čas každého kroku.
-  final List<int> stepTimes;
-  int get steps => stepTimes.length;
+  List<int> get stepTimes => _raw.stepTimes;
+  int get steps => _results?.steps ?? stepTimes.length;
 
   /// Kroky od [fromMs] vrátane po [toMs] bez neho.
   int stepsBetween(int fromMs, int toMs) => _stepsBefore(toMs) - _stepsBefore(fromMs);
@@ -217,8 +298,9 @@ class Track {
 
   /// Trasa vonku. Bežiaci záznam až vtedy, keď opustil okolie začiatku (P12).
   bool get outside =>
+      _results?.outside ??
       path.length > 1 &&
-      (kind == TrackKind.walk || kind == null && path.any((p) => distanceBetween(path.first, p) >= 50));
+          (kind == TrackKind.walk || kind == null && path.any((p) => distanceBetween(path.first, p) >= 50));
 
   /// Dosť presné body bez skokov: pešo sa nikto nepohybuje rýchlejšie než 10 m/s, na kolesách 25 m/s.
   late final List<TrackPoint> path = () {
@@ -258,12 +340,16 @@ class Track {
   }();
 
   /// Prejdená dĺžka po svahu, nie vodorovná dĺžka z mapy. Bez barometra sú rovnaké.
-  late final double distanceM = byHand != null ? byHand!.meters ?? 0 : segments.fold(0.0, (sum, s) => sum + s.meters);
+  late final double distanceM =
+      _results?.distanceM ?? (byHand != null ? byHand!.meters ?? 0 : segments.fold(0.0, (sum, s) => sum + s.meters));
 
   late final Pace pace = Pace(this);
 
+  /// Čas skutočného pohybu.
+  Duration get moving => _results?.moving ?? pace.moving;
+
   /// Body za námahu.
-  late final double effort = effortOf(this);
+  late final double effort = _results?.effort ?? effortOf(this);
 
   bool get closedLoop => path.length > 1 && distanceBetween(path.first, path.last) <= 30;
 
@@ -271,10 +357,12 @@ class Track {
   late final List<double>? heights = relief(pressures, closedLoop: closedLoop);
 
   /// `null` bez barometra.
-  late final Climb? climbing = switch (byHand?.ascentM) {
-    final up? => Climb(ascentM: up, descentM: up),
-    _ => heights == null ? null : climb(heights!),
-  };
+  late final Climb? climbing = _results != null
+      ? _results.climbing
+      : switch (byHand?.ascentM) {
+          final up? => Climb(ascentM: up, descentM: up),
+          _ => heights == null ? null : climb(heights!),
+        };
 
   /// Úseky na výpočet energie, dlhé aspoň 25 m. Bez barometra majú sklon nula.
   late final List<Segment> segments = byHand == null ? [for (final s in timedSegments) s.segment] : _guessed;
@@ -317,7 +405,10 @@ class Track {
   }();
 
   /// Energia chôdze a behu navyše oproti pokoju. Pre iný [sport] neplatí.
-  double energyKcal(double weightKg) => onFootKcal(weightKg, segments);
+  double energyKcal(double weightKg) => weightKg / 4184 * joulesPerKg;
+
+  /// Tá istá energia na kilogram váhy, v J.
+  late final double joulesPerKg = _results?.joulesPerKg ?? jouleCost(segments);
 
   /// Tlak vo chvíli [timeMs], `null` bez barometra.
   double? pressureAt(int timeMs) => pressures.isEmpty ? null : pressures[_sampleAt(timeMs)].hPa;

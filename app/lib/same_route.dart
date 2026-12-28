@@ -28,11 +28,11 @@ class SameRouteCard extends StatelessWidget {
     if (passes.length < 2) return const SizedBox.shrink();
     final name = app.movement.nameOf(track)?.name;
     final order = passes.reversed.toList().indexOf(track) + 1;
-    int ms(Track t) => t.pace.moving.inMilliseconds;
+    int ms(Track t) => t.moving.inMilliseconds;
     final others = passes.where((t) => t != track);
     final mean = Duration(milliseconds: others.fold(0, (s, t) => s + ms(t)) ~/ others.length);
     final best = passes.reduce((a, b) => ms(b) < ms(a) ? b : a);
-    final diff = track.pace.moving - mean;
+    final diff = track.moving - mean;
     final climbs = [
       for (final t in passes)
         if (t.climbing case final c?) c.ascentM,
@@ -90,7 +90,7 @@ class SameRouteCard extends StatelessWidget {
                         style: body(14, weight: t == track ? 700 : 500),
                       ),
                     ),
-                    Text(clock(t.pace.moving), style: body(14, weight: 700)),
+                    Text(clock(t.moving), style: body(14, weight: 700)),
                   ],
                 ),
               ),

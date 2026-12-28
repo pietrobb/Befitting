@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:befitting_core/befitting_core.dart';
 import 'package:flutter/material.dart';
 
@@ -11,13 +13,16 @@ import 'stats_page.dart';
 import 'today_page.dart';
 import 'tracking.dart';
 import 'tracking_page.dart';
+import 'trouble_page.dart';
 import 'weigh_page.dart';
 
 enum _Tab { movement, food, stats }
 
 /// Spodné menu: Pohyb, Jedlo, Pridať jedlo, Štatistiky. Hlasy pribudnú s ďalšími postavami.
 class HomePage extends StatefulWidget {
-  const HomePage({super.key});
+  const HomePage({this.keys = const KeyStore(), super.key});
+
+  final KeyStore keys;
 
   @override
   State<HomePage> createState() => _HomePageState();
@@ -25,6 +30,9 @@ class HomePage extends StatefulWidget {
 
 class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
   AppData? _app;
+
+  /// Prečo sa dáta nepodarilo otvoriť.
+  ({Directory dir, Object error})? _trouble;
   var _tab = _Tab.movement;
   bool _asking = false;
 
@@ -46,9 +54,19 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
   }
 
   Future<void> _open() async {
-    final app = await AppData.open(await Tracking.status());
+    final status = await Tracking.status();
+    final AppData app;
+    try {
+      app = await AppData.open(status, keys: widget.keys);
+    } on Object catch (e) {
+      if (mounted) setState(() => _trouble = (dir: Directory(status.tracksDir).parent, error: e));
+      return;
+    }
     if (!mounted) return app.db.close();
-    setState(() => _app = app);
+    setState(() {
+      _app = app;
+      _trouble = null;
+    });
     app.addListener(app.tellPhone);
     app.tellPhone();
     await _resumed();
@@ -124,6 +142,7 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
   @override
   Widget build(BuildContext context) {
     final app = _app;
+    if (_trouble case (:final dir, :final error)?) return TroublePage(dir, error, onRetry: _open);
     if (app == null) return const Scaffold(backgroundColor: Palette.pink);
     return Scaffold(
       backgroundColor: Palette.ink,

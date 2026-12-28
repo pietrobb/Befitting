@@ -78,7 +78,13 @@ class _MealPageState extends State<MealPage> {
     await _do(
       () => _db.addItem(
         widget.id,
-        FoodDraft(name: tr('Olej na prípravu'), amount: grams, per100: oil.per100, source: ValueSource.table),
+        FoodDraft(
+          name: tr('Olej na prípravu'),
+          amount: grams,
+          per100: oil.per100,
+          source: ValueSource.table,
+          group: FoodGroup.fats,
+        ),
       ),
     );
   }
@@ -115,7 +121,7 @@ class _MealPageState extends State<MealPage> {
 
   Future<void> _remove(MealItem i) async {
     final bar = ScaffoldMessenger.of(context);
-    await _do(() => _db.trash(_db.mealItems, i.id, DateTime.now()));
+    await _do(() => _db.removeItem(i.id, DateTime.now()));
     bar
       ..hideCurrentSnackBar()
       ..showSnackBar(

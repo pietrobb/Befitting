@@ -7,7 +7,26 @@ import 'package:drift/drift.dart' show TableInfo, driftRuntimeOptions;
 import 'package:drift/native.dart';
 import 'package:test/test.dart';
 
+/// Celá databáza naraz v tvare zálohy verzie 1, akú robili staršie appky.
+extension WholeDump on BefittingDb {
+  Future<Map<String, Object?>> dump() async {
+    final tables = <String, Map<String, Object?>>{
+      for (final t in allTables)
+        t.actualTableName: {
+          'columns': [for (final c in t.$columns) c.name],
+          'rows': <Object?>[],
+        },
+    };
+    await dumpParts((p) => (tables[p['table']]!['rows']! as List).addAll(p['rows']! as List));
+    return {'format': 1, 'schema': schemaVersion, 'tables': tables};
+  }
+
+  Future<void> load(Map<String, Object?> dump) =>
+      loadParts(partsOf(dump), format: dump['format']! as int, schema: dump['schema']! as int);
+}
+
 void main() {
+  final today = DateTime.utc(2026, 5, 2);
   driftRuntimeOptions.dontWarnAboutMultipleDatabases = true;
   final at = DateTime(2026, 5, 1, 12, 30);
   late BefittingDb db;
@@ -79,7 +98,7 @@ void main() {
     await other.load(await viaFile(await db.dump()));
     expect(await rows(other), before);
     expect(await other.dump(), await db.dump());
-    expect(await other.csvFiles(), await db.csvFiles());
+    expect(await other.csvFiles(today), await db.csvFiles(today));
     expect((await other.profile()).heightCm, 180);
   });
 
@@ -89,7 +108,6 @@ void main() {
     final broken = await viaFile(before);
     ((broken['tables'] as Map)['photos'] as Map)['rows'][0][2] = 'nie-je'; // fotka jedla, ktoré neexistuje
     for (final bad in [
-      <String, Object?>{},
       {...before, 'schema': db.schemaVersion + 1},
       {...before, 'format': backupFormat + 1},
       {
@@ -97,7 +115,9 @@ void main() {
         'tables': {
           'meals': {
             'columns': ['id) VALUES (1); --'],
-            'rows': <Object?>[],
+            'rows': [
+              ['x'],
+            ],
           },
         },
       },
@@ -106,6 +126,33 @@ void main() {
     }
     await expectLater(db.load(broken), throwsA(anything));
     expect(await db.dump(), before);
+  });
+
+  test('veľká tabuľka ide po častiach a nič sa nestratí ani nezdvojí', () async {
+    const many = 2 * backupRows + 7;
+    await db.batch(
+      (b) => b.insertAll(db.stepDays, [
+        for (var i = 0; i < many; i++) StepDaysCompanion.insert(day: '$i', steps: i, source: RecordSource.phone),
+      ]),
+    );
+    final parts = <BackupPart>[];
+    await db.dumpParts(parts.add);
+    expect([for (final p in parts) (p['rows']! as List).length], [backupRows, backupRows, 7]);
+    await other.loadParts(parts, format: backupFormat, schema: other.schemaVersion);
+    expect(await other.select(other.stepDays).get(), await db.select(db.stepDays).get());
+    // Chyba v poslednej časti vráti aj všetky predošlé.
+    final broken = [
+      ...parts.take(2),
+      {
+        ...parts.last,
+        'columns': ['x'],
+      },
+    ];
+    await expectLater(
+      other.loadParts(broken, format: backupFormat, schema: other.schemaVersion),
+      throwsFormatException,
+    );
+    expect(await other.select(other.stepDays).get(), hasLength(many));
   });
 
   test('záloha zo staršej verzie bez nového stĺpca sa načíta', () async {
@@ -120,6 +167,80 @@ void main() {
     }
     await other.load(old);
     expect((await other.select(other.mealItems).getSingle()).unit, FoodUnit.g);
+  });
+
+  /// Záloha, akú spravila appka s databázou verzie 5.
+  Future<Map<String, Object?>> asVersion5(BefittingDb d) async {
+    final old = await viaFile(await d.dump());
+    old['schema'] = 5;
+    for (final (table, column) in [('meals', 'failure'), ('meal_items', 'edited'), ('meal_items', 'food')]) {
+      final t = (old['tables'] as Map)[table] as Map;
+      final i = (t['columns'] as List).indexOf(column);
+      (t['columns'] as List).removeAt(i);
+      for (final r in t['rows'] as List) {
+        (r as List).removeAt(i);
+      }
+    }
+    return old;
+  }
+
+  for (final deleted in [false, true]) {
+    test('zopakovanie jedla zo starej zálohy nevráti ${deleted ? 'zmazanú' : 'opravenú'} potravinu', () async {
+      const curd = Nutrients(kcal: 180, protein: 12, carbs: 4, fat: 5);
+      final m = await db.addMeal(at, text: 'tvaroh');
+      await db.addItem(m, const FoodDraft(name: 'Tvaroh', amount: 200, per100: curd, source: ValueSource.manual));
+      await db.confirmMeal(m);
+      final food = (await db.ownFoods()).single;
+      if (deleted) {
+        await db.trash(db.foods, food.id, at);
+      } else {
+        const right = Nutrients(kcal: 98, protein: 12, carbs: 4, fat: 5);
+        await db.saveFood(id: food.id, name: 'Tvaroh', per100: right, source: ValueSource.manual);
+      }
+      final history = (await db.select(db.changeLogs).get()).length;
+
+      await other.load(await asVersion5(db));
+      expect(await other.select(other.changeLogs).get(), hasLength(history)); // obnova nie je úprava používateľa
+      await other.confirmMeal(await other.copyMeal((await other.mealById(m))!, at.add(const Duration(days: 1))));
+      expect([for (final f in await other.ownFoods()) f.kcal], deleted ? isEmpty : [98]);
+      expect([for (final f in await other.ownList()) f.per100.kcal], deleted ? isEmpty : [98]);
+    });
+  }
+
+  test('AI po obnove starej zálohy neprepíše opravené množstvo', () async {
+    const rice = FoodDraft(
+      name: 'ryža',
+      amount: 200,
+      per100: Nutrients(kcal: 130, protein: 2.7, carbs: 28, fat: 0.3),
+      source: ValueSource.aiEstimate,
+    );
+    final m = await db.addMeal(at, text: 'ryža', status: MealStatus.toConfirm);
+    await db.addItem(m, rice, byUser: false);
+    await db.setAmount((await db.mealById(m))!.items.single, 320);
+
+    await other.load(await asVersion5(db));
+    Map<String, Object?> item(String name, int amount) => {
+      'name': name,
+      'amount': amount,
+      'unit': 'g',
+      'state': 'as_eaten',
+      'amount_source': 'estimate',
+      'list_name': null,
+      'per_100': {'kcal': 130, 'protein': 3, 'carbs': 28, 'fat': 0},
+      'value_source': 'estimate',
+      'confidence': 0.9,
+    };
+    final reply = jsonEncode({
+      'eaten_at': null,
+      'part': null,
+      'question': null,
+      'items': [item('ryža', 200), item('hrášok', 50)],
+    });
+    await other.answerQuestion((await other.mealById(m))!.meal, 'varená');
+    await other.analyzeMeal(m, ask: (_, _, _) async => reply, readPhoto: (_) async => throw StateError('bez fotky'));
+    final e = (await other.mealById(m))!;
+    expect(e.meal.status, MealStatus.toConfirm);
+    expect([for (final i in e.items) (i.name, i.grams)], [('ryža', 320.0), ('hrášok', 50.0)]);
   });
 
   test('zmazanie vyprázdni každú tabuľku', () async {
@@ -153,9 +274,9 @@ void main() {
   });
 
   test('tabuľky pre Excel', () async {
-    expect((await db.csvFiles())['miery.csv'], '\uFEFFdeň;čas;miera;hodnota;jednotka\r\n');
+    expect((await db.csvFiles(today))['miery.csv'], '\uFEFFdeň;čas;miera;hodnota;jednotka\r\n');
     await fill();
-    final files = await db.csvFiles();
+    final files = await db.csvFiles(today);
     List<String> lines(String name) => files[name]!.substring(1).trimRight().split('\r\n');
     expect(lines('dni.csv').first, startsWith('deň;uzavretý;príjem kcal;'));
     expect(lines('dni.csv')[1], startsWith('2026-05-01;áno;150;5,13;28,8;0,6;0;0;98,2;101;7000;'));

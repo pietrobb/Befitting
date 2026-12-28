@@ -673,6 +673,14 @@ class $FoodsTable extends Foods with TableInfo<$FoodsTable, Food> {
     requiredDuringInsert: false,
   );
   @override
+  late final GeneratedColumnWithTypeConverter<FoodGroup?, String> foodGroup = GeneratedColumn<String>(
+    'food_group',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  ).withConverter<FoodGroup?>($FoodsTable.$converterfoodGroupn);
+  @override
   List<GeneratedColumn> get $columns => [
     id,
     deletedAt,
@@ -689,6 +697,7 @@ class $FoodsTable extends Foods with TableInfo<$FoodsTable, Food> {
     state,
     source,
     pack,
+    foodGroup,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -775,6 +784,9 @@ class $FoodsTable extends Foods with TableInfo<$FoodsTable, Food> {
         attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}source'])!,
       ),
       pack: attachedDatabase.typeMapping.read(DriftSqlType.double, data['${effectivePrefix}pack']),
+      foodGroup: $FoodsTable.$converterfoodGroupn.fromSql(
+        attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}food_group']),
+      ),
     );
   }
 
@@ -791,6 +803,12 @@ class $FoodsTable extends Foods with TableInfo<$FoodsTable, Food> {
   );
   static JsonTypeConverter2<ValueSource, String, String> $convertersource = const EnumNameConverter<ValueSource>(
     ValueSource.values,
+  );
+  static JsonTypeConverter2<FoodGroup, String, String> $converterfoodGroup = const EnumNameConverter<FoodGroup>(
+    FoodGroup.values,
+  );
+  static JsonTypeConverter2<FoodGroup?, String?, String?> $converterfoodGroupn = JsonTypeConverter2.asNullable(
+    $converterfoodGroup,
   );
 }
 
@@ -812,6 +830,9 @@ class Food extends DataClass implements Insertable<Food> {
 
   /// Obsah celého balenia v [unit].
   final double? pack;
+
+  /// `null` = nevie sa, skúsi sa podľa názvu.
+  final FoodGroup? foodGroup;
   const Food({
     required this.id,
     this.deletedAt,
@@ -828,6 +849,7 @@ class Food extends DataClass implements Insertable<Food> {
     required this.state,
     required this.source,
     this.pack,
+    this.foodGroup,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -861,6 +883,9 @@ class Food extends DataClass implements Insertable<Food> {
     if (!nullToAbsent || pack != null) {
       map['pack'] = Variable<double>(pack);
     }
+    if (!nullToAbsent || foodGroup != null) {
+      map['food_group'] = Variable<String>($FoodsTable.$converterfoodGroupn.toSql(foodGroup));
+    }
     return map;
   }
 
@@ -881,6 +906,7 @@ class Food extends DataClass implements Insertable<Food> {
       state: Value(state),
       source: Value(source),
       pack: pack == null && nullToAbsent ? const Value.absent() : Value(pack),
+      foodGroup: foodGroup == null && nullToAbsent ? const Value.absent() : Value(foodGroup),
     );
   }
 
@@ -902,6 +928,7 @@ class Food extends DataClass implements Insertable<Food> {
       state: $FoodsTable.$converterstate.fromJson(serializer.fromJson<String>(json['state'])),
       source: $FoodsTable.$convertersource.fromJson(serializer.fromJson<String>(json['source'])),
       pack: serializer.fromJson<double?>(json['pack']),
+      foodGroup: $FoodsTable.$converterfoodGroupn.fromJson(serializer.fromJson<String?>(json['foodGroup'])),
     );
   }
   @override
@@ -923,6 +950,7 @@ class Food extends DataClass implements Insertable<Food> {
       'state': serializer.toJson<String>($FoodsTable.$converterstate.toJson(state)),
       'source': serializer.toJson<String>($FoodsTable.$convertersource.toJson(source)),
       'pack': serializer.toJson<double?>(pack),
+      'foodGroup': serializer.toJson<String?>($FoodsTable.$converterfoodGroupn.toJson(foodGroup)),
     };
   }
 
@@ -942,6 +970,7 @@ class Food extends DataClass implements Insertable<Food> {
     FoodState? state,
     ValueSource? source,
     Value<double?> pack = const Value.absent(),
+    Value<FoodGroup?> foodGroup = const Value.absent(),
   }) => Food(
     id: id ?? this.id,
     deletedAt: deletedAt.present ? deletedAt.value : this.deletedAt,
@@ -958,6 +987,7 @@ class Food extends DataClass implements Insertable<Food> {
     state: state ?? this.state,
     source: source ?? this.source,
     pack: pack.present ? pack.value : this.pack,
+    foodGroup: foodGroup.present ? foodGroup.value : this.foodGroup,
   );
   Food copyWithCompanion(FoodsCompanion data) {
     return Food(
@@ -976,6 +1006,7 @@ class Food extends DataClass implements Insertable<Food> {
       state: data.state.present ? data.state.value : this.state,
       source: data.source.present ? data.source.value : this.source,
       pack: data.pack.present ? data.pack.value : this.pack,
+      foodGroup: data.foodGroup.present ? data.foodGroup.value : this.foodGroup,
     );
   }
 
@@ -996,7 +1027,8 @@ class Food extends DataClass implements Insertable<Food> {
           ..write('unit: $unit, ')
           ..write('state: $state, ')
           ..write('source: $source, ')
-          ..write('pack: $pack')
+          ..write('pack: $pack, ')
+          ..write('foodGroup: $foodGroup')
           ..write(')'))
         .toString();
   }
@@ -1018,6 +1050,7 @@ class Food extends DataClass implements Insertable<Food> {
     state,
     source,
     pack,
+    foodGroup,
   );
   @override
   bool operator ==(Object other) =>
@@ -1037,7 +1070,8 @@ class Food extends DataClass implements Insertable<Food> {
           other.unit == this.unit &&
           other.state == this.state &&
           other.source == this.source &&
-          other.pack == this.pack);
+          other.pack == this.pack &&
+          other.foodGroup == this.foodGroup);
 }
 
 class FoodsCompanion extends UpdateCompanion<Food> {
@@ -1056,6 +1090,7 @@ class FoodsCompanion extends UpdateCompanion<Food> {
   final Value<FoodState> state;
   final Value<ValueSource> source;
   final Value<double?> pack;
+  final Value<FoodGroup?> foodGroup;
   final Value<int> rowid;
   const FoodsCompanion({
     this.id = const Value.absent(),
@@ -1073,6 +1108,7 @@ class FoodsCompanion extends UpdateCompanion<Food> {
     this.state = const Value.absent(),
     this.source = const Value.absent(),
     this.pack = const Value.absent(),
+    this.foodGroup = const Value.absent(),
     this.rowid = const Value.absent(),
   });
   FoodsCompanion.insert({
@@ -1091,6 +1127,7 @@ class FoodsCompanion extends UpdateCompanion<Food> {
     this.state = const Value.absent(),
     required ValueSource source,
     this.pack = const Value.absent(),
+    this.foodGroup = const Value.absent(),
     this.rowid = const Value.absent(),
   }) : kcal = Value(kcal),
        protein = Value(protein),
@@ -1114,6 +1151,7 @@ class FoodsCompanion extends UpdateCompanion<Food> {
     Expression<String>? state,
     Expression<String>? source,
     Expression<double>? pack,
+    Expression<String>? foodGroup,
     Expression<int>? rowid,
   }) {
     return RawValuesInsertable({
@@ -1132,6 +1170,7 @@ class FoodsCompanion extends UpdateCompanion<Food> {
       if (state != null) 'state': state,
       if (source != null) 'source': source,
       if (pack != null) 'pack': pack,
+      if (foodGroup != null) 'food_group': foodGroup,
       if (rowid != null) 'rowid': rowid,
     });
   }
@@ -1152,6 +1191,7 @@ class FoodsCompanion extends UpdateCompanion<Food> {
     Value<FoodState>? state,
     Value<ValueSource>? source,
     Value<double?>? pack,
+    Value<FoodGroup?>? foodGroup,
     Value<int>? rowid,
   }) {
     return FoodsCompanion(
@@ -1170,6 +1210,7 @@ class FoodsCompanion extends UpdateCompanion<Food> {
       state: state ?? this.state,
       source: source ?? this.source,
       pack: pack ?? this.pack,
+      foodGroup: foodGroup ?? this.foodGroup,
       rowid: rowid ?? this.rowid,
     );
   }
@@ -1222,6 +1263,9 @@ class FoodsCompanion extends UpdateCompanion<Food> {
     if (pack.present) {
       map['pack'] = Variable<double>(pack.value);
     }
+    if (foodGroup.present) {
+      map['food_group'] = Variable<String>($FoodsTable.$converterfoodGroupn.toSql(foodGroup.value));
+    }
     if (rowid.present) {
       map['rowid'] = Variable<int>(rowid.value);
     }
@@ -1246,6 +1290,7 @@ class FoodsCompanion extends UpdateCompanion<Food> {
           ..write('state: $state, ')
           ..write('source: $source, ')
           ..write('pack: $pack, ')
+          ..write('foodGroup: $foodGroup, ')
           ..write('rowid: $rowid')
           ..write(')'))
         .toString();
@@ -1931,6 +1976,14 @@ class $MealsTable extends Meals with TableInfo<$MealsTable, Meal> {
     defaultValue: const Constant(false),
   );
   @override
+  late final GeneratedColumnWithTypeConverter<LlmFailure?, String> failure = GeneratedColumn<String>(
+    'failure',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  ).withConverter<LlmFailure?>($MealsTable.$converterfailuren);
+  @override
   List<GeneratedColumn> get $columns => [
     id,
     deletedAt,
@@ -1943,6 +1996,7 @@ class $MealsTable extends Meals with TableInfo<$MealsTable, Meal> {
     question,
     timeKnown,
     dayChosen,
+    failure,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -2010,6 +2064,9 @@ class $MealsTable extends Meals with TableInfo<$MealsTable, Meal> {
       question: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}question']),
       timeKnown: attachedDatabase.typeMapping.read(DriftSqlType.bool, data['${effectivePrefix}time_known'])!,
       dayChosen: attachedDatabase.typeMapping.read(DriftSqlType.bool, data['${effectivePrefix}day_chosen'])!,
+      failure: $MealsTable.$converterfailuren.fromSql(
+        attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}failure']),
+      ),
     );
   }
 
@@ -2021,6 +2078,12 @@ class $MealsTable extends Meals with TableInfo<$MealsTable, Meal> {
   static JsonTypeConverter2<DayPart, String, String> $converterpart = const EnumNameConverter<DayPart>(DayPart.values);
   static JsonTypeConverter2<MealStatus, String, String> $converterstatus = const EnumNameConverter<MealStatus>(
     MealStatus.values,
+  );
+  static JsonTypeConverter2<LlmFailure, String, String> $converterfailure = const EnumNameConverter<LlmFailure>(
+    LlmFailure.values,
+  );
+  static JsonTypeConverter2<LlmFailure?, String?, String?> $converterfailuren = JsonTypeConverter2.asNullable(
+    $converterfailure,
   );
 }
 
@@ -2042,6 +2105,9 @@ class Meal extends DataClass implements Insertable<Meal> {
 
   /// Deň vybral používateľ pri zápise staršieho dňa, zo správy sa berie len hodina.
   final bool dayChosen;
+
+  /// Chyba, pre ktorú sa čakajúce jedlo samo znova neposiela. Skúsi to až používateľ.
+  final LlmFailure? failure;
   const Meal({
     required this.id,
     this.deletedAt,
@@ -2054,6 +2120,7 @@ class Meal extends DataClass implements Insertable<Meal> {
     this.question,
     required this.timeKnown,
     required this.dayChosen,
+    this.failure,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -2079,6 +2146,9 @@ class Meal extends DataClass implements Insertable<Meal> {
     }
     map['time_known'] = Variable<bool>(timeKnown);
     map['day_chosen'] = Variable<bool>(dayChosen);
+    if (!nullToAbsent || failure != null) {
+      map['failure'] = Variable<String>($MealsTable.$converterfailuren.toSql(failure));
+    }
     return map;
   }
 
@@ -2095,6 +2165,7 @@ class Meal extends DataClass implements Insertable<Meal> {
       question: question == null && nullToAbsent ? const Value.absent() : Value(question),
       timeKnown: Value(timeKnown),
       dayChosen: Value(dayChosen),
+      failure: failure == null && nullToAbsent ? const Value.absent() : Value(failure),
     );
   }
 
@@ -2112,6 +2183,7 @@ class Meal extends DataClass implements Insertable<Meal> {
       question: serializer.fromJson<String?>(json['question']),
       timeKnown: serializer.fromJson<bool>(json['timeKnown']),
       dayChosen: serializer.fromJson<bool>(json['dayChosen']),
+      failure: $MealsTable.$converterfailuren.fromJson(serializer.fromJson<String?>(json['failure'])),
     );
   }
   @override
@@ -2129,6 +2201,7 @@ class Meal extends DataClass implements Insertable<Meal> {
       'question': serializer.toJson<String?>(question),
       'timeKnown': serializer.toJson<bool>(timeKnown),
       'dayChosen': serializer.toJson<bool>(dayChosen),
+      'failure': serializer.toJson<String?>($MealsTable.$converterfailuren.toJson(failure)),
     };
   }
 
@@ -2144,6 +2217,7 @@ class Meal extends DataClass implements Insertable<Meal> {
     Value<String?> question = const Value.absent(),
     bool? timeKnown,
     bool? dayChosen,
+    Value<LlmFailure?> failure = const Value.absent(),
   }) => Meal(
     id: id ?? this.id,
     deletedAt: deletedAt.present ? deletedAt.value : this.deletedAt,
@@ -2156,6 +2230,7 @@ class Meal extends DataClass implements Insertable<Meal> {
     question: question.present ? question.value : this.question,
     timeKnown: timeKnown ?? this.timeKnown,
     dayChosen: dayChosen ?? this.dayChosen,
+    failure: failure.present ? failure.value : this.failure,
   );
   Meal copyWithCompanion(MealsCompanion data) {
     return Meal(
@@ -2170,6 +2245,7 @@ class Meal extends DataClass implements Insertable<Meal> {
       question: data.question.present ? data.question.value : this.question,
       timeKnown: data.timeKnown.present ? data.timeKnown.value : this.timeKnown,
       dayChosen: data.dayChosen.present ? data.dayChosen.value : this.dayChosen,
+      failure: data.failure.present ? data.failure.value : this.failure,
     );
   }
 
@@ -2186,14 +2262,27 @@ class Meal extends DataClass implements Insertable<Meal> {
           ..write('status: $status, ')
           ..write('question: $question, ')
           ..write('timeKnown: $timeKnown, ')
-          ..write('dayChosen: $dayChosen')
+          ..write('dayChosen: $dayChosen, ')
+          ..write('failure: $failure')
           ..write(')'))
         .toString();
   }
 
   @override
-  int get hashCode =>
-      Object.hash(id, deletedAt, at, utcOffsetMin, day, part, originalText, status, question, timeKnown, dayChosen);
+  int get hashCode => Object.hash(
+    id,
+    deletedAt,
+    at,
+    utcOffsetMin,
+    day,
+    part,
+    originalText,
+    status,
+    question,
+    timeKnown,
+    dayChosen,
+    failure,
+  );
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
@@ -2208,7 +2297,8 @@ class Meal extends DataClass implements Insertable<Meal> {
           other.status == this.status &&
           other.question == this.question &&
           other.timeKnown == this.timeKnown &&
-          other.dayChosen == this.dayChosen);
+          other.dayChosen == this.dayChosen &&
+          other.failure == this.failure);
 }
 
 class MealsCompanion extends UpdateCompanion<Meal> {
@@ -2223,6 +2313,7 @@ class MealsCompanion extends UpdateCompanion<Meal> {
   final Value<String?> question;
   final Value<bool> timeKnown;
   final Value<bool> dayChosen;
+  final Value<LlmFailure?> failure;
   final Value<int> rowid;
   const MealsCompanion({
     this.id = const Value.absent(),
@@ -2236,6 +2327,7 @@ class MealsCompanion extends UpdateCompanion<Meal> {
     this.question = const Value.absent(),
     this.timeKnown = const Value.absent(),
     this.dayChosen = const Value.absent(),
+    this.failure = const Value.absent(),
     this.rowid = const Value.absent(),
   });
   MealsCompanion.insert({
@@ -2250,6 +2342,7 @@ class MealsCompanion extends UpdateCompanion<Meal> {
     this.question = const Value.absent(),
     this.timeKnown = const Value.absent(),
     this.dayChosen = const Value.absent(),
+    this.failure = const Value.absent(),
     this.rowid = const Value.absent(),
   }) : at = Value(at),
        utcOffsetMin = Value(utcOffsetMin),
@@ -2268,6 +2361,7 @@ class MealsCompanion extends UpdateCompanion<Meal> {
     Expression<String>? question,
     Expression<bool>? timeKnown,
     Expression<bool>? dayChosen,
+    Expression<String>? failure,
     Expression<int>? rowid,
   }) {
     return RawValuesInsertable({
@@ -2282,6 +2376,7 @@ class MealsCompanion extends UpdateCompanion<Meal> {
       if (question != null) 'question': question,
       if (timeKnown != null) 'time_known': timeKnown,
       if (dayChosen != null) 'day_chosen': dayChosen,
+      if (failure != null) 'failure': failure,
       if (rowid != null) 'rowid': rowid,
     });
   }
@@ -2298,6 +2393,7 @@ class MealsCompanion extends UpdateCompanion<Meal> {
     Value<String?>? question,
     Value<bool>? timeKnown,
     Value<bool>? dayChosen,
+    Value<LlmFailure?>? failure,
     Value<int>? rowid,
   }) {
     return MealsCompanion(
@@ -2312,6 +2408,7 @@ class MealsCompanion extends UpdateCompanion<Meal> {
       question: question ?? this.question,
       timeKnown: timeKnown ?? this.timeKnown,
       dayChosen: dayChosen ?? this.dayChosen,
+      failure: failure ?? this.failure,
       rowid: rowid ?? this.rowid,
     );
   }
@@ -2352,6 +2449,9 @@ class MealsCompanion extends UpdateCompanion<Meal> {
     if (dayChosen.present) {
       map['day_chosen'] = Variable<bool>(dayChosen.value);
     }
+    if (failure.present) {
+      map['failure'] = Variable<String>($MealsTable.$converterfailuren.toSql(failure.value));
+    }
     if (rowid.present) {
       map['rowid'] = Variable<int>(rowid.value);
     }
@@ -2372,6 +2472,7 @@ class MealsCompanion extends UpdateCompanion<Meal> {
           ..write('question: $question, ')
           ..write('timeKnown: $timeKnown, ')
           ..write('dayChosen: $dayChosen, ')
+          ..write('failure: $failure, ')
           ..write('rowid: $rowid')
           ..write(')'))
         .toString();
@@ -2539,6 +2640,34 @@ class $MealItemsTable extends MealItems with TableInfo<$MealItemsTable, MealItem
     type: DriftSqlType.double,
     requiredDuringInsert: false,
   );
+  static const VerificationMeta _editedMeta = const VerificationMeta('edited');
+  @override
+  late final GeneratedColumn<bool> edited = GeneratedColumn<bool>(
+    'edited',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways('CHECK ("edited" IN (0, 1))'),
+    defaultValue: const Constant(false),
+  );
+  static const VerificationMeta _foodMeta = const VerificationMeta('food');
+  @override
+  late final GeneratedColumn<String> food = GeneratedColumn<String>(
+    'food',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  @override
+  late final GeneratedColumnWithTypeConverter<FoodGroup?, String> foodGroup = GeneratedColumn<String>(
+    'food_group',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  ).withConverter<FoodGroup?>($MealItemsTable.$converterfoodGroupn);
   @override
   List<GeneratedColumn> get $columns => [
     id,
@@ -2558,6 +2687,9 @@ class $MealItemsTable extends MealItems with TableInfo<$MealItemsTable, MealItem
     state,
     source,
     confidence,
+    edited,
+    food,
+    foodGroup,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -2624,6 +2756,12 @@ class $MealItemsTable extends MealItems with TableInfo<$MealItemsTable, MealItem
     if (data.containsKey('confidence')) {
       context.handle(_confidenceMeta, confidence.isAcceptableOrUnknown(data['confidence']!, _confidenceMeta));
     }
+    if (data.containsKey('edited')) {
+      context.handle(_editedMeta, edited.isAcceptableOrUnknown(data['edited']!, _editedMeta));
+    }
+    if (data.containsKey('food')) {
+      context.handle(_foodMeta, food.isAcceptableOrUnknown(data['food']!, _foodMeta));
+    }
     return context;
   }
 
@@ -2656,6 +2794,11 @@ class $MealItemsTable extends MealItems with TableInfo<$MealItemsTable, MealItem
         attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}source'])!,
       ),
       confidence: attachedDatabase.typeMapping.read(DriftSqlType.double, data['${effectivePrefix}confidence']),
+      edited: attachedDatabase.typeMapping.read(DriftSqlType.bool, data['${effectivePrefix}edited'])!,
+      food: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}food']),
+      foodGroup: $MealItemsTable.$converterfoodGroupn.fromSql(
+        attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}food_group']),
+      ),
     );
   }
 
@@ -2672,6 +2815,12 @@ class $MealItemsTable extends MealItems with TableInfo<$MealItemsTable, MealItem
   );
   static JsonTypeConverter2<ValueSource, String, String> $convertersource = const EnumNameConverter<ValueSource>(
     ValueSource.values,
+  );
+  static JsonTypeConverter2<FoodGroup, String, String> $converterfoodGroup = const EnumNameConverter<FoodGroup>(
+    FoodGroup.values,
+  );
+  static JsonTypeConverter2<FoodGroup?, String?, String?> $converterfoodGroupn = JsonTypeConverter2.asNullable(
+    $converterfoodGroup,
   );
 }
 
@@ -2695,6 +2844,16 @@ class MealItem extends DataClass implements Insertable<MealItem> {
   final FoodState state;
   final ValueSource source;
   final double? confidence;
+
+  /// Položku pridal, opravil alebo odobral používateľ, ďalšie spracovanie ju nemení.
+  final bool edited;
+
+  /// Potravina, do ktorej sa hodnoty položky už uložili. Bez cudzieho kľúča: zmazaná potravina sa nemá vrátiť.
+  final String? food;
+
+  /// Skupinu určila AI, databáza výrobkov alebo názov v čase zápisu, preto platí aj po zmene jazyka.
+  /// `null` = nevie sa, skúsi sa podľa názvu.
+  final FoodGroup? foodGroup;
   const MealItem({
     required this.id,
     this.deletedAt,
@@ -2713,6 +2872,9 @@ class MealItem extends DataClass implements Insertable<MealItem> {
     required this.state,
     required this.source,
     this.confidence,
+    required this.edited,
+    this.food,
+    this.foodGroup,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -2748,6 +2910,13 @@ class MealItem extends DataClass implements Insertable<MealItem> {
     if (!nullToAbsent || confidence != null) {
       map['confidence'] = Variable<double>(confidence);
     }
+    map['edited'] = Variable<bool>(edited);
+    if (!nullToAbsent || food != null) {
+      map['food'] = Variable<String>(food);
+    }
+    if (!nullToAbsent || foodGroup != null) {
+      map['food_group'] = Variable<String>($MealItemsTable.$converterfoodGroupn.toSql(foodGroup));
+    }
     return map;
   }
 
@@ -2770,6 +2939,9 @@ class MealItem extends DataClass implements Insertable<MealItem> {
       state: Value(state),
       source: Value(source),
       confidence: confidence == null && nullToAbsent ? const Value.absent() : Value(confidence),
+      edited: Value(edited),
+      food: food == null && nullToAbsent ? const Value.absent() : Value(food),
+      foodGroup: foodGroup == null && nullToAbsent ? const Value.absent() : Value(foodGroup),
     );
   }
 
@@ -2793,6 +2965,9 @@ class MealItem extends DataClass implements Insertable<MealItem> {
       state: $MealItemsTable.$converterstate.fromJson(serializer.fromJson<String>(json['state'])),
       source: $MealItemsTable.$convertersource.fromJson(serializer.fromJson<String>(json['source'])),
       confidence: serializer.fromJson<double?>(json['confidence']),
+      edited: serializer.fromJson<bool>(json['edited']),
+      food: serializer.fromJson<String?>(json['food']),
+      foodGroup: $MealItemsTable.$converterfoodGroupn.fromJson(serializer.fromJson<String?>(json['foodGroup'])),
     );
   }
   @override
@@ -2816,6 +2991,9 @@ class MealItem extends DataClass implements Insertable<MealItem> {
       'state': serializer.toJson<String>($MealItemsTable.$converterstate.toJson(state)),
       'source': serializer.toJson<String>($MealItemsTable.$convertersource.toJson(source)),
       'confidence': serializer.toJson<double?>(confidence),
+      'edited': serializer.toJson<bool>(edited),
+      'food': serializer.toJson<String?>(food),
+      'foodGroup': serializer.toJson<String?>($MealItemsTable.$converterfoodGroupn.toJson(foodGroup)),
     };
   }
 
@@ -2837,6 +3015,9 @@ class MealItem extends DataClass implements Insertable<MealItem> {
     FoodState? state,
     ValueSource? source,
     Value<double?> confidence = const Value.absent(),
+    bool? edited,
+    Value<String?> food = const Value.absent(),
+    Value<FoodGroup?> foodGroup = const Value.absent(),
   }) => MealItem(
     id: id ?? this.id,
     deletedAt: deletedAt.present ? deletedAt.value : this.deletedAt,
@@ -2855,6 +3036,9 @@ class MealItem extends DataClass implements Insertable<MealItem> {
     state: state ?? this.state,
     source: source ?? this.source,
     confidence: confidence.present ? confidence.value : this.confidence,
+    edited: edited ?? this.edited,
+    food: food.present ? food.value : this.food,
+    foodGroup: foodGroup.present ? foodGroup.value : this.foodGroup,
   );
   MealItem copyWithCompanion(MealItemsCompanion data) {
     return MealItem(
@@ -2875,6 +3059,9 @@ class MealItem extends DataClass implements Insertable<MealItem> {
       state: data.state.present ? data.state.value : this.state,
       source: data.source.present ? data.source.value : this.source,
       confidence: data.confidence.present ? data.confidence.value : this.confidence,
+      edited: data.edited.present ? data.edited.value : this.edited,
+      food: data.food.present ? data.food.value : this.food,
+      foodGroup: data.foodGroup.present ? data.foodGroup.value : this.foodGroup,
     );
   }
 
@@ -2897,7 +3084,10 @@ class MealItem extends DataClass implements Insertable<MealItem> {
           ..write('gramsMax: $gramsMax, ')
           ..write('state: $state, ')
           ..write('source: $source, ')
-          ..write('confidence: $confidence')
+          ..write('confidence: $confidence, ')
+          ..write('edited: $edited, ')
+          ..write('food: $food, ')
+          ..write('foodGroup: $foodGroup')
           ..write(')'))
         .toString();
   }
@@ -2921,6 +3111,9 @@ class MealItem extends DataClass implements Insertable<MealItem> {
     state,
     source,
     confidence,
+    edited,
+    food,
+    foodGroup,
   );
   @override
   bool operator ==(Object other) =>
@@ -2942,7 +3135,10 @@ class MealItem extends DataClass implements Insertable<MealItem> {
           other.gramsMax == this.gramsMax &&
           other.state == this.state &&
           other.source == this.source &&
-          other.confidence == this.confidence);
+          other.confidence == this.confidence &&
+          other.edited == this.edited &&
+          other.food == this.food &&
+          other.foodGroup == this.foodGroup);
 }
 
 class MealItemsCompanion extends UpdateCompanion<MealItem> {
@@ -2963,6 +3159,9 @@ class MealItemsCompanion extends UpdateCompanion<MealItem> {
   final Value<FoodState> state;
   final Value<ValueSource> source;
   final Value<double?> confidence;
+  final Value<bool> edited;
+  final Value<String?> food;
+  final Value<FoodGroup?> foodGroup;
   final Value<int> rowid;
   const MealItemsCompanion({
     this.id = const Value.absent(),
@@ -2982,6 +3181,9 @@ class MealItemsCompanion extends UpdateCompanion<MealItem> {
     this.state = const Value.absent(),
     this.source = const Value.absent(),
     this.confidence = const Value.absent(),
+    this.edited = const Value.absent(),
+    this.food = const Value.absent(),
+    this.foodGroup = const Value.absent(),
     this.rowid = const Value.absent(),
   });
   MealItemsCompanion.insert({
@@ -3002,6 +3204,9 @@ class MealItemsCompanion extends UpdateCompanion<MealItem> {
     this.state = const Value.absent(),
     required ValueSource source,
     this.confidence = const Value.absent(),
+    this.edited = const Value.absent(),
+    this.food = const Value.absent(),
+    this.foodGroup = const Value.absent(),
     this.rowid = const Value.absent(),
   }) : kcal = Value(kcal),
        protein = Value(protein),
@@ -3029,6 +3234,9 @@ class MealItemsCompanion extends UpdateCompanion<MealItem> {
     Expression<String>? state,
     Expression<String>? source,
     Expression<double>? confidence,
+    Expression<bool>? edited,
+    Expression<String>? food,
+    Expression<String>? foodGroup,
     Expression<int>? rowid,
   }) {
     return RawValuesInsertable({
@@ -3049,6 +3257,9 @@ class MealItemsCompanion extends UpdateCompanion<MealItem> {
       if (state != null) 'state': state,
       if (source != null) 'source': source,
       if (confidence != null) 'confidence': confidence,
+      if (edited != null) 'edited': edited,
+      if (food != null) 'food': food,
+      if (foodGroup != null) 'food_group': foodGroup,
       if (rowid != null) 'rowid': rowid,
     });
   }
@@ -3071,6 +3282,9 @@ class MealItemsCompanion extends UpdateCompanion<MealItem> {
     Value<FoodState>? state,
     Value<ValueSource>? source,
     Value<double?>? confidence,
+    Value<bool>? edited,
+    Value<String?>? food,
+    Value<FoodGroup?>? foodGroup,
     Value<int>? rowid,
   }) {
     return MealItemsCompanion(
@@ -3091,6 +3305,9 @@ class MealItemsCompanion extends UpdateCompanion<MealItem> {
       state: state ?? this.state,
       source: source ?? this.source,
       confidence: confidence ?? this.confidence,
+      edited: edited ?? this.edited,
+      food: food ?? this.food,
+      foodGroup: foodGroup ?? this.foodGroup,
       rowid: rowid ?? this.rowid,
     );
   }
@@ -3149,6 +3366,15 @@ class MealItemsCompanion extends UpdateCompanion<MealItem> {
     if (confidence.present) {
       map['confidence'] = Variable<double>(confidence.value);
     }
+    if (edited.present) {
+      map['edited'] = Variable<bool>(edited.value);
+    }
+    if (food.present) {
+      map['food'] = Variable<String>(food.value);
+    }
+    if (foodGroup.present) {
+      map['food_group'] = Variable<String>($MealItemsTable.$converterfoodGroupn.toSql(foodGroup.value));
+    }
     if (rowid.present) {
       map['rowid'] = Variable<int>(rowid.value);
     }
@@ -3175,6 +3401,9 @@ class MealItemsCompanion extends UpdateCompanion<MealItem> {
           ..write('state: $state, ')
           ..write('source: $source, ')
           ..write('confidence: $confidence, ')
+          ..write('edited: $edited, ')
+          ..write('food: $food, ')
+          ..write('foodGroup: $foodGroup, ')
           ..write('rowid: $rowid')
           ..write(')'))
         .toString();
@@ -6500,6 +6729,7 @@ typedef $$FoodsTableCreateCompanionBuilder =
       Value<FoodState> state,
       required ValueSource source,
       Value<double?> pack,
+      Value<FoodGroup?> foodGroup,
       Value<int> rowid,
     });
 typedef $$FoodsTableUpdateCompanionBuilder =
@@ -6519,6 +6749,7 @@ typedef $$FoodsTableUpdateCompanionBuilder =
       Value<FoodState> state,
       Value<ValueSource> source,
       Value<double?> pack,
+      Value<FoodGroup?> foodGroup,
       Value<int> rowid,
     });
 
@@ -6586,6 +6817,9 @@ class $$FoodsTableFilterComposer extends Composer<_$BefittingDb, $FoodsTable> {
       $composableBuilder(column: $table.source, builder: (column) => ColumnWithTypeConverterFilters(column));
 
   ColumnFilters<double> get pack => $composableBuilder(column: $table.pack, builder: (column) => ColumnFilters(column));
+
+  ColumnWithTypeConverterFilters<FoodGroup?, FoodGroup, String> get foodGroup =>
+      $composableBuilder(column: $table.foodGroup, builder: (column) => ColumnWithTypeConverterFilters(column));
 
   Expression<bool> recipeItemsRefs(Expression<bool> Function($$RecipeItemsTableFilterComposer f) f) {
     final $$RecipeItemsTableFilterComposer composer = $composerBuilder(
@@ -6657,6 +6891,9 @@ class $$FoodsTableOrderingComposer extends Composer<_$BefittingDb, $FoodsTable> 
 
   ColumnOrderings<double> get pack =>
       $composableBuilder(column: $table.pack, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get foodGroup =>
+      $composableBuilder(column: $table.foodGroup, builder: (column) => ColumnOrderings(column));
 }
 
 class $$FoodsTableAnnotationComposer extends Composer<_$BefittingDb, $FoodsTable> {
@@ -6699,6 +6936,9 @@ class $$FoodsTableAnnotationComposer extends Composer<_$BefittingDb, $FoodsTable
       $composableBuilder(column: $table.source, builder: (column) => column);
 
   GeneratedColumn<double> get pack => $composableBuilder(column: $table.pack, builder: (column) => column);
+
+  GeneratedColumnWithTypeConverter<FoodGroup?, String> get foodGroup =>
+      $composableBuilder(column: $table.foodGroup, builder: (column) => column);
 
   Expression<T> recipeItemsRefs<T extends Object>(Expression<T> Function($$RecipeItemsTableAnnotationComposer a) f) {
     final $$RecipeItemsTableAnnotationComposer composer = $composerBuilder(
@@ -6759,6 +6999,7 @@ class $$FoodsTableTableManager
                 Value<FoodState> state = const Value.absent(),
                 Value<ValueSource> source = const Value.absent(),
                 Value<double?> pack = const Value.absent(),
+                Value<FoodGroup?> foodGroup = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => FoodsCompanion(
                 id: id,
@@ -6776,6 +7017,7 @@ class $$FoodsTableTableManager
                 state: state,
                 source: source,
                 pack: pack,
+                foodGroup: foodGroup,
                 rowid: rowid,
               ),
           createCompanionCallback:
@@ -6795,6 +7037,7 @@ class $$FoodsTableTableManager
                 Value<FoodState> state = const Value.absent(),
                 required ValueSource source,
                 Value<double?> pack = const Value.absent(),
+                Value<FoodGroup?> foodGroup = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => FoodsCompanion.insert(
                 id: id,
@@ -6812,6 +7055,7 @@ class $$FoodsTableTableManager
                 state: state,
                 source: source,
                 pack: pack,
+                foodGroup: foodGroup,
                 rowid: rowid,
               ),
           withReferenceMapper: (p0) =>
@@ -7404,6 +7648,7 @@ typedef $$MealsTableCreateCompanionBuilder =
       Value<String?> question,
       Value<bool> timeKnown,
       Value<bool> dayChosen,
+      Value<LlmFailure?> failure,
       Value<int> rowid,
     });
 typedef $$MealsTableUpdateCompanionBuilder =
@@ -7419,6 +7664,7 @@ typedef $$MealsTableUpdateCompanionBuilder =
       Value<String?> question,
       Value<bool> timeKnown,
       Value<bool> dayChosen,
+      Value<LlmFailure?> failure,
       Value<int> rowid,
     });
 
@@ -7489,6 +7735,9 @@ class $$MealsTableFilterComposer extends Composer<_$BefittingDb, $MealsTable> {
 
   ColumnFilters<bool> get dayChosen =>
       $composableBuilder(column: $table.dayChosen, builder: (column) => ColumnFilters(column));
+
+  ColumnWithTypeConverterFilters<LlmFailure?, LlmFailure, String> get failure =>
+      $composableBuilder(column: $table.failure, builder: (column) => ColumnWithTypeConverterFilters(column));
 
   Expression<bool> mealItemsRefs(Expression<bool> Function($$MealItemsTableFilterComposer f) f) {
     final $$MealItemsTableFilterComposer composer = $composerBuilder(
@@ -7565,6 +7814,9 @@ class $$MealsTableOrderingComposer extends Composer<_$BefittingDb, $MealsTable> 
 
   ColumnOrderings<bool> get dayChosen =>
       $composableBuilder(column: $table.dayChosen, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get failure =>
+      $composableBuilder(column: $table.failure, builder: (column) => ColumnOrderings(column));
 }
 
 class $$MealsTableAnnotationComposer extends Composer<_$BefittingDb, $MealsTable> {
@@ -7599,6 +7851,9 @@ class $$MealsTableAnnotationComposer extends Composer<_$BefittingDb, $MealsTable
   GeneratedColumn<bool> get timeKnown => $composableBuilder(column: $table.timeKnown, builder: (column) => column);
 
   GeneratedColumn<bool> get dayChosen => $composableBuilder(column: $table.dayChosen, builder: (column) => column);
+
+  GeneratedColumnWithTypeConverter<LlmFailure?, String> get failure =>
+      $composableBuilder(column: $table.failure, builder: (column) => column);
 
   Expression<T> mealItemsRefs<T extends Object>(Expression<T> Function($$MealItemsTableAnnotationComposer a) f) {
     final $$MealItemsTableAnnotationComposer composer = $composerBuilder(
@@ -7673,6 +7928,7 @@ class $$MealsTableTableManager
                 Value<String?> question = const Value.absent(),
                 Value<bool> timeKnown = const Value.absent(),
                 Value<bool> dayChosen = const Value.absent(),
+                Value<LlmFailure?> failure = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => MealsCompanion(
                 id: id,
@@ -7686,6 +7942,7 @@ class $$MealsTableTableManager
                 question: question,
                 timeKnown: timeKnown,
                 dayChosen: dayChosen,
+                failure: failure,
                 rowid: rowid,
               ),
           createCompanionCallback:
@@ -7701,6 +7958,7 @@ class $$MealsTableTableManager
                 Value<String?> question = const Value.absent(),
                 Value<bool> timeKnown = const Value.absent(),
                 Value<bool> dayChosen = const Value.absent(),
+                Value<LlmFailure?> failure = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => MealsCompanion.insert(
                 id: id,
@@ -7714,6 +7972,7 @@ class $$MealsTableTableManager
                 question: question,
                 timeKnown: timeKnown,
                 dayChosen: dayChosen,
+                failure: failure,
                 rowid: rowid,
               ),
           withReferenceMapper: (p0) =>
@@ -7784,6 +8043,9 @@ typedef $$MealItemsTableCreateCompanionBuilder =
       Value<FoodState> state,
       required ValueSource source,
       Value<double?> confidence,
+      Value<bool> edited,
+      Value<String?> food,
+      Value<FoodGroup?> foodGroup,
       Value<int> rowid,
     });
 typedef $$MealItemsTableUpdateCompanionBuilder =
@@ -7805,6 +8067,9 @@ typedef $$MealItemsTableUpdateCompanionBuilder =
       Value<FoodState> state,
       Value<ValueSource> source,
       Value<double?> confidence,
+      Value<bool> edited,
+      Value<String?> food,
+      Value<FoodGroup?> foodGroup,
       Value<int> rowid,
     });
 
@@ -7874,6 +8139,14 @@ class $$MealItemsTableFilterComposer extends Composer<_$BefittingDb, $MealItemsT
 
   ColumnFilters<double> get confidence =>
       $composableBuilder(column: $table.confidence, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<bool> get edited =>
+      $composableBuilder(column: $table.edited, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get food => $composableBuilder(column: $table.food, builder: (column) => ColumnFilters(column));
+
+  ColumnWithTypeConverterFilters<FoodGroup?, FoodGroup, String> get foodGroup =>
+      $composableBuilder(column: $table.foodGroup, builder: (column) => ColumnWithTypeConverterFilters(column));
 
   $$MealsTableFilterComposer get meal {
     final $$MealsTableFilterComposer composer = $composerBuilder(
@@ -7949,6 +8222,15 @@ class $$MealItemsTableOrderingComposer extends Composer<_$BefittingDb, $MealItem
   ColumnOrderings<double> get confidence =>
       $composableBuilder(column: $table.confidence, builder: (column) => ColumnOrderings(column));
 
+  ColumnOrderings<bool> get edited =>
+      $composableBuilder(column: $table.edited, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get food =>
+      $composableBuilder(column: $table.food, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get foodGroup =>
+      $composableBuilder(column: $table.foodGroup, builder: (column) => ColumnOrderings(column));
+
   $$MealsTableOrderingComposer get meal {
     final $$MealsTableOrderingComposer composer = $composerBuilder(
       composer: this,
@@ -8011,6 +8293,13 @@ class $$MealItemsTableAnnotationComposer extends Composer<_$BefittingDb, $MealIt
 
   GeneratedColumn<double> get confidence => $composableBuilder(column: $table.confidence, builder: (column) => column);
 
+  GeneratedColumn<bool> get edited => $composableBuilder(column: $table.edited, builder: (column) => column);
+
+  GeneratedColumn<String> get food => $composableBuilder(column: $table.food, builder: (column) => column);
+
+  GeneratedColumnWithTypeConverter<FoodGroup?, String> get foodGroup =>
+      $composableBuilder(column: $table.foodGroup, builder: (column) => column);
+
   $$MealsTableAnnotationComposer get meal {
     final $$MealsTableAnnotationComposer composer = $composerBuilder(
       composer: this,
@@ -8072,6 +8361,9 @@ class $$MealItemsTableTableManager
                 Value<FoodState> state = const Value.absent(),
                 Value<ValueSource> source = const Value.absent(),
                 Value<double?> confidence = const Value.absent(),
+                Value<bool> edited = const Value.absent(),
+                Value<String?> food = const Value.absent(),
+                Value<FoodGroup?> foodGroup = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => MealItemsCompanion(
                 id: id,
@@ -8091,6 +8383,9 @@ class $$MealItemsTableTableManager
                 state: state,
                 source: source,
                 confidence: confidence,
+                edited: edited,
+                food: food,
+                foodGroup: foodGroup,
                 rowid: rowid,
               ),
           createCompanionCallback:
@@ -8112,6 +8407,9 @@ class $$MealItemsTableTableManager
                 Value<FoodState> state = const Value.absent(),
                 required ValueSource source,
                 Value<double?> confidence = const Value.absent(),
+                Value<bool> edited = const Value.absent(),
+                Value<String?> food = const Value.absent(),
+                Value<FoodGroup?> foodGroup = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => MealItemsCompanion.insert(
                 id: id,
@@ -8131,6 +8429,9 @@ class $$MealItemsTableTableManager
                 state: state,
                 source: source,
                 confidence: confidence,
+                edited: edited,
+                food: food,
+                foodGroup: foodGroup,
                 rowid: rowid,
               ),
           withReferenceMapper: (p0) =>

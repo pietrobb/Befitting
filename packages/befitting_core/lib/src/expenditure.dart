@@ -10,13 +10,16 @@ enum GoalWarning { lowIntake, fastLoss }
 
 /// Skutočná denná spotreba. Vždy sa ukazuje ako rozsah od [low] do [high].
 class Expenditure {
-  const Expenditure({required this.kcal, required this.errorKcal, required this.days});
+  const Expenditure({required this.kcal, required this.errorKcal, required this.days, required this.to});
 
   final double kcal;
 
   /// Jedna štandardná odchýlka, bez chýb v zápise jedla.
   final double errorKcal;
   final int days;
+
+  /// Posledný deň obdobia.
+  final DateTime to;
 
   double get low => kcal - errorKcal;
   double get high => kcal + errorKcal;
@@ -61,6 +64,7 @@ Expenditure? measuredExpenditure({
     kcal: eaten.reduce((a, b) => a + b) / eaten.length - kcalPerKg * slope,
     errorKcal: kcalPerKg * sigma / sqrt(sxx),
     days: days,
+    to: to,
   );
 }
 
@@ -98,13 +102,52 @@ Map<DateTime, double> weightTrend(Map<DateTime, double> weights) {
 double restingKcal(Sex sex, {required double weightKg, required double heightCm, required int age}) =>
     10 * weightKg + 6.25 * heightCm - 5 * age + (sex == Sex.male ? 5 : -161);
 
-/// Odhad výdaja jedného celého dňa. Časti sú v celých kcal, aby súčet na obrazovke sedel.
+/// Bežná denná spotreba. Vychádza z nej výdaj dňa, nastavený deficit aj zvýšenie cieľa, aby si neprotirečili.
+class UsualDay {
+  /// Zo vzorca, kým nie je dosť údajov na meranie.
+  const UsualDay.estimated({required double this.resting, required double activityFactor})
+    : kcal = resting * activityFactor,
+      movement = activityFactor > _sitting ? resting * (activityFactor - _sitting) : 0,
+      measured = null,
+      _onFeet = activityFactor > _dailyWalk;
+
+  /// Z denníka. [movement] je priemerný zaznamenaný pohyb toho istého obdobia.
+  UsualDay.measured(Expenditure this.measured, {required this.resting, required this.movement})
+    : kcal = measured.kcal,
+      _onFeet = false;
+
+  /// Koeficient dňa posediačky a dňa posediačky s prechádzkou.
+  static const _sitting = 1.2, _dailyWalk = 1.375;
+
+  final double kcal;
+
+  /// Spotreba, aj keby človek celý deň ležal. `null` pri neúplnom profile.
+  final double? resting;
+
+  /// Koľko pohybu je už v [kcal], a teda aj v dennom cieli.
+  final double movement;
+
+  /// `null` = [kcal] je zo vzorca.
+  final Expenditure? measured;
+
+  /// Kto je na nohách v práci alebo doma, vydá [movement] aj v deň bez zaznamenanej chôdze.
+  final bool _onFeet;
+}
+
+/// Výdaj jedného celého dňa. Časti sú v celých kcal, aby súčet na obrazovke sedel.
 class DayEnergy {
-  /// [movement] je energia zaznamenaného pohybu navyše oproti pokoju.
-  DayEnergy({required double resting, required double activityFactor, required double movement})
-    : resting = resting.round(),
-      everyday = (resting * (activityFactor - walksInFactor(activityFactor) - 1)).round(),
-      movement = movement.round();
+  const DayEnergy._(this.resting, this.everyday, this.movement);
+
+  /// [movement] je energia zaznamenaného pohybu navyše oproti pokoju, [resting] pokojová spotreba.
+  ///
+  /// Bežný pohyb, ktorý už v spotrebe je, nahradí zaznamenaný, aby sa nerátal dvakrát.
+  factory DayEnergy(UsualDay usual, {required double resting, required double movement}) {
+    final (moved, included) = (movement.round(), usual.movement.round());
+    final still = usual.kcal.round() - (usual._onFeet ? min<int>(moved, included) : included);
+    // Zmeraná spotreba môže byť aj nižšia než pokojová zo vzorca. Platí zmeraná.
+    final lying = min<int>(resting.round(), still);
+    return DayEnergy._(lying, still - lying, moved);
+  }
 
   /// Aj keby človek celý deň ležal.
   final int resting;
@@ -115,10 +158,6 @@ class DayEnergy {
 
   int get spent => resting + everyday + movement;
 }
-
-/// Koľko z koeficientu aktivity je prechádzka. „Denne sa prejdem“ ju už obsahuje, so zaznamenanou by sa
-/// rátala dvakrát.
-double walksInFactor(double factor) => factor == 1.375 ? 1.375 - 1.2 : 0;
 
 /// O koľko kcal sa zvýši cieľ dňa, aby pri väčšom pohybe zostal nastavený deficit.
 ///

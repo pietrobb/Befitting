@@ -19,24 +19,30 @@ class DayIntake {
   double get kcal => parts.values.fold(0, (s, v) => s + v);
 }
 
+/// Poddotaz s uzavretými dňami. Skončený deň s jedlom je uzavretý sám, ak ho používateľ znova neotvoril.
+String closedDays(DateTime today) => '''
+    SELECT day FROM days WHERE closed = 1
+    UNION SELECT day FROM meals
+    WHERE day < '${dayKey(today)}' AND deleted_at IS NULL AND day NOT IN (SELECT day FROM days)''';
+
 extension StatsDb on BefittingDb {
-  /// Dni s jedlom alebo uzavreté dni od [from] po [to] vrátane.
-  Future<Map<DateTime, DayIntake>> intakeByDay(DateTime from, DateTime to) async {
+  /// Dni s jedlom alebo uzavreté dni od [from] po [today] vrátane.
+  Future<Map<DateTime, DayIntake>> intakeByDay(DateTime from, DateTime today) async {
     final rows = await customSelect(
       '''
       SELECT m.day AS day, m.part AS part, sum(i.kcal) AS kcal, sum(i.alcohol) AS alcohol
       FROM meals m JOIN meal_items i ON i.meal = m.id
       WHERE m.day BETWEEN ? AND ? AND m.status = 'confirmed' AND m.deleted_at IS NULL AND i.deleted_at IS NULL
       GROUP BY m.day, m.part''',
-      variables: [Variable(dayKey(from)), Variable(dayKey(to))],
+      variables: [Variable(dayKey(from)), Variable(dayKey(today))],
       readsFrom: {meals, mealItems},
     ).get();
     final closedRows = await customSelect(
       '''
-      SELECT d.day AS day FROM days d
-      WHERE d.closed = 1 AND d.day BETWEEN ? AND ? AND NOT EXISTS (
+      SELECT d.day AS day FROM (${closedDays(today)}) d
+      WHERE d.day BETWEEN ? AND ? AND NOT EXISTS (
         SELECT 1 FROM meals m WHERE m.day = d.day AND m.status <> 'confirmed' AND m.deleted_at IS NULL)''',
-      variables: [Variable(dayKey(from)), Variable(dayKey(to))],
+      variables: [Variable(dayKey(from)), Variable(dayKey(today))],
       readsFrom: {days, meals},
     ).get();
     final closed = {for (final r in closedRows) r.read<String>('day')};
@@ -72,16 +78,20 @@ extension StatsDb on BefittingDb {
   Future<List<({String name, double kcal})>> sources(DateTime from, DateTime to) async {
     final rows = await customSelect(
       '''
-      SELECT i.name AS name, sum(i.kcal) AS kcal, sum(i.alcohol) AS alcohol
+      SELECT i.name AS name, i.food_group AS food_group, sum(i.kcal) AS kcal, sum(i.alcohol) AS alcohol
       FROM meals m JOIN meal_items i ON i.meal = m.id
       WHERE m.day BETWEEN ? AND ? AND m.status = 'confirmed' AND m.deleted_at IS NULL AND i.deleted_at IS NULL
-      GROUP BY i.name''',
+      GROUP BY i.name, i.food_group''',
       variables: [Variable(dayKey(from)), Variable(dayKey(to))],
       readsFrom: {meals, mealItems},
     ).get();
     final sums = <String, double>{};
     for (final r in rows) {
-      final group = foodGroup(r.read<String>('name'), alcohol: r.read<double>('alcohol') > 1);
+      final group = foodGroup(
+        r.read<String>('name'),
+        group: FoodGroup.values.asNameMap()[r.read<String?>('food_group')],
+        alcohol: r.read<double>('alcohol') > 1,
+      );
       sums[group] = (sums[group] ?? 0) + r.read<double>('kcal');
     }
     return [for (final MapEntry(:key, :value) in sums.entries) (name: key, kcal: value)]
@@ -112,16 +122,25 @@ extension StatsDb on BefittingDb {
     return restingKcal(p.sex!, weightKg: weight, heightCm: p.heightCm!, age: at.year - p.birthYear!);
   }
 
-  /// Dočasný odhad bežnej dennej spotreby, `null` pri neúplných údajoch.
-  Future<double?> estimatedKcal(DateTime now) async {
-    final resting = await restingAt(now);
-    return resting == null ? null : resting * (await profile()).activityFactor;
-  }
-
-  /// Bežná denná spotreba: zmeraná z denníka, a kým na to nie je dosť údajov, odhadnutá.
-  Future<double?> usualKcal(DateTime today, DateTime now) async {
-    final measured = await expenditureOn(today);
-    return measured != null && measured.usable ? measured.kcal : await estimatedKcal(now);
+  /// Bežná denná spotreba platná v dni [day]: zmeraná z denníka, a kým na to nie je dosť údajov, odhadnutá.
+  ///
+  /// Pre deň spred meraného obdobia sa meria k tomu dňu, vtedy bola iná váha aj pohyb.
+  Future<UsualDay?> usualOn(DateTime day, {required DateTime today}) async {
+    final resting = await restingAt(DateTime(day.year, day.month, day.day + 1, 4));
+    var measured = await expenditureOn(today);
+    if (measured != null && day.isBefore(measured.to.subtract(Duration(days: measured.days - 1)))) {
+      measured = await expenditureOn(day);
+    }
+    if (measured != null && measured.usable) {
+      final from = measured.to.subtract(Duration(days: measured.days - 1));
+      return UsualDay.measured(
+        measured,
+        resting: resting,
+        movement: await walkedKcal(from, measured.to) / measured.days,
+      );
+    }
+    if (resting == null) return null;
+    return UsualDay.estimated(resting: resting, activityFactor: (await profile()).activityFactor);
   }
 
   /// Energia uložených prechádzok od [from] po [to] vrátane.
@@ -131,16 +150,5 @@ extension StatsDb on BefittingDb {
       ..addColumns([sum])
       ..where(activities.deletedAt.isNull() & activities.day.isBetweenValues(dayKey(from), dayKey(to)));
     return (await q.getSingle()).read(sum) ?? 0;
-  }
-
-  /// Koľko pohybu denne je už v [usualKcal]: v zmeranej jeho priemer, v odhadnutej prechádzka z koeficientu.
-  Future<double?> walksInUsual(DateTime today, DateTime now) async {
-    final measured = await expenditureOn(today);
-    if (measured != null && measured.usable) {
-      final days = measured.days;
-      return await walkedKcal(today.subtract(Duration(days: days)), today.subtract(const Duration(days: 1))) / days;
-    }
-    final resting = await restingAt(now);
-    return resting == null ? null : resting * walksInFactor((await profile()).activityFactor);
   }
 }

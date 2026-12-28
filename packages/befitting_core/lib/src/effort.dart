@@ -29,8 +29,7 @@ double effortOf(Track t) {
     final minutes = t.duration.inMilliseconds / 60000;
     if (minutes <= 0) return 0;
     // Bez kilometrov sa rýchlosť nepozná, ráta sa ako svižná chôdza.
-    final joules = t.segments.fold(0.0, (sum, s) => sum + segmentCost(s));
-    return minutes * (t.segments.isEmpty ? 1 : effortRate(joules / minutes));
+    return minutes * (t.segments.isEmpty ? 1 : effortRate(t.joulesPerKg / minutes));
   }
   if (t.sport != Sport.walk) return t.pace.moving.inMilliseconds / 60000;
   if (!t.hasRoute || t.path.length < 2) return _byCadence(t, t.startMs, t.endMs);
@@ -86,7 +85,7 @@ Totals sumOf(Iterable<Track> tracks) {
   for (final t in tracks) {
     if (t.kind == TrackKind.ask) continue;
     effort += t.effort;
-    moving += t.pace.moving;
+    moving += t.moving;
     if (!t.hasDistance) continue;
     t.sport == Sport.walk ? footM += t.distanceM : otherM += t.distanceM;
     if (t.climbing case final c?) ascentM = (ascentM ?? 0) + c.ascentM;

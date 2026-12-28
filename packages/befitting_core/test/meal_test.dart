@@ -391,6 +391,123 @@ void main() {
       });
     });
 
+    group('čo zadal používateľ, sa neprepíše', () {
+      FoodDraft manual(String name, double amount, {double kcal = 100}) => FoodDraft(
+        name: name,
+        amount: amount,
+        per100: Nutrients(kcal: kcal),
+        source: ValueSource.manual,
+      );
+      Future<List<(String, double)>> items(String id) async => [
+        for (final i in (await db.mealById(id))!.items) (i.name, i.grams),
+      ];
+
+      /// Počas čakania na odpoveď modelu používateľ urobí [meanwhile].
+      Future<void> during(String id, Future<void> Function() meanwhile) => db.analyzeMeal(
+        id,
+        readPhoto: (_) async => Uint8List(0),
+        ask: (_, _, _) async {
+          await meanwhile();
+          return answer([food('ryža', 200), food('soľ', 2, by: 'estimate')]);
+        },
+      );
+
+      test('jedlo doplnené ručne, kým čakalo na internet', () async {
+        final id = await db.addMeal(noon, text: 'ryža s olejom');
+        await db.addItem(id, manual('ryža', 320));
+        await analyze(id, [
+          answer([food('Ryža', 200), food('olej', 10, by: 'estimate')]),
+        ]);
+        expect(await items(id), [('ryža', 320), ('olej', 10)]);
+      });
+
+      test('jedlo doplnené, potvrdené alebo zmazané, kým AI odpovedala', () async {
+        final added = await db.addMeal(noon, text: 'ryža');
+        await during(added, () => db.addItem(added, manual('ryža', 320)));
+        expect(await items(added), [('ryža', 320), ('soľ', 2)]);
+
+        final confirmed = await db.addMeal(noon, text: 'ryža');
+        await during(confirmed, () async {
+          await db.addItem(confirmed, manual('ryža', 320));
+          await db.confirmMeal(confirmed);
+        });
+        expect(await items(confirmed), [('ryža', 320)]);
+        expect((await db.mealById(confirmed))!.meal.status, MealStatus.confirmed);
+
+        final deleted = await db.addMeal(noon, text: 'ryža');
+        await during(deleted, () => db.trash(db.meals, deleted, noon));
+        await db.restore(db.meals, deleted);
+        expect(await items(deleted), isEmpty);
+      });
+
+      test('úpravy zostanú aj po odpovedi na otázku a AI o nich vie', () async {
+        final id = await db.addMeal(noon, text: 'ryža');
+        await analyze(id, [
+          answer([food('ryža', 200)], question: 'S maslom?'),
+        ]);
+        await db.setAmount((await db.mealById(id))!.items.single, 320);
+        await db.addItem(id, manual('olej', 10));
+        await db.answerQuestion((await db.mealById(id))!.meal, 'nie');
+        final prompts = <String>[];
+        await analyze(id, [
+          answer([food('ryža', 200), food('soľ', 2, by: 'estimate')]),
+        ], prompts: prompts);
+        expect(await items(id), [('ryža', 320), ('olej', 10), ('soľ', 2)]);
+        expect(prompts.single, allOf(contains('320'), contains('olej')));
+      });
+
+      test('odobraná položka sa po odpovedi nevráti a prázdna odpoveď je v poriadku', () async {
+        final id = await db.addMeal(noon, text: 'ryža so soľou');
+        await analyze(id, [
+          answer([food('ryža', 200), food('soľ', 2, by: 'estimate')], question: 'S maslom?'),
+        ]);
+        final [rice, salt] = (await db.mealById(id))!.items;
+        await db.setAmount(rice, 320);
+        await db.removeItem(salt.id, noon);
+        await db.answerQuestion((await db.mealById(id))!.meal, 'nie');
+        final prompts = <String>[];
+        await analyze(id, [
+          answer([food('soľ', 2, by: 'estimate')]),
+        ], prompts: prompts);
+        expect(await items(id), [('ryža', 320)]);
+        expect(prompts.single, contains('REMOVED: ["soľ"]'));
+
+        final own = await db.addMeal(noon, text: 'ryža');
+        await db.addItem(own, manual('ryža', 320));
+        await analyze(own, [answer([])]);
+        expect((await db.mealById(own))!.meal.status, MealStatus.toConfirm);
+      });
+
+      test('zopakované jedlo nevráti opravenú hodnotu ani zmazanú potravinu', () async {
+        final first = await db.addMeal(noon, text: 'x');
+        await db.addItem(first, manual('Tvaroh', 200, kcal: 180));
+        await db.confirmMeal(first);
+        final f = (await db.ownFoods()).single;
+        await db.saveFood(id: f.id, name: f.name, per100: const Nutrients(kcal: 98), source: ValueSource.manual);
+        await db.confirmMeal(await db.copyMeal((await db.mealById(first))!, noon));
+        expect((await db.ownFoods()).single.kcal, 98);
+
+        await db.trash(db.foods, f.id, noon);
+        await db.confirmMeal(await db.copyMeal((await db.mealById(first))!, noon));
+        expect(await db.ownFoods(), isEmpty);
+      });
+
+      test('ručná položka neprepíše naskenovaný výrobok s rovnakým názvom', () async {
+        await db.saveFood(
+          name: 'Jogurt',
+          per100: const Nutrients(kcal: 60),
+          source: ValueSource.database,
+          barcode: '96385074',
+        );
+        final id = await db.addMeal(noon, text: 'x');
+        await db.addItem(id, manual('Jogurt', 100, kcal: 150));
+        await db.confirmMeal(id);
+        final product = (await db.foodByBarcode('96385074'))!;
+        expect((product.kcal, product.source), (60, ValueSource.database));
+        expect((await db.ownFoods()).map((f) => f.kcal), unorderedEquals([60, 150]));
+      });
+    });
+
     test('zopakované jedlo je samostatné a rovnaké sa ponúkne raz (J8)', () async {
       final id = await db.addMeal(noon, text: 'x');
       await analyze(id, [
@@ -431,15 +548,28 @@ void main() {
     });
 
     test('uzavretie dňa a zmazané jedlo', () async {
-      expect(await db.isClosed('2026-05-02'), isFalse);
+      Future<bool> closed({int today = 2}) => db.isClosed('2026-05-02', today: DateTime.utc(2026, 5, today));
+      expect(await closed(), isFalse);
       await db.setClosed('2026-05-02', closed: true);
-      expect(await db.isClosed('2026-05-02'), isTrue);
+      expect(await closed(), isTrue);
       await db.setClosed('2026-05-02', closed: false);
-      expect(await db.isClosed('2026-05-02'), isFalse);
+      expect(await closed(), isFalse);
       final id = await db.addMeal(noon, text: 'x');
       await db.trash(db.meals, id, noon);
       expect(await db.mealsOn('2026-05-02'), isEmpty);
       expect(await db.waitingMeals(), isEmpty);
+    });
+
+    test('skončený deň s jedlom sa uzavrie sám, znova otvorený zostane otvorený', () async {
+      Future<bool> closed(int today) => db.isClosed('2026-05-02', today: DateTime.utc(2026, 5, today));
+      expect(await closed(3), isFalse, reason: 'bez jedla sa nevie, či sa nejedlo alebo nezapisovalo');
+      final id = await db.addMeal(noon, text: 'x');
+      expect([await closed(2), await closed(3)], [false, true]);
+      await db.trash(db.meals, id, noon);
+      expect(await closed(3), isFalse);
+      await db.addMeal(noon, text: 'y');
+      await db.setClosed('2026-05-02', closed: false);
+      expect(await closed(3), isFalse);
     });
 
     test('pás a váha sa nemiešajú, profil je jeden', () async {

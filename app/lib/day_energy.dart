@@ -8,10 +8,10 @@ import 'track_view.dart';
 class DayEnergyCard extends StatelessWidget {
   const DayEnergyCard(
     this.energy, {
+    required this.usual,
     required this.eaten,
     required this.planned,
     required this.bonus,
-    required this.included,
     required this.open,
     required this.onProfile,
     super.key,
@@ -19,6 +19,9 @@ class DayEnergyCard extends StatelessWidget {
 
   /// `null`, kým v profile niečo chýba.
   final DayEnergy? energy;
+
+  /// Z čoho [energy] aj [planned] vychádzajú.
+  final UsualDay? usual;
 
   /// `null` = v ten deň nie je nič zapísané, deficit by bol vymyslený.
   final int? eaten;
@@ -28,9 +31,6 @@ class DayEnergyCard extends StatelessWidget {
 
   /// O koľko je cieľ dňa vyšší za pohyb, `null` bez cieľa.
   final int? bonus;
-
-  /// Pohyb, s ktorým denný cieľ už ráta.
-  final int included;
 
   /// Deň ešte trvá.
   final bool open;
@@ -50,8 +50,8 @@ class DayEnergyCard extends StatelessWidget {
           spacing: 5,
           children: [
             Text(tr('Energia dňa'), style: body(15, weight: 700)),
-            if (energy case final e?)
-              ..._rows(e)
+            if ((energy, usual) case (final e?, final u?))
+              ..._rows(e, u)
             else
               Text(
                 tr('Po vyplnení výšky, roku narodenia, pohlavia a váhy ukážem odhad dennej spotreby.'),
@@ -63,7 +63,8 @@ class DayEnergyCard extends StatelessWidget {
     ),
   );
 
-  List<Widget> _rows(DayEnergy e) {
+  List<Widget> _rows(DayEnergy e, UsualDay u) {
+    final included = u.movement.round();
     final balance = eaten == null ? null : e.spent - eaten!;
     return [
       _row(tr('V pokoji, aj celý deň v posteli'), _kcal(e.resting)),
@@ -86,11 +87,18 @@ class DayEnergyCard extends StatelessWidget {
           style: body(13),
         ),
       Text(
-        open
-            ? tr('Je to odhad. Výdaj je za celý deň, deficit sa každým ďalším jedlom zmenší.')
-            : tr('Je to odhad z výšky, veku, váhy a zaznamenaného pohybu.'),
+        u.measured == null
+            ? tr(
+                'Bežná denná spotreba {0} kcal je odhad zo vzorca. Po štyroch týždňoch zapisovania ju nahradí zmeraná.',
+                [grouped(u.kcal.round())],
+              )
+            : tr('Bežná denná spotreba {0} kcal je zmeraná z vašich údajov za {1} dní.', [
+                grouped(u.kcal.round()),
+                u.measured!.days,
+              ]),
         style: body(13),
       ),
+      if (open) Text(tr('Výdaj je za celý deň, deficit sa každým ďalším jedlom zmenší.'), style: body(13)),
     ];
   }
 

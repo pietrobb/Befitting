@@ -93,7 +93,7 @@ class _StatsPageState extends State<StatsPage> {
       waist: await db.measuresByDay(MeasureKind.waist, from, to),
       sources: await db.sources(from, to),
       spent: await db.expenditureOn(to),
-      estimate: await db.estimatedKcal(DateTime.now()),
+      estimate: (await db.usualOn(to, today: to))?.kcal,
       recentClosed: lately.values.where((d) => d.closed).length,
       recentWeighed: weighed.length,
     );

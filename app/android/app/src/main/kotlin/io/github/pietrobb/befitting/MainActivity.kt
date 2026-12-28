@@ -44,14 +44,15 @@ class MainActivity : FlutterActivity() {
     private fun onCall(call: MethodCall, result: MethodChannel.Result) {
         when (call.method) {
             "status" -> result.success(Tracking.status(this))
-            "setEnabled" -> { Tracking.setEnabled(this, call.arguments as Boolean); result.success(null) }
+            "setEnabled" -> { Tracking.setEnabled(this, call.arguments as Boolean) { result.success(null) } }
             "goOut" -> result.success(Tracking.start(this, TrackingService.ACTION_MANUAL_START, call.arguments as String))
             "stop" -> result.success(Tracking.start(this, TrackingService.ACTION_MANUAL_STOP))
             "decide" -> {
-                Tracking.store(this).decide(call.argument<String>("id")!!, call.argument<Boolean>("keep")!!)
-                result.success(null)
+                Tracking.files(this).decide(call.argument<String>("id")!!, call.argument<Boolean>("keep")!!) {
+                    result.success(null)
+                }
             }
-            "delete" -> { Tracking.store(this).delete(call.arguments as String); result.success(null) }
+            "delete" -> { Tracking.files(this).delete(call.arguments as String) { result.success(null) } }
             "fix" -> { fix(call.arguments as String); result.success(null) }
             "today" -> {
                 Today(this).save(
@@ -121,7 +122,8 @@ class MainActivity : FlutterActivity() {
                 Tracking.stepDays(this).forget(this)
                 Diag.file(this).delete()
                 File(filesDir, "diag-old.csv").delete()
-                exportDir()
+                // Aj dočasné kópie fotiek z fotoaparátu a exporty.
+                cacheDir.listFiles().orEmpty().forEach { it.deleteRecursively() }
                 result.success(null)
             }
             else -> result.notImplemented()

@@ -15,7 +15,7 @@ class Movement extends ChangeNotifier {
 
   /// Od najnovšej.
   List<Track> tracks = const [];
-  BatteryReport battery = const BatteryReport();
+  BatteryReport battery = (activePercentPerHour: null, idlePercentPerDay: null);
   double? weight;
 
   /// Energia trás, `null` bez váhy alebo pri inom pohybe než chôdza.
@@ -48,7 +48,11 @@ class Movement extends ChangeNotifier {
       final b = await Tracking.battery(s.tracksDir);
       final w = await _db.weightAt(DateTime.now().millisecondsSinceEpoch);
       final known = w == weight ? energy : const <Track, double?>{};
-      final e = {for (final t in found) t: known.containsKey(t) && t.kind != null ? known[t] : await _db.saveTrack(t)};
+      final saved = await _db.saveTracks([
+        for (final t in found)
+          if (t.kind == null || !known.containsKey(t)) t,
+      ]);
+      final e = {for (final t in found) t: saved.containsKey(t) ? saved[t] : known[t]};
       _steps = {...await _db.steps(), ...s.stepDays};
       final named = await _db.namedRoutes();
       if (!listEquals(named, _named)) _names.clear();
@@ -147,9 +151,12 @@ class Movement extends ChangeNotifier {
     await refresh();
   }
 
+  /// Záznam aj súbor pôjdu do koša. Bežiaci záznam sa nemaže.
   Future<void> delete(Track t) async {
-    await _db.trashTrack(t.id, DateTime.now());
-    await Tracking.delete(t.id);
+    if (t.kind == null) return;
+    final now = DateTime.now();
+    await _db.trashTrack(t.id, now);
+    await Tracking.trash(status!.tracksDir, t.id, now);
     await refresh();
   }
 

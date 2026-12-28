@@ -67,6 +67,182 @@ void main() {
     }
   });
 
+  test('rozhoduje, čo to je, nie príprava, príchuť ani príloha', () {
+    const groups = {
+      'Pečivo': ['Tortilla', 'Kukuričná tortilla', 'Orechový chlieb', 'Bageta so syrom', 'Syrová bageta'],
+      'Olej, maslo a iné tuky': ['Ľanový olej', 'Olej z vlašských orechov', 'Sezamový olej', 'Bravčová masť', 'Maslo'],
+      'Ryby a morské plody': ['Losos', 'Pečený losos', 'Tuniak v oleji', 'Zavináče', 'Rybie prsty', 'Krevety na masle'],
+      'Mäso a údeniny': [
+        'Kuracia pečeň',
+        'Pečené kura',
+        'Pečené rebrá',
+        'Kačica pečená s kožou',
+        'Párok',
+        'Bravčové karé',
+      ],
+      'Sladké': ['Torta', 'Čokoládová torta', 'Cukor', 'Cukríky', 'Orechový koláč', 'Croissant maslový'],
+      'Orechy a semienka': ['Ľanové semiačka', 'Mandľové maslo', 'Vlašské orechy'],
+      'Syr': ['Syr v oleji', 'Vyprážaný syr', 'Bryndza'],
+    };
+    for (final MapEntry(key: group, value: names) in groups.entries) {
+      expect({for (final n in names) n: foodGroup(n)}, {for (final n in names) n: group});
+    }
+    for (final n in [
+      'Cukrová kukurica',
+      'Kukurica z konzervy',
+      'Pečené zemiaky',
+      'Zemiaky pečené na masti',
+      'Tortellini',
+      'Pizza so syrom',
+      'Jogurt s medom',
+      'Čaj s medom',
+      'Mandľové mlieko',
+      'Bryndzové halušky',
+      'Slané tyčinky',
+    ]) {
+      expect(foodGroup(n), n);
+    }
+  });
+
+  test('každá potravina z tabuľky je v správnej skupine', () {
+    final groups = <FoodGroup, List<String>>{};
+    for (final f in foodTable) {
+      final g = groupOf(f.name)!;
+      if (g != FoodGroup.other) (groups[g] ??= []).add(f.name);
+    }
+    expect(groups, {
+      FoodGroup.bread: ['Chlieb ražný', 'Chlieb celozrnný', 'Žemľa kaiserka'],
+      FoodGroup.sweets: [
+        'Croissant maslový',
+        'Med',
+        'Cukor',
+        'Džem',
+        'Čokoláda horká 70 až 85 %',
+        'Čokoláda mliečna',
+        'Zmrzlina vanilková',
+      ],
+      FoodGroup.nuts: [
+        'Vlašské orechy',
+        'Mandle',
+        'Lieskové orechy',
+        'Kešu',
+        'Arašidy',
+        'Arašidové maslo',
+        'Slnečnicové semiačka',
+        'Tekvicové semiačka',
+        'Ľanové semiačka',
+        'Chia semiačka',
+        'Sezam',
+      ],
+      FoodGroup.cheese: [
+        'Syr cottage',
+        'Syr eidam',
+        'Syr gouda',
+        'Parmezán',
+        'Mozzarella',
+        'Syr feta',
+        'Syr brie',
+        'Syr krémový',
+      ],
+      FoodGroup.meat: [
+        'Kuracie prsia pečené bez kože',
+        'Kuracie stehno pečené bez kože',
+        'Kuracia pečeň varená',
+        'Morčacie prsia pečené',
+        'Kačica pečená s kožou',
+        'Bravčová panenka surová',
+        'Bravčová panenka pečená',
+        'Bravčové pliecko pečené',
+        'Bravčový bôčik surový',
+        'Slanina pečená',
+        'Šunka',
+        'Hovädzie mleté 20 % tuku surové',
+        'Hovädzie dusené',
+      ],
+      FoodGroup.fish: [
+        'Losos pečený',
+        'Losos údený',
+        'Treska pečená',
+        'Pstruh pečený',
+        'Tuniak vo vlastnej šťave',
+        'Tuniak v oleji',
+        'Sardinky v oleji',
+      ],
+      FoodGroup.fats: [
+        'Olivový olej',
+        'Slnečnicový olej',
+        'Repkový olej',
+        'Ľanový olej',
+        'Kokosový olej',
+        'Maslo',
+        'Bravčová masť',
+        'Majonéza',
+      ],
+    });
+  });
+
+  group('mimo slovenčiny', () {
+    tearDown(() => I18n.use('sk', const {}));
+
+    void german() => I18n.use('de', const {
+      'Ľanový olej': 'Leinöl',
+      'Olej, maslo a iné tuky': 'Öl, Butter und andere Fette',
+      'Pečivo': 'Brot und Gebäck',
+      'Ryby a morské plody': 'Fisch und Meeresfrüchte',
+    });
+
+    String item(String name, num kcal, Object? group) =>
+        '''
+      {"name": "$name", "amount": 100, "unit": "g", "state": "as_eaten", "amount_source": "user", "list_name": null,
+       "per_100": {"kcal": $kcal, "protein": 1, "carbs": 1, "fat": 1}, "value_source": "estimate", "group": $group}''';
+
+    test('skupinu určí AI a zostane aj po opakovaní jedla a zmene jazyka', () async {
+      german();
+      final id = await db.addMeal(DateTime(2026, 5, 27, 12), text: 'Mittagessen');
+      await db.analyzeMeal(
+        id,
+        readPhoto: (_) async => throw StateError('bez fotky'),
+        ask: (rules, _, _) async {
+          expect(rules, contains('"group"'));
+          return '{"items": [${[item('Weizenfladen', 300, '"bread"'), item('Vollkornbrötchen', 200, '"bread"'), item('Räucherlachs', 180, '"fish"'), item('Ofenkartoffeln', 150, '"other"'), item('Suppe', 40, '"soup"'), item('Tee', 1, null)].join(',')}]}';
+        },
+      );
+      await db.confirmMeal(id);
+      await db.confirmMeal(await db.copyMeal((await db.mealById(id))!, DateTime(2026, 5, 27, 18)));
+      expect((await db.sources(ago(6), today)).map((s) => (s.name, s.kcal)), [
+        ('Brot und Gebäck', 1000),
+        ('Fisch und Meeresfrüchte', 360),
+        ('Ofenkartoffeln', 300),
+        ('Suppe', 80),
+        ('Tee', 2),
+      ]);
+      I18n.use('sk', const {});
+      expect((await db.sources(ago(6), today)).take(2).map((s) => s.name), ['Pečivo', 'Ryby a morské plody']);
+    });
+
+    test('potravina z tabuľky a slovenský zápis spred zmeny jazyka', () async {
+      await eat(ago(2), 90, name: 'Tortilla');
+      german();
+      await eat(ago(1), 100, name: 'Leinöl');
+      expect((await db.sources(ago(6), today)).map((s) => s.name), ['Öl, Butter und andere Fette', 'Brot und Gebäck']);
+    });
+
+    test('naskenovaný výrobok si skupinu pamätá', () async {
+      german();
+      final f = await db.saveFood(
+        name: 'Gouda jung',
+        per100: const Nutrients(kcal: 350, protein: 24, fat: 28),
+        source: ValueSource.database,
+        barcode: '3017620422003',
+        group: FoodGroup.cheese,
+      );
+      expect(f.foodGroup, FoodGroup.cheese);
+      // Oprava hodnôt bez skupiny ju nezmaže.
+      await db.saveFood(id: f.id, name: f.name, per100: f.per100, source: ValueSource.packaging);
+      expect((await db.ownFoods()).single.foodGroup, FoodGroup.cheese);
+    });
+  });
+
   test('príjem po dňoch: časti dňa, alkohol, uzavretie, bez nepotvrdených', () async {
     await eat(ago(1), 400, hour: 8);
     await eat(ago(1), 700);
@@ -114,12 +290,13 @@ void main() {
       );
 
   group('skutočná spotreba z denníka', () {
-    /// Posledný deň je včera, dnešok ešte nie je uzavretý.
+    /// Posledný deň je včera, dnešok ešte neskončil.
     Future<void> diary(int days, {int gap = 0}) async {
       for (var i = 1; i <= days; i++) {
         await weigh(ago(i), 95 + 0.05 * i);
         await eat(ago(i), 2350);
-        if (i > gap) await db.setClosed(dayKey(ago(i)), closed: true);
+        // Skončené dni sa uzavreli samy, posledných [gap] používateľ znova otvoril.
+        if (i <= gap) await db.setClosed(dayKey(ago(i)), closed: false);
       }
       await eat(today, 300);
     }
@@ -134,7 +311,10 @@ void main() {
       await walk(ago(28), 1400);
       await walk(ago(5), 999, trashed: true);
       await walk(today, 600);
-      expect(await db.walksInUsual(today, DateTime(2026, 5, 28)), closeTo(100, 0.01));
+      final usual = (await db.usualOn(today, today: today))!;
+      expect(usual.kcal, closeTo(2735, 0.01));
+      expect(usual.movement, closeTo(100, 0.01));
+      expect(usual.measured!.days, 28);
       expect(await db.walkedKcal(today, today), 600);
     });
 
@@ -150,15 +330,14 @@ void main() {
       expect((await db.expenditureOn(today))!.days, 42);
     });
 
-    test('neuzavretý týždeň na konci výpočet zastaví', () async {
+    test('znova otvorený týždeň na konci výpočet zastaví', () async {
       await diary(20, gap: 7);
       expect(await db.expenditureOn(today), isNull);
     });
   });
 
   test('odhad potrebuje úplný profil', () async {
-    expect(await db.estimatedKcal(DateTime(2026, 5, 28)), isNull);
-    expect(await db.walksInUsual(today, DateTime(2026, 5, 28)), isNull);
+    expect(await db.usualOn(today, today: today), isNull);
     await weigh(ago(1), 100);
     await db.saveProfile(
       (await db.profile()).copyWith(
@@ -167,10 +346,26 @@ void main() {
         birthYear: const Value(1976),
       ),
     );
-    expect(await db.estimatedKcal(DateTime(2026, 5, 28)), closeTo(1880 * 1.375, 0.01));
     expect(await db.restingAt(DateTime(2026, 5, 28)), closeTo(1880, 0.01));
-    expect(await db.usualKcal(today, DateTime(2026, 5, 28)), closeTo(1880 * 1.375, 0.01), reason: 'nie je čo merať');
-    expect(await db.walksInUsual(today, DateTime(2026, 5, 28)), closeTo(329, 0.01));
+    final u = (await db.usualOn(today, today: today))!;
+    expect(u.kcal, closeTo(1880 * 1.375, 0.01));
+    expect(u.resting, closeTo(1880, 0.01));
+    expect(u.movement, closeTo(329, 0.01));
+    expect(u.measured, isNull, reason: 'nie je čo merať');
+  });
+
+  test('deň spred meraného obdobia sa neráta z dnešnej spotreby', () async {
+    // Pred štvrťrokom mesiac po 2 000 kcal pri 100 kg, posledný mesiac po 3 000 kcal pri 90 kg.
+    for (var i = 1; i <= 30; i++) {
+      await weigh(ago(i), 90);
+      await eat(ago(i), 3000);
+      await weigh(ago(i + 90), 100);
+      await eat(ago(i + 90), 2000);
+    }
+    double kcal(UsualDay? u) => u!.kcal;
+    expect(kcal(await db.usualOn(today, today: today)), closeTo(3000, 0.01));
+    expect(kcal(await db.usualOn(ago(30), today: today)), closeTo(3000, 0.01));
+    expect(kcal(await db.usualOn(ago(91), today: today)), closeTo(2000, 0.01));
   });
 
   test('váha po dňoch v poradí', () async {

@@ -11,11 +11,14 @@ import android.hardware.Sensor
 import android.hardware.SensorManager
 import android.location.LocationManager
 import android.os.Build
+import android.os.Handler
+import android.os.Looper
 import android.os.PowerManager
 import android.os.SystemClock
 import io.github.pietrobb.befitting.BuildConfig
 import io.github.pietrobb.befitting.Reminders
 import java.io.File
+import java.util.concurrent.Executors
 
 /** Zapnutie, obnovenie a stav sledovania; volá sa z obrazovky aj z prijímačov systému. */
 object Tracking {
@@ -24,14 +27,17 @@ object Tracking {
     const val ACTIVITY = "android.permission.ACTIVITY_RECOGNITION" // od Androidu 10
     const val NOTIFICATIONS = "android.permission.POST_NOTIFICATIONS" // od Androidu 13
 
-    private var sharedStore: TrackStore? = null
+    private var sharedFiles: TrackWorker? = null
+    private val main = Handler(Looper.getMainLooper())
     private var startedAtMs = Long.MIN_VALUE / 2
 
     fun tracksDir(context: Context) = File(context.filesDir, "tracks")
 
     /** Jedna inštancia, aby obrazovka nezmazala súbor, do ktorého služba práve píše. */
-    fun store(context: Context) =
-        sharedStore ?: TrackStore(tracksDir(context)).also { sharedStore = it }
+    fun files(context: Context) = sharedFiles ?: TrackWorker(
+        TrackStore(tracksDir(context)),
+        Executors.newSingleThreadExecutor { Thread(it, "befitting-tracks") },
+    ) { main.post(it) }.also { sharedFiles = it }
 
     private var sharedSteps: StepDays? = null
 
@@ -51,22 +57,34 @@ object Tracking {
 
     fun isEnabled(context: Context) = prefs(context).getBoolean("enabled", false)
 
-    fun setEnabled(context: Context, enabled: Boolean) {
+    fun setEnabled(context: Context, enabled: Boolean, done: () -> Unit) {
         prefs(context).edit().putBoolean("enabled", enabled).apply()
         Diag.log(context, "enabled", enabled.toString())
         if (enabled) {
-            arm(context)
+            arm(context, done)
         } else {
             WalkDetector.stop(context)
             alarms(context).cancel(watchdog(context))
             val service = TrackingService.instance
             if (service != null && service.state == State.IDLE) context.stopService(Intent(context, TrackingService::class.java))
+            done()
         }
     }
 
     /** Zapne rozpoznávanie. Bezpečné volať opakovane: po reštarte, aktualizácii aj zo strážcu. */
-    fun arm(context: Context) {
-        val unfinished = TrackingService.instance == null && store(context).hasOpen()
+    fun arm(context: Context, done: () -> Unit = {}) {
+        if (TrackingService.instance != null) {
+            arm(context, unfinished = false)
+            done()
+        } else {
+            files(context).hasOpen {
+                arm(context, unfinished = it && TrackingService.instance == null)
+                done()
+            }
+        }
+    }
+
+    private fun arm(context: Context, unfinished: Boolean) {
         if (unfinished) start(context, TrackingService.ACTION_WATCH)
         if (!isEnabled(context) || !granted(context, ACTIVITY)) return
         WalkDetector.start(context)
@@ -132,7 +150,8 @@ object Tracking {
 class RearmReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
         Diag.log(context, "rearm", intent.action ?: "watchdog")
-        Tracking.arm(context)
+        val busy = goAsync() // Bez toho by systém mohol proces uspať skôr, než sa služba spustí.
+        Tracking.arm(context) { busy.finish() }
         // Strážca chodí každú polhodinu bez akcie, oneskorený budík by zakaždým odložil na zajtra.
         if (intent.action != null) Reminders.arm(context)
     }

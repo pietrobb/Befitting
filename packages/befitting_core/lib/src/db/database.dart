@@ -5,6 +5,8 @@ import 'package:drift/native.dart';
 
 import '../day.dart';
 import '../expenditure.dart';
+import '../llm.dart';
+import '../meal_ai.dart';
 import '../track.dart';
 import 'database.steps.dart';
 import 'ids.dart';
@@ -38,7 +40,7 @@ class BefittingDb extends _$BefittingDb {
   static const trashDays = 30;
 
   @override
-  int get schemaVersion => 5;
+  int get schemaVersion => 7;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -50,12 +52,36 @@ class BefittingDb extends _$BefittingDb {
       from2To3: (m, schema) => m.addColumn(schema.foods, schema.foods.pack),
       from3To4: (m, schema) => m.addColumn(schema.meals, schema.meals.timeKnown),
       from4To5: (m, schema) => m.addColumn(schema.meals, schema.meals.dayChosen),
+      from5To6: (m, schema) async {
+        await m.addColumn(schema.meals, schema.meals.failure);
+        await m.addColumn(schema.mealItems, schema.mealItems.edited);
+        await m.addColumn(schema.mealItems, schema.mealItems.food);
+        await protectOldItems();
+      },
+      from6To7: (m, schema) async {
+        await m.addColumn(schema.foods, schema.foods.foodGroup);
+        await m.addColumn(schema.mealItems, schema.mealItems.foodGroup);
+      },
     ),
     beforeOpen: (details) async {
       await customStatement('PRAGMA foreign_keys = ON');
       await _createHistoryTriggers();
     },
   );
+
+  /// Položkám spred verzie 6 doplní `edited` a `food`. Potrebuje to migrácia aj obnova staršej zálohy.
+  Future<void> protectOldItems() async {
+    // Kto starú položku zadal, sa už nevie. Model preto nesmie zmeniť žiadnu.
+    await customStatement('UPDATE meal_items SET edited = 1 WHERE deleted_at IS NULL');
+    // Potvrdené jedlá svoje potraviny už uložili. Ak sa potravina nenájde, platí vlastné id položky:
+    // zopakovanie jedla ju potom nevytvorí znova.
+    await customStatement('''
+      UPDATE meal_items SET food = COALESCE(
+        (SELECT f.id FROM foods f WHERE f.name = meal_items.name ORDER BY f.deleted_at IS NOT NULL, f.rowid DESC LIMIT 1),
+        id)
+      WHERE source IN ('packaging', 'manual') AND name <> '$unnamedFood'
+        AND meal IN (SELECT id FROM meals WHERE status = 'confirmed')''');
+  }
 
   Iterable<TableInfo> get _records => allTables.where((t) => t.columnsByName.containsKey('deleted_at'));
 
@@ -191,8 +217,22 @@ class BefittingDb extends _$BefittingDb {
   ///
   /// Opakované volanie nič nezdvojí, len prepočíta dĺžku, energiu a výšky, ak sa zmenila váha alebo výpočet. Bežiaci záznam
   /// a trasu, o ktorej má rozhodnúť používateľ, neukladá.
-  Future<double?> saveTrack(Track t, {int dayEndHour = 4}) async {
-    final weight = await weightAt(t.startMs);
+  Future<double?> saveTrack(Track t) async => (await saveTracks([t]))[t];
+
+  /// To isté pre viac trás. Nezmenené trasy stoja spolu len dva dotazy.
+  Future<Map<Track, double?>> saveTracks(List<Track> tracks) async {
+    if (tracks.isEmpty) return const {};
+    final weights = await (_weights()..orderBy([(m) => OrderingTerm.asc(m.at)])).get();
+    final saved = {for (final a in await (select(activities)..where((a) => a.origin.isNotNull())).get()) a.origin!: a};
+    final out = <Track, double?>{};
+    for (final t in tracks) {
+      final weight = (weights.where((m) => m.at <= t.startMs).lastOrNull ?? weights.firstOrNull)?.value;
+      out[t] = await _saveTrack(t, weight, saved[trackOrigin(t.id)]);
+    }
+    return out;
+  }
+
+  Future<double?> _saveTrack(Track t, double? weight, Activity? old) async {
     final energy = weight == null || !t.hasRoute || t.sport != Sport.walk ? null : t.energyKcal(weight);
     if (t.kind == null || t.kind == TrackKind.ask) return energy;
     final route = t.kind == TrackKind.walk && t.hasRoute;
@@ -201,16 +241,15 @@ class BefittingDb extends _$BefittingDb {
       TrackKind.unplaced => ActivityKind.unplaced,
       _ => ActivityKind.values.byName(t.sport.name),
     };
+    final climb = route ? t.climbing : null;
+    final distance = route ? t.distanceM : null;
+    final sameHeights = old?.ascentM == climb?.ascentM && old?.descentM == climb?.descentM;
+    final sameTime = old?.at == t.startMs && old?.endAt == t.endMs;
+    if (old?.kind == kind && old?.energyKcal == energy && old?.distanceM == distance && sameHeights && sameTime) {
+      return energy;
+    }
     await transaction(() async {
-      final origin = trackOrigin(t.id);
-      final old = await (select(activities)..where((a) => a.origin.equals(origin))).getSingleOrNull();
-      final climb = route ? t.climbing : null;
       if (old != null) {
-        final sameHeights = old.ascentM == climb?.ascentM && old.descentM == climb?.descentM;
-        final distance = route ? t.distanceM : null;
-        final sameTime = old.at == t.startMs && old.endAt == t.endMs;
-        if (old.kind == kind && old.energyKcal == energy && old.distanceM == distance && sameHeights && sameTime)
-          return;
         await (update(activities)..where((a) => a.id.equals(old.id))).write(
           ActivitiesCompanion(
             kind: Value(kind),
@@ -234,17 +273,15 @@ class BefittingDb extends _$BefittingDb {
           at: t.startMs,
           endAt: t.endMs,
           utcOffsetMin: t.utcOffset.inMinutes,
-          day: dayKey(
-            dayOf(DateTime.fromMillisecondsSinceEpoch(t.startMs, isUtc: true), t.utcOffset, endHour: dayEndHour),
-          ),
+          day: dayKey(t.day),
           kind: kind,
-          distanceM: Value(route ? t.distanceM : null),
+          distanceM: Value(distance),
           ascentM: Value(climb?.ascentM),
           descentM: Value(climb?.descentM),
           energyKcal: Value(energy),
           steps: Value(t.steps),
           heightMethod: Value(climb == null || t.byHand != null ? null : HeightMethod.barometer),
-          origin: Value(origin),
+          origin: Value(trackOrigin(t.id)),
         ),
       );
       if (route) await _savePoints(row.id, t);

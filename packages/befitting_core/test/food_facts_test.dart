@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:befitting_core/befitting_core.dart';
+import 'package:befitting_core/database.dart' show FoodGroup;
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:test/test.dart';
@@ -42,6 +43,26 @@ void main() {
       },
     });
     expect((p.title, p.drink, p.pack, p.per100!.kcal, p.per100!.fat), ('Nutella, Ferrero', false, 400, 539, 30.9));
+  });
+
+  test('skupina podľa kategórií databázy', () {
+    FoodGroup? group(List<String> tags) => parseProduct('1', {
+      'categories_tags': [for (final t in tags) 'en:$t'],
+    }).group;
+    expect(
+      group(['plant-based-foods', 'nuts-and-their-products', 'fats', 'vegetable-oils', 'walnut-oils']),
+      FoodGroup.fats,
+    );
+    expect(group(['dairies', 'cheeses', 'gouda']), FoodGroup.cheese);
+    expect(group(['seafood', 'fishes', 'canned-tunas']), FoodGroup.fish);
+    expect(group(['spreads', 'legume-butters', 'peanut-butters']), FoodGroup.nuts);
+    expect(group(['breakfasts', 'spreads', 'sweet-spreads', 'hazelnut-spreads']), FoodGroup.sweets);
+    expect(group(['cereals-and-their-products', 'breads', 'flatbreads', 'tortillas']), FoodGroup.bread);
+    expect(group(['meats-and-their-products', 'prepared-meats', 'hams']), FoodGroup.meat);
+    expect(group(['beverages', 'nuts-and-their-products', 'nut-based-drinks']), FoodGroup.other);
+    expect(group(['meals', 'pizzas']), FoodGroup.other);
+    expect(group(['dairies', 'desserts', 'yogurts']), isNull);
+    expect(parseProduct('1', const {}).group, isNull);
   });
 
   test('značka sa v názve neopakuje', () {
