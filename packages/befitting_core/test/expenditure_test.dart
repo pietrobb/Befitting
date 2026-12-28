@@ -97,21 +97,59 @@ void main() {
     expect(restingKcal(Sex.female, weightKg: 70, heightCm: 165, age: 40), closeTo(1370.25, 0.001));
   });
 
+  UsualDay usual(double factor) => UsualDay.estimated(resting: 1880, activityFactor: factor);
+  UsualDay measured(double kcal, {required double movement}) => UsualDay.measured(
+    Expenditure(kcal: kcal, errorKcal: 100, days: 28, to: day(28)),
+    resting: 1880,
+    movement: movement,
+  );
+
   test('výdaj dňa: prechádzka sa neráta dvakrát', () {
-    DayEnergy day(double factor) => DayEnergy(resting: 1880, activityFactor: factor, movement: 312.4);
-    expect((day(1.375).everyday, day(1.375).movement, day(1.375).spent), (376, 312, 1880 + 376 + 312));
-    expect(day(1.2).spent, day(1.375).spent);
-    expect(day(1.55).everyday, 1034);
+    DayEnergy on(double factor, double movement) => DayEnergy(usual(factor), resting: 1880, movement: movement);
+    final e = on(1.375, 312.4);
+    expect((e.resting, e.everyday, e.movement, e.spent), (1880, 376, 312, 1880 + 376 + 312));
+    expect(on(1.2, 312.4).spent, e.spent);
+    for (final factor in [1.55, 1.725]) {
+      final whole = (1880 * factor).round();
+      final included = (1880 * (factor - 1.2)).round();
+      expect(on(factor, 0).spent, whole, reason: 'na nohách je aj bez zaznamenanej chôdze');
+      expect(on(factor, 312.4).spent, whole);
+      expect(on(factor, included + 100).spent, whole + 100);
+    }
+  });
+
+  test('výdaj dňa zo zmeranej spotreby', () {
+    final u = measured(2735, movement: 100);
+    DayEnergy on(double movement) => DayEnergy(u, resting: 1880, movement: movement);
+    expect((on(0).spent, on(100).spent, on(400).spent), (2635, 2735, 3035));
+    // Zmeraná nižšia než pokojová zo vzorca: platí zmeraná a nič nie je záporné.
+    final low = DayEnergy(measured(1700, movement: 50), resting: 1880, movement: 50);
+    expect((low.resting, low.everyday, low.spent), (1650, 0, 1700));
+  });
+
+  test('kto zje cieľ zvýšený za pohyb, má presne nastavený deficit', () {
+    const goal = 2000;
+    for (final u in [
+      for (final f in [1.2, 1.375, 1.55, 1.725]) usual(f),
+      measured(2735.4, movement: 99.6),
+    ]) {
+      for (final movement in [0.0, 312.4, 700.0, 1500.0]) {
+        final e = DayEnergy(u, resting: 1880, movement: movement);
+        final deficit = e.spent - (goal + goalBonus(movement: movement, included: u.movement));
+        final planned = u.kcal.round() - goal;
+        // V deň s menším pohybom než zvyčajne vyjde menší, lebo cieľ sa neznižuje.
+        final still = movement < u.movement && (u.measured != null || u.kcal < 1880 * 1.4);
+        expect(deficit, still ? lessThan(planned) : planned, reason: '${u.kcal} $movement');
+      }
+    }
   });
 
   test('cieľ dňa zvýši len pohyb navyše a nikdy ho nezníži', () {
-    expect(goalBonus(movement: 700, included: 1880 * walksInFactor(1.375)), 700 - 329);
-    expect(goalBonus(movement: 700, included: 1880 * walksInFactor(1.2)), 700);
+    expect(goalBonus(movement: 700, included: usual(1.375).movement), 700 - 329);
+    expect(goalBonus(movement: 700, included: usual(1.2).movement), 700);
+    expect(goalBonus(movement: 700, included: usual(1.55).movement), 700 - 658);
     expect(goalBonus(movement: 200, included: 329), 0);
     expect(goalBonus(movement: 700, included: null), 0);
-    // Kto zje zvýšený cieľ, má presne nastavený deficit.
-    final e = DayEnergy(resting: 1880, activityFactor: 1.375, movement: 700);
-    expect(e.spent - (2000 + 371), 1880 * 1.375 - 2000);
   });
 
   group('upozornenie na cieľ', () {

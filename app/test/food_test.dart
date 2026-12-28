@@ -1180,6 +1180,92 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
+  group('výdaj dňa a nastavený deficit vychádzajú z tej istej spotreby', () {
+    Future<void> profile({required double factor}) async => app.db.saveProfile(
+      (await app.db.profile()).copyWith(
+        sex: const Value(Sex.male),
+        heightCm: const Value(180),
+        birthYear: Value(app.today.year - 50),
+        activityFactor: factor,
+        goalKcal: const Value(2000),
+      ),
+    );
+
+    Future<void> showToday(WidgetTester tester) => show(
+      tester,
+      () => Scaffold(body: TodayPage(app, onMovement: () {})),
+      size: const Size(320, 1200),
+    );
+
+    String value(WidgetTester tester, String label) {
+      final row = find.ancestor(of: find.text(label), matching: find.byType(Row)).first;
+      return tester.widgetList<Text>(find.descendant(of: row, matching: find.byType(Text))).last.data!;
+    }
+
+    testWidgets('po štyroch týždňoch zo zmeranej', (tester) async {
+      await tester.runAsync(() async {
+        await profile(factor: 1.375);
+        final t = app.today;
+        for (var i = 1; i <= 30; i++) {
+          await app.db.setWeight(95 + 0.05 * i, DateTime(t.year, t.month, t.day - i, 7));
+          final id = await app.db.addMeal(DateTime(t.year, t.month, t.day - i, 12), status: MealStatus.toConfirm);
+          await app.db.addItem(
+            id,
+            FoodDraft(name: 'Obed', amount: 100, per100: const Nutrients(kcal: 2350), source: ValueSource.table),
+          );
+          await app.db.confirmMeal(id);
+        }
+      });
+      await showToday(tester);
+      expect(value(tester, 'Nastavený deficit'), '735 kcal');
+      expect(value(tester, 'Výdaj za celý deň'), '2\u00A0735 kcal');
+      expect(find.textContaining('zmeraná'), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    });
+
+    for (final (factor, spent, planned) in [
+      (1.2, '2\u00A0256', '256'),
+      (1.375, '2\u00A0256', '585'),
+      (1.55, '2\u00A0914', '914'),
+      (1.725, '3\u00A0243', '1\u00A0243'),
+    ]) {
+      testWidgets('zo vzorca, stupeň $factor: chôdza sa neráta dvakrát', (tester) async {
+        await tester.runAsync(() async {
+          await app.db.setWeight(100, DateTime.now());
+          await profile(factor: factor);
+        });
+        await showToday(tester);
+        expect(value(tester, 'Výdaj za celý deň'), '$spent kcal');
+        expect(value(tester, 'Nastavený deficit'), '$planned kcal');
+        expect(find.textContaining('odhad zo vzorca'), findsOneWidget);
+
+        await tester.runAsync(
+          () => Tracking.write(
+            '${dir.path}/tracks',
+            'prechadzka',
+            handTrack(
+              start: DateTime(app.today.year, app.today.month, app.today.day, 5),
+              duration: const Duration(hours: 1),
+              sport: Sport.walk,
+              meters: 4000,
+            ),
+          ),
+        );
+        app.changed();
+        await settle(tester);
+        final walked = app.movement.energyOn(app.today).round();
+        expect(walked, inInclusiveRange(100, 329));
+        int number(String s) => int.parse(s.replaceAll(RegExp(r'\D'), ''));
+        final after = number(value(tester, 'Výdaj za celý deň'));
+        // Kto je celý deň na nohách, tomu chôdzu už obsahuje koeficient.
+        expect(after, number(spent) + (factor > 1.4 ? 0 : walked));
+        expect(value(tester, 'Nastavený deficit'), '$planned kcal');
+        expect(find.text('Cieľ zvýšený za pohyb'), factor == 1.2 ? findsOneWidget : findsNothing);
+        expect(tester.takeException(), isNull);
+      });
+    }
+  });
+
   testWidgets('Dnes ráta len potvrdené jedlá a dá sa uzavrieť', (tester) async {
     await tester.runAsync(() async {
       final m = await app.db.addMeal(DateTime.now(), text: 'vajcia');

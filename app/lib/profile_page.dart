@@ -10,7 +10,7 @@ import 'settings_ui.dart';
 import 'track_view.dart';
 import 'ask_number.dart';
 
-/// Násobok pokojovej spotreby podľa bežného dňa bez prechádzok navyše.
+/// Násobok pokojovej spotreby podľa bežného dňa aj s pohybom, ktorý k nemu patrí.
 const _activity = [
   (1.2, 'Väčšinou sedím'),
   (1.375, 'Sedím, denne sa prejdem'),
@@ -34,9 +34,7 @@ class _ProfilePageState extends State<ProfilePage> {
   Profile? _profile;
   double? _weight;
 
-  /// Odhad zo vzorca platí, kým nie je dosť vážení a uzavretých dní na skutočnú spotrebu.
-  double? _estimate;
-  Expenditure? _measured;
+  UsualDay? _usual;
 
   @override
   void initState() {
@@ -47,14 +45,12 @@ class _ProfilePageState extends State<ProfilePage> {
   Future<void> _load() async {
     final p = await _app.db.profile();
     final w = await _app.db.weightAt(DateTime.now().millisecondsSinceEpoch);
-    final estimate = await _app.db.estimatedKcal(DateTime.now());
-    final measured = await _app.db.expenditureOn(_app.today);
+    final usual = await _app.db.usualOn(_app.today, today: _app.today);
     if (!mounted) return;
     setState(() {
       _profile = p;
       _weight = w;
-      _estimate = estimate;
-      _measured = measured;
+      _usual = usual;
     });
   }
 
@@ -95,8 +91,7 @@ class _ProfilePageState extends State<ProfilePage> {
       if (v != null) await _save(set(v));
     }
 
-    final (estimate, measured) = (_estimate, _measured);
-    final spent = measured != null && measured.usable ? measured.kcal : estimate;
+    final (spent, measured) = (_usual?.kcal, _usual?.measured);
     final goal = p.goalKcal;
     final warnings = goal == null || p.sex == null || _weight == null
         ? const <GoalWarning>{}
@@ -170,17 +165,17 @@ class _ProfilePageState extends State<ProfilePage> {
       ),
       const SizedBox(height: 10),
       Text(
-        measured != null && measured.usable
+        measured != null
             ? tr('Z vašich údajov za {0} dní denne naozaj spálite {1} až {2} kcal.', [
                 measured.days,
                 grouped((measured.low / 10).round() * 10),
                 grouped((measured.high / 10).round() * 10),
               ])
-            : estimate == null
+            : spent == null
             ? tr('Po vyplnení výšky, roku narodenia, pohlavia a váhy ukážem odhad dennej spotreby.')
             : tr(
                 'Odhad dennej spotreby je {0} kcal. Je z tabuľkového vzorca, neskôr ho nahradí výpočet z vašich údajov.',
-                [grouped((estimate / 10).round() * 10)],
+                [grouped((spent / 10).round() * 10)],
               ),
         style: body(14),
       ),

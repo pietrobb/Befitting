@@ -185,7 +185,7 @@ class AppData extends ChangeNotifier {
     final bonus = goalBonus(
       // Hneď po štarte ešte trasy nie sú načítané, uložené v databáze sú.
       movement: movement.status == null ? await db.walkedKcal(today, today) : movement.energyOn(today),
-      included: await db.walksInUsual(today, DateTime.now()),
+      included: (await db.usualOn(today, today: today))?.movement,
     );
     await Tracking.today(
       day: day,

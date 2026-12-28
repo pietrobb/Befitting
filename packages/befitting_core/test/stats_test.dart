@@ -311,7 +311,10 @@ void main() {
       await walk(ago(28), 1400);
       await walk(ago(5), 999, trashed: true);
       await walk(today, 600);
-      expect(await db.walksInUsual(today, DateTime(2026, 5, 28)), closeTo(100, 0.01));
+      final usual = (await db.usualOn(today, today: today))!;
+      expect(usual.kcal, closeTo(2735, 0.01));
+      expect(usual.movement, closeTo(100, 0.01));
+      expect(usual.measured!.days, 28);
       expect(await db.walkedKcal(today, today), 600);
     });
 
@@ -334,8 +337,7 @@ void main() {
   });
 
   test('odhad potrebuje úplný profil', () async {
-    expect(await db.estimatedKcal(DateTime(2026, 5, 28)), isNull);
-    expect(await db.walksInUsual(today, DateTime(2026, 5, 28)), isNull);
+    expect(await db.usualOn(today, today: today), isNull);
     await weigh(ago(1), 100);
     await db.saveProfile(
       (await db.profile()).copyWith(
@@ -344,10 +346,26 @@ void main() {
         birthYear: const Value(1976),
       ),
     );
-    expect(await db.estimatedKcal(DateTime(2026, 5, 28)), closeTo(1880 * 1.375, 0.01));
     expect(await db.restingAt(DateTime(2026, 5, 28)), closeTo(1880, 0.01));
-    expect(await db.usualKcal(today, DateTime(2026, 5, 28)), closeTo(1880 * 1.375, 0.01), reason: 'nie je čo merať');
-    expect(await db.walksInUsual(today, DateTime(2026, 5, 28)), closeTo(329, 0.01));
+    final u = (await db.usualOn(today, today: today))!;
+    expect(u.kcal, closeTo(1880 * 1.375, 0.01));
+    expect(u.resting, closeTo(1880, 0.01));
+    expect(u.movement, closeTo(329, 0.01));
+    expect(u.measured, isNull, reason: 'nie je čo merať');
+  });
+
+  test('deň spred meraného obdobia sa neráta z dnešnej spotreby', () async {
+    // Pred štvrťrokom mesiac po 2 000 kcal pri 100 kg, posledný mesiac po 3 000 kcal pri 90 kg.
+    for (var i = 1; i <= 30; i++) {
+      await weigh(ago(i), 90);
+      await eat(ago(i), 3000);
+      await weigh(ago(i + 90), 100);
+      await eat(ago(i + 90), 2000);
+    }
+    double kcal(UsualDay? u) => u!.kcal;
+    expect(kcal(await db.usualOn(today, today: today)), closeTo(3000, 0.01));
+    expect(kcal(await db.usualOn(ago(30), today: today)), closeTo(3000, 0.01));
+    expect(kcal(await db.usualOn(ago(91), today: today)), closeTo(2000, 0.01));
   });
 
   test('váha po dňoch v poradí', () async {

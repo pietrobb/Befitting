@@ -51,11 +51,11 @@ class _TodayPageState extends State<TodayPage> with WidgetsBindingObserver {
   List<MealEntry> _before = const [];
   DayEnergy? _energy;
 
-  /// Bežná denná spotreba, z ktorej vychádza nastavený deficit.
-  double? _usual;
+  /// Energia pohybu prezeraného dňa.
+  double _moved = 0;
 
-  /// Pohyb, ktorý je už v bežnej spotrebe, a teda aj v dennom cieli.
-  double? _included;
+  /// Bežná spotreba, z ktorej vychádza výdaj dňa aj nastavený deficit.
+  UsualDay? _usual;
   bool _loaded = false;
 
   DateTime get _day => _app.day;
@@ -94,11 +94,10 @@ class _TodayPageState extends State<TodayPage> with WidgetsBindingObserver {
         if (m.meal.status == MealStatus.confirmed) m,
     ];
     await _app.movement.refresh();
-    final resting = await _app.db.restingAt(DateTime(_day.year, _day.month, _day.day + 1, 4));
-    final usual = await _app.db.usualKcal(_app.today, DateTime.now());
-    final included = await _app.db.walksInUsual(_app.today, DateTime.now());
+    final usual = await _app.db.usualOn(_day, today: _app.today);
     if (!mounted || day != dayKey(_day)) return;
     final movement = _app.movement;
+    final moved = movement.energyOn(_day);
     setState(() {
       _meals = meals;
       _closed = closed;
@@ -109,10 +108,11 @@ class _TodayPageState extends State<TodayPage> with WidgetsBindingObserver {
       _before = before;
       _status = movement.status;
       _usual = usual;
-      _included = included;
-      _energy = resting == null
-          ? null
-          : DayEnergy(resting: resting, activityFactor: profile.activityFactor, movement: movement.energyOn(_day));
+      _moved = moved;
+      _energy = switch (usual) {
+        UsualDay(:final resting?) => DayEnergy(usual, resting: resting, movement: moved),
+        _ => null,
+      };
       _loaded = true;
     });
   }
@@ -180,7 +180,7 @@ class _TodayPageState extends State<TodayPage> with WidgetsBindingObserver {
     final alcohol = eaten.fold(0.0, (s, m) => s + m.total.alcohol);
     final kcal = eaten.fold(0.0, (s, m) => s + m.total.kcal);
     final goal = _profile?.goalKcal;
-    final bonus = goalBonus(movement: _energy?.movement.toDouble() ?? 0, included: _included);
+    final bonus = goalBonus(movement: _moved, included: _usual?.movement);
     final line = _app.say('today ${dayKey(_day)}${_closed ? ' closed' : ''}', _cues());
     return AnnotatedRegion<SystemUiOverlayStyle>(
       value: SystemUiOverlayStyle.dark,
@@ -234,9 +234,9 @@ class _TodayPageState extends State<TodayPage> with WidgetsBindingObserver {
                                 DayEnergyCard(
                                   _energy,
                                   eaten: eaten.isEmpty && !_closed ? null : kcal.round(),
-                                  planned: goal == null || _usual == null ? null : (_usual! - goal).round(),
+                                  usual: _usual,
+                                  planned: goal == null || _usual == null ? null : _usual!.kcal.round() - goal.round(),
                                   bonus: goal == null ? null : bonus,
-                                  included: _included?.round() ?? 0,
                                   open: _day == _app.today && !_closed,
                                   onProfile: () => _push(ProfilePage(_app)),
                                 ),

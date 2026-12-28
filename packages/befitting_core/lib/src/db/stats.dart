@@ -122,16 +122,25 @@ extension StatsDb on BefittingDb {
     return restingKcal(p.sex!, weightKg: weight, heightCm: p.heightCm!, age: at.year - p.birthYear!);
   }
 
-  /// Dočasný odhad bežnej dennej spotreby, `null` pri neúplných údajoch.
-  Future<double?> estimatedKcal(DateTime now) async {
-    final resting = await restingAt(now);
-    return resting == null ? null : resting * (await profile()).activityFactor;
-  }
-
-  /// Bežná denná spotreba: zmeraná z denníka, a kým na to nie je dosť údajov, odhadnutá.
-  Future<double?> usualKcal(DateTime today, DateTime now) async {
-    final measured = await expenditureOn(today);
-    return measured != null && measured.usable ? measured.kcal : await estimatedKcal(now);
+  /// Bežná denná spotreba platná v dni [day]: zmeraná z denníka, a kým na to nie je dosť údajov, odhadnutá.
+  ///
+  /// Pre deň spred meraného obdobia sa meria k tomu dňu, vtedy bola iná váha aj pohyb.
+  Future<UsualDay?> usualOn(DateTime day, {required DateTime today}) async {
+    final resting = await restingAt(DateTime(day.year, day.month, day.day + 1, 4));
+    var measured = await expenditureOn(today);
+    if (measured != null && day.isBefore(measured.to.subtract(Duration(days: measured.days - 1)))) {
+      measured = await expenditureOn(day);
+    }
+    if (measured != null && measured.usable) {
+      final from = measured.to.subtract(Duration(days: measured.days - 1));
+      return UsualDay.measured(
+        measured,
+        resting: resting,
+        movement: await walkedKcal(from, measured.to) / measured.days,
+      );
+    }
+    if (resting == null) return null;
+    return UsualDay.estimated(resting: resting, activityFactor: (await profile()).activityFactor);
   }
 
   /// Energia uložených prechádzok od [from] po [to] vrátane.
@@ -141,16 +150,5 @@ extension StatsDb on BefittingDb {
       ..addColumns([sum])
       ..where(activities.deletedAt.isNull() & activities.day.isBetweenValues(dayKey(from), dayKey(to)));
     return (await q.getSingle()).read(sum) ?? 0;
-  }
-
-  /// Koľko pohybu denne je už v [usualKcal]: v zmeranej jeho priemer, v odhadnutej prechádzka z koeficientu.
-  Future<double?> walksInUsual(DateTime today, DateTime now) async {
-    final measured = await expenditureOn(today);
-    if (measured != null && measured.usable) {
-      final days = measured.days;
-      return await walkedKcal(today.subtract(Duration(days: days)), today.subtract(const Duration(days: 1))) / days;
-    }
-    final resting = await restingAt(now);
-    return resting == null ? null : resting * walksInFactor((await profile()).activityFactor);
   }
 }
