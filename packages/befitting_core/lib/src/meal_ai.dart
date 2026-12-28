@@ -54,7 +54,7 @@ final mealRules =
     '''
 You turn a food diary message into structured data. The user speaks Slovak.
 
-Return ONLY a JSON object:
+Return ONLY a JSON object, minified on one line:
 {"eaten_at": "YYYY-MM-DDTHH:MM" or null, "part": "breakfast"|"lunch"|"dinner"|"snack"|null,
  "items": [{"name": "olivový olej", "amount": 10, "unit": "g"|"ml", "state": "raw"|"cooked"|"as_eaten",
    "amount_source": "user"|"packaging"|"estimate", "amount_min": 8, "amount_max": 15,
@@ -181,12 +181,19 @@ List<String> lostAmounts(String text, Iterable<double> amounts) => [
     unicode: true,
   ).allMatches(text.toLowerCase()))
     if (double.parse(m[1]!.replaceAll(',', '.')) case final v
-        when !_perHundred(text, m.start) && !amounts.any((a) => (a - v).abs() < 0.5))
+        when !_perHundred(text, m.start) && !_nutrient(text, m) && !amounts.any((a) => (a - v).abs() < 0.5))
       '${m[1]} ${m[2]!.startsWith('m') ? 'ml' : 'g'}',
 ];
 
 /// „42 kcal na 100 g“ nie je zjedené množstvo.
 bool _perHundred(String text, int at) => RegExp(r'(na|/|v)\s*$').hasMatch(text.substring(0, at).toLowerCase());
+
+/// „bielkoviny 12 g“ ani „12 g bielkovín“ nie je zjedené množstvo, ale údaj z obalu.
+bool _nutrient(String text, Match m) =>
+    RegExp(
+      r'(bielkoviny|sacharidy|cukry|tuky?|(nasýtené|mastné) kyseliny|vláknina|soľ)\s*[:=]?\s*$',
+    ).hasMatch(text.substring(0, m.start).toLowerCase()) ||
+    RegExp(r'^\s*(bielkovín|sacharidov|cukrov|tukov|tuku|vlákniny)').hasMatch(text.substring(m.end).toLowerCase());
 
 final _cookedInFat = RegExp(
   r'praž|vypráž|vypraž|smaž|restovan|volsk|omelet|šalát|salat|na panvici|pečen[ýáéíých]|pecen[yae]\b|grilov',

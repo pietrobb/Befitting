@@ -133,6 +133,9 @@ class LlmClient {
   /// OpenAI pozná vyznačenie cache od GPT-5.6, staršie modely ukladajú samy.
   static final _marksCache = RegExp(r'^gpt-(5\.[6-9]|[6-9]|\d\d)');
 
+  /// Úroveň uvažovania pozná Gemini od verzie 3. Nízka dala pri T1 rovnaký výsledok rýchlejšie a lacnejšie.
+  static final _thinkingLevels = RegExp(r'^gemini-(helium|[3-9])');
+
   Future<LlmReply> _ask(
     LlmProvider provider,
     String key,
@@ -165,7 +168,10 @@ class LlmClient {
               ],
             },
           ],
-          'generationConfig': {'maxOutputTokens': _maxTokens},
+          'generationConfig': {
+            'maxOutputTokens': _maxTokens,
+            if (_thinkingLevels.hasMatch(model)) 'thinkingConfig': {'thinkingLevel': 'low'},
+          },
         },
       ),
       LlmProvider.anthropic => (

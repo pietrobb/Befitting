@@ -114,6 +114,9 @@ void main() {
     const text = 'vločky 50g, syr 12,5 gramov, polievka 282 g so 42 kcal na 100 g, víno 300 ml, 20 grilovaných';
     expect(lostAmounts(text, [50, 12.5, 282, 300]), isEmpty);
     expect(lostAmounts(text, [60, 282, 300]), ['50 g', '12,5 g']);
+    const label = 'Tvaroh 250 g, bielkoviny 12 g, sacharidy: 4 g, tuk 3,5 g, 2 g vlákniny na 100 g';
+    expect(lostAmounts(label, [250]), isEmpty);
+    expect(lostAmounts(label, [200]), ['250 g']);
   });
 
   test('chýbajúci tuk (J5)', () {

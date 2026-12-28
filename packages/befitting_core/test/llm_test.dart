@@ -99,6 +99,8 @@ void main() {
     expect(await body(LlmProvider.openai, 'gpt-5.4-mini'), isNot(contains('cache')));
     expect(await body(LlmProvider.groq), isNot(contains('cache')));
     expect(await body(LlmProvider.gemini), isNot(contains('cache')));
+    expect(await body(LlmProvider.gemini), contains('"thinkingConfig":{"thinkingLevel":"low"}'));
+    expect(await body(LlmProvider.gemini, 'gemini-2.5-flash'), isNot(contains('thinking')));
   });
 
   test('výpadok servera sa skúsi trikrát, zlý kľúč len raz', () async {

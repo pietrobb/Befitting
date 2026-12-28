@@ -15,6 +15,9 @@ const messages = [
   'Praženica z troch vajec a dva krajce chleba',
   'Včera na obed 150 g kuracích pŕs, 200 g varenej ryže a uhorkový šalát',
   'Tri deci červeného vína 13 % a hrsť vlašských orechov',
+  // T1 zo špecifikácie: 735 kcal ± 10 %, bielkoviny 32 g ± 4 g, 9 položiek.
+  'Na raňajky vločky 50 g, ľan 5 g, chia 5 g, slnečnica 20 g, 2 vajcia (110 g), 6 cherry paradajok (90 g), cesnak, '
+      'olivový olej 10 g, polievka 282 g so 42 kcal na 100 g',
   'Tvaroh 250 g, na obale 98 kcal, bielkoviny 12 g, sacharidy 4 g, tuk 3,5 g na 100 g',
 ];
 
@@ -52,6 +55,10 @@ Future<void> main(List<String> args) async {
             '  - ${f.name}: ${f.amount.round()} ${f.unit.name}, ${f.total.kcal.round()} kcal, ${f.source.name}',
           );
         }
+        final total = meal.items.fold(const Nutrients(), (s, f) => s + f.total);
+        stdout.writeln(
+          '  = ${meal.items.length} položiek, ${total.kcal.round()} kcal, bielkoviny ${total.protein.toStringAsFixed(1)} g',
+        );
         final lost = lostAmounts(text, meal.items.map((f) => f.amount));
         if (lost.isNotEmpty) stdout.writeln('  ZMENENÉ MNOŽSTVO: $lost');
         if (meal.eatenAt != null) stdout.writeln('  čas: ${meal.eatenAt}');
