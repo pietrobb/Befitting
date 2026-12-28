@@ -35,7 +35,13 @@ void main() {
       await verifier.migrateAndValidate(db, db.schemaVersion);
       final item = await db.select(db.mealItems).getSingle();
       expect((item.meal, item.name, item.kcal, item.source), ('m1', 'chlieb', 150, ValueSource.packaging));
-      expect((await db.select(db.meals).getSingle()).part, DayPart.lunch);
+      if (version < 6) {
+        // Zopakovanie jedla zo staršej verzie nesmie vrátiť potravinu, ktorú používateľ zmazal alebo opravil.
+        await db.confirmMeal(await db.copyMeal((await db.mealById('m1'))!, DateTime(2026, 5, 2, 12)));
+        expect(await db.ownFoods(), isEmpty);
+        expect(item.edited, isTrue);
+      }
+      expect((await db.mealById('m1'))!.meal.part, DayPart.lunch);
       expect(await db.weightAt(1777604400000), 98.4);
       await db.close();
     });

@@ -2201,11 +2201,427 @@ i1.GeneratedColumn<int> _column_68(String aliasedName) =>
       $customConstraints: 'NOT NULL DEFAULT 0 CHECK (day_chosen IN (0, 1))',
       defaultValue: const i1.CustomExpression('0'),
     );
+
+final class Schema6 extends i0.VersionedSchema {
+  Schema6({required super.database}) : super(version: 6);
+  @override
+  late final List<i1.DatabaseSchemaEntity> entities = [
+    profiles,
+    foods,
+    recipes,
+    recipeItems,
+    meals,
+    mealItems,
+    photos,
+    bodyMeasures,
+    days,
+    knownRoutes,
+    activities,
+    trackPoints,
+    stepDays,
+    changeLogs,
+    foodsBarcode,
+    recipeItemsRecipe,
+    recipeItemsFood,
+    mealsDay,
+    mealItemsMeal,
+    photosMeal,
+    bodyMeasuresDay,
+    activitiesDay,
+    activitiesRoute,
+    changeLogsRecord,
+  ];
+  late final Shape0 profiles = Shape0(
+    source: i0.VersionedTable(
+      entityName: 'profiles',
+      withoutRowId: false,
+      isStrict: false,
+      tableConstraints: ['PRIMARY KEY(id)'],
+      columns: [
+        _column_0,
+        _column_1,
+        _column_2,
+        _column_3,
+        _column_4,
+        _column_5,
+        _column_6,
+        _column_7,
+        _column_8,
+        _column_9,
+      ],
+      attachedDatabase: database,
+    ),
+    alias: null,
+  );
+  late final Shape14 foods = Shape14(
+    source: i0.VersionedTable(
+      entityName: 'foods',
+      withoutRowId: false,
+      isStrict: false,
+      tableConstraints: ['PRIMARY KEY(id)'],
+      columns: [
+        _column_0,
+        _column_1,
+        _column_10,
+        _column_11,
+        _column_12,
+        _column_13,
+        _column_14,
+        _column_15,
+        _column_16,
+        _column_17,
+        _column_18,
+        _column_19,
+        _column_20,
+        _column_21,
+        _column_66,
+      ],
+      attachedDatabase: database,
+    ),
+    alias: null,
+  );
+  late final Shape2 recipes = Shape2(
+    source: i0.VersionedTable(
+      entityName: 'recipes',
+      withoutRowId: false,
+      isStrict: false,
+      tableConstraints: ['PRIMARY KEY(id)'],
+      columns: [_column_0, _column_1, _column_16, _column_22],
+      attachedDatabase: database,
+    ),
+    alias: null,
+  );
+  late final Shape3 recipeItems = Shape3(
+    source: i0.VersionedTable(
+      entityName: 'recipe_items',
+      withoutRowId: false,
+      isStrict: false,
+      tableConstraints: ['PRIMARY KEY(id)'],
+      columns: [_column_0, _column_1, _column_23, _column_24, _column_25],
+      attachedDatabase: database,
+    ),
+    alias: null,
+  );
+  late final Shape17 meals = Shape17(
+    source: i0.VersionedTable(
+      entityName: 'meals',
+      withoutRowId: false,
+      isStrict: false,
+      tableConstraints: ['PRIMARY KEY(id)'],
+      columns: [
+        _column_0,
+        _column_1,
+        _column_26,
+        _column_27,
+        _column_28,
+        _column_29,
+        _column_30,
+        _column_31,
+        _column_32,
+        _column_67,
+        _column_68,
+        _column_69,
+      ],
+      attachedDatabase: database,
+    ),
+    alias: null,
+  );
+  late final Shape18 mealItems = Shape18(
+    source: i0.VersionedTable(
+      entityName: 'meal_items',
+      withoutRowId: false,
+      isStrict: false,
+      tableConstraints: ['PRIMARY KEY(id)'],
+      columns: [
+        _column_0,
+        _column_1,
+        _column_10,
+        _column_11,
+        _column_12,
+        _column_13,
+        _column_14,
+        _column_15,
+        _column_33,
+        _column_16,
+        _column_25,
+        _column_19,
+        _column_34,
+        _column_35,
+        _column_20,
+        _column_21,
+        _column_36,
+        _column_70,
+        _column_71,
+      ],
+      attachedDatabase: database,
+    ),
+    alias: null,
+  );
+  late final Shape6 photos = Shape6(
+    source: i0.VersionedTable(
+      entityName: 'photos',
+      withoutRowId: false,
+      isStrict: false,
+      tableConstraints: ['PRIMARY KEY(id)'],
+      columns: [_column_0, _column_1, _column_33, _column_37, _column_38],
+      attachedDatabase: database,
+    ),
+    alias: null,
+  );
+  late final Shape7 bodyMeasures = Shape7(
+    source: i0.VersionedTable(
+      entityName: 'body_measures',
+      withoutRowId: false,
+      isStrict: false,
+      tableConstraints: ['PRIMARY KEY(id)'],
+      columns: [
+        _column_0,
+        _column_1,
+        _column_26,
+        _column_27,
+        _column_28,
+        _column_38,
+        _column_39,
+        _column_21,
+      ],
+      attachedDatabase: database,
+    ),
+    alias: null,
+  );
+  late final Shape8 days = Shape8(
+    source: i0.VersionedTable(
+      entityName: 'days',
+      withoutRowId: false,
+      isStrict: false,
+      tableConstraints: ['PRIMARY KEY(day)'],
+      columns: [_column_28, _column_40, _column_41, _column_42, _column_43],
+      attachedDatabase: database,
+    ),
+    alias: null,
+  );
+  late final Shape9 knownRoutes = Shape9(
+    source: i0.VersionedTable(
+      entityName: 'known_routes',
+      withoutRowId: false,
+      isStrict: false,
+      tableConstraints: ['PRIMARY KEY(id)'],
+      columns: [_column_0, _column_1, _column_16, _column_44, _column_45],
+      attachedDatabase: database,
+    ),
+    alias: null,
+  );
+  late final Shape10 activities = Shape10(
+    source: i0.VersionedTable(
+      entityName: 'activities',
+      withoutRowId: false,
+      isStrict: false,
+      tableConstraints: ['PRIMARY KEY(id)'],
+      columns: [
+        _column_0,
+        _column_1,
+        _column_26,
+        _column_27,
+        _column_28,
+        _column_46,
+        _column_38,
+        _column_47,
+        _column_48,
+        _column_49,
+        _column_50,
+        _column_51,
+        _column_52,
+        _column_53,
+        _column_54,
+      ],
+      attachedDatabase: database,
+    ),
+    alias: null,
+  );
+  late final Shape11 trackPoints = Shape11(
+    source: i0.VersionedTable(
+      entityName: 'track_points',
+      withoutRowId: true,
+      isStrict: false,
+      tableConstraints: ['PRIMARY KEY(activity, at)'],
+      columns: [
+        _column_55,
+        _column_26,
+        _column_56,
+        _column_57,
+        _column_58,
+        _column_59,
+        _column_60,
+      ],
+      attachedDatabase: database,
+    ),
+    alias: null,
+  );
+  late final Shape12 stepDays = Shape12(
+    source: i0.VersionedTable(
+      entityName: 'step_days',
+      withoutRowId: false,
+      isStrict: false,
+      tableConstraints: ['PRIMARY KEY(day)'],
+      columns: [_column_28, _column_61, _column_21],
+      attachedDatabase: database,
+    ),
+    alias: null,
+  );
+  late final Shape13 changeLogs = Shape13(
+    source: i0.VersionedTable(
+      entityName: 'change_logs',
+      withoutRowId: false,
+      isStrict: false,
+      tableConstraints: [],
+      columns: [_column_62, _column_63, _column_64, _column_26, _column_65],
+      attachedDatabase: database,
+    ),
+    alias: null,
+  );
+  final i1.Index foodsBarcode = i1.Index(
+    'foods_barcode',
+    'CREATE INDEX foods_barcode ON foods (barcode)',
+  );
+  final i1.Index recipeItemsRecipe = i1.Index(
+    'recipe_items_recipe',
+    'CREATE INDEX recipe_items_recipe ON recipe_items (recipe)',
+  );
+  final i1.Index recipeItemsFood = i1.Index(
+    'recipe_items_food',
+    'CREATE INDEX recipe_items_food ON recipe_items (food)',
+  );
+  final i1.Index mealsDay = i1.Index(
+    'meals_day',
+    'CREATE INDEX meals_day ON meals (day)',
+  );
+  final i1.Index mealItemsMeal = i1.Index(
+    'meal_items_meal',
+    'CREATE INDEX meal_items_meal ON meal_items (meal)',
+  );
+  final i1.Index photosMeal = i1.Index(
+    'photos_meal',
+    'CREATE INDEX photos_meal ON photos (meal)',
+  );
+  final i1.Index bodyMeasuresDay = i1.Index(
+    'body_measures_day',
+    'CREATE INDEX body_measures_day ON body_measures (kind, day)',
+  );
+  final i1.Index activitiesDay = i1.Index(
+    'activities_day',
+    'CREATE INDEX activities_day ON activities (day)',
+  );
+  final i1.Index activitiesRoute = i1.Index(
+    'activities_route',
+    'CREATE INDEX activities_route ON activities (route)',
+  );
+  final i1.Index changeLogsRecord = i1.Index(
+    'change_logs_record',
+    'CREATE INDEX change_logs_record ON change_logs (changed_table, record)',
+  );
+}
+
+class Shape17 extends i0.VersionedTable {
+  Shape17({required super.source, required super.alias}) : super.aliased();
+  i1.GeneratedColumn<String> get id =>
+      columnsByName['id']! as i1.GeneratedColumn<String>;
+  i1.GeneratedColumn<int> get deletedAt =>
+      columnsByName['deleted_at']! as i1.GeneratedColumn<int>;
+  i1.GeneratedColumn<int> get at =>
+      columnsByName['at']! as i1.GeneratedColumn<int>;
+  i1.GeneratedColumn<int> get utcOffsetMin =>
+      columnsByName['utc_offset_min']! as i1.GeneratedColumn<int>;
+  i1.GeneratedColumn<String> get day =>
+      columnsByName['day']! as i1.GeneratedColumn<String>;
+  i1.GeneratedColumn<String> get part =>
+      columnsByName['part']! as i1.GeneratedColumn<String>;
+  i1.GeneratedColumn<String> get originalText =>
+      columnsByName['original_text']! as i1.GeneratedColumn<String>;
+  i1.GeneratedColumn<String> get status =>
+      columnsByName['status']! as i1.GeneratedColumn<String>;
+  i1.GeneratedColumn<String> get question =>
+      columnsByName['question']! as i1.GeneratedColumn<String>;
+  i1.GeneratedColumn<int> get timeKnown =>
+      columnsByName['time_known']! as i1.GeneratedColumn<int>;
+  i1.GeneratedColumn<int> get dayChosen =>
+      columnsByName['day_chosen']! as i1.GeneratedColumn<int>;
+  i1.GeneratedColumn<String> get failure =>
+      columnsByName['failure']! as i1.GeneratedColumn<String>;
+}
+
+i1.GeneratedColumn<String> _column_69(String aliasedName) =>
+    i1.GeneratedColumn<String>(
+      'failure',
+      aliasedName,
+      true,
+      type: i1.DriftSqlType.string,
+      $customConstraints: 'NULL',
+    );
+
+class Shape18 extends i0.VersionedTable {
+  Shape18({required super.source, required super.alias}) : super.aliased();
+  i1.GeneratedColumn<String> get id =>
+      columnsByName['id']! as i1.GeneratedColumn<String>;
+  i1.GeneratedColumn<int> get deletedAt =>
+      columnsByName['deleted_at']! as i1.GeneratedColumn<int>;
+  i1.GeneratedColumn<double> get kcal =>
+      columnsByName['kcal']! as i1.GeneratedColumn<double>;
+  i1.GeneratedColumn<double> get protein =>
+      columnsByName['protein']! as i1.GeneratedColumn<double>;
+  i1.GeneratedColumn<double> get carbs =>
+      columnsByName['carbs']! as i1.GeneratedColumn<double>;
+  i1.GeneratedColumn<double> get fat =>
+      columnsByName['fat']! as i1.GeneratedColumn<double>;
+  i1.GeneratedColumn<double> get fiber =>
+      columnsByName['fiber']! as i1.GeneratedColumn<double>;
+  i1.GeneratedColumn<double> get alcohol =>
+      columnsByName['alcohol']! as i1.GeneratedColumn<double>;
+  i1.GeneratedColumn<String> get meal =>
+      columnsByName['meal']! as i1.GeneratedColumn<String>;
+  i1.GeneratedColumn<String> get name =>
+      columnsByName['name']! as i1.GeneratedColumn<String>;
+  i1.GeneratedColumn<double> get grams =>
+      columnsByName['grams']! as i1.GeneratedColumn<double>;
+  i1.GeneratedColumn<String> get unit =>
+      columnsByName['unit']! as i1.GeneratedColumn<String>;
+  i1.GeneratedColumn<double> get gramsMin =>
+      columnsByName['grams_min']! as i1.GeneratedColumn<double>;
+  i1.GeneratedColumn<double> get gramsMax =>
+      columnsByName['grams_max']! as i1.GeneratedColumn<double>;
+  i1.GeneratedColumn<String> get state =>
+      columnsByName['state']! as i1.GeneratedColumn<String>;
+  i1.GeneratedColumn<String> get source =>
+      columnsByName['source']! as i1.GeneratedColumn<String>;
+  i1.GeneratedColumn<double> get confidence =>
+      columnsByName['confidence']! as i1.GeneratedColumn<double>;
+  i1.GeneratedColumn<int> get edited =>
+      columnsByName['edited']! as i1.GeneratedColumn<int>;
+  i1.GeneratedColumn<String> get food =>
+      columnsByName['food']! as i1.GeneratedColumn<String>;
+}
+
+i1.GeneratedColumn<int> _column_70(String aliasedName) =>
+    i1.GeneratedColumn<int>(
+      'edited',
+      aliasedName,
+      false,
+      type: i1.DriftSqlType.int,
+      $customConstraints: 'NOT NULL DEFAULT 0 CHECK (edited IN (0, 1))',
+      defaultValue: const i1.CustomExpression('0'),
+    );
+i1.GeneratedColumn<String> _column_71(String aliasedName) =>
+    i1.GeneratedColumn<String>(
+      'food',
+      aliasedName,
+      true,
+      type: i1.DriftSqlType.string,
+      $customConstraints: 'NULL',
+    );
 i0.MigrationStepWithVersion migrationSteps({
   required Future<void> Function(i1.Migrator m, Schema2 schema) from1To2,
   required Future<void> Function(i1.Migrator m, Schema3 schema) from2To3,
   required Future<void> Function(i1.Migrator m, Schema4 schema) from3To4,
   required Future<void> Function(i1.Migrator m, Schema5 schema) from4To5,
+  required Future<void> Function(i1.Migrator m, Schema6 schema) from5To6,
 }) {
   return (currentVersion, database) async {
     switch (currentVersion) {
@@ -2229,6 +2645,11 @@ i0.MigrationStepWithVersion migrationSteps({
         final migrator = i1.Migrator(database, schema);
         await from4To5(migrator, schema);
         return 5;
+      case 5:
+        final schema = Schema6(database: database);
+        final migrator = i1.Migrator(database, schema);
+        await from5To6(migrator, schema);
+        return 6;
       default:
         throw ArgumentError.value('Unknown migration from $currentVersion');
     }
@@ -2240,11 +2661,13 @@ i1.OnUpgrade stepByStep({
   required Future<void> Function(i1.Migrator m, Schema3 schema) from2To3,
   required Future<void> Function(i1.Migrator m, Schema4 schema) from3To4,
   required Future<void> Function(i1.Migrator m, Schema5 schema) from4To5,
+  required Future<void> Function(i1.Migrator m, Schema6 schema) from5To6,
 }) => i0.VersionedSchema.stepByStepHelper(
   step: migrationSteps(
     from1To2: from1To2,
     from2To3: from2To3,
     from3To4: from3To4,
     from4To5: from4To5,
+    from5To6: from5To6,
   ),
 );

@@ -1,6 +1,7 @@
 import 'package:drift/drift.dart';
 
 import '../expenditure.dart';
+import '../llm.dart';
 import 'ids.dart';
 
 /// Odkiaľ je hodnota jedla.
@@ -106,6 +107,9 @@ class Meals extends Table with Record, Moment {
 
   /// Deň vybral používateľ pri zápise staršieho dňa, zo správy sa berie len hodina.
   BoolColumn get dayChosen => boolean().withDefault(const Constant(false))();
+
+  /// Chyba, pre ktorú sa čakajúce jedlo samo znova neposiela. Skúsi to až používateľ.
+  TextColumn get failure => textEnum<LlmFailure>().nullable()();
 }
 
 /// Hodnoty sú uložené priamo tu, takže oprava potraviny nezmení históriu.
@@ -122,6 +126,12 @@ class MealItems extends Table with Record, NutrientColumns {
   TextColumn get state => textEnum<FoodState>().withDefault(const Constant('asEaten'))();
   TextColumn get source => textEnum<ValueSource>()();
   RealColumn get confidence => real().nullable()();
+
+  /// Položku pridal, opravil alebo odobral používateľ, ďalšie spracovanie ju nemení.
+  BoolColumn get edited => boolean().withDefault(const Constant(false))();
+
+  /// Potravina, do ktorej sa hodnoty položky už uložili. Bez cudzieho kľúča: zmazaná potravina sa nemá vrátiť.
+  TextColumn get food => text().nullable()();
 }
 
 @TableIndex(name: 'photos_meal', columns: {#meal})

@@ -467,6 +467,50 @@ void main() {
     expect(app.failures, isEmpty);
   });
 
+  test('jedlo, ktoré AI nevie spracovať, sa samo znova neposiela ani po reštarte', () async {
+    var calls = 0;
+    llm.answer = (String _) {
+      calls++;
+      return 'neviem';
+    };
+    final now = DateTime.now();
+    final meals = [
+      for (final text in ['a', 'b', 'c']) await app.db.addMeal(now, text: text),
+    ];
+    for (var i = 0; i < 5; i++) {
+      await app.processWaiting();
+    }
+    expect(calls, 6, reason: 'každé jedlo raz a raz s vysvetlením chyby');
+    app.failures.clear(); // Po reštarte appky je pamäť prázdna.
+    await app.processWaiting();
+    expect(calls, 6);
+
+    llm.answer = eggs;
+    expect(await app.analyze(meals.first), isNull, reason: 'ťuknutím sa skúsi znova');
+    expect((await app.db.mealById(meals.first))!.meal.status, MealStatus.toConfirm);
+  });
+
+  testWidgets('pri jedle, ktoré AI nezvládla, je to napísané', (tester) async {
+    llm.answer = 'neviem';
+    await tester.runAsync(() async => app.analyze(await app.db.addMeal(DateTime.now(), text: 'vajcia')));
+    await show(tester, () => Scaffold(body: TodayPage(app, onMovement: () {})));
+    expect(find.textContaining('AI to nezvládla'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
+  test('jedlo s chýbajúcou fotkou nezastaví ostatné', () async {
+    final now = DateTime.now();
+    final broken = await app.db.addMeal(
+      now.subtract(const Duration(hours: 1)),
+      photoPaths: [('photos/nie-je.jpg', PhotoKind.plate)],
+    );
+    final good = await app.db.addMeal(now, text: 'vajcia');
+    await app.processWaiting();
+    expect((await app.db.mealById(good))!.meal.status, MealStatus.toConfirm);
+    expect((await app.db.mealById(broken))!.meal.status, MealStatus.waiting);
+    expect(app.failures.keys, [broken]);
+  });
+
   testWidgets('od textu po denník: otázka na tuk, oprava množstva, potvrdenie', (tester) async {
     await show(tester, () => AddMealPage(app));
     expect(tester.takeException(), isNull);

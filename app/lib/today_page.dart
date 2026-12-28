@@ -355,6 +355,10 @@ class _TodayPageState extends State<TodayPage> with WidgetsBindingObserver {
       title: e.title,
       subtitle: switch (e.meal.status) {
         _ when busy => tr('{0}, spracúva sa…', [time]),
+        MealStatus.waiting when _app.hasAi && e.meal.failure != null => tr(
+          '{0}, AI to nezvládla, ťuknutím skúsiť znova',
+          [time],
+        ),
         MealStatus.waiting =>
           _app.hasAi ? tr('{0}, čaká na AI, ťuknutím skúsiť znova', [time]) : tr('{0}, čaká na zapísanie', [time]),
         MealStatus.toConfirm => tr('{0}, treba potvrdiť', [time]),

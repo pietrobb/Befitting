@@ -5,6 +5,8 @@ import 'package:drift/native.dart';
 
 import '../day.dart';
 import '../expenditure.dart';
+import '../llm.dart';
+import '../meal_ai.dart';
 import '../track.dart';
 import 'database.steps.dart';
 import 'ids.dart';
@@ -38,7 +40,7 @@ class BefittingDb extends _$BefittingDb {
   static const trashDays = 30;
 
   @override
-  int get schemaVersion => 5;
+  int get schemaVersion => 6;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -50,6 +52,21 @@ class BefittingDb extends _$BefittingDb {
       from2To3: (m, schema) => m.addColumn(schema.foods, schema.foods.pack),
       from3To4: (m, schema) => m.addColumn(schema.meals, schema.meals.timeKnown),
       from4To5: (m, schema) => m.addColumn(schema.meals, schema.meals.dayChosen),
+      from5To6: (m, schema) async {
+        await m.addColumn(schema.meals, schema.meals.failure);
+        await m.addColumn(schema.mealItems, schema.mealItems.edited);
+        await m.addColumn(schema.mealItems, schema.mealItems.food);
+        // Kto starú položku zadal, sa už nevie. Model preto nesmie zmeniť žiadnu.
+        await customStatement('UPDATE meal_items SET edited = 1 WHERE deleted_at IS NULL');
+        // Potvrdené jedlá svoje potraviny už uložili. Ak sa potravina nenájde, platí vlastné id položky:
+        // zopakovanie jedla ju potom nevytvorí znova.
+        await customStatement('''
+          UPDATE meal_items SET food = COALESCE(
+            (SELECT f.id FROM foods f WHERE f.name = meal_items.name ORDER BY f.deleted_at IS NOT NULL, f.rowid DESC LIMIT 1),
+            id)
+          WHERE source IN ('packaging', 'manual') AND name <> '$unnamedFood'
+            AND meal IN (SELECT id FROM meals WHERE status = 'confirmed')''');
+      },
     ),
     beforeOpen: (details) async {
       await customStatement('PRAGMA foreign_keys = ON');

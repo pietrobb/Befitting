@@ -31,6 +31,12 @@ class RecipeEntry {
   Nutrients get per100 => total.portion(100, of: recipe.cookedGrams);
 }
 
+/// Hodnoty potraviny sedia s [v] až na zaokrúhlenie.
+bool _same(Food f, Nutrients v) {
+  bool near(double a, double b) => (a - b).abs() <= 0.005 * b + 0.05;
+  return near(f.kcal, v.kcal) && near(f.protein, v.protein) && near(f.carbs, v.carbs) && near(f.fat, v.fat);
+}
+
 /// Surovina z tabuľky alebo od AI sa medzi vlastnými potravinami neukazuje, patrí len receptu.
 const _hidden = [ValueSource.table, ValueSource.aiEstimate];
 
@@ -44,14 +50,14 @@ extension FoodsDb on BefittingDb {
             ..limit(200))
           .get();
 
-  /// Vlastné potraviny a recepty pre AI. Recept má prednosť pred potravinou s rovnakým názvom.
+  /// Vlastné potraviny a recepty pre AI. Recept má prednosť pred potravinou s rovnakým názvom, novšia pred staršou.
   Future<List<OwnFood>> ownList() async {
     final cooked = await recipeEntries();
     final names = {for (final r in cooked) r.recipe.name};
     return [
       for (final r in cooked) (name: r.recipe.name, per100: r.per100, source: ValueSource.own),
       for (final f in await ownFoods())
-        if (!names.contains(f.name))
+        if (names.add(f.name))
           (
             name: f.name,
             per100: f.per100,
@@ -66,7 +72,10 @@ extension FoodsDb on BefittingDb {
             ..limit(1))
           .getSingleOrNull();
 
-  /// Uloží potravinu, tú istú (podľa [id], inak podľa kódu alebo názvu) prepíše.
+  /// Uloží potravinu, tú istú (podľa [id] alebo kódu) prepíše.
+  ///
+  /// Bez [id] a kódu sa nič neprepisuje: rovnaký názov môže mať iný výrobok alebo hodnoty, ktoré používateľ opravil.
+  /// Ak už rovnaká potravina s rovnakými hodnotami existuje, vráti ju.
   Future<Food> saveFood({
     required String name,
     required Nutrients per100,
@@ -78,13 +87,14 @@ extension FoodsDb on BefittingDb {
     String? brand,
     double? pack,
   }) => transaction(() async {
+    if (id == null && barcode == null) {
+      final named = await (_own..where((f) => f.name.equals(name) & f.unit.equalsValue(unit))).get();
+      if (named.where((f) => _same(f, per100)).firstOrNull case final f?) return f;
+    }
     final known = id != null
         ? await (_own..where((f) => f.id.equals(id))).getSingleOrNull()
         : barcode == null
-        ? await (_own
-                ..where((f) => f.name.equals(name))
-                ..limit(1))
-              .getSingleOrNull()
+        ? null
         : await foodByBarcode(barcode);
     final values = FoodsCompanion(
       name: Value(name),
@@ -132,17 +142,12 @@ extension FoodsDb on BefittingDb {
   Future<void> saveRecipe(Recipe r) => update(recipes).replace(r);
 
   Future<void> addIngredient(String recipe, FoodDraft d) => transaction(() async {
-    bool near(double a, double b) => (a - b).abs() <= 0.005 * b + 0.05;
     final same = await (select(
       foods,
     )..where((f) => f.name.equals(d.name) & f.unit.equalsValue(d.unit) & f.deletedAt.isNull())).get();
     final v = d.per100;
     final food =
-        same
-            .where(
-              (f) => near(f.kcal, v.kcal) && near(f.protein, v.protein) && near(f.carbs, v.carbs) && near(f.fat, v.fat),
-            )
-            .firstOrNull ??
+        same.where((f) => _same(f, v)).firstOrNull ??
         await into(foods).insertReturning(
           FoodsCompanion.insert(
             name: d.name,
@@ -183,7 +188,7 @@ extension FoodsDb on BefittingDb {
               source: i.source,
             ),
           );
-          await trash(mealItems, i.id, now);
+          await removeItem(i.id, now);
         }
         for (final o in old) {
           await trash(recipes, o.id, now);

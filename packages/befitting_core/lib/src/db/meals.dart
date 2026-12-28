@@ -1,6 +1,7 @@
 import 'package:drift/drift.dart';
 
 import '../day.dart';
+import '../food_groups.dart';
 import '../i18n.dart';
 import '../llm.dart';
 import '../meal_ai.dart';
@@ -103,10 +104,11 @@ extension MealsDb on BefittingDb {
   Future<bool> hasPhotos(String meal) async =>
       await photos.count(where: (p) => p.meal.equals(meal) & p.deletedAt.isNull()).getSingle() > 0;
 
+  /// Jedlá, ktoré sa majú poslať modelu samy. Jedlo s trvalou chybou čaká na používateľa.
   Future<List<String>> waitingMeals() async => [
     for (final m
         in await (select(meals)
-              ..where((m) => m.status.equalsValue(MealStatus.waiting) & m.deletedAt.isNull())
+              ..where((m) => m.status.equalsValue(MealStatus.waiting) & m.failure.isNull() & m.deletedAt.isNull())
               ..orderBy([(m) => OrderingTerm.asc(m.at)]))
             .get())
       m.id,
@@ -151,7 +153,11 @@ extension MealsDb on BefittingDb {
     }
   });
 
-  Future<void> addItem(String meal, FoodDraft d) {
+  Future<void> setMealFailure(String id, LlmFailure? failure) =>
+      (update(meals)..where((m) => m.id.equals(id))).write(MealsCompanion(failure: Value(failure)));
+
+  /// [byUser] = položku zadal používateľ, model ju už nenahradí.
+  Future<void> addItem(String meal, FoodDraft d, {bool byUser = true}) {
     final n = d.total;
     return into(mealItems).insert(
       MealItemsCompanion.insert(
@@ -170,9 +176,16 @@ extension MealsDb on BefittingDb {
         alcohol: Value(n.alcohol),
         source: d.source,
         confidence: Value(d.confidence),
+        edited: Value(byUser),
       ),
     );
   }
+
+  /// Odoberie položku z jedla. Model ju pri ďalšom spracovaní nevráti.
+  Future<void> removeItem(String id, DateTime now) => transaction(() async {
+    await (update(mealItems)..where((i) => i.id.equals(id))).write(const MealItemsCompanion(edited: Value(true)));
+    await trash(mealItems, id, now);
+  });
 
   /// Množstvo od používateľa je presné, rozsah odhadu preto zmizne. Hodnoty sa prepočítajú.
   Future<void> setAmount(MealItem i, double amount) {
@@ -188,12 +201,14 @@ extension MealsDb on BefittingDb {
         fat: Value(n.fat),
         fiber: Value(n.fiber),
         alcohol: Value(n.alcohol),
+        edited: const Value(true),
       ),
     );
   }
 
-  Future<void> renameItem(String id, String name) =>
-      (update(mealItems)..where((i) => i.id.equals(id))).write(MealItemsCompanion(name: Value(name)));
+  Future<void> renameItem(String id, String name) => (update(mealItems)..where((i) => i.id.equals(id))).write(
+    MealItemsCompanion(name: Value(name), edited: const Value(true), food: const Value(null)),
+  );
 
   Future<void> setMealTime(String id, DateTime at) => (update(meals)..where((m) => m.id.equals(id))).write(
     MealsCompanion(
@@ -214,24 +229,28 @@ extension MealsDb on BefittingDb {
       originalText: Value('${m.originalText ?? ''}\n${m.question} $answer'.trim()),
       question: const Value(null),
       status: const Value(MealStatus.waiting),
+      failure: const Value(null),
       timeKnown: const Value(true),
     ),
   );
 
-  /// Potvrdí jedlo a hodnoty z obalov si zapamätá ako vlastné potraviny.
+  /// Potvrdí jedlo a hodnoty z obalov si zapamätá ako vlastné potraviny. Zopakované jedlo má položky už zapamätané,
+  /// potravinu, ktorú používateľ medzitým opravil alebo zmazal, preto nezmení.
   Future<void> confirmMeal(String id) => transaction(() async {
     await (update(meals)..where((m) => m.id.equals(id))).write(
       const MealsCompanion(status: Value(MealStatus.confirmed), question: Value(null)),
     );
     for (final i in (await mealById(id))!.items) {
       if (i.source != ValueSource.packaging && i.source != ValueSource.manual || i.name == unnamedFood) continue;
-      await saveFood(
+      if (i.food != null) continue;
+      final f = await saveFood(
         name: i.name,
         per100: i.nutrients.portion(100, of: i.grams),
         source: i.source,
         unit: i.unit,
         state: i.state,
       );
+      await (update(mealItems)..where((o) => o.id.equals(i.id))).write(MealItemsCompanion(food: Value(f.id)));
     }
   });
 
@@ -249,20 +268,44 @@ extension MealsDb on BefittingDb {
     return (await q.getSingle()).read(sum) ?? 0;
   }
 
+  /// Položky, na ktoré model nesmie siahnuť: platné a tie, ktoré používateľ odobral.
+  Future<({List<MealItem> kept, List<String> removed})> _byUser(String meal) async {
+    final all = await (select(mealItems)..where((i) => i.meal.equals(meal) & i.edited.equals(true))).get();
+    return (
+      kept: [...all.where((i) => i.deletedAt == null)],
+      removed: [
+        for (final i in all)
+          if (i.deletedAt != null) i.name,
+      ],
+    );
+  }
+
   /// Pošle čakajúce jedlo modelu a výsledok uloží na potvrdenie. Pri chybe jedlo čaká ďalej.
+  ///
+  /// Čo zadal, opravil alebo odobral používateľ, zostane, aj keď to urobil až počas čakania na odpoveď.
   Future<void> analyzeMeal(
     String id, {
     required AskLlm ask,
     required Future<Uint8List> Function(String path) readPhoto,
   }) async {
-    final m = await (select(meals)..where((m) => m.id.equals(id))).getSingle();
+    final m = (await mealById(id))?.meal;
+    if (m == null || m.status != MealStatus.waiting) return;
     final paths = [for (final p in await (select(photos)..where((p) => p.meal.equals(id))).get()) p.path];
     final jpegs = [for (final p in paths) await readPhoto(p)];
     final own = await ownList();
     final recorded = DateTime.fromMillisecondsSinceEpoch(m.at);
     final text = m.originalText ?? '';
-    final prompt = mealPrompt(text, now: recorded, photos: jpegs.isNotEmpty, own: own);
-    MealAnalysis parse(String answer) => parseMeal(answer, own: own, text: text, photos: jpegs.isNotEmpty);
+    final before = await _byUser(id);
+    final prompt = mealPrompt(
+      text,
+      now: recorded,
+      photos: jpegs.isNotEmpty,
+      own: own,
+      kept: [for (final i in before.kept) (name: i.name, amount: i.grams, unit: i.unit)],
+      removed: before.removed,
+    );
+    MealAnalysis parse(String answer) =>
+        parseMeal(answer, own: own, text: text, photos: jpegs.isNotEmpty, mayBeEmpty: before.kept.isNotEmpty);
 
     MealAnalysis result;
     try {
@@ -284,14 +327,17 @@ extension MealsDb on BefittingDb {
     await transaction(() async {
       final now = DateTime.now();
       final current = await mealById(id);
-      for (final old in current?.items ?? const <MealItem>[]) {
-        await trash(mealItems, old.id, now);
+      if (current == null || current.meal.status != MealStatus.waiting) return;
+      for (final old in current.items) {
+        if (!old.edited) await trash(mealItems, old.id, now);
       }
+      final mine = await _byUser(id);
+      final taken = {for (final i in mine.kept) plain(i.name), ...mine.removed.map(plain)};
       for (final d in result.items) {
-        await addItem(id, d);
+        if (!taken.contains(plain(d.name))) await addItem(id, d, byUser: false);
       }
       // Po odpovedi na otázku by „včera“ posunulo jedlo o ďalší deň. Čas mohol používateľ opraviť aj počas čakania.
-      final timeKnown = current?.meal.timeKnown ?? m.timeKnown;
+      final timeKnown = current.meal.timeKnown;
       if (!timeKnown) await setMealTime(id, at);
       await (update(meals)..where((m) => m.id.equals(id))).write(
         MealsCompanion(
