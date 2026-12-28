@@ -236,6 +236,35 @@ class TrackRow extends StatelessWidget {
   }
 }
 
+/// Prepínač trás dňa.
+class TrackChip extends StatelessWidget {
+  const TrackChip(this.label, {required this.selected, required this.onTap, this.icon, this.color, super.key});
+
+  final String label;
+  final IconData? icon;
+  final bool selected;
+
+  /// Podklad nevybranej trasy.
+  final Color? color;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.only(right: 8),
+    child: ChoiceChip(
+      selected: selected,
+      showCheckmark: false,
+      avatar: icon == null ? null : Icon(icon, size: 18, color: selected ? Colors.white : Palette.ink),
+      label: Text(label, style: body(14, weight: 700).copyWith(color: selected ? Colors.white : null)),
+      selectedColor: Palette.ink,
+      backgroundColor: color ?? Palette.mintTint,
+      side: BorderSide.none,
+      shape: const StadiumBorder(),
+      onSelected: (_) => onTap(),
+    ),
+  );
+}
+
 /// Súčet celého dňa.
 class DaySummary extends StatelessWidget {
   const DaySummary(this.tracks, {required this.energy, required this.steps, required this.onWeight, super.key});

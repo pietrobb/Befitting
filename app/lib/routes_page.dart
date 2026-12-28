@@ -131,7 +131,8 @@ class _RoutesPageState extends State<RoutesPage> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              if (walks.isNotEmpty) Expanded(flex: 4, child: _map(walks, shown)),
+              if (walks.isNotEmpty)
+                Expanded(flex: 4, child: _map(shown != null && shown.outside ? [shown] : walks, shown)),
               if (tracks.length > 1) _switcher(tracks, shown),
               if (!_wide || walks.isEmpty)
                 Expanded(
@@ -204,20 +205,12 @@ class _RoutesPageState extends State<RoutesPage> {
   );
 
   Widget _switcher(List<Track> tracks, Track? shown) {
-    Widget chip(String? id, String label, [IconData? icon]) => Padding(
+    Widget chip(String? id, String label, [IconData? icon]) => TrackChip(
       key: _chips.putIfAbsent(id, GlobalKey.new),
-      padding: const EdgeInsets.only(right: 8),
-      child: ChoiceChip(
-        selected: shown?.id == id,
-        showCheckmark: false,
-        avatar: icon == null ? null : Icon(icon, size: 18, color: shown?.id == id ? Colors.white : Palette.ink),
-        label: Text(label, style: body(14, weight: 700).copyWith(color: shown?.id == id ? Colors.white : null)),
-        selectedColor: Palette.ink,
-        backgroundColor: Palette.mintTint,
-        side: BorderSide.none,
-        shape: const StadiumBorder(),
-        onSelected: (_) => _pick(id),
-      ),
+      label,
+      icon: icon,
+      selected: shown?.id == id,
+      onTap: () => _pick(id),
     );
     return SingleChildScrollView(
       scrollDirection: Axis.horizontal,

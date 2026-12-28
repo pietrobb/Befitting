@@ -183,7 +183,13 @@ class _AddMealPageState extends State<AddMealPage> {
   }
 
   /// Bez AI: text zostane pri jedle ako poznámka, položky sa vyberú z tabuľky.
+  /// Bez textu a fotky jedlo vznikne až s prvou položkou, inak by v dni ostalo prázdne.
   Future<void> _manual() async {
+    if (_text.text.trim().isEmpty && _photos.isEmpty) {
+      final d = await pickFood(context, _app);
+      if (d != null) await _withItem(d);
+      return;
+    }
     final meal = await _save();
     if (mounted) await _open(meal);
   }
