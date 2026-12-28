@@ -962,5 +962,12 @@
  "Ťuknutím to skúsite znova.": "Πατήστε για νέα προσπάθεια.",
  "z toho nasýtené": "εκ των οποίων κορεσμένα",
  "z toho cukry": "εκ των οποίων σάκχαρα",
- "Soľ": "Αλάτι"
+ "Soľ": "Αλάτι",
+ "Pridať výrobok": "Προσθήκη προϊόντος",
+ "Naskenujte kód a odfoťte obal. Jedlo sa nezapíše.": "Σαρώστε τον κωδικό και φωτογραφίστε τη συσκευασία. Δεν καταγράφεται γεύμα.",
+ "Obláčikom pošlete potravinu aj do verejnej databázy.": "Με το συννεφάκι στέλνετε το τρόφιμο και στη δημόσια βάση δεδομένων.",
+ "Poslať {0} do verejnej databázy": "Αποστολή {0} στη δημόσια βάση δεδομένων",
+ "Výrobok už vo verejnej databáze je.": "Το προϊόν υπάρχει ήδη στη δημόσια βάση δεδομένων.",
+ "Výrobok už vo verejnej databáze je. Pribudol medzi vaše potraviny.": "Το προϊόν υπάρχει ήδη στη δημόσια βάση δεδομένων. Προστέθηκε στα τρόφιμά σας.",
+ "Hodnoty sú z vášho telefónu. Porovnajte názov aj čísla s obalom a prázdne polia doplňte.": "Οι τιμές είναι από το τηλέφωνό σας. Συγκρίνετε το όνομα και τους αριθμούς με τη συσκευασία και συμπληρώστε τα κενά πεδία."
 }

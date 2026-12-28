@@ -962,5 +962,12 @@
  "Ťuknutím to skúsite znova.": "Tryck för att försöka igen.",
  "z toho nasýtené": "varav mättat fett",
  "z toho cukry": "varav sockerarter",
- "Soľ": "Salt"
+ "Soľ": "Salt",
+ "Pridať výrobok": "Lägg till produkt",
+ "Naskenujte kód a odfoťte obal. Jedlo sa nezapíše.": "Skanna koden och fotografera förpackningen. Ingen måltid sparas.",
+ "Obláčikom pošlete potravinu aj do verejnej databázy.": "Med molnikonen skickar du livsmedlet även till den offentliga databasen.",
+ "Poslať {0} do verejnej databázy": "Skicka {0} till den offentliga databasen",
+ "Výrobok už vo verejnej databáze je.": "Produkten finns redan i den offentliga databasen.",
+ "Výrobok už vo verejnej databáze je. Pribudol medzi vaše potraviny.": "Produkten finns redan i den offentliga databasen. Den har lagts till bland dina livsmedel.",
+ "Hodnoty sú z vášho telefónu. Porovnajte názov aj čísla s obalom a prázdne polia doplňte.": "Värdena kommer från din telefon. Jämför namnet och siffrorna med förpackningen och fyll i de tomma fälten."
 }

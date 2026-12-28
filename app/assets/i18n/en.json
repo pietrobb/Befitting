@@ -962,5 +962,12 @@
  "Ťuknutím to skúsite znova.": "Tap to try again.",
  "z toho nasýtené": "of which saturates",
  "z toho cukry": "of which sugars",
- "Soľ": "Salt"
+ "Soľ": "Salt",
+ "Pridať výrobok": "Add a product",
+ "Naskenujte kód a odfoťte obal. Jedlo sa nezapíše.": "Scan the barcode and photograph the package. No meal is logged.",
+ "Obláčikom pošlete potravinu aj do verejnej databázy.": "Use the cloud icon to send a food to the public database too.",
+ "Poslať {0} do verejnej databázy": "Send {0} to the public database",
+ "Výrobok už vo verejnej databáze je.": "The product is already in the public database.",
+ "Výrobok už vo verejnej databáze je. Pribudol medzi vaše potraviny.": "The product is already in the public database. It was added to your foods.",
+ "Hodnoty sú z vášho telefónu. Porovnajte názov aj čísla s obalom a prázdne polia doplňte.": "The values come from your phone. Compare the name and numbers with the package and fill in the empty fields."
 }

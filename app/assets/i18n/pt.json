@@ -962,5 +962,12 @@
  "Ťuknutím to skúsite znova.": "Toque para tentar de novo.",
  "z toho nasýtené": "das quais saturadas",
  "z toho cukry": "dos quais açúcares",
- "Soľ": "Sal"
+ "Soľ": "Sal",
+ "Pridať výrobok": "Adicionar produto",
+ "Naskenujte kód a odfoťte obal. Jedlo sa nezapíše.": "Escaneie o código e fotografe a embalagem. Nenhuma refeição é registrada.",
+ "Obláčikom pošlete potravinu aj do verejnej databázy.": "Pelo ícone da nuvem você envia o alimento também para o banco de dados público.",
+ "Poslať {0} do verejnej databázy": "Enviar {0} para o banco de dados público",
+ "Výrobok už vo verejnej databáze je.": "O produto já está no banco de dados público.",
+ "Výrobok už vo verejnej databáze je. Pribudol medzi vaše potraviny.": "O produto já está no banco de dados público. Ele foi adicionado aos seus alimentos.",
+ "Hodnoty sú z vášho telefónu. Porovnajte názov aj čísla s obalom a prázdne polia doplňte.": "Os valores são do seu telefone. Compare o nome e os números com a embalagem e preencha os campos vazios."
 }

@@ -968,5 +968,12 @@
  "Ťuknutím to skúsite znova.": "Dodirnite za ponovni pokušaj.",
  "z toho nasýtené": "od toga zasićene",
  "z toho cukry": "od toga šećeri",
- "Soľ": "Sol"
+ "Soľ": "Sol",
+ "Pridať výrobok": "Dodaj proizvod",
+ "Naskenujte kód a odfoťte obal. Jedlo sa nezapíše.": "Skenirajte kod i fotografirajte ambalažu. Obrok se ne zapisuje.",
+ "Obláčikom pošlete potravinu aj do verejnej databázy.": "Oblačićem namirnicu šaljete i u javnu bazu podataka.",
+ "Poslať {0} do verejnej databázy": "Pošalji {0} u javnu bazu podataka",
+ "Výrobok už vo verejnej databáze je.": "Proizvod je već u javnoj bazi podataka.",
+ "Výrobok už vo verejnej databáze je. Pribudol medzi vaše potraviny.": "Proizvod je već u javnoj bazi podataka. Dodan je među vaše namirnice.",
+ "Hodnoty sú z vášho telefónu. Porovnajte názov aj čísla s obalom a prázdne polia doplňte.": "Vrijednosti su iz vašeg telefona. Usporedite naziv i brojeve s ambalažom i popunite prazna polja."
 }

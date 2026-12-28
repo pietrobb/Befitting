@@ -968,5 +968,12 @@
  "Ťuknutím to skúsite znova.": "Торкніться, щоб спробувати ще раз.",
  "z toho nasýtené": "з них насичені",
  "z toho cukry": "з них цукри",
- "Soľ": "Сіль"
+ "Soľ": "Сіль",
+ "Pridať výrobok": "Додати продукт",
+ "Naskenujte kód a odfoťte obal. Jedlo sa nezapíše.": "Відскануйте код і сфотографуйте упаковку. Їжа не записується.",
+ "Obláčikom pošlete potravinu aj do verejnej databázy.": "Хмаринкою можна надіслати продукт і до відкритої бази даних.",
+ "Poslať {0} do verejnej databázy": "Надіслати {0} до відкритої бази даних",
+ "Výrobok už vo verejnej databáze je.": "Продукт уже є у відкритій базі даних.",
+ "Výrobok už vo verejnej databáze je. Pribudol medzi vaše potraviny.": "Продукт уже є у відкритій базі даних. Його додано до ваших продуктів.",
+ "Hodnoty sú z vášho telefónu. Porovnajte názov aj čísla s obalom a prázdne polia doplňte.": "Значення взято з вашого телефону. Порівняйте назву й числа з упаковкою та заповніть порожні поля."
 }

@@ -956,5 +956,12 @@
  "Ťuknutím to skúsite znova.": "Koppintson az újrapróbáláshoz.",
  "z toho nasýtené": "ebből telített",
  "z toho cukry": "ebből cukrok",
- "Soľ": "Só"
+ "Soľ": "Só",
+ "Pridať výrobok": "Termék hozzáadása",
+ "Naskenujte kód a odfoťte obal. Jedlo sa nezapíše.": "Olvassa be a kódot, és fotózza le a csomagolást. Étkezés nem kerül a naplóba.",
+ "Obláčikom pošlete potravinu aj do verejnej databázy.": "A felhő ikonnal az élelmiszert a nyilvános adatbázisba is elküldheti.",
+ "Poslať {0} do verejnej databázy": "{0} küldése a nyilvános adatbázisba",
+ "Výrobok už vo verejnej databáze je.": "A termék már szerepel a nyilvános adatbázisban.",
+ "Výrobok už vo verejnej databáze je. Pribudol medzi vaše potraviny.": "A termék már szerepel a nyilvános adatbázisban. Bekerült az Ön élelmiszerei közé.",
+ "Hodnoty sú z vášho telefónu. Porovnajte názov aj čísla s obalom a prázdne polia doplňte.": "Az értékek az Ön telefonjáról származnak. Vesse össze a nevet és a számokat a csomagolással, és töltse ki az üres mezőket."
 }

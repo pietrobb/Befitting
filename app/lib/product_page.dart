@@ -19,7 +19,7 @@ import 'tracking.dart';
 /// Výrobok, ktorý databáza nepozná alebo o ňom nevie všetko. Vyplní ho AI z fotiek obalu alebo používateľ ručne.
 /// Vráti uloženú potravinu.
 class ProductPage extends StatefulWidget {
-  const ProductPage(this.app, this.code, {required this.message, this.known, super.key});
+  const ProductPage(this.app, this.code, {required this.message, this.known, this.food, super.key});
 
   final AppData app;
   final String code;
@@ -27,6 +27,9 @@ class ProductPage extends StatefulWidget {
 
   /// Čo o výrobku vie databáza.
   final Product? known;
+
+  /// Potravina, ktorá už v telefóne je a má ísť aj do verejnej databázy.
+  final Food? food;
 
   @override
   State<ProductPage> createState() => _ProductPageState();
@@ -47,11 +50,11 @@ class _ProductPageState extends State<ProductPage> {
 
   AppData get _app => widget.app;
 
-  late final _name = TextEditingController(text: widget.known?.name);
-  late final _brand = TextEditingController(text: widget.known?.brand);
+  late final _name = TextEditingController(text: widget.known?.name ?? _foodName);
+  late final _brand = TextEditingController(text: widget.known?.brand ?? widget.food?.brand);
   late final _quantity = TextEditingController(text: widget.known?.quantity);
-  final _values = {for (final v in LabelValue.values) v: TextEditingController()};
-  late bool _drink = widget.known?.drink ?? false;
+  late final _values = {for (final v in LabelValue.values) v: TextEditingController(text: _foodValue(v))};
+  late bool _drink = widget.food == null ? widget.known?.drink ?? false : widget.food!.unit == FoodUnit.ml;
   String? _language;
 
   final _photos = <LabelPhoto, Uint8List>{};
@@ -59,7 +62,34 @@ class _ProductPageState extends State<ProductPage> {
 
   /// Prečo AI nepomohla alebo čo po nej treba doplniť.
   String? _note;
-  late bool _share = _app.shareProducts;
+  late bool _share = widget.food != null || _app.shareProducts;
+
+  /// V telefóne je značka súčasťou názvu, databáza ju má zvlášť.
+  String? get _foodName => switch (widget.food) {
+    Food(:final name, :final brand?) when name.endsWith(', $brand') => name.substring(
+      0,
+      name.length - brand.length - 2,
+    ),
+    final f => f?.name,
+  };
+
+  /// Nula v telefóne môže znamenať aj nevyplnené pole, preto sa do verejnej databázy neponúkne.
+  String _foodValue(LabelValue v) {
+    final f = widget.food;
+    final value = switch (v) {
+      LabelValue.kcal => f?.kcal,
+      LabelValue.fat => f?.fat,
+      LabelValue.carbs => f?.carbs,
+      LabelValue.fiber => f?.fiber,
+      LabelValue.protein => f?.protein,
+      // Percentá sa v telefóne držia ako gramy, prepočet späť nevyjde presne.
+      LabelValue.alcohol => f == null ? null : (f.alcohol / alcoholGrams(ml: 100, percent: 1) * 10).round() / 10,
+      LabelValue.saturated || LabelValue.sugars || LabelValue.salt => null,
+    };
+    return value == null || value == 0 ? '' : _plain(value);
+  }
+
+  static String _plain(double v) => '$v'.replaceFirst(RegExp(r'\.0$'), '').replaceAll('.', I18n.decimal);
 
   @override
   void dispose() {
@@ -109,7 +139,7 @@ class _ProductPageState extends State<ProductPage> {
       if (_quantity.text.trim().isEmpty) _quantity.text = l.quantity ?? '';
       if (l.values.isNotEmpty) _drink = l.drink;
       for (final MapEntry(:key, :value) in l.values.entries) {
-        _values[key]!.text = '$value'.replaceFirst(RegExp(r'\.0$'), '').replaceAll('.', I18n.decimal);
+        _values[key]!.text = _plain(value);
       }
       if (!l.complete) _note = tr('Čo sa z fotiek prečítať nedalo, zostalo prázdne. Doplňte to z obalu.');
     } on LlmException catch (e) {
@@ -150,12 +180,13 @@ class _ProductPageState extends State<ProductPage> {
       per100: label.per100!,
       source: ValueSource.packaging,
       unit: label.drink ? FoodUnit.ml : FoodUnit.g,
+      id: widget.food?.id,
       barcode: widget.code,
       brand: label.brand,
       pack: packSize(label.quantity),
     );
     if (_share) _app.outbox.add(widget.code, label, _photos);
-    if (_share != _app.shareProducts) _app.shareProducts = _share;
+    if (widget.food == null && _share != _app.shareProducts) _app.shareProducts = _share;
     if (!mounted) return;
     final messenger = ScaffoldMessenger.of(context);
     Navigator.pop(context, food);

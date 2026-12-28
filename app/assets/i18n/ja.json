@@ -956,5 +956,12 @@
  "Ťuknutím to skúsite znova.": "タップして再試行します。",
  "z toho nasýtené": "うち飽和脂肪酸",
  "z toho cukry": "うち糖類",
- "Soľ": "食塩"
+ "Soľ": "食塩",
+ "Pridať výrobok": "商品を追加",
+ "Naskenujte kód a odfoťte obal. Jedlo sa nezapíše.": "バーコードを読み取り、パッケージを撮影してください。食事は記録されません。",
+ "Obláčikom pošlete potravinu aj do verejnej databázy.": "雲のアイコンで、食品を公開データベースにも送信できます。",
+ "Poslať {0} do verejnej databázy": "{0} を公開データベースに送信",
+ "Výrobok už vo verejnej databáze je.": "この商品はすでに公開データベースにあります。",
+ "Výrobok už vo verejnej databáze je. Pribudol medzi vaše potraviny.": "この商品はすでに公開データベースにあります。自分の食品に追加しました。",
+ "Hodnoty sú z vášho telefónu. Porovnajte názov aj čísla s obalom a prázdne polia doplňte.": "値はお使いのスマートフォンに保存されていたものです。名前と数値をパッケージと見比べ、空欄を埋めてください。"
 }

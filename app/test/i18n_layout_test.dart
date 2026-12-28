@@ -148,6 +148,12 @@ void main() {
         ].join('\n'),
       );
     }
+    await app.db.saveFood(
+      name: 'Víno',
+      per100: drinkPer100(percent: 12.5),
+      source: ValueSource.manual,
+      unit: FoodUnit.ml,
+    );
     await app.db.saveProfile(
       (await app.db.profile()).copyWith(
         sex: const Value(Sex.male),

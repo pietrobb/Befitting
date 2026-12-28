@@ -728,6 +728,53 @@ void main() {
       expect(find.textContaining('Čísla spolu nesedia'), findsNothing);
     });
 
+    testWidgets('ručne zadaná potravina sa pošle bez jedla: kód sa naskenuje, nuly sa neposielajú', (tester) async {
+      await tester.runAsync(() async {
+        await app.signInFacts((user: 'jano', password: 'dobre'));
+        await app.db.saveFood(
+          name: 'Tvaroh, Rajo',
+          brand: 'Rajo',
+          per100: const Nutrients(kcal: 98, protein: 12, carbs: 4),
+          source: ValueSource.manual,
+        );
+      });
+      scanned = '96385074';
+      await show(tester, () => FoodsPage(app), size: const Size(320, 1700));
+      await tester.tap(find.byTooltip('Poslať Tvaroh, Rajo do verejnej databázy'));
+      await settle(tester);
+      String value(String label) => tester.widget<TextField>(find.widgetWithText(TextField, label)).controller!.text;
+      expect(['Názov', 'Značka', 'Kalórie', 'Tuky', 'Bielkoviny'].map(value), ['Tvaroh', 'Rajo', '98', '', '12']);
+      expect(find.textContaining('Do databázy treba'), findsOneWidget);
+      await fillIn(tester, {'Tuky': '3,5', 'Soľ': '0,1'});
+      await press(tester, 'Uložiť a odoslať');
+      await settle(tester);
+      expect(facts.written, ['96385074 Tvaroh 0.1']);
+      expect(app.shareProducts, isFalse, reason: 'jedno odoslanie nemení predvoľbu pri skenovaní');
+      final own = (await tester.runAsync(app.db.ownFoods))!.single;
+      expect((own.name, own.barcode, own.fat), ('Tvaroh, Rajo', '96385074', 3.5));
+      expect(await tester.runAsync(app.db.waitingMeals), isEmpty);
+      expect(find.byType(FoodsPage), findsOneWidget);
+
+      await tester.pump(const Duration(seconds: 5)); // Kým zmizne poďakovanie.
+      await settle(tester);
+      facts.answer = yogurt;
+      await tester.tap(find.byTooltip('Poslať Tvaroh, Rajo do verejnej databázy'));
+      await settle(tester);
+      expect(find.text('Výrobok už vo verejnej databáze je.'), findsOneWidget);
+      expect(facts.written, hasLength(1));
+    });
+
+    testWidgets('známy výrobok sa dá pridať medzi potraviny bez jedla', (tester) async {
+      facts.answer = yogurt;
+      scanned = '3017620422003';
+      await show(tester, () => FoodsPage(app), size: const Size(320, 1700));
+      await press(tester, 'Pridať výrobok');
+      expect(find.text('Jogurt biely, Rajo'), findsOneWidget);
+      expect(find.textContaining('Pribudol medzi vaše potraviny'), findsOneWidget);
+      expect(find.byTooltip('Poslať Jogurt biely, Rajo do verejnej databázy'), findsNothing);
+      expect(await tester.runAsync(app.db.waitingMeals), isEmpty);
+    });
+
     test('odmietnutý výrobok nezablokuje ďalšie a bez prihlásenia všetko počká', () async {
       const label = ProductLabel(name: 'Tvaroh', language: 'sk');
       app.outbox.add('1', label, const {});

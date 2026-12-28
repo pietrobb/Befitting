@@ -968,5 +968,12 @@
  "Ťuknutím to skúsite znova.": "Atingeți pentru a încerca din nou.",
  "z toho nasýtené": "din care saturate",
  "z toho cukry": "din care zaharuri",
- "Soľ": "Sare"
+ "Soľ": "Sare",
+ "Pridať výrobok": "Adăugați un produs",
+ "Naskenujte kód a odfoťte obal. Jedlo sa nezapíše.": "Scanați codul și fotografiați ambalajul. Nu se înregistrează nicio masă.",
+ "Obláčikom pošlete potravinu aj do verejnej databázy.": "Cu pictograma nor trimiteți alimentul și în baza de date publică.",
+ "Poslať {0} do verejnej databázy": "Trimiteți {0} în baza de date publică",
+ "Výrobok už vo verejnej databáze je.": "Produsul există deja în baza de date publică.",
+ "Výrobok už vo verejnej databáze je. Pribudol medzi vaše potraviny.": "Produsul există deja în baza de date publică. A fost adăugat la alimentele dvs.",
+ "Hodnoty sú z vášho telefónu. Porovnajte názov aj čísla s obalom a prázdne polia doplňte.": "Valorile provin din telefonul dvs. Comparați numele și cifrele cu ambalajul și completați câmpurile goale."
 }

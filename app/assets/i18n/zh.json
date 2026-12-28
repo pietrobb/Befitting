@@ -956,5 +956,12 @@
  "Ťuknutím to skúsite znova.": "点按即可重试。",
  "z toho nasýtené": "其中饱和脂肪",
  "z toho cukry": "其中糖",
- "Soľ": "盐"
+ "Soľ": "盐",
+ "Pridať výrobok": "添加产品",
+ "Naskenujte kód a odfoťte obal. Jedlo sa nezapíše.": "扫描条形码并拍摄包装，不会记录用餐。",
+ "Obláčikom pošlete potravinu aj do verejnej databázy.": "点按云朵图标，可将食物也发送到公共数据库。",
+ "Poslať {0} do verejnej databázy": "将 {0} 发送到公共数据库",
+ "Výrobok už vo verejnej databáze je.": "该产品已在公共数据库中。",
+ "Výrobok už vo verejnej databáze je. Pribudol medzi vaše potraviny.": "该产品已在公共数据库中，并已加入您的食物。",
+ "Hodnoty sú z vášho telefónu. Porovnajte názov aj čísla s obalom a prázdne polia doplňte.": "数值来自您的手机。请与包装核对名称和数字，并填写空白栏。"
 }

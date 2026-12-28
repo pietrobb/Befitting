@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 
 import 'app_data.dart';
 import 'ask_number.dart';
+import 'barcode.dart';
 import 'design.dart';
 import 'facts_account.dart';
 import 'food_picker.dart';
@@ -88,6 +89,11 @@ class _FoodsPageState extends State<FoodsPage> {
     await _load();
   }
 
+  Future<void> _addProduct([Food? f]) async {
+    await addProduct(context, widget.app, food: f);
+    await _load();
+  }
+
   Future<void> _delete(Food f) async {
     final yes = await confirm(
       context,
@@ -126,6 +132,14 @@ class _FoodsPageState extends State<FoodsPage> {
               SettingsTitle(tr('Moje potraviny')),
               if (_foods.isEmpty)
                 Text(tr('Pribudnú samy z obalov, čiarových kódov a hodnôt zadaných ručne.'), style: body(15)),
+              SettingsAction(
+                Icons.add_rounded,
+                tr('Pridať výrobok'),
+                tr('Naskenujte kód a odfoťte obal. Jedlo sa nezapíše.'),
+                _addProduct,
+              ),
+              if (_foods.any((f) => f.source != ValueSource.database))
+                Text(tr('Obláčikom pošlete potravinu aj do verejnej databázy.'), style: body(13)),
               for (final f in _foods)
                 ListTile(
                   contentPadding: EdgeInsets.zero,
@@ -134,10 +148,21 @@ class _FoodsPageState extends State<FoodsPage> {
                     tr('{0} kcal na 100 {1} · {2}', [f.per100.kcal.round(), tr(f.unit.name), sourceTag(f.source).$1]),
                     style: body(13),
                   ),
-                  trailing: IconButton(
-                    tooltip: tr('Zmazať {0}', [f.name]),
-                    onPressed: () => _delete(f),
-                    icon: const Icon(Icons.delete_outline),
+                  trailing: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      if (f.source != ValueSource.database)
+                        IconButton(
+                          tooltip: tr('Poslať {0} do verejnej databázy', [f.name]),
+                          onPressed: () => _addProduct(f),
+                          icon: const Icon(Icons.cloud_upload_outlined),
+                        ),
+                      IconButton(
+                        tooltip: tr('Zmazať {0}', [f.name]),
+                        onPressed: () => _delete(f),
+                        icon: const Icon(Icons.delete_outline),
+                      ),
+                    ],
                   ),
                   onTap: () => _edit(f),
                 ),

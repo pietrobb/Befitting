@@ -962,5 +962,12 @@
  "Ťuknutím to skúsite znova.": "Yritä uudelleen napauttamalla.",
  "z toho nasýtené": "josta tyydyttynyttä",
  "z toho cukry": "josta sokereita",
- "Soľ": "Suola"
+ "Soľ": "Suola",
+ "Pridať výrobok": "Lisää tuote",
+ "Naskenujte kód a odfoťte obal. Jedlo sa nezapíše.": "Skannaa koodi ja kuvaa pakkaus. Ateriaa ei kirjata.",
+ "Obláčikom pošlete potravinu aj do verejnej databázy.": "Pilvikuvakkeella lähetät ruoka-aineen myös julkiseen tietokantaan.",
+ "Poslať {0} do verejnej databázy": "Lähetä {0} julkiseen tietokantaan",
+ "Výrobok už vo verejnej databáze je.": "Tuote on jo julkisessa tietokannassa.",
+ "Výrobok už vo verejnej databáze je. Pribudol medzi vaše potraviny.": "Tuote on jo julkisessa tietokannassa. Se lisättiin omiin ruoka-aineisiisi.",
+ "Hodnoty sú z vášho telefónu. Porovnajte názov aj čísla s obalom a prázdne polia doplňte.": "Arvot ovat puhelimestasi. Vertaa nimeä ja lukuja pakkaukseen ja täytä tyhjät kentät."
 }

@@ -956,5 +956,12 @@
  "Ťuknutím to skúsite znova.": "Yeniden denemek için dokunun.",
  "z toho nasýtené": "doymuş yağ",
  "z toho cukry": "şekerler",
- "Soľ": "Tuz"
+ "Soľ": "Tuz",
+ "Pridať výrobok": "Ürün ekle",
+ "Naskenujte kód a odfoťte obal. Jedlo sa nezapíše.": "Barkodu tarayın ve ambalajın fotoğrafını çekin. Öğün kaydedilmez.",
+ "Obláčikom pošlete potravinu aj do verejnej databázy.": "Bulut simgesiyle besini herkese açık veritabanına da gönderirsiniz.",
+ "Poslať {0} do verejnej databázy": "{0} ürününü herkese açık veritabanına gönder",
+ "Výrobok už vo verejnej databáze je.": "Ürün zaten herkese açık veritabanında.",
+ "Výrobok už vo verejnej databáze je. Pribudol medzi vaše potraviny.": "Ürün zaten herkese açık veritabanında. Besinlerinize eklendi.",
+ "Hodnoty sú z vášho telefónu. Porovnajte názov aj čísla s obalom a prázdne polia doplňte.": "Değerler telefonunuzdan alındı. Adı ve sayıları ambalajla karşılaştırın, boş alanları doldurun."
 }

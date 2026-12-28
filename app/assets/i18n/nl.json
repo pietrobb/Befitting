@@ -962,5 +962,12 @@
  "Ťuknutím to skúsite znova.": "Tik om het opnieuw te proberen.",
  "z toho nasýtené": "waarvan verzadigd",
  "z toho cukry": "waarvan suikers",
- "Soľ": "Zout"
+ "Soľ": "Zout",
+ "Pridať výrobok": "Product toevoegen",
+ "Naskenujte kód a odfoťte obal. Jedlo sa nezapíše.": "Scan de code en fotografeer de verpakking. Er wordt geen maaltijd genoteerd.",
+ "Obláčikom pošlete potravinu aj do verejnej databázy.": "Met het wolkje stuurt u een voedingsmiddel ook naar de openbare database.",
+ "Poslať {0} do verejnej databázy": "{0} naar de openbare database sturen",
+ "Výrobok už vo verejnej databáze je.": "Het product staat al in de openbare database.",
+ "Výrobok už vo verejnej databáze je. Pribudol medzi vaše potraviny.": "Het product staat al in de openbare database. Het is toegevoegd aan uw voedingsmiddelen.",
+ "Hodnoty sú z vášho telefónu. Porovnajte názov aj čísla s obalom a prázdne polia doplňte.": "De waarden komen van uw telefoon. Vergelijk de naam en de cijfers met de verpakking en vul de lege velden in."
 }

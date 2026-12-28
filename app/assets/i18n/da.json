@@ -962,5 +962,12 @@
  "Ťuknutím to skúsite znova.": "Tryk for at prøve igen.",
  "z toho nasýtené": "heraf mættede fedtsyrer",
  "z toho cukry": "heraf sukkerarter",
- "Soľ": "Salt"
+ "Soľ": "Salt",
+ "Pridať výrobok": "Tilføj produkt",
+ "Naskenujte kód a odfoťte obal. Jedlo sa nezapíše.": "Scan koden, og tag fotos af emballagen. Der gemmes intet måltid.",
+ "Obláčikom pošlete potravinu aj do verejnej databázy.": "Med skyikonet sender du også fødevaren til den offentlige database.",
+ "Poslať {0} do verejnej databázy": "Send {0} til den offentlige database",
+ "Výrobok už vo verejnej databáze je.": "Produktet er allerede i den offentlige database.",
+ "Výrobok už vo verejnej databáze je. Pribudol medzi vaše potraviny.": "Produktet er allerede i den offentlige database. Det er føjet til dine fødevarer.",
+ "Hodnoty sú z vášho telefónu. Porovnajte názov aj čísla s obalom a prázdne polia doplňte.": "Værdierne kommer fra din telefon. Sammenlign navnet og tallene med emballagen, og udfyld de tomme felter."
 }

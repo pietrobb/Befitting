@@ -66,18 +66,21 @@ extension FoodsDb on BefittingDb {
             ..limit(1))
           .getSingleOrNull();
 
-  /// Uloží potravinu, tú istú (podľa kódu, inak podľa názvu) prepíše.
+  /// Uloží potravinu, tú istú (podľa [id], inak podľa kódu alebo názvu) prepíše.
   Future<Food> saveFood({
     required String name,
     required Nutrients per100,
     required ValueSource source,
     FoodUnit unit = FoodUnit.g,
     FoodState state = FoodState.asEaten,
+    String? id,
     String? barcode,
     String? brand,
     double? pack,
   }) => transaction(() async {
-    final known = barcode == null
+    final known = id != null
+        ? await (_own..where((f) => f.id.equals(id))).getSingleOrNull()
+        : barcode == null
         ? await (_own
                 ..where((f) => f.name.equals(name))
                 ..limit(1))
