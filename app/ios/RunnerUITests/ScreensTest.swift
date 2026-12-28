@@ -2,7 +2,7 @@ import XCTest
 
 final class ScreensTest: AppCase {
   func testHlavneObrazovky() {
-    start()
+    launch()
     if find("Zadať váhu", within: 6) != nil {
       tap("Zadať váhu")
       type("82,5")
@@ -30,7 +30,7 @@ final class ScreensTest: AppCase {
   }
 
   func testMapa() {
-    start()
+    launch()
     if find("Dnes nie", within: 6) != nil { tap("Dnes nie") }
     tap("Mapa a podrobnosti")
     Thread.sleep(forTimeInterval: 8)
@@ -40,7 +40,7 @@ final class ScreensTest: AppCase {
   }
 
   func testRucneJedlo() {
-    start()
+    launch()
     if find("Dnes nie", within: 6) != nil { tap("Dnes nie") }
     tap("Pridať jedlo")
     tap("Ručne")

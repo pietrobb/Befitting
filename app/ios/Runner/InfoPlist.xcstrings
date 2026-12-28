@@ -4,10 +4,124 @@
     "NSCameraUsageDescription": {
       "extractionState": "manual",
       "localizations": {
+        "bg": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Befitting снима храна и чете баркодове."
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Befitting fotí jídlo a čte čárové kódy."
+          }
+        },
+        "da": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Befitting tager billeder af mad og læser stregkoder."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Befitting fotografiert Essen und liest Barcodes."
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Το Befitting φωτογραφίζει φαγητό και διαβάζει γραμμωτούς κώδικες."
+          }
+        },
         "en": {
           "stringUnit": {
             "state": "translated",
             "value": "Befitting takes photos of food and reads barcodes."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Befitting fotografía la comida y lee códigos de barras."
+          }
+        },
+        "fi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Befitting kuvaa ruokaa ja lukee viivakoodeja."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Befitting photographie les repas et lit les codes-barres."
+          }
+        },
+        "hr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Befitting fotografira hranu i čita crtične kodove."
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A Befitting ételt fényképez és vonalkódot olvas."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Befitting fotografa il cibo e legge i codici a barre."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Befittingは食事を撮影し、バーコードを読み取ります。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Befitting은 음식 사진을 찍고 바코드를 읽습니다."
+          }
+        },
+        "nb": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Befitting tar bilder av mat og leser strekkoder."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Befitting maakt foto’s van eten en leest streepjescodes."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Befitting robi zdjęcia jedzenia i odczytuje kody kreskowe."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O Befitting fotografa a comida e lê códigos de barras."
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Befitting fotografiază mâncarea și citește coduri de bare."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Befitting фотографирует еду и считывает штрихкоды."
           }
         },
         "sk": {
@@ -15,16 +129,160 @@
             "state": "translated",
             "value": "Befitting fotí jedlo a číta čiarové kódy."
           }
+        },
+        "sl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Befitting fotografira hrano in bere črtne kode."
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Befitting fotograferar mat och läser streckkoder."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Befitting yemek fotoğrafı çeker ve barkod okur."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Befitting фотографує їжу та зчитує штрихкоди."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Befitting 用于拍摄食物和读取条码。"
+          }
         }
       }
     },
     "NSLocalNetworkUsageDescription": {
       "extractionState": "manual",
       "localizations": {
+        "bg": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Befitting се свързва с вашия собствен AI сървър, ако настроите такъв."
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Befitting se připojí k vašemu vlastnímu serveru s AI, pokud ho nastavíte."
+          }
+        },
+        "da": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Befitting opretter forbindelse til din egen AI-server, hvis du konfigurerer en."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Befitting verbindet sich mit Ihrem eigenen KI-Server, wenn Sie einen einrichten."
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Το Befitting συνδέεται στον δικό σας διακομιστή AI, αν ορίσετε έναν."
+          }
+        },
         "en": {
           "stringUnit": {
             "state": "translated",
             "value": "Befitting connects to your own AI server if you set one up."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Befitting se conecta a su propio servidor de IA si lo configura."
+          }
+        },
+        "fi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Befitting yhdistää omaan tekoälypalvelimeesi, jos määrität sellaisen."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Befitting se connecte à votre propre serveur d’IA si vous en configurez un."
+          }
+        },
+        "hr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Befitting se povezuje s vašim vlastitim AI poslužiteljem ako ga postavite."
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A Befitting a saját AI-szerveréhez csatlakozik, ha beállít egyet."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Befitting si collega al suo server IA, se ne configura uno."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "設定した場合、Befittingはご自身のAIサーバーに接続します。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "직접 설정한 경우 Befitting이 사용자의 AI 서버에 연결합니다."
+          }
+        },
+        "nb": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Befitting kobler til din egen AI-server hvis du setter opp en."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Befitting maakt verbinding met uw eigen AI-server als u die instelt."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Befitting łączy się z własnym serwerem AI, jeśli zostanie ustawiony."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O Befitting se conecta ao seu próprio servidor de IA, se você configurar um."
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Befitting se conectează la propriul dvs. server AI, dacă îl configurați."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Befitting подключается к вашему собственному серверу ИИ, если вы его настроите."
           }
         },
         "sk": {
@@ -32,16 +290,160 @@
             "state": "translated",
             "value": "Befitting sa pripojí k vášmu vlastnému serveru s AI, ak ho nastavíte."
           }
+        },
+        "sl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Befitting se poveže z vašim lastnim strežnikom AI, če ga nastavite."
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Befitting ansluter till din egen AI-server om du ställer in en."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Befitting, ayarlarsanız kendi yapay zekâ sunucunuza bağlanır."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Befitting під’єднується до вашого власного сервера ШІ, якщо ви його налаштуєте."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "如果您设置了自己的 AI 服务器，Befitting 会连接到它。"
+          }
         }
       }
     },
     "NSLocationAlwaysAndWhenInUseUsageDescription": {
       "extractionState": "manual",
       "localizations": {
+        "bg": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "С „Винаги“ Befitting забелязва разходката и я записва сам, без да отваряте приложението. Маршрутът остава в телефона."
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "S volbou „Vždy“ si Befitting procházky všimne a zaznamená ji sám, bez otevření aplikace. Trasa zůstává v telefonu."
+          }
+        },
+        "da": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Med “Altid” opdager Befitting en gåtur og optager den selv, uden at appen åbnes. Ruten bliver på din telefon."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mit „Immer“ bemerkt Befitting einen Spaziergang und zeichnet ihn von selbst auf, ohne dass Sie die App öffnen. Die Route bleibt auf Ihrem Telefon."
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Με το «Πάντα», το Befitting αντιλαμβάνεται έναν περίπατο και τον καταγράφει μόνο του, χωρίς να ανοίξετε την εφαρμογή. Η διαδρομή μένει στο τηλέφωνό σας."
+          }
+        },
         "en": {
           "stringUnit": {
             "state": "translated",
             "value": "With “Always”, Befitting notices a walk and records it by itself, without opening the app. The route stays in your phone."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Con «Siempre», Befitting detecta un paseo y lo graba solo, sin abrir la app. La ruta se queda en su teléfono."
+          }
+        },
+        "fi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kun valitset ”Aina”, Befitting huomaa kävelyn ja tallentaa sen itse ilman sovelluksen avaamista. Reitti pysyy puhelimessasi."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Avec « Toujours », Befitting remarque une marche et l’enregistre tout seul, sans ouvrir l’app. Le parcours reste dans votre téléphone."
+          }
+        },
+        "hr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Uz „Uvijek” Befitting primijeti šetnju i sam je snimi, bez otvaranja aplikacije. Ruta ostaje u telefonu."
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A „Mindig” beállítással a Befitting észreveszi a sétát, és az app megnyitása nélkül magától rögzíti. Az útvonal a telefonján marad."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Con «Sempre», Befitting si accorge di una passeggiata e la registra da solo, senza aprire l’app. Il percorso resta nel telefono."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "「常に」を選ぶと、アプリを開かなくてもBefittingが散歩に気づいて自動で記録します。ルートは端末内に残ります。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "‘항상’을 선택하면 앱을 열지 않아도 Befitting이 산책을 알아차리고 스스로 기록합니다. 경로는 휴대폰에만 남습니다."
+          }
+        },
+        "nb": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Med «Alltid» merker Befitting en gåtur og tar den opp selv, uten at appen åpnes. Ruten blir på telefonen."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Met ‘Altijd’ merkt Befitting een wandeling op en neemt die vanzelf op, zonder de app te openen. De route blijft op uw telefoon."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Z opcją „Zawsze” Befitting zauważy spacer i zapisze go sam, bez otwierania aplikacji. Trasa zostaje w telefonie."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Com “Sempre”, o Befitting percebe uma caminhada e a grava sozinho, sem abrir o app. A rota fica no seu telefone."
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cu „Întotdeauna”, Befitting observă o plimbare și o înregistrează singur, fără a deschide aplicația. Traseul rămâne în telefon."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "С вариантом «Всегда» Befitting заметит прогулку и запишет её сам, без открытия приложения. Маршрут остаётся в телефоне."
           }
         },
         "sk": {
@@ -49,16 +451,160 @@
             "state": "translated",
             "value": "S voľbou „Vždy“ si Befitting prechádzku všimne a zaznamená sám, bez otvorenia appky. Trasa zostáva v telefóne."
           }
+        },
+        "sl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Z možnostjo »Vedno« Befitting opazi sprehod in ga posname sam, brez odpiranja aplikacije. Pot ostane v telefonu."
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Med ”Alltid” märker Befitting en promenad och spelar in den själv, utan att appen öppnas. Rutten stannar i din telefon."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "“Her Zaman” seçeneğiyle Befitting yürüyüşü fark eder ve uygulamayı açmadan kendiliğinden kaydeder. Rota telefonunuzda kalır."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "З варіантом «Завжди» Befitting помітить прогулянку й запише її сам, без відкриття застосунку. Маршрут залишається в телефоні."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "选择“始终”后，无需打开应用，Befitting 也能发现步行并自动记录。路线只保存在手机中。"
+          }
         }
       }
     },
     "NSLocationWhenInUseUsageDescription": {
       "extractionState": "manual",
       "localizations": {
+        "bg": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Befitting записва маршрута на разходката ви. Маршрутът остава в телефона."
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Befitting zaznamená trasu vaší procházky. Trasa zůstává v telefonu."
+          }
+        },
+        "da": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Befitting optager ruten for din gåtur. Ruten bliver på din telefon."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Befitting zeichnet die Route Ihres Spaziergangs auf. Die Route bleibt auf Ihrem Telefon."
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Το Befitting καταγράφει τη διαδρομή του περιπάτου σας. Η διαδρομή μένει στο τηλέφωνό σας."
+          }
+        },
         "en": {
           "stringUnit": {
             "state": "translated",
             "value": "Befitting records the route of your walk. The route stays in your phone."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Befitting graba la ruta de su paseo. La ruta se queda en su teléfono."
+          }
+        },
+        "fi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Befitting tallentaa kävelysi reitin. Reitti pysyy puhelimessasi."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Befitting enregistre le parcours de votre marche. Le parcours reste dans votre téléphone."
+          }
+        },
+        "hr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Befitting snima rutu vaše šetnje. Ruta ostaje u telefonu."
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A Befitting rögzíti a sétája útvonalát. Az útvonal a telefonján marad."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Befitting registra il percorso della sua passeggiata. Il percorso resta nel telefono."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Befittingは散歩のルートを記録します。ルートは端末内に残ります。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Befitting은 산책 경로를 기록합니다. 경로는 휴대폰에만 남습니다."
+          }
+        },
+        "nb": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Befitting tar opp ruten for gåturen din. Ruten blir på telefonen."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Befitting neemt de route van uw wandeling op. De route blijft op uw telefoon."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Befitting zapisuje trasę spaceru. Trasa zostaje w telefonie."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O Befitting grava a rota da sua caminhada. A rota fica no seu telefone."
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Befitting înregistrează traseul plimbării. Traseul rămâne în telefon."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Befitting записывает маршрут вашей прогулки. Маршрут остаётся в телефоне."
           }
         },
         "sk": {
@@ -66,16 +612,160 @@
             "state": "translated",
             "value": "Befitting zaznamená trasu vašej prechádzky. Trasa zostáva v telefóne."
           }
+        },
+        "sl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Befitting posname pot vašega sprehoda. Pot ostane v telefonu."
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Befitting spelar in rutten för din promenad. Rutten stannar i din telefon."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Befitting yürüyüşünüzün rotasını kaydeder. Rota telefonunuzda kalır."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Befitting записує маршрут вашої прогулянки. Маршрут залишається в телефоні."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Befitting 会记录您的步行路线。路线只保存在手机中。"
+          }
         }
       }
     },
     "NSMicrophoneUsageDescription": {
       "extractionState": "manual",
       "localizations": {
+        "bg": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Befitting слуша, докато диктувате храненето."
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Befitting poslouchá, když diktujete jídlo."
+          }
+        },
+        "da": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Befitting lytter, mens du dikterer et måltid."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Befitting hört zu, während Sie eine Mahlzeit diktieren."
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Το Befitting ακούει όσο υπαγορεύετε ένα γεύμα."
+          }
+        },
         "en": {
           "stringUnit": {
             "state": "translated",
             "value": "Befitting listens while you dictate a meal."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Befitting escucha mientras dicta una comida."
+          }
+        },
+        "fi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Befitting kuuntelee, kun sanelet aterian."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Befitting écoute pendant que vous dictez un repas."
+          }
+        },
+        "hr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Befitting sluša dok diktirate obrok."
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A Befitting figyel, amíg lediktálja az étkezést."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Befitting ascolta mentre detta un pasto."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Befittingは食事を口述する間、音声を聞き取ります。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Befitting은 식사를 받아쓰는 동안 음성을 듣습니다."
+          }
+        },
+        "nb": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Befitting lytter mens du dikterer et måltid."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Befitting luistert terwijl u een maaltijd dicteert."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Befitting słucha podczas dyktowania posiłku."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O Befitting escuta enquanto você dita uma refeição."
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Befitting ascultă în timp ce dictați o masă."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Befitting слушает, когда вы диктуете еду."
           }
         },
         "sk": {
@@ -83,16 +773,160 @@
             "state": "translated",
             "value": "Befitting počúva, keď diktujete jedlo."
           }
+        },
+        "sl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Befitting posluša, ko narekujete obrok."
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Befitting lyssnar medan du dikterar en måltid."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Befitting siz öğünü dikte ederken dinler."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Befitting слухає, коли ви диктуєте їжу."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "您口述饮食时，Befitting 会聆听。"
+          }
         }
       }
     },
     "NSMotionUsageDescription": {
       "extractionState": "manual",
       "localizations": {
+        "bg": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Befitting брои крачките, разпознава ходенето и измерва изкачването с барометъра."
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Befitting počítá kroky, rozpozná chůzi a barometrem měří stoupání."
+          }
+        },
+        "da": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Befitting tæller skridt, genkender gang og måler stigning med barometeret."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Befitting zählt Schritte, erkennt das Gehen und misst Anstiege mit dem Barometer."
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Το Befitting μετρά βήματα, αναγνωρίζει το περπάτημα και μετρά την ανάβαση με το βαρόμετρο."
+          }
+        },
         "en": {
           "stringUnit": {
             "state": "translated",
             "value": "Befitting counts steps, recognises walking and measures climbing with the barometer."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Befitting cuenta los pasos, reconoce cuándo camina y mide el desnivel con el barómetro."
+          }
+        },
+        "fi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Befitting laskee askeleet, tunnistaa kävelyn ja mittaa nousun ilmanpaineanturilla."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Befitting compte les pas, reconnaît la marche et mesure le dénivelé avec le baromètre."
+          }
+        },
+        "hr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Befitting broji korake, prepoznaje hodanje i barometrom mjeri uspon."
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A Befitting számolja a lépéseket, felismeri a gyaloglást, és barométerrel méri az emelkedést."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Befitting conta i passi, riconosce la camminata e misura il dislivello con il barometro."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Befittingは歩数を数え、歩行を認識し、気圧計で上りを測ります。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Befitting은 걸음 수를 세고 걷기를 인식하며 기압계로 오르막을 측정합니다."
+          }
+        },
+        "nb": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Befitting teller skritt, gjenkjenner gange og måler stigning med barometeret."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Befitting telt stappen, herkent wandelen en meet stijging met de barometer."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Befitting liczy kroki, rozpoznaje marsz i mierzy podejścia barometrem."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O Befitting conta passos, reconhece a caminhada e mede a subida com o barômetro."
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Befitting numără pașii, recunoaște mersul și măsoară urcarea cu barometrul."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Befitting считает шаги, распознаёт ходьбу и измеряет подъём барометром."
           }
         },
         "sk": {
@@ -100,16 +934,160 @@
             "state": "translated",
             "value": "Befitting ráta kroky, rozpozná chôdzu a barometrom meria stúpanie."
           }
+        },
+        "sl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Befitting šteje korake, prepozna hojo in z barometrom meri vzpon."
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Befitting räknar steg, känner igen gång och mäter stigning med barometern."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Befitting adımları sayar, yürüyüşü tanır ve tırmanışı barometreyle ölçer."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Befitting рахує кроки, розпізнає ходьбу й вимірює підйом барометром."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Befitting 会计算步数、识别步行，并用气压计测量爬升。"
+          }
         }
       }
     },
     "NSPhotoLibraryAddUsageDescription": {
       "extractionState": "manual",
       "localizations": {
+        "bg": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Befitting запазва копие на снимките на храна във вашата библиотека."
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Befitting uloží kopii fotek jídla do vaší galerie."
+          }
+        },
+        "da": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Befitting gemmer en kopi af madbilleder i dit bibliotek."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Befitting speichert eine Kopie der Essensfotos in Ihrer Mediathek."
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Το Befitting αποθηκεύει αντίγραφο των φωτογραφιών φαγητού στη βιβλιοθήκη σας."
+          }
+        },
         "en": {
           "stringUnit": {
             "state": "translated",
             "value": "Befitting saves a copy of food photos to your library."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Befitting guarda una copia de las fotos de comida en su fototeca."
+          }
+        },
+        "fi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Befitting tallentaa ruokakuvista kopion kuvakirjastoosi."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Befitting enregistre une copie des photos de repas dans votre photothèque."
+          }
+        },
+        "hr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Befitting sprema kopiju fotografija hrane u vašu fototeku."
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A Befitting az ételfotók másolatát a fotótárába menti."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Befitting salva una copia delle foto del cibo nella sua libreria."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Befittingは食事の写真のコピーをライブラリに保存します。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Befitting은 음식 사진의 사본을 보관함에 저장합니다."
+          }
+        },
+        "nb": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Befitting lagrer en kopi av matbilder i biblioteket ditt."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Befitting bewaart een kopie van foto’s van eten in uw bibliotheek."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Befitting zapisuje kopię zdjęć jedzenia w bibliotece zdjęć."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O Befitting salva uma cópia das fotos de comida na sua fototeca."
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Befitting salvează o copie a fotografiilor cu mâncare în biblioteca dvs."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Befitting сохраняет копию фото еды в вашей медиатеке."
           }
         },
         "sk": {
@@ -117,16 +1095,160 @@
             "state": "translated",
             "value": "Befitting uloží kópiu fotiek jedla do vašej galérie."
           }
+        },
+        "sl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Befitting shrani kopijo fotografij hrane v vašo knjižnico."
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Befitting sparar en kopia av matfoton i ditt bibliotek."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Befitting yemek fotoğraflarının bir kopyasını arşivinize kaydeder."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Befitting зберігає копію фото їжі у вашій медіатеці."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Befitting 会把食物照片的副本保存到您的图库。"
+          }
         }
       }
     },
     "NSPhotoLibraryUsageDescription": {
       "extractionState": "manual",
       "localizations": {
+        "bg": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Befitting добавя към храненето снимките, които изберете."
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Befitting přidá k jídlu fotky, které vyberete."
+          }
+        },
+        "da": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Befitting føjer de billeder, du vælger, til et måltid."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Befitting fügt einer Mahlzeit die Fotos hinzu, die Sie auswählen."
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Το Befitting προσθέτει σε ένα γεύμα τις φωτογραφίες που επιλέγετε."
+          }
+        },
         "en": {
           "stringUnit": {
             "state": "translated",
             "value": "Befitting adds the photos you choose to a meal."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Befitting añade a una comida las fotos que elija."
+          }
+        },
+        "fi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Befitting lisää ateriaan valitsemasi kuvat."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Befitting ajoute à un repas les photos que vous choisissez."
+          }
+        },
+        "hr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Befitting obroku dodaje fotografije koje odaberete."
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A Befitting az étkezéshez adja a kiválasztott fotókat."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Befitting aggiunge a un pasto le foto che sceglie."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Befittingは選んだ写真を食事に追加します。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Befitting은 선택한 사진을 식사에 추가합니다."
+          }
+        },
+        "nb": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Befitting legger bildene du velger, til i et måltid."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Befitting voegt de foto’s die u kiest toe aan een maaltijd."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Befitting dodaje do posiłku wybrane zdjęcia."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O Befitting adiciona a uma refeição as fotos que você escolher."
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Befitting adaugă la masă fotografiile pe care le alegeți."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Befitting добавляет к еде выбранные вами фото."
           }
         },
         "sk": {
@@ -134,22 +1256,196 @@
             "state": "translated",
             "value": "Befitting pridá k jedlu fotky, ktoré vyberiete."
           }
+        },
+        "sl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Befitting obroku doda fotografije, ki jih izberete."
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Befitting lägger till de foton du väljer i en måltid."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Befitting seçtiğiniz fotoğrafları öğüne ekler."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Befitting додає до їжі вибрані вами фото."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Befitting 会把您选择的照片添加到饮食记录。"
+          }
         }
       }
     },
     "NSSpeechRecognitionUsageDescription": {
       "extractionState": "manual",
       "localizations": {
+        "bg": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Befitting превръща продиктуваното хранене в текст. Записът може да се обработи от Apple."
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Befitting převede nadiktované jídlo na text. Nahrávku může zpracovat Apple."
+          }
+        },
+        "da": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Befitting laver et dikteret måltid om til tekst. Apple kan behandle optagelsen."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Befitting wandelt eine diktierte Mahlzeit in Text um. Die Aufnahme kann von Apple verarbeitet werden."
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Το Befitting μετατρέπει ένα γεύμα που υπαγορεύσατε σε κείμενο. Η Apple μπορεί να επεξεργαστεί την εγγραφή."
+          }
+        },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Befitting turns a dictated meal into text."
+            "value": "Befitting turns a dictated meal into text. Apple may process the recording."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Befitting convierte en texto la comida dictada. Apple puede procesar la grabación."
+          }
+        },
+        "fi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Befitting muuttaa sanellun aterian tekstiksi. Apple voi käsitellä äänitteen."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Befitting transforme un repas dicté en texte. L’enregistrement peut être traité par Apple."
+          }
+        },
+        "hr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Befitting pretvara izdiktirani obrok u tekst. Snimku može obraditi Apple."
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A Befitting szöveggé alakítja a lediktált étkezést. A felvételt az Apple feldolgozhatja."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Befitting trasforma in testo un pasto dettato. La registrazione può essere elaborata da Apple."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Befittingは口述した食事をテキストに変換します。録音はAppleが処理することがあります。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Befitting은 받아쓴 식사를 텍스트로 바꿉니다. 녹음은 Apple에서 처리할 수 있습니다."
+          }
+        },
+        "nb": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Befitting gjør et diktert måltid om til tekst. Apple kan behandle opptaket."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Befitting zet een gedicteerde maaltijd om in tekst. Apple kan de opname verwerken."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Befitting zamienia podyktowany posiłek na tekst. Nagranie może przetwarzać Apple."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O Befitting transforma em texto a refeição ditada. A gravação pode ser processada pela Apple."
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Befitting transformă masa dictată în text. Înregistrarea poate fi procesată de Apple."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Befitting превращает продиктованную еду в текст. Запись может обрабатывать Apple."
           }
         },
         "sk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Befitting premení nadiktované jedlo na text."
+            "value": "Befitting premení nadiktované jedlo na text. Nahrávku môže spracovať Apple."
+          }
+        },
+        "sl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Befitting narekovani obrok pretvori v besedilo. Posnetek lahko obdela Apple."
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Befitting gör om en dikterad måltid till text. Apple kan behandla inspelningen."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Befitting dikte edilen öğünü metne çevirir. Kaydı Apple işleyebilir."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Befitting перетворює продиктовану їжу на текст. Запис може обробляти Apple."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Befitting 会把口述的饮食转成文字。录音可能由 Apple 处理。"
           }
         }
       }

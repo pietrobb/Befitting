@@ -1,0 +1,82 @@
+import XCTest
+
+/// Záloha odíde do systémovej appky Súbory, dáta sa zmažú a zo zálohy sa vrátia (T13).
+final class FilesUITest: AppCase {
+  func testZalohaZmazanieAObnova() {
+    launch()
+    if find("Zadať váhu", within: 6) != nil {
+      tap("Zadať váhu")
+      type("82,5")
+      tap("Uložiť")
+      tap("Zapísať")
+    }
+    menu("Dáta a zálohy")
+    let before = counts()
+    XCTAssertFalse(before.contains("merania 0"), before)
+
+    tap("Vytvoriť úplnú zálohu")
+    type("tajne")
+    tap("Pokračovať")
+    tap("Uložiť")
+    tapInFiles("Uložiť")
+    if find("Nahradiť", within: 2) != nil { tap("Nahradiť") }
+    XCTAssertNotNil(find("Uložené: befitting-zaloha"))
+    shot("40 záloha uložená")
+
+    app.swipeUp()
+    tap("Zmazať všetky dáta")
+    tap("Pokračovať")
+    tap("Zmazať všetko")
+    XCTAssertNotNil(find("Appka je prázdna."))
+    app.swipeDown()
+    XCTAssertTrue(counts().hasPrefix("Jedlá 0, fotky 0, trasy a pohyb 0, merania 0"), counts())
+    shot("41 zmazané")
+
+    tap("Obnoviť zo zálohy")
+    tapInFiles("befitting-zaloha")
+    type("zle")
+    tap("Otvoriť")
+    XCTAssertNotNil(find("Heslo nesedí"))
+    type("tajne")
+    tap("Otvoriť")
+    tap("Obnoviť")
+    XCTAssertNotNil(find("Záloha je obnovená."))
+    shot("42 obnovené")
+    XCTAssertEqual(records(counts()), records(before))
+  }
+
+  /// Heslo ide do Keychain a odtiaľ sa pri zálohe prečíta.
+  func testTyzdennaZaloha() {
+    launch()
+    if find("Dnes nie", within: 6) != nil { tap("Dnes nie") }
+    menu("Dáta a zálohy")
+    let weekly = app.switches.matching(NSPredicate(format: "label BEGINSWITH %@", "Automaticky každý týždeň")).firstMatch
+    if weekly.value as? String == "1" {
+      weekly.tap()
+      tap("Vypnúť")
+    }
+    weekly.tap()
+    type("tajne")
+    tap("Vybrať priečinok")
+    tapInFiles("Otvoriť")
+    XCTAssertNotNil(find("Prvá záloha je v priečinku"))
+    shot("43 týždenná záloha")
+    weekly.tap()
+    tap("Vypnúť")
+  }
+
+  private func counts() -> String { find("Jedlá ")?.label ?? "" }
+
+  /// Bez veľkosti, tá sa po obnove môže líšiť.
+  private func records(_ counts: String) -> String { counts.components(separatedBy: " Spolu")[0] }
+
+  /// Okno Súbory sa kreslí v inom procese a chvíľu sa otvára.
+  private func tapInFiles(_ label: String) {
+    let files = app.navigationBars["FullDocumentManagerViewControllerNavigationBar"]
+    XCTAssertTrue(files.waitForExistence(timeout: 15))
+    sleep(2)
+    let file = app.cells.matching(NSPredicate(format: "label BEGINSWITH %@", label)).firstMatch
+    (file.exists ? file : files.buttons[label]).tap()
+    Thread.sleep(forTimeInterval: 1)
+  }
+}

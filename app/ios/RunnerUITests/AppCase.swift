@@ -5,9 +5,16 @@ class AppCase: XCTestCase {
   let app = XCUIApplication()
   let springboard = XCUIApplication(bundleIdentifier: "com.apple.springboard")
 
-  override func setUp() { continueAfterFailure = false }
+  override func setUp() {
+    continueAfterFailure = false
+    executionTimeAllowance = 300
+  }
 
-  func start() {
+  override func tearDown() {
+    if (testRun?.failureCount ?? 0) > 0 { shot("zlyhalo \(name)") }
+  }
+
+  func launch() {
     app.launchArguments = ["-AppleLanguages", "(sk)", "-AppleLocale", "sk_SK"]
     app.launch()
     XCTAssertTrue(app.wait(for: .runningForeground, timeout: 20))
@@ -43,8 +50,10 @@ class AppCase: XCTestCase {
   }
 
   func type(_ text: String, into index: Int = 0) {
-    let field = app.descendants(matching: .any)
-      .matching(NSPredicate(format: "elementType == %d OR elementType == %d", 49, 52)).element(boundBy: index)
+    // Bežné pole, heslo a viacriadkový text.
+    let kinds: [XCUIElement.ElementType] = [.textField, .secureTextField, .textView]
+    let any = NSPredicate(format: "elementType IN %@", kinds.map { NSNumber(value: $0.rawValue) })
+    let field = app.descendants(matching: .any).matching(any).element(boundBy: index)
     XCTAssertTrue(field.waitForExistence(timeout: 5))
     field.tap()
     field.typeText(text)

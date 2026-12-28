@@ -20,11 +20,19 @@ enum Tracking {
 
   /// Kľúče číta TrackingStatus v `lib/tracking.dart`.
   static func status(_ permissions: Permissions, done: @escaping ([String: Any]) -> Void) {
+    let tracker = Tracker.shared
+    tracker.refreshSteps { answer(permissions, tracker, done) }
+  }
+
+  private static func answer(
+    _ permissions: Permissions, _ tracker: Tracker, _ done: @escaping ([String: Any]) -> Void
+  ) {
     var out: [String: Any] = [
       "flavor": "iphone",
-      "enabled": false,
-      "serviceRunning": false,
-      "state": "IDLE",
+      "enabled": tracker.enabled,
+      // Žiadna služba tu nebeží, appku budí systém. Čo mu v tom bráni, hlásia povolenia a chyba nižšie.
+      "serviceRunning": true,
+      "state": tracker.state.rawValue,
       "location": permissions.location,
       "background": permissions.background,
       "activity": permissions.activity,
@@ -32,11 +40,12 @@ enum Tracking {
       "battery": true,
       "barometer": CMAltimeter.isRelativeAltitudeAvailable(),
       "stepCounter": CMPedometer.isStepCountingAvailable(),
-      "today": "",
-      "stepDays": [String: Int](),
+      "today": DayKey.of(Date()),
+      "stepDays": tracker.steps.days,
       "phone": "Apple \(model), iOS \(UIDevice.current.systemVersion)",
       "tracksDir": tracks.path,
     ]
+    if let error = tracker.blocked { out["error"] = error }
     UNUserNotificationCenter.current().getNotificationSettings { s in
       out["notifications"] = [.authorized, .provisional].contains(s.authorizationStatus)
       // Mimo hlavného vlákna: Apple varuje, že môže chvíľu trvať.

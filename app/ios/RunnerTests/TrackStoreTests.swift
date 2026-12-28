@@ -1,0 +1,179 @@
+import XCTest
+
+@testable import Runner
+
+/// Prenesené z TrackStoreTest.kt, súbory musia byť zhodné s Androidom.
+final class TrackStoreTests: XCTestCase {
+  private var dir: URL!
+  private var store: TrackStore!
+  private let fm = FileManager.default
+
+  override func setUpWithError() throws {
+    dir = fm.temporaryDirectory.appendingPathComponent(UUID().uuidString, isDirectory: true)
+    try fm.createDirectory(at: dir, withIntermediateDirectories: true)
+    store = TrackStore(dir)
+  }
+
+  override func tearDown() { try? fm.removeItem(at: dir) }
+
+  private func fix(_ t: Int64, lat: Double = 10, acc: Double = 5) -> Fix {
+    Fix(timeMs: t, lat: lat, lon: 20, accuracyM: acc, altitudeM: 210.5, speedMps: 1.4)
+  }
+  private func begin(manual: Bool = false) { store.apply(.trackBegin(startMs: 1_000, manual: manual, sport: .walk)) }
+  private func end(_ kind: TrackKind, _ reason: String = "still") {
+    store.apply(.trackEnd(endMs: 5_000, kind: kind, reason: reason))
+  }
+  private func all() throws -> [URL] { try fm.contentsOfDirectory(at: dir, includingPropertiesForKeys: nil) }
+  private func file() throws -> URL { try XCTUnwrap(all().first { $0.pathExtension == "track" }) }
+  private func text() throws -> String { try String(contentsOf: file(), encoding: .utf8) }
+  private func lines() throws -> [String] { try text().split(separator: "\n").map(String.init) }
+  private func tags() throws -> String { try lines().map { String($0.first!) }.joined() }
+
+  func test_zapise_riadky_v_poradi() throws {
+    begin()
+    store.apply(.trackPoint(fix(2_000)))
+    store.apply(.trackPressure(timeMs: 2_500, hPa: 990.25))
+    store.apply(.trackSteps(timeMs: 3_000, count: 12))
+    store.apply(.stateChanged(timeMs: 4_000, state: .paused, reason: "still"))
+    end(.walk)
+    let l = try lines()
+    XCTAssertEqual(l[0], "V;1")
+    XCTAssertTrue(l[1].hasPrefix("S;1000;0;"))
+    XCTAssertEqual(
+      Array(l[2...]),
+      ["P;2000;10.0;20.0;5.0;210.5;1.4", "B;2500;990.25", "K;3000;12", "M;4000;PAUSED;still", "E;5000;WALK;still"])
+  }
+
+  func test_bez_vysky_a_rychlosti_zostanu_polia_prazdne() throws {
+    begin()
+    store.apply(.trackPoint(
+      Fix(timeMs: 2_000, lat: 10, lon: 20, accuracyM: 5, altitudeM: nil, speedMps: nil)))
+    store.flush()
+    XCTAssertEqual(try lines()[2], "P;2000;10.0;20.0;5.0;;")
+  }
+
+  func test_nazov_suboru_je_maly_uuid_ako_v_Androide() throws {
+    begin()
+    let name = try file().deletingPathExtension().lastPathComponent
+    XCTAssertEqual(name, name.lowercased())
+    XCTAssertNotNil(UUID(uuidString: name))
+  }
+
+  func test_data_su_na_disku_najneskor_po_15_sekundach() throws {
+    begin()
+    store.apply(.trackPoint(fix(10_000)))
+    store.apply(.trackPoint(fix(26_000)))
+    XCTAssertTrue(try text().contains("P;26000;"))
+  }
+
+  func test_bez_zaznamu_sa_nic_nezapise() throws {
+    store.apply(.stateChanged(timeMs: 1_000, state: .candidate, reason: "system"))
+    store.apply(.trackSteps(timeMs: 1_000, count: 5))
+    XCTAssertTrue(try all().isEmpty)
+  }
+
+  func test_obnova_precita_zaciatok_posledny_pohyb_a_opustenie_domu() throws {
+    begin(manual: true)
+    store.apply(.trackPoint(fix(2_000)))
+    store.apply(.trackSteps(timeMs: 20_000, count: 15))
+    for i in 1...3 { store.apply(.trackPoint(fix(20_000 + Int64(i) * 5_000, lat: 10.001))) }
+    store.flush()
+    let s = try XCTUnwrap(TrackStore(dir).resume())
+    XCTAssertEqual(s.startMs, 1_000)
+    XCTAssertTrue(s.manual)
+    XCTAssertEqual(s.home.start?.timeMs, 2_000)
+    XCTAssertEqual(s.lastMotionMs, 20_000)
+    XCTAssertEqual(s.home.leftMs, 35_000)
+  }
+
+  func test_obnova_jazdy_na_bicykli_pozna_posledny_pohyb_z_GPS() throws {
+    store.apply(.trackBegin(startMs: 1_000, manual: true, sport: .bike))
+    for i in 0...4 { store.apply(.trackPoint(fix(10_000 + Int64(i) * 10_000, lat: 10 + Double(min(i, 3)) * 0.001))) }
+    store.flush()
+    XCTAssertEqual(try lines()[2], "A;BIKE")
+    let s = try XCTUnwrap(TrackStore(dir).resume())
+    XCTAssertEqual(s.sport, .bike)
+    XCTAssertEqual(s.lastMotionMs, 40_000)
+  }
+
+  func test_obnova_pozna_aj_zaciatok_z_WiFi() throws {
+    begin()
+    store.apply(.trackRough(fix(2_000, acc: 20)))
+    store.flush()
+    XCTAssertTrue(try lines().contains("N;2000;10.0;20.0;20.0"))
+    let home = try XCTUnwrap(TrackStore(dir).resume()).home
+    XCTAssertEqual(home.start?.timeMs, 2_000)
+    XCTAssertNil(home.firstGpsMs)
+  }
+
+  func test_pohyb_bez_GPS_nema_v_subore_ziadnu_polohu() throws {
+    begin()
+    store.apply(.trackPoint(fix(2_000, acc: 90)))
+    store.apply(.trackRough(fix(2_500)))
+    store.apply(.trackSteps(timeMs: 3_000, count: 12))
+    end(.unplaced)
+    XCTAssertEqual(try tags(), "VSKE")
+  }
+
+  func test_obnova_pokracuje_v_tom_istom_subore_aj_po_useknutom_riadku() throws {
+    begin()
+    store.apply(.trackSteps(timeMs: 20_000, count: 15))
+    store.flush()
+    let h = try FileHandle(forWritingTo: file())
+    h.seekToEndOfFile()
+    h.write(Data("P;25000;10.0;2".utf8))
+    try h.close()
+    let again = TrackStore(dir)
+    XCTAssertNotNil(again.resume())
+    again.apply(.trackPoint(fix(30_000)))
+    again.apply(.trackEnd(endMs: 31_000, kind: .walk, reason: "still"))
+    XCTAssertTrue(try lines().contains("P;30000;10.0;20.0;5.0;210.5;1.4"))
+    XCTAssertNil(TrackStore(dir).resume())
+  }
+
+  func test_uzavreta_trasa_sa_neobnovuje() {
+    begin()
+    end(.walk)
+    XCTAssertNil(TrackStore(dir).resume())
+  }
+
+  func test_pohyb_doma_nema_v_subore_polohu_ani_tlak() throws {
+    begin()
+    store.apply(.trackPoint(fix(2_000)))
+    store.apply(.trackPressure(timeMs: 2_500, hPa: 990))
+    store.apply(.trackSteps(timeMs: 3_000, count: 12))
+    end(.indoor)
+    XCTAssertEqual(try tags(), "VSKE")
+  }
+
+  func test_rozhodnutie_o_rucnom_zazname() throws {
+    begin(manual: true)
+    store.apply(.trackPoint(fix(2_000)))
+    end(.ask, "user")
+    let id = try file().deletingPathExtension().lastPathComponent
+    store.decide(id, keep: true)
+    XCTAssertTrue(try text().contains("E;5000;WALK;user"))
+    XCTAssertTrue(try text().contains("P;2000;"))
+    store.decide(id, keep: false)
+    XCTAssertTrue(try text().contains("E;5000;INDOOR;user"))
+    XCTAssertFalse(try text().contains("P;2000;"))
+  }
+
+  func test_zmazanie_prijme_len_identifikator_trasy() throws {
+    begin()
+    end(.walk)
+    let outside = dir.deletingLastPathComponent().appendingPathComponent("x.track")
+    try Data("a".utf8).write(to: outside)
+    store.delete("../x")
+    XCTAssertTrue(fm.fileExists(atPath: outside.path))
+    try fm.removeItem(at: outside)
+    store.delete(try file().deletingPathExtension().lastPathComponent)
+    XCTAssertTrue(try all().isEmpty)
+  }
+
+  func test_rozbehnuty_zaznam_sa_zmazat_neda() throws {
+    begin()
+    store.delete(try file().deletingPathExtension().lastPathComponent)
+    XCTAssertEqual(try all().count, 1)
+  }
+}
