@@ -48,7 +48,11 @@ class Movement extends ChangeNotifier {
       final b = await Tracking.battery(s.tracksDir);
       final w = await _db.weightAt(DateTime.now().millisecondsSinceEpoch);
       final known = w == weight ? energy : const <Track, double?>{};
-      final e = {for (final t in found) t: known.containsKey(t) && t.kind != null ? known[t] : await _db.saveTrack(t)};
+      final saved = await _db.saveTracks([
+        for (final t in found)
+          if (t.kind == null || !known.containsKey(t)) t,
+      ]);
+      final e = {for (final t in found) t: saved.containsKey(t) ? saved[t] : known[t]};
       _steps = {...await _db.steps(), ...s.stepDays};
       final named = await _db.namedRoutes();
       if (!listEquals(named, _named)) _names.clear();

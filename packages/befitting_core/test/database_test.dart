@@ -224,6 +224,15 @@ void main() {
       expect((await db.select(db.activities).getSingle()).distanceM, t.distanceM);
     });
 
+    test('viac trás naraz sa uloží rovnako ako po jednej', () async {
+      await db.setWeight(100, DateTime(2026, 4, 1, 7));
+      final (a, b, c) = (track('WALK'), track('INDOOR', id: 'b'), track('ASK', id: 'c'));
+      final energy = await db.saveTracks([a, b, c]);
+      expect([energy[a], energy[b], energy[c]], [a.energyKcal(100), null, c.energyKcal(100)]);
+      expect(await db.saveTracks([a, b, c]), energy);
+      expect((await db.select(db.activities).get()).map((x) => x.origin), unorderedEquals(['track:a', 'track:b']));
+    });
+
     test('zmazaná trasa sa zo súboru nevráti', () async {
       await db.saveTrack(track('WALK'));
       await db.trashTrack('a', now);

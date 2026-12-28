@@ -8,6 +8,7 @@ class RouteShape {
 
   /// `null` pre pohyb bez trasy a kratší než 300 m, tam by sa podobalo všetko.
   static RouteShape? of(Track t) {
+    if (t.hasResults) return t.savedShape == null ? null : decode(t.savedShape!);
     if (!t.outside || t.kind == null || t.distanceM < 300) return null;
     return _sample([for (final p in t.path) (p.lat, p.lon)]);
   }

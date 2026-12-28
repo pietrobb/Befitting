@@ -267,6 +267,11 @@ void main() {
           ),
         );
         await settle(tester);
+        // Prázdna obrazovka pred načítaním trás by prešla vždy.
+        for (var i = 0; i < 20 && app.movement.status == null && widget is TrackingPage; i++) {
+          await settle(tester);
+        }
+        if (widget is TrackingPage) expect(find.byType(GoalCard), findsOneWidget);
         slovak();
         if (widget is StatsPage) {
           await tester.tap(find.text(tr('Týždeň')));

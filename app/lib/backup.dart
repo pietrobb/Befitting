@@ -61,6 +61,10 @@ Backup _unzip((String, String?) job) {
   }
 }
 
+/// Body všetkých trás treba dočítať zo súborov, preto mimo hlavného vlákna.
+String _gpx(({String dir, List<String> ids, double hideM}) job) =>
+    gpx([for (final id in job.ids) Track.parse(id, File('${job.dir}/$id.track').readAsStringSync())], hideM: job.hideM);
+
 Future<Backup> readBackup(String path, {String? password}) => compute(_unzip, (path, password));
 
 /// Záloha, exporty a mazanie. Volajúci stráži, že sa práve nezaznamenáva trasa.
@@ -163,7 +167,7 @@ extension AppBackup on AppData {
     for (final f in [..._filesIn('tracks'), ..._filesIn('photos')]) {
       f.deleteSync();
     }
-    for (final name in ['settings.json', 'voice.json']) {
+    for (final name in ['settings.json', 'voice.json', Tracking.trackResults]) {
       final f = File('${dir.path}/$name');
       if (f.existsSync()) f.deleteSync();
     }
@@ -202,6 +206,11 @@ extension AppBackup on AppData {
 
   Future<void> writeGpx(File to, {required bool hideHome}) async {
     await movement.refresh();
-    await to.writeAsString(gpx(movement.tracks, hideM: hideHome ? 200 : 0), flush: true);
+    final ids = [
+      for (final t in movement.tracks)
+        if (t.kind == TrackKind.walk && t.outside) t.id,
+    ];
+    final text = await compute(_gpx, (dir: movement.status!.tracksDir, ids: ids, hideM: hideHome ? 200.0 : 0.0));
+    await to.writeAsString(text, flush: true);
   }
 }

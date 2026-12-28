@@ -147,35 +147,21 @@ abstract final class Tracking {
     final part = File('$dir/$id.track.tmp');
     await part.writeAsString(text, flush: true);
     await part.rename('$dir/$id.track');
-    // Čas zmeny súboru je len na sekundy, druhá zmena v tej istej by sa nespoznala.
-    _read.removeWhere((path, _) => path.endsWith('$id.track'));
+    _filesIn(dir).forget(id);
   }
 
-  static final _read = <String, (DateTime, Track)>{};
+  static TrackFiles? _files;
+  static TrackFiles _filesIn(String dir) =>
+      _files?.dir == dir ? _files! : _files = TrackFiles(dir, File('${Directory(dir).parent.path}/$trackResults'));
 
-  /// Po výmene súborov trás.
-  static void reread() => _read.clear();
+  /// Výsledky trás vedľa ich priečinka. Dajú sa kedykoľvek vypočítať znova, v zálohe nie sú.
+  static const trackResults = 'tracks.json';
 
-  /// Trasy od najnovšej, zo súborov sa čítajú len zmenené. Nečitateľný súbor nesmie skryť ostatné.
-  static Future<List<Track>> tracks(String dir) async {
-    final d = Directory(dir);
-    if (!d.existsSync()) return [];
-    final out = <Track>[];
-    for (final f in d.listSync().whereType<File>().where((f) => f.path.endsWith('.track'))) {
-      try {
-        final changed = f.lastModifiedSync();
-        var known = _read[f.path];
-        if (known?.$1 != changed) {
-          final id = f.uri.pathSegments.last.replaceAll('.track', '');
-          known = _read[f.path] = (changed, Track.parse(id, await f.readAsString()));
-        }
-        out.add(known!.$2);
-      } on FormatException {
-        continue;
-      }
-    }
-    return out..sort((a, b) => b.startMs.compareTo(a.startMs));
-  }
+  /// Po výmene súborov trás a zmazaní [trackResults].
+  static void reread() => _files = null;
+
+  /// Trasy od najnovšej, zo súborov sa čítajú len zmenené.
+  static Future<List<Track>> tracks(String dir) => _filesIn(dir).load();
 
   static Future<BatteryReport> battery(String tracksDir) async {
     final f = File('${Directory(tracksDir).parent.path}/diag.csv');

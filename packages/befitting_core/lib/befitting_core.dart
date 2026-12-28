@@ -21,3 +21,4 @@ export 'src/product_label.dart';
 export 'src/splits.dart';
 export 'src/track.dart';
 export 'src/track_edit.dart';
+export 'src/track_files.dart';
