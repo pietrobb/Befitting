@@ -7,6 +7,24 @@ import 'package:drift/drift.dart' show TableInfo, driftRuntimeOptions;
 import 'package:drift/native.dart';
 import 'package:test/test.dart';
 
+/// Celá databáza naraz v tvare zálohy verzie 1, akú robili staršie appky.
+extension WholeDump on BefittingDb {
+  Future<Map<String, Object?>> dump() async {
+    final tables = <String, Map<String, Object?>>{
+      for (final t in allTables)
+        t.actualTableName: {
+          'columns': [for (final c in t.$columns) c.name],
+          'rows': <Object?>[],
+        },
+    };
+    await dumpParts((p) => (tables[p['table']]!['rows']! as List).addAll(p['rows']! as List));
+    return {'format': 1, 'schema': schemaVersion, 'tables': tables};
+  }
+
+  Future<void> load(Map<String, Object?> dump) =>
+      loadParts(partsOf(dump), format: dump['format']! as int, schema: dump['schema']! as int);
+}
+
 void main() {
   final today = DateTime.utc(2026, 5, 2);
   driftRuntimeOptions.dontWarnAboutMultipleDatabases = true;
@@ -90,7 +108,6 @@ void main() {
     final broken = await viaFile(before);
     ((broken['tables'] as Map)['photos'] as Map)['rows'][0][2] = 'nie-je'; // fotka jedla, ktoré neexistuje
     for (final bad in [
-      <String, Object?>{},
       {...before, 'schema': db.schemaVersion + 1},
       {...before, 'format': backupFormat + 1},
       {
@@ -98,7 +115,9 @@ void main() {
         'tables': {
           'meals': {
             'columns': ['id) VALUES (1); --'],
-            'rows': <Object?>[],
+            'rows': [
+              ['x'],
+            ],
           },
         },
       },
@@ -107,6 +126,33 @@ void main() {
     }
     await expectLater(db.load(broken), throwsA(anything));
     expect(await db.dump(), before);
+  });
+
+  test('veľká tabuľka ide po častiach a nič sa nestratí ani nezdvojí', () async {
+    const many = 2 * backupRows + 7;
+    await db.batch(
+      (b) => b.insertAll(db.stepDays, [
+        for (var i = 0; i < many; i++) StepDaysCompanion.insert(day: '$i', steps: i, source: RecordSource.phone),
+      ]),
+    );
+    final parts = <BackupPart>[];
+    await db.dumpParts(parts.add);
+    expect([for (final p in parts) (p['rows']! as List).length], [backupRows, backupRows, 7]);
+    await other.loadParts(parts, format: backupFormat, schema: other.schemaVersion);
+    expect(await other.select(other.stepDays).get(), await db.select(db.stepDays).get());
+    // Chyba v poslednej časti vráti aj všetky predošlé.
+    final broken = [
+      ...parts.take(2),
+      {
+        ...parts.last,
+        'columns': ['x'],
+      },
+    ];
+    await expectLater(
+      other.loadParts(broken, format: backupFormat, schema: other.schemaVersion),
+      throwsFormatException,
+    );
+    expect(await other.select(other.stepDays).get(), hasLength(many));
   });
 
   test('záloha zo staršej verzie bez nového stĺpca sa načíta', () async {

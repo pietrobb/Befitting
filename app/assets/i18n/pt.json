@@ -146,7 +146,7 @@
  "Pôvodný stav je späť.": "O estado original foi recuperado.",
  "Mažem…": "Apagando…",
  "Zmazať všetky dáta?": "Apagar todos os dados?",
- "Zmažú sa jedlá, fotky, merania, trasy, kroky, ciele aj kľúče AI. Vrátiť sa to nedá, len zo zálohy, ktorú ste si uložili mimo appky.": "Serão apagados refeições, fotos, medidas, rotas, passos, metas e chaves de IA. Não dá para desfazer, só a partir de um backup que você tenha salvo fora do app.",
+ "Zmažú sa jedlá, fotky, merania, trasy, kroky, ciele aj kľúče AI. Vrátiť sa to nedá, len zo zálohy, ktorú ste si uložili mimo appky.\n\nKópie fotiek v galérii telefónu zostanú, tie zmažete v galérii.": "Serão apagados refeições, fotos, medidas, rotas, passos, metas e chaves de IA. Não dá para desfazer, só a partir de um backup que você tenha salvo fora do app.\n\nAs cópias das fotos na galeria do telefone permanecem; apague-as na galeria.",
  "Naozaj všetko?": "Tudo mesmo?",
  "Po tomto kroku bude appka prázdna.": "Depois deste passo o app ficará vazio.",
  "Zmazať všetko": "Apagar tudo",

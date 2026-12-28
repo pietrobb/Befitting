@@ -146,7 +146,7 @@
  "Pôvodný stav je späť.": "原来的状态已找回。",
  "Mažem…": "正在删除…",
  "Zmazať všetky dáta?": "删除所有数据？",
- "Zmažú sa jedlá, fotky, merania, trasy, kroky, ciele aj kľúče AI. Vrátiť sa to nedá, len zo zálohy, ktorú ste si uložili mimo appky.": "饮食、照片、测量、路线、步数、目标和 AI 密钥都会被删除。此操作无法撤销，除非您在应用之外保存了备份。",
+ "Zmažú sa jedlá, fotky, merania, trasy, kroky, ciele aj kľúče AI. Vrátiť sa to nedá, len zo zálohy, ktorú ste si uložili mimo appky.\n\nKópie fotiek v galérii telefónu zostanú, tie zmažete v galérii.": "饮食、照片、测量、路线、步数、目标和 AI 密钥都会被删除。此操作无法撤销，除非您在应用之外保存了备份。\n\n手机相册中的照片副本会保留，请在相册中删除。",
  "Naozaj všetko?": "真的全部删除？",
  "Po tomto kroku bude appka prázdna.": "这一步之后，应用将是空的。",
  "Zmazať všetko": "全部删除",

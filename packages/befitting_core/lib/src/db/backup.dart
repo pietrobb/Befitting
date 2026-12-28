@@ -1,68 +1,87 @@
-import '../i18n.dart';
+import 'dart:async';
+import 'dart:math';
+
 import 'package:drift/drift.dart';
 
+import '../i18n.dart';
 import 'database.dart';
 import 'stats.dart';
 
-/// Verzia tvaru zálohy. Zvýši sa, keď ju staršia appka už neprečíta.
-const backupFormat = 1;
+/// Verzia tvaru zálohy. Zvýši sa, keď ju staršia appka už neprečíta. Od verzie 2 je databáza rozdelená na časti.
+const backupFormat = 2;
+
+/// Koľko riadkov tabuľky je najviac v jednej časti. Naraz sa v pamäti drží len jedna.
+const backupRows = 5000;
+
+/// Časť zálohy: názov tabuľky, stĺpce raz a potom riadky.
+typedef BackupPart = Map<String, Object?>;
+
+/// Časti databázy zo zálohy verzie 1, ktorá mala všetky tabuľky v jednom súbore.
+Iterable<BackupPart> partsOf(Map<String, Object?> dump) sync* {
+  for (final MapEntry(:key, :value) in (dump['tables'] as Map).entries) {
+    final {'columns': columns, 'rows': List rows} = value as Map;
+    for (var i = 0; i < rows.length; i += backupRows) {
+      yield {'table': key, 'columns': columns, 'rows': rows.sublist(i, min(i + backupRows, rows.length))};
+    }
+  }
+}
 
 extension BackupDb on BefittingDb {
-  /// Všetky tabuľky tak, ako sú v databáze: názvy stĺpcov raz, potom riadky.
-  Future<Map<String, Object?>> dump() => transaction(() async {
-    final tables = <String, Object?>{};
+  /// Všetky tabuľky tak, ako sú v databáze v jednom okamihu, po častiach do [write].
+  Future<void> dumpParts(FutureOr<void> Function(BackupPart part) write) => transaction(() async {
     for (final t in allTables) {
       final columns = [for (final c in t.$columns) c.name];
-      final rows = await customSelect('SELECT * FROM ${t.actualTableName}').get();
-      tables[t.actualTableName] = {
-        'columns': columns,
-        'rows': [
-          for (final r in rows) [for (final c in columns) r.data[c]],
-        ],
-      };
+      for (var from = 0; ; from += backupRows) {
+        final rows = await customSelect('SELECT * FROM ${t.actualTableName} LIMIT $backupRows OFFSET $from').get();
+        if (rows.isEmpty) break;
+        await write({
+          'table': t.actualTableName,
+          'columns': columns,
+          'rows': [
+            for (final r in rows) [for (final c in columns) r.data[c]],
+          ],
+        });
+        if (rows.length < backupRows) break;
+      }
     }
-    return {'format': backupFormat, 'schema': schemaVersion, 'tables': tables};
   });
 
-  /// Nahradí celý obsah databázy obsahom z [dump]. Pri chybe zostane pôvodný obsah.
-  Future<void> load(Map<String, Object?> dump) async {
-    final insert = <(String, List<List<Object?>>)>[];
+  /// Nahradí celý obsah databázy časťami zálohy s verziou schémy [schema]. Pri chybe zostane pôvodný obsah.
+  Future<void> loadParts(Iterable<BackupPart> parts, {required int format, required int schema}) async {
+    if (format > backupFormat || schema > schemaVersion) {
+      throw FormatException(tr('Záloha je z novšej verzie appky.'));
+    }
+    final tables = {for (final t in allTables) t.actualTableName: t};
     try {
-      if ((dump['format'] as int) > backupFormat || (dump['schema'] as int) > schemaVersion) {
-        throw FormatException(tr('Záloha je z novšej verzie appky.'));
-      }
-      final tables = dump['tables'] as Map;
-      for (final t in allTables) {
-        // Tabuľka, ktorú staršia verzia nemala, zostane prázdna, chýbajúci stĺpec dostane predvolenú hodnotu.
-        // Čo migrácia dopĺňa z ostatných údajov, treba doplniť aj na konci obnovy.
-        if (tables[t.actualTableName] case {'columns': final List columns, 'rows': final List rows}) {
+      await transaction(() async {
+        await customStatement('PRAGMA defer_foreign_keys = ON');
+        await clear();
+        for (final part in parts) {
+          final t = tables[part['table'] as String];
+          if (t == null) continue;
+          // Tabuľka, ktorú staršia verzia nemala, zostane prázdna, chýbajúci stĺpec dostane predvolenú hodnotu.
+          // Čo migrácia dopĺňa z ostatných údajov, treba doplniť aj na konci obnovy.
+          final columns = part['columns'] as List;
           if (!columns.every(t.columnsByName.containsKey)) throw FormatException(tr('Neznámy údaj v zálohe.'));
-          insert.add((
-            'INSERT INTO ${t.actualTableName} (${columns.join(', ')}) VALUES (${columns.map((_) => '?').join(', ')})',
-            [for (final r in rows) List<Object?>.from(r as List)],
-          ));
+          final sql =
+              'INSERT INTO ${t.actualTableName} (${columns.join(', ')}) VALUES (${columns.map((_) => '?').join(', ')})';
+          final rows = [for (final r in part['rows'] as List) List<Object?>.from(r as List)];
+          await batch((b) {
+            for (final r in rows) {
+              b.customStatement(sql, r);
+            }
+          });
         }
-      }
+        if (schema < 6) {
+          final last = (await customSelect('SELECT max(id) AS id FROM change_logs').getSingle()).read<int?>('id') ?? 0;
+          await protectOldItems();
+          // Doplnenie nie je úprava používateľa, do histórie nepatrí.
+          await customStatement('DELETE FROM change_logs WHERE id > ?', [last]);
+        }
+      });
     } on TypeError {
       throw FormatException(tr('Toto nie je záloha appky Befitting.'));
     }
-    await transaction(() async {
-      await customStatement('PRAGMA defer_foreign_keys = ON');
-      await clear();
-      await batch((b) {
-        for (final (sql, rows) in insert) {
-          for (final r in rows) {
-            b.customStatement(sql, r);
-          }
-        }
-      });
-      if (dump['schema'] as int < 6) {
-        final last = (await customSelect('SELECT max(id) AS id FROM change_logs').getSingle()).read<int?>('id') ?? 0;
-        await protectOldItems();
-        // Doplnenie nie je úprava používateľa, do histórie nepatrí.
-        await customStatement('DELETE FROM change_logs WHERE id > ?', [last]);
-      }
-    });
   }
 
   /// Zmaže všetko, aj kôš a históriu zmien.

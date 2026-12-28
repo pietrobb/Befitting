@@ -146,7 +146,7 @@
  "Pôvodný stav je späť.": "The original state is back.",
  "Mažem…": "Deleting…",
  "Zmazať všetky dáta?": "Delete all data?",
- "Zmažú sa jedlá, fotky, merania, trasy, kroky, ciele aj kľúče AI. Vrátiť sa to nedá, len zo zálohy, ktorú ste si uložili mimo appky.": "Meals, photos, measurements, routes, steps, goals and AI keys will be deleted. This cannot be undone, except from a backup you saved outside the app.",
+ "Zmažú sa jedlá, fotky, merania, trasy, kroky, ciele aj kľúče AI. Vrátiť sa to nedá, len zo zálohy, ktorú ste si uložili mimo appky.\n\nKópie fotiek v galérii telefónu zostanú, tie zmažete v galérii.": "Meals, photos, measurements, routes, steps, goals and AI keys will be deleted. This cannot be undone, except from a backup you saved outside the app.\n\nCopies of photos in the phone gallery stay, delete those in the gallery.",
  "Naozaj všetko?": "Really everything?",
  "Po tomto kroku bude appka prázdna.": "After this step the app will be empty.",
  "Zmazať všetko": "Delete everything",

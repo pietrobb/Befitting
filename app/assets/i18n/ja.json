@@ -146,7 +146,7 @@
  "Pôvodný stav je späť.": "元の状態に戻りました。",
  "Mažem…": "削除中…",
  "Zmazať všetky dáta?": "すべてのデータを削除しますか？",
- "Zmažú sa jedlá, fotky, merania, trasy, kroky, ciele aj kľúče AI. Vrátiť sa to nedá, len zo zálohy, ktorú ste si uložili mimo appky.": "食事、写真、測定、ルート、歩数、目標、AI キーが削除されます。アプリの外に保存したバックアップがない限り、元に戻せません。",
+ "Zmažú sa jedlá, fotky, merania, trasy, kroky, ciele aj kľúče AI. Vrátiť sa to nedá, len zo zálohy, ktorú ste si uložili mimo appky.\n\nKópie fotiek v galérii telefónu zostanú, tie zmažete v galérii.": "食事、写真、測定、ルート、歩数、目標、AI キーが削除されます。アプリの外に保存したバックアップがない限り、元に戻せません。\n\nスマートフォンのギャラリーにある写真のコピーは残ります。ギャラリーで削除してください。",
  "Naozaj všetko?": "本当にすべて削除しますか？",
  "Po tomto kroku bude appka prázdna.": "この操作の後、アプリは空になります。",
  "Zmazať všetko": "すべて削除",

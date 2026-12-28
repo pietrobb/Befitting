@@ -209,7 +209,7 @@ class _DataPageState extends State<DataPage> {
       context,
       title: tr('Zmazať všetky dáta?'),
       text: tr(
-        'Zmažú sa jedlá, fotky, merania, trasy, kroky, ciele aj kľúče AI. Vrátiť sa to nedá, len zo zálohy, ktorú ste si uložili mimo appky.',
+        'Zmažú sa jedlá, fotky, merania, trasy, kroky, ciele aj kľúče AI. Vrátiť sa to nedá, len zo zálohy, ktorú ste si uložili mimo appky.\n\nKópie fotiek v galérii telefónu zostanú, tie zmažete v galérii.',
       ),
       yes: tr('Pokračovať'),
     );

@@ -122,7 +122,8 @@ class MainActivity : FlutterActivity() {
                 Tracking.stepDays(this).forget(this)
                 Diag.file(this).delete()
                 File(filesDir, "diag-old.csv").delete()
-                exportDir()
+                // Aj dočasné kópie fotiek z fotoaparátu a exporty.
+                cacheDir.listFiles().orEmpty().forEach { it.deleteRecursively() }
                 result.success(null)
             }
             else -> result.notImplemented()

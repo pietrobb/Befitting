@@ -146,7 +146,7 @@
  "Pôvodný stav je späť.": "Der ursprüngliche Stand ist wieder da.",
  "Mažem…": "Wird gelöscht…",
  "Zmazať všetky dáta?": "Alle Daten löschen?",
- "Zmažú sa jedlá, fotky, merania, trasy, kroky, ciele aj kľúče AI. Vrátiť sa to nedá, len zo zálohy, ktorú ste si uložili mimo appky.": "Gelöscht werden Mahlzeiten, Fotos, Messungen, Routen, Schritte, Ziele und KI-Schlüssel. Rückgängig machen lässt sich das nur mit einem Backup, das Sie außerhalb der App gespeichert haben.",
+ "Zmažú sa jedlá, fotky, merania, trasy, kroky, ciele aj kľúče AI. Vrátiť sa to nedá, len zo zálohy, ktorú ste si uložili mimo appky.\n\nKópie fotiek v galérii telefónu zostanú, tie zmažete v galérii.": "Gelöscht werden Mahlzeiten, Fotos, Messungen, Routen, Schritte, Ziele und KI-Schlüssel. Rückgängig machen lässt sich das nur mit einem Backup, das Sie außerhalb der App gespeichert haben.\n\nKopien der Fotos in der Galerie des Telefons bleiben, diese löschen Sie in der Galerie.",
  "Naozaj všetko?": "Wirklich alles?",
  "Po tomto kroku bude appka prázdna.": "Nach diesem Schritt ist die App leer.",
  "Zmazať všetko": "Alles löschen",

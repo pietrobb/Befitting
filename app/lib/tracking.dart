@@ -102,7 +102,7 @@ abstract final class Tracking {
   static Future<void> saveToFolder(String folder, String path) =>
       _channel.invokeMethod('saveToFolder', {'folder': folder, 'path': path});
 
-  /// Zmaže napočítané kroky a denník batérie, ktoré vedie natívna časť.
+  /// Zmaže napočítané kroky, denník batérie a dočasné súbory, ktoré vedie natívna časť.
   static Future<void> forgetSteps() => _channel.invokeMethod('forgetSteps');
 
   /// Čo telefón potrebuje vedieť bez otvorenej appky: widget na ploche a či treba pripomínať.

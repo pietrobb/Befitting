@@ -146,7 +146,7 @@
  "Pôvodný stav je späť.": "Se ha recuperado el estado original.",
  "Mažem…": "Borrando…",
  "Zmazať všetky dáta?": "¿Borrar todos los datos?",
- "Zmažú sa jedlá, fotky, merania, trasy, kroky, ciele aj kľúče AI. Vrátiť sa to nedá, len zo zálohy, ktorú ste si uložili mimo appky.": "Se borrarán las comidas, fotos, medidas, rutas, pasos, objetivos y claves de IA. No se puede deshacer, salvo con una copia que haya guardado fuera de la app.",
+ "Zmažú sa jedlá, fotky, merania, trasy, kroky, ciele aj kľúče AI. Vrátiť sa to nedá, len zo zálohy, ktorú ste si uložili mimo appky.\n\nKópie fotiek v galérii telefónu zostanú, tie zmažete v galérii.": "Se borrarán las comidas, fotos, medidas, rutas, pasos, objetivos y claves de IA. No se puede deshacer, salvo con una copia que haya guardado fuera de la app.\n\nLas copias de las fotos en la galería del teléfono se quedan; bórrelas en la galería.",
  "Naozaj všetko?": "¿Todo, de verdad?",
  "Po tomto kroku bude appka prázdna.": "Después de este paso la app quedará vacía.",
  "Zmazať všetko": "Borrar todo",

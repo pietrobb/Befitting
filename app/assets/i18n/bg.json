@@ -146,7 +146,7 @@
  "Pôvodný stav je späť.": "Първоначалното състояние е върнато.",
  "Mažem…": "Изтривам…",
  "Zmazať všetky dáta?": "Да се изтрият ли всички данни?",
- "Zmažú sa jedlá, fotky, merania, trasy, kroky, ciele aj kľúče AI. Vrátiť sa to nedá, len zo zálohy, ktorú ste si uložili mimo appky.": "Ще се изтрият храната, снимките, измерванията, маршрутите, крачките, целите и ключовете за AI. Не може да се върне, освен от копие, което сте запазили извън приложението.",
+ "Zmažú sa jedlá, fotky, merania, trasy, kroky, ciele aj kľúče AI. Vrátiť sa to nedá, len zo zálohy, ktorú ste si uložili mimo appky.\n\nKópie fotiek v galérii telefónu zostanú, tie zmažete v galérii.": "Ще се изтрият храната, снимките, измерванията, маршрутите, крачките, целите и ключовете за AI. Не може да се върне, освен от копие, което сте запазили извън приложението.\n\nКопията на снимките в галерията на телефона остават, изтрийте ги в галерията.",
  "Naozaj všetko?": "Наистина ли всичко?",
  "Po tomto kroku bude appka prázdna.": "След тази стъпка приложението ще е празно.",
  "Zmazať všetko": "Изтриване на всичко",
