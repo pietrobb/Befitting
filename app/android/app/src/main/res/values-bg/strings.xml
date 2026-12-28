@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="channel_tracking">Проследяване на движението</string>
+    <string name="state_idle">Чакам ходене</string>
+    <string name="state_candidate">Проверявам за ходене</string>
+    <string name="state_recording">Записвам маршрута</string>
+    <string name="state_paused">Пауза, без движение записът се запазва сам</string>
+    <string name="action_go_out">Излизам</string>
+    <string name="action_stop">Спиране на записа</string>
+    <string name="share_label">Записване на храна</string>
+    <string name="channel_reminders">Напомняния</string>
+    <string name="remind_weigh">Днешно тегло</string>
+    <string name="remind_weigh_text">Още не сте го записали. Достатъчно е едно докосване.</string>
+    <string name="remind_close">Приключване на деня</string>
+    <string name="remind_close_text">Записано ли е всичко, което ядохте днес?</string>
+    <string name="widget_about">Днешен прием и бързо записване</string>
+    <string name="widget_goal">днес от %1$s</string>
+    <string name="widget_today">днес</string>
+    <string name="widget_meal">Храна</string>
+    <string name="share_photo_lost">Снимката не можа да се получи, добавете я от галерията.</string>
+    <string name="share_unusable">Това не може да се добави към храната.</string>
+    <string name="folder_chosen">избрана папка</string>
+    <string name="scan_hint">Насочете към баркода.\nСветлината се включва с бутона за усилване на звука.</string>
+    <string name="widget_kcal">%1$s ккал</string>
+</resources>
