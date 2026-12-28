@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="channel_tracking">Отслеживание движения</string>
+    <string name="state_idle">Жду ходьбы</string>
+    <string name="state_candidate">Проверяю, ходьба ли это</string>
+    <string name="state_recording">Записываю маршрут</string>
+    <string name="state_paused">Пауза, без движения запись сохранится сама</string>
+    <string name="action_go_out">Выхожу</string>
+    <string name="action_stop">Закончить запись</string>
+    <string name="share_label">Записать еду</string>
+    <string name="channel_reminders">Напоминания</string>
+    <string name="remind_weigh">Сегодняшний вес</string>
+    <string name="remind_weigh_text">Вы его ещё не записали. Достаточно нажать.</string>
+    <string name="remind_close">Закрыть день</string>
+    <string name="remind_close_text">Записано ли всё, что вы сегодня ели?</string>
+    <string name="widget_about">Сегодняшнее потребление и быстрая запись</string>
+    <string name="widget_goal">сегодня, из %1$s</string>
+    <string name="widget_today">сегодня</string>
+    <string name="widget_meal">Еда</string>
+    <string name="share_photo_lost">Не удалось получить фото, добавьте его из галереи.</string>
+    <string name="share_unusable">Это нельзя добавить к еде.</string>
+    <string name="folder_chosen">выбранная папка</string>
+    <string name="scan_hint">Наведите на штрихкод.\nСвет включается кнопкой увеличения громкости.</string>
+</resources>
