@@ -81,7 +81,7 @@ class AppData extends ChangeNotifier {
   DateTime? _picked;
   DateTime get today => dayFromKey(dayKeyOf(DateTime.now()));
 
-  /// Prezeraný deň, spoločný pre Dnes aj Pohyb.
+  /// Prezeraný deň, spoločný pre Pohyb aj Jedlo.
   DateTime get day => _picked ?? today;
 
   /// `null` = dnešok, aj keď medzitým prejde polnoc.
@@ -133,6 +133,16 @@ class AppData extends ChangeNotifier {
   set weighReminder(int? minutes) => _set('weighReminder', minutes);
   int? get closeReminder => _settings['closeReminder'] as int?;
   set closeReminder(int? minutes) => _set('closeReminder', minutes);
+
+  /// Deň sa uzatvára večer od 18:00, alebo skôr, ak je na skôr nastavená pripomienka. Starší deň kedykoľvek.
+  bool canClose(DateTime day, DateTime now) {
+    const dayStart = 4 * 60, evening = 18 * 60;
+    final from = switch (closeReminder) {
+      final int r when r >= dayStart && r < evening => r,
+      _ => evening,
+    };
+    return !now.isBefore(DateTime(day.year, day.month, day.day, 0, from));
+  }
 
   /// Povie telefónu, čo má ukázať widget a či ešte treba pripomínať.
   Future<void> tellPhone() async {

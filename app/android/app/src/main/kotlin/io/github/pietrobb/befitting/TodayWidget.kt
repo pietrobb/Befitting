@@ -18,13 +18,13 @@ class TodayWidget : AppWidgetProvider() {
             R.id.goal,
             if (today.goal > 0) context.getString(R.string.widget_goal, grouped(today.goal)) else context.getString(R.string.widget_today),
         )
-        views.setOnClickPendingIntent(R.id.total, open(context, null))
+        views.setOnClickPendingIntent(R.id.total, open(context, FOOD))
         views.setOnClickPendingIntent(R.id.meal, open(context, ADD_MEAL))
         views.setOnClickPendingIntent(R.id.go_out, open(context, GO_OUT))
         manager.updateAppWidget(ids, views)
     }
 
-    private fun open(context: Context, action: String?) = PendingIntent.getActivity(
+    private fun open(context: Context, action: String) = PendingIntent.getActivity(
         context, 0, Intent(context, MainActivity::class.java).setAction(action), PendingIntent.FLAG_IMMUTABLE,
     )
 
@@ -32,6 +32,8 @@ class TodayWidget : AppWidgetProvider() {
     private fun grouped(n: Int) = "$n".reversed().chunked(3).joinToString("\u00A0").reversed()
 
     companion object {
+        /** Otvorí obrazovku Jedlo, používa ho aj pripomienka uzavretia dňa. */
+        const val FOOD = "befitting.FOOD"
         const val ADD_MEAL = "befitting.ADD_MEAL"
         const val GO_OUT = "befitting.GO_OUT"
 

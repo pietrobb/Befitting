@@ -11,9 +11,9 @@ import 'tracking.dart';
 import 'tracking_page.dart';
 import 'weigh_page.dart';
 
-enum _Tab { today, movement, stats }
+enum _Tab { movement, food, stats }
 
-/// Spodné menu: Dnes, Pohyb, Pridať, Štatistiky. Hlasy pribudnú s ďalšími postavami.
+/// Spodné menu: Pohyb, Jedlo, Pridať jedlo, Štatistiky. Hlasy pribudnú s ďalšími postavami.
 class HomePage extends StatefulWidget {
   const HomePage({super.key});
 
@@ -23,7 +23,7 @@ class HomePage extends StatefulWidget {
 
 class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
   AppData? _app;
-  var _tab = _Tab.today;
+  var _tab = _Tab.movement;
   bool _asking = false;
 
   /// Deň posledného otvorenia. Na druhý deň sa začína dneškom, nie dňom prezeraným včera.
@@ -82,18 +82,28 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
     app.showDay(null);
     for (final s in fresh) {
       if (!mounted) return true;
-      await Navigator.push(context, MaterialPageRoute<void>(builder: (_) => AddMealPage(app, shared: s)));
+      await _addMeal(app, shared: s);
     }
     return true;
   }
 
-  /// Tlačidlo widgetu na ploche.
+  /// Po návrate je na obrazovke Jedlo, kde pridané jedlo vidno.
+  Future<void> _addMeal(AppData app, {Shared? shared}) {
+    setState(() => _tab = _Tab.food);
+    return Navigator.push(context, MaterialPageRoute<void>(builder: (_) => AddMealPage(app, shared: shared)));
+  }
+
+  /// Widget na ploche alebo pripomienka uzavretia dňa.
   Future<bool> _openFromWidget(AppData app) async {
     final by = await Tracking.launchedBy();
     if (by == null || !mounted) return false;
     app.showDay(null);
     if (by == 'meal') {
-      await Navigator.push(context, MaterialPageRoute<void>(builder: (_) => AddMealPage(app)));
+      await _addMeal(app);
+      return true;
+    }
+    if (by == 'food') {
+      setState(() => _tab = _Tab.food);
       return true;
     }
     Navigator.popUntil(context, (r) => r.isFirst);
@@ -101,6 +111,9 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
     if (!(await Tracking.status()).recording && mounted) await goOut(context, app);
     return true;
   }
+
+  /// Výška ikon v spodnom menu, aby boli popisy v jednom riadku.
+  static const _iconBox = 42.0;
 
   /// Ťuknutie na už otvorenú záložku vráti na dnešok.
   void _go(_Tab tab) => tab == _tab ? _app!.showDay(null) : setState(() => _tab = tab);
@@ -112,8 +125,8 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
     return Scaffold(
       backgroundColor: Palette.ink,
       body: switch (_tab) {
-        _Tab.today => TodayPage(app, onMovement: () => _go(_Tab.movement)),
         _Tab.movement => TrackingPage(app),
+        _Tab.food => TodayPage(app, onMovement: () => _go(_Tab.movement)),
         _Tab.stats => StatsPage(app),
       },
       bottomNavigationBar: ColoredBox(
@@ -124,18 +137,25 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
             height: 80,
             child: Row(
               children: [
-                _item(_Tab.today, 'Dnes', Icons.room_service_outlined, Palette.pink),
                 _item(_Tab.movement, 'Pohyb', Icons.landscape_outlined, Palette.mint),
+                _item(_Tab.food, 'Jedlo', Icons.room_service_outlined, Palette.pink),
                 Expanded(
-                  child: Center(
-                    child: SizedBox.square(
-                      dimension: 58,
-                      child: IconButton.filled(
-                        style: IconButton.styleFrom(backgroundColor: Palette.tomato, foregroundColor: Palette.ink),
-                        tooltip: 'Pridať jedlo',
-                        onPressed: () =>
-                            Navigator.push(context, MaterialPageRoute<void>(builder: (_) => AddMealPage(app))),
-                        icon: const Icon(Icons.add_rounded, size: 34),
+                  child: Semantics(
+                    button: true,
+                    child: InkResponse(
+                      onTap: () => _addMeal(app),
+                      child: Column(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        spacing: 2,
+                        children: [
+                          const CircleAvatar(
+                            radius: _iconBox / 2,
+                            backgroundColor: Palette.tomato,
+                            foregroundColor: Palette.ink,
+                            child: Icon(Icons.add_rounded, size: 28),
+                          ),
+                          Text('Pridať jedlo', maxLines: 1, style: body(12, weight: 600).copyWith(color: Colors.white)),
+                        ],
                       ),
                     ),
                   ),
@@ -159,9 +179,12 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
           onTap: () => _go(tab),
           child: Column(
             mainAxisAlignment: MainAxisAlignment.center,
-            spacing: 4,
+            spacing: 2,
             children: [
-              Icon(icon, color: color),
+              SizedBox(
+                height: _iconBox,
+                child: Icon(icon, color: color),
+              ),
               Text(label, style: body(12, weight: 600).copyWith(color: color)),
             ],
           ),

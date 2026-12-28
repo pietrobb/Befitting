@@ -144,9 +144,10 @@ class MainActivity : FlutterActivity() {
         setIntent(intent)
     }
 
-    /** Tlačidlo widgetu platí raz, návrat zo zoznamu posledných appiek ho nesmie zopakovať. */
+    /** Ťuknutie na widget alebo pripomienku platí raz, návrat zo zoznamu posledných appiek ho nesmie zopakovať. */
     private fun launchedBy(): String? {
         val by = when (intent.action) {
+            TodayWidget.FOOD -> "food"
             TodayWidget.ADD_MEAL -> "meal"
             TodayWidget.GO_OUT -> "goOut"
             else -> null

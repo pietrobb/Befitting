@@ -77,8 +77,14 @@ void main() {
     final d = await db.intakeByDay(ago(6), today);
     expect(d.keys, [ago(1)]);
     final one = d[ago(1)]!;
-    expect((one.kcal, one.alcoholG, one.closed), (1300, 20, true));
+    // S nepotvrdeným jedlom je deň neúplný, aj keď je uzavretý.
+    expect((one.kcal, one.alcoholG, one.closed), (1300, 20, false));
     expect(one.parts, {DayPart.breakfast: 400, DayPart.lunch: 700, DayPart.dinner: 200});
+    for (final m in await db.mealsOn(dayKey(ago(1)))) {
+      await db.confirmMeal(m.meal.id);
+    }
+    final full = (await db.intakeByDay(ago(6), today))[ago(1)]!;
+    expect((full.kcal, full.closed), (2200, true));
   });
 
   test('najväčšie zdroje sa sčítajú po skupinách', () async {

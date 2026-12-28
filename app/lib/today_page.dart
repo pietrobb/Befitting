@@ -15,19 +15,19 @@ import 'day_bar.dart';
 import 'design.dart';
 import 'meal_page.dart';
 import 'profile_page.dart';
-import 'routes_page.dart';
 import 'settings_ui.dart';
 import 'track_view.dart';
 import 'tracking.dart';
 import 'voice.dart';
 import 'weigh_page.dart';
 
-/// Obrazovka Dnes. Dá sa pozrieť a doplniť aj starší deň.
+/// Obrazovka Jedlo. Dá sa pozrieť a doplniť aj starší deň.
 class TodayPage extends StatefulWidget {
-  const TodayPage(this.app, {required this.onMovement, super.key});
+  const TodayPage(this.app, {required this.onMovement, this.now = DateTime.now, super.key});
 
   final AppData app;
   final VoidCallback onMovement;
+  final DateTime Function() now;
 
   @override
   State<TodayPage> createState() => _TodayPageState();
@@ -37,7 +37,6 @@ class _TodayPageState extends State<TodayPage> with WidgetsBindingObserver {
   AppData get _app => widget.app;
 
   List<MealEntry> _meals = const [];
-  List<Track> _walks = const [];
   TrackingStatus? _status;
   Profile? _profile;
   double? _weight;
@@ -97,7 +96,6 @@ class _TodayPageState extends State<TodayPage> with WidgetsBindingObserver {
       _weekAlcohol = weekAlcohol;
       _before = before;
       _status = _app.movement.status;
-      _walks = _app.movement.tracksOn(_day);
       _loaded = true;
     });
   }
@@ -253,27 +251,31 @@ class _TodayPageState extends State<TodayPage> with WidgetsBindingObserver {
                                     ),
                                   ),
                                 for (final m in _meals) _meal(m),
-                                for (final t in _walks)
-                                  TrackRow(
-                                    t,
-                                    name: _app.movement.nameOf(t)?.name,
-                                    selected: false,
-                                    onTap: () => _push(RoutesPage(_app, day: t.day, track: t.id)),
-                                  ),
                                 const Spacer(),
-                                const SizedBox(height: 8),
-                                OutlinedButton(
-                                  style: outlined,
-                                  onPressed: open > 0 && !_closed ? null : _toggleClosed,
-                                  child: Text(
-                                    _closed
-                                        ? 'Znova otvoriť deň'
+                                if (_closed || _app.canClose(_day, widget.now())) ...[
+                                  const SizedBox(height: 8),
+                                  Text(
+                                    !_closed
+                                        ? 'Máte zapísané všetko? Uzavretý deň sa ráta do skutočnej spotreby. '
+                                              'Jedlo sa dá doplniť aj potom.'
                                         : open > 0
-                                        ? 'Najprv potvrďte všetky jedlá'
-                                        : 'Uzavrieť deň',
-                                    style: body(16, weight: 700),
+                                        ? 'Deň je uzavretý, ale ráta sa až po potvrdení všetkých jedál.'
+                                        : 'Deň je uzavretý. Ak ste na niečo zabudli, pokojne to doplňte.',
+                                    style: body(14),
                                   ),
-                                ),
+                                  OutlinedButton(
+                                    style: outlined,
+                                    onPressed: open > 0 && !_closed ? null : _toggleClosed,
+                                    child: Text(
+                                      _closed
+                                          ? 'Znova otvoriť deň'
+                                          : open > 0
+                                          ? 'Najprv potvrďte všetky jedlá'
+                                          : 'Uzavrieť deň',
+                                      style: body(16, weight: 700),
+                                    ),
+                                  ),
+                                ],
                               ],
                             ),
                           ),

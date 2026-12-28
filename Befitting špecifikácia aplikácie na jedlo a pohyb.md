@@ -42,7 +42,6 @@ Verzia 1.0 obsahuje všetko, čo treba na výpočet skutočnej spotreby. Zvyšok
 | Oblasť | Verzia 1.0 | Neskôr | Nebude |
 | --- | --- | --- | --- |
 | Jedlo | text, fotky, čiarový kód, vlastné recepty, obľúbené, alkohol | plánovanie jedál, nákupný zoznam | hodnotenie jedál ako „dobré“ a „zlé“ |
-| Pohyb | automatická chôdza a beh, trasa, prevýšenie, kroky, ručný zápis cvičenia | bicykel, hodinky, tepová frekvencia | sociálna sieť a rebríčky |
 | Telo | váha, pás, poznámka k spánku a pocitu | tlak, pulz, fotky postavy | diagnózy a liečebné odporúčania |
 | Štatistiky | týždenné priemery, trend, skutočná spotreba | porovnanie období, správa v PDF | predpovede bez rozsahu neistoty |
 | Dáta | export, import z Google Fit a Chompassu, šifrovaná záloha | synchronizácia medzi zariadeniami cez WebDAV | vlastný cloud a účty |
@@ -69,7 +68,7 @@ Používateľ povie alebo odfotí, čo zjedol, appka to rozloží na položky a 
 - **J8 Opakovanie.** Obľúbené jedlá, „to isté ako včera“ a kópia celého dňa. Skopírované jedlo, ktoré má podľa hodín ešte len prísť, čaká na potvrdenie.
 - **J9 Oprava.** Každý záznam sa dá kedykoľvek zmeniť. Pôvodná verzia zostane v histórii.
 - **J10 Bez internetu.** Vstup sa uloží do frontu a spracuje neskôr. Deň je dovtedy označený ako neúplný.
-- **J11 Uzavretý deň.** Používateľ večer potvrdí, že zapísal všetko. Len uzavreté dni vstupujú do výpočtu spotreby.
+- **J11 Uzavretý deň.** Používateľ večer potvrdí, že zapísal všetko. Dnešok sa dá uzavrieť od 18:00, alebo skôr, ak je na skôr nastavená pripomienka; starší deň kedykoľvek. Uzavretie nič nezamyká, jedlo sa dá doplniť aj potom. Len uzavreté dni bez nepotvrdeného jedla vstupujú do výpočtu spotreby.
 - **J13 Čiarový kód.** Najprv sa hľadá medzi výrobkami uloženými v telefóne, potom v Open Food Facts. Pri známom balení stačí ťuknúť na celé alebo polovicu. Ak chýbajú kalórie alebo hlavná živina, hodnoty sa opíšu z obalu a nabudúce sa použijú; chýbajúci údaj sa nikdy nenahradí nulou. Kódy, ktoré si tlačí predajňa na vážený tovar (začínajú na 2, 02 alebo 04), sa nehľadajú.
 - **J14 Zdieľanie.** Text a najviac 6 fotiek z inej appky predvyplnia obrazovku Pridať. Bez potvrdenia sa nič neuloží.
 - **J12 Vláknina.** Sacharidy sa ukladajú bez vlákniny, ako na európskych obaloch. Zdroje, ktoré ju zahŕňajú, sa prepočítajú.
@@ -116,7 +115,7 @@ Tlačidlo „Idem von“ sa opýta, ako sa ide, preskočí overenie a spustí z�
 - **P11 Mapa.** Podklad z OpenStreetMap s uvedením zdroja. Bez internetu sa trasa zobrazí aj bez podkladu. Pod mapou sú štatistiky celého dňa alebo vybranej trasy; trasa sa vyberá ťuknutím na jej čiaru alebo na čas začiatku.
 - **P12 Pohyb doma.** Ak sa používateľ počas záznamu nevzdiali aspoň 50 m od miesta, kde začal, trasa sa neuloží. Zapíše sa len čas a kroky ako „pohyb doma“, bez vzdialenosti, stúpania a energie. Vzdialenosť od začiatku sa posudzuje len z bodov s presnosťou do 30 m, aby skákanie GPS v budove nevyrobilo prechádzku. Záznam spustený tlačidlom „Idem von“ sa pred zahodením trasy opýta.
 - **P13 Cieľ a súčty.** Obrazovka Pohyb ukazuje body za námahu od pondelka oproti cieľu 150 a kilometre pešo za jedno zvolené obdobie: týždeň, mesiac alebo rok. Naraz svieti len jedno obdobie. Pri trase je hlavný čas v pohybe, celkový čas je menším písmom. Každá sekunda záznamu patrí práve na jedno miesto: pomaly + chôdza + beh = čas v pohybe a s časom státia dá celkový čas. Časy sú na sekundy. Pred prvou polohou z GPS a po poslednej rozhodujú kroky; bez krokomera a na kolesách je to samostatný čas „bez GPS“.
-- **P14 Dni.** Základom obrazovky Pohyb je deň: súčet, jeho trasy a kroky. Medzi dňami sa prechádza šípkami, potiahnutím, z kalendára alebo ťuknutím na deň v týždennom cieli. Prezeraný deň je spoločný s obrazovkou Dnes a jedlo pridané pri staršom dni patrí jemu. Ťuknutie na otvorenú záložku vráti na dnešok. Zoznam všetkých trás je po mesiacoch.
+- **P14 Dni.** Základom obrazovky Pohyb je deň: súčet, jeho trasy a kroky. Medzi dňami sa prechádza šípkami, potiahnutím, z kalendára alebo ťuknutím na deň v týždennom cieli. Prezeraný deň je spoločný s obrazovkou Jedlo a jedlo pridané pri staršom dni patrí jemu. Ťuknutie na otvorenú záložku vráti na dnešok. Zoznam všetkých trás je po mesiacoch.
 - **P15 Podrobnosti trasy.** Stúpanie, klesanie, energia, kroky, body, najvyššia a priemerná rýchlosť, čas státia, počet zastávok, výškový profil a čas každého kilometra s rozdielom výšky.
 
 ## Výpočty
@@ -210,11 +209,12 @@ Ide o jednu štandardnú odchýlku a denné výkyvy sa považujú za nezávislé
 
 ## Obrazovky a štatistiky
 
-Appka má šesť obrazoviek a tlačidlo Pridať dostupné odvšadiaľ.
+Appka má šesť obrazoviek a tlačidlo Pridať dostupné odvšadiaľ. Spodné menu má poradie Pohyb, Jedlo, Pridať jedlo, Štatistiky a appka sa otvára na Pohybe.
 
 | Obrazovka | Čo ukazuje | Hlavná akcia |
 | --- | --- | --- |
-| Dnes | príjem oproti cieľu, bielkoviny, zoznam jedál, dnešné trasy, stav sledovania | pridať jedlo, uzavrieť deň |
+| Jedlo | deň: príjem oproti cieľu, bielkoviny, zoznam jedál, varovanie, ak sledovanie pohybu nefunguje | pridať jedlo, uzavrieť deň |
+| Pohyb | automatická chôdza a beh, trasa, prevýšenie, kroky, ručný zápis cvičenia | bicykel, hodinky, tepová frekvencia | sociálna sieť a rebríčky |
 | Potvrdenie jedla | položky, gramy, pôvod hodnôt, súčet, otázka na chýbajúci tuk | potvrdiť alebo opraviť |
 | Pohyb | deň: tvar trás, súčet, zoznam trás, týždenný cieľ po dňoch | Idem von |
 | Mapa a podrobnosti | mapa dňa, prepínanie medzi trasami, výškový profil, čas po kilometroch, známe trasy | orezať, zmazať |

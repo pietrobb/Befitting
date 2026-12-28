@@ -515,7 +515,9 @@ void main() {
     });
     await show(
       tester,
-      () => Scaffold(body: TodayPage(app, onMovement: () {})),
+      () => Scaffold(
+        body: TodayPage(app, onMovement: () {}, now: () => app.today.add(const Duration(hours: 20))),
+      ),
       size: const Size(320, 900),
     );
     expect(find.text('0'), findsOneWidget);
@@ -532,6 +534,42 @@ void main() {
     expect(find.text('Znova otvoriť deň'), findsOneWidget);
     expect(find.text('Deň je uzavretý. Kuchyňa taktiež.'), findsOneWidget);
     expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('ráno sa dnešok uzavrieť nedá, včerajšok áno a jedlo sa dá pridať aj potom', (tester) async {
+    final morning = DateTime(app.today.year, app.today.month, app.today.day, 8);
+    await show(
+      tester,
+      () => Scaffold(
+        body: TodayPage(app, onMovement: () {}, now: () => morning),
+      ),
+      size: const Size(320, 900),
+    );
+    expect(find.text('Uzavrieť deň'), findsNothing);
+    app.showDay(app.today.subtract(const Duration(days: 1)));
+    await settle(tester);
+    await tester.ensureVisible(find.text('Uzavrieť deň'));
+    await tester.tap(find.text('Uzavrieť deň'));
+    await settle(tester);
+    expect(find.textContaining('pokojne to doplňte'), findsOneWidget);
+    final y = app.day;
+    await tester.runAsync(
+      () => app.db.addMeal(DateTime(y.year, y.month, y.day, 12), text: 'keks', status: MealStatus.toConfirm),
+    );
+    app.changed();
+    await settle(tester);
+    expect(find.textContaining('až po potvrdení'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
+  test('deň sa dá uzavrieť od šiestej večer alebo od skoršej pripomienky, aj po polnoci', () {
+    final day = DateTime.utc(2026, 5, 1);
+    bool at(int d, int h, [int m = 0]) => app.canClose(day, DateTime(2026, 5, d, h, m));
+    expect([at(1, 8), at(1, 17, 59), at(1, 18), at(2, 1)], [false, false, true, true]);
+    app.closeReminder = 17 * 60;
+    expect([at(1, 16, 59), at(1, 17)], [false, true]);
+    app.closeReminder = 60; // Jedna v noci patrí ku koncu dňa, nie k jeho ránu.
+    expect([at(1, 8), at(1, 18)], [false, true]);
   });
 
   testWidgets('prázdny deň sa dá vyplniť tým istým ako včera', (tester) async {

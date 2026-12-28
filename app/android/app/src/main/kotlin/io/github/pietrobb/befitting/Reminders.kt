@@ -70,7 +70,9 @@ object Reminders {
             NotificationChannel(CHANNEL, context.getString(R.string.channel_reminders), NotificationManager.IMPORTANCE_DEFAULT),
         )
         val open = PendingIntent.getActivity(
-            context, 0, Intent(context, MainActivity::class.java), PendingIntent.FLAG_IMMUTABLE,
+            context, 0,
+            Intent(context, MainActivity::class.java).setAction(if (what == Reminder.CLOSE) TodayWidget.FOOD else null),
+            PendingIntent.FLAG_IMMUTABLE,
         )
         manager.notify(
             10 + what.ordinal,

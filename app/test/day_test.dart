@@ -408,14 +408,17 @@ void main() {
     await close(tester);
   });
 
-  testWidgets('Dnes aj Pohyb zdieľajú deň a trasa sa otvorí tá, na ktorú sa ťuklo', (tester) async {
+  testWidgets('Jedlo aj Pohyb zdieľajú deň a trasa sa otvorí tá, na ktorú sa ťuklo', (tester) async {
     save(ago(1), 8);
     save(ago(1), 10, minutes: 20);
     app.showDay(ago(1));
     await show(tester, Scaffold(body: TodayPage(app, onMovement: () {})));
     expect(find.text('Včera'), findsOneWidget);
     expect(find.textContaining('Doplníte ho tlačidlom plus'), findsOneWidget);
-    await tester.tap(find.text('1,7 km'));
+    expect(find.byType(TrackRow), findsNothing);
+    await show(tester, TrackingPage(app));
+    expect(find.text('Včera'), findsOneWidget);
+    await tester.tap(find.widgetWithText(TrackRow, '1,7 km'));
     await settle(tester);
     expect(find.byType(TrackDetail), findsOneWidget);
     expect(find.text('1,7 km', findRichText: true), findsOneWidget);

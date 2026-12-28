@@ -13,7 +13,7 @@ class DayIntake {
   final Map<DayPart, double> parts;
   final double alcoholG;
 
-  /// Len uzavretý deň vstupuje do priemeru a spotreby.
+  /// Len uzavretý deň vstupuje do priemeru a spotreby. S nepotvrdeným jedlom je neúplný, a teda ešte neplatí.
   final bool closed;
 
   double get kcal => parts.values.fold(0, (s, v) => s + v);
@@ -31,12 +31,15 @@ extension StatsDb on BefittingDb {
       variables: [Variable(dayKey(from)), Variable(dayKey(to))],
       readsFrom: {meals, mealItems},
     ).get();
-    final closed = {
-      for (final d in await (select(
-        days,
-      )..where((d) => d.closed.equals(true) & d.day.isBetweenValues(dayKey(from), dayKey(to)))).get())
-        d.day,
-    };
+    final closedRows = await customSelect(
+      '''
+      SELECT d.day AS day FROM days d
+      WHERE d.closed = 1 AND d.day BETWEEN ? AND ? AND NOT EXISTS (
+        SELECT 1 FROM meals m WHERE m.day = d.day AND m.status <> 'confirmed' AND m.deleted_at IS NULL)''',
+      variables: [Variable(dayKey(from)), Variable(dayKey(to))],
+      readsFrom: {days, meals},
+    ).get();
+    final closed = {for (final r in closedRows) r.read<String>('day')};
     final parts = <String, Map<DayPart, double>>{for (final d in closed) d: {}};
     final alcohol = <String, double>{};
     for (final r in rows) {
