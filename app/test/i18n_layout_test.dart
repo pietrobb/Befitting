@@ -1,0 +1,200 @@
+import 'dart:convert';
+import 'dart:io';
+
+import 'package:befitting/add_meal_page.dart';
+import 'package:befitting/ai_page.dart';
+import 'package:befitting/app_data.dart';
+import 'package:befitting/data_page.dart';
+import 'package:befitting/design.dart';
+import 'package:befitting/food_picker.dart';
+import 'package:befitting/history_page.dart';
+import 'package:befitting/language.dart';
+import 'package:befitting/manual_page.dart';
+import 'package:befitting/meal_page.dart';
+import 'package:befitting/measures_page.dart';
+import 'package:befitting/profile_page.dart';
+import 'package:befitting/recipes_page.dart';
+import 'package:befitting/reminders_page.dart';
+import 'package:befitting/stats_page.dart';
+import 'package:befitting/today_page.dart';
+import 'package:befitting/tracking_page.dart';
+import 'package:befitting/tracking_settings_page.dart';
+import 'package:befitting/voice.dart';
+import 'package:befitting/weigh_page.dart';
+import 'package:befitting_core/befitting_core.dart';
+import 'package:befitting_core/database.dart';
+import 'package:drift/native.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+class NoKeys extends KeyStore {
+  @override
+  Future<String?> read(LlmProvider p) async => null;
+}
+
+Map<String, Object?> _texts(String language) => language == 'sk'
+    ? const {}
+    : jsonDecode(File('assets/i18n/$language.json').readAsStringSync()) as Map<String, Object?>;
+
+/// Dlhšie preklady nesmú na úzkom displeji pretiecť.
+void main() {
+  late Directory dir;
+  late AppData app;
+
+  setUpAll(() async {
+    for (final (family, file) in [
+      ('Figtree', 'Figtree.ttf'),
+      ('Bricolage Grotesque', 'BricolageGrotesque.ttf'),
+      ('Playfair Display', 'PlayfairDisplay-Italic.ttf'),
+    ]) {
+      final bytes = File('assets/fonts/$file').readAsBytesSync();
+      await (FontLoader(family)..addFont(Future.value(ByteData.sublistView(bytes)))).load();
+    }
+  });
+
+  setUp(() {
+    dir = Directory.systemTemp.createTempSync('befitting');
+    Directory('${dir.path}/tracks').createSync();
+    File('${dir.path}/map_off').createSync();
+    app = AppData(
+      dir,
+      BefittingDb(NativeDatabase.memory()),
+      Voice(File('assets/voices/komornik.json').readAsStringSync()),
+      keys: NoKeys(),
+    );
+    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger.setMockMethodCallHandler(
+      const MethodChannel('befitting/tracking'),
+      (call) async => call.method == 'status'
+          ? {
+              'stepCounter': true,
+              'today': dayKey(app.today),
+              'stepDays': {dayKey(app.today): 14321},
+              'tracksDir': '${dir.path}/tracks',
+            }
+          : null,
+    );
+  });
+
+  tearDown(() async {
+    I18n.use('sk', const {});
+    await app.db.close();
+    dir.deleteSync(recursive: true);
+  });
+
+  Future<String> fill() async {
+    late String last;
+    for (var i = 8; i >= 0; i--) {
+      final day = app.today.subtract(Duration(days: i));
+      DateTime at(int hour) => DateTime(day.year, day.month, day.day, hour);
+      await app.db.setWeight(98.4 - i / 10, at(7));
+      await app.db.setMeasure(MeasureKind.waist, 101.5, at(7));
+      last = await app.db.addMeal(at(8), status: MealStatus.toConfirm);
+      await app.db.addItem(
+        last,
+        FoodDraft(name: 'Ovsené vločky', amount: 1250, per100: const Nutrients(kcal: 372), source: ValueSource.table),
+      );
+      await app.db.addItem(
+        last,
+        FoodDraft(name: 'Víno', amount: 200, per100: drinkPer100(percent: 12.5), source: ValueSource.manual),
+      );
+      if (i > 0) {
+        await app.db.confirmMeal(last);
+        await app.db.setClosed(dayKey(day), closed: true);
+      }
+      final start = day.add(const Duration(hours: 9)).millisecondsSinceEpoch;
+      File('${dir.path}/tracks/$start.track').writeAsStringSync(
+        [
+          'S;$start;0;0',
+          for (var s = 0; s <= 4200; s += 5) 'P;${start + s * 1000};${10 + s * 1.4 / 111194.93};20.0;5;;1.4',
+          for (var s = 0; s < 4200; s += 5) 'K;${start + s * 1000};9',
+          'E;${start + 4200000};WALK;still',
+        ].join('\n'),
+      );
+    }
+    await app.db.saveProfile(
+      (await app.db.profile()).copyWith(
+        sex: const Value(Sex.male),
+        heightCm: const Value(180),
+        birthYear: Value(app.today.year - 50),
+        targetWeightKg: const Value(85),
+        goalKcal: const Value(2050),
+        goalProteinG: const Value(150),
+      ),
+    );
+    return last;
+  }
+
+  Future<void> settle(WidgetTester tester) async {
+    for (var i = 0; i < 12; i++) {
+      await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 10)));
+      await tester.pump(const Duration(milliseconds: 60));
+    }
+  }
+
+  for (final language in languages.keys) {
+    testWidgets('$language: obrazovky sa zmestia na šírku 320 a sú preložené', (tester) async {
+      I18n.use(language, _texts(language), english: _texts('en'));
+      tester.view.physicalSize = const Size(320, 3000);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      final meal = (await tester.runAsync(fill))!;
+      final choices = (await tester.runAsync(() => ownChoices(app.db)))!;
+
+      final found = <String>[];
+      var page = '';
+      // Potraviny v údajoch testu sú slovenské naozaj.
+      final own = {'Ovsené vločky', 'Víno'};
+      final translated = I18n.language == 'sk' ? const <String, Object?>{} : _texts(language);
+      final fine = {...own, ...translated.values.whereType<String>()};
+      void slovak() {
+        for (final t in tester.widgetList<RichText>(find.byType(RichText))) {
+          final text = t.text.toPlainText();
+          if (translated.containsKey(text) && !fine.contains(text)) found.add('$page: po slovensky „$text“');
+        }
+      }
+
+      final before = FlutterError.onError;
+      FlutterError.onError = (e) => found.add('$page: ${e.exceptionAsString().split('\n').first} ${e.context ?? ''}');
+      for (final (name, widget) in [
+        ('Dnes', TodayPage(app, onMovement: () {})),
+        ('Pohyb', TrackingPage(app)),
+        ('Štatistiky', StatsPage(app)),
+        ('Pridať jedlo', AddMealPage(app)),
+        ('Jedlo', MealPage(app, meal)),
+        ('Potravina', FoodPicker(app, choices)),
+        ('Potraviny', FoodsPage(app)),
+        ('Údaje', ProfilePage(app)),
+        ('Merania', MeasuresPage(app)),
+        ('Váženie', WeighPage(app, daily: true)),
+        ('História', HistoryPage(app)),
+        ('Ručný pohyb', ManualPage(app)),
+        ('AI', AiPage(app)),
+        ('Zálohy', DataPage(app)),
+        ('Pripomienky', RemindersPage(app)),
+        ('Sledovanie', TrackingSettingsPage(app)),
+        ('Jazyk', LanguagePage(app)),
+      ]) {
+        page = name;
+        await tester.pumpWidget(
+          MaterialApp(
+            key: UniqueKey(),
+            theme: befittingTheme(),
+            home: Scaffold(body: widget),
+          ),
+        );
+        await settle(tester);
+        slovak();
+        if (widget is StatsPage) {
+          await tester.tap(find.text(tr('Týždeň')));
+          await settle(tester);
+          slovak();
+        }
+      }
+      await tester.pumpWidget(const SizedBox());
+      await tester.pump(const Duration(seconds: 1));
+      FlutterError.onError = before;
+      expect(found.toSet(), isEmpty);
+    });
+  }
+}

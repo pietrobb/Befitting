@@ -8,6 +8,7 @@ import 'package:flutter/services.dart';
 import 'app_data.dart';
 import 'app_menu.dart';
 import 'charts.dart';
+import 'day_bar.dart';
 import 'design.dart';
 import 'meal_page.dart';
 import 'track_view.dart';
@@ -250,7 +251,7 @@ class _StatsPageState extends State<StatsPage> {
         height: height,
         decoration: BoxDecoration(color: color, borderRadius: BorderRadius.circular(5)),
       ),
-      Text(text, style: body(13)),
+      Flexible(child: Text(text, style: body(13))),
     ],
   );
 
@@ -351,7 +352,7 @@ class _StatsPageState extends State<StatsPage> {
       if (d.from.add(Duration(days: i)) case final start)
         (
           label: size == 1 && d.period == StatsPeriod.week
-              ? ['Po', 'Ut', 'St', tr('Št'), 'Pi', 'So', 'Ne'][start.weekday - 1]
+              ? shortWeekday(start.weekday - 1)
               : dayMonth(start).replaceAll(' ', ''),
           value: value([for (var k = 0; k < size; k++) start.add(Duration(days: k))]),
         ),

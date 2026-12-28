@@ -30,6 +30,10 @@ void main() {
     expect(missing, isEmpty);
   });
 
+  test('každý jazyk z ponuky má svoj súbor', () {
+    expect({...files, 'sk'}, languages.keys.toSet());
+  });
+
   test('jednotky a spojky medzi číslami idú cez preklad', () {
     final fixed = RegExp(r"(?:\}|\$\w+) (kcal|kg|g|km|m|cm|min|h|ml|dl|z|na|za|od|do)\b[^(]*'");
     final found = [

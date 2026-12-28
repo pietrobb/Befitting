@@ -149,7 +149,7 @@ class _ProfilePageState extends State<ProfilePage> {
         initialValue: _activity.any((a) => a.$1 == p.activityFactor) ? p.activityFactor : null,
         isExpanded: true,
         decoration: InputDecoration(labelText: tr('Môj bežný deň')),
-        items: [for (final (factor, label) in _activity) DropdownMenuItem(value: factor, child: Text(label))],
+        items: [for (final (factor, label) in _activity) DropdownMenuItem(value: factor, child: Text(tr(label)))],
         onChanged: (v) => _save(p.copyWith(activityFactor: v)),
       ),
       SettingsTitle(tr('Denný cieľ')),
