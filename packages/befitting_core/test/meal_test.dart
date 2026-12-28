@@ -137,6 +137,7 @@ void main() {
     expect(p, contains('Môj chlieb'));
     expect(p, contains(r'MESSAGE: "vločky \"50 g\""'));
     expect(p, isNot(contains('kg')));
+    expect(mealRules, allOf(isNot(contains('2026')), isNot(contains('Môj chlieb')), contains('Vajce')));
   });
 
   group('denník', () {
@@ -147,7 +148,7 @@ void main() {
     Future<void> analyze(String id, List<Object> replies, {List<String>? prompts}) => db.analyzeMeal(
       id,
       readPhoto: (_) async => Uint8List(3),
-      ask: (prompt, _) async {
+      ask: (_, prompt, _) async {
         prompts?.add(prompt);
         final r = replies.removeAt(0);
         if (r is Exception) throw r;

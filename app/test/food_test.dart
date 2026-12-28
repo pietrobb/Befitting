@@ -40,11 +40,12 @@ class FakeLlm extends LlmClient {
     LlmProvider provider,
     String key,
     String prompt, {
+    String? system,
     String? model,
     List<Uint8List> jpegs = const [],
   }) async => switch (answer) {
     final LlmException e => throw e,
-    final a => LlmReply(a as String, model: 'novy-model', inputTokens: 900, outputTokens: 100),
+    final a => LlmReply(a as String, model: 'novy-model', inputTokens: 900, cachedTokens: 600, outputTokens: 100),
   };
 
   @override
@@ -240,7 +241,7 @@ void main() {
     await app.saveKey('dobry');
     final meal = await app.db.addMeal(DateTime.now(), text: 'vajcia');
     expect(await app.analyze(meal), isNull);
-    expect((app.usage.calls, app.usage.input, app.model), (1, 900, 'novy-model'));
+    expect((app.usage.calls, app.usage.input, app.usage.cached, app.model), (1, 900, 600, 'novy-model'));
     final settings = File('${dir.path}/settings.json').readAsStringSync();
     expect(settings, isNot(contains('dobry')));
   });

@@ -208,19 +208,25 @@ class AppData extends ChangeNotifier {
   static String _month(DateTime t) => dayKeyOf(t).substring(0, 7);
 
   /// Volania AI tento mesiac a ich tokeny.
-  ({int calls, int input, int output}) get usage {
+  ({int calls, int input, int cached, int output}) get usage {
     final u = _settings['usage'] as Map?;
-    if (u == null || u['month'] != _month(DateTime.now())) return (calls: 0, input: 0, output: 0);
-    return (calls: u['calls'] as int, input: u['input'] as int, output: u['output'] as int);
+    if (u == null || u['month'] != _month(DateTime.now())) return (calls: 0, input: 0, cached: 0, output: 0);
+    return (
+      calls: u['calls'] as int,
+      input: u['input'] as int,
+      cached: u['cached'] as int? ?? 0,
+      output: u['output'] as int,
+    );
   }
 
-  Future<String> _ask(String prompt, List<Uint8List> jpegs) async {
-    final r = await llm.ask(provider, _key!, prompt, model: model, jpegs: jpegs);
+  Future<String> _ask(String system, String prompt, List<Uint8List> jpegs) async {
+    final r = await llm.ask(provider, _key!, prompt, system: system, model: model, jpegs: jpegs);
     final u = usage;
     _settings['usage'] = {
       'month': _month(DateTime.now()),
       'calls': u.calls + 1,
       'input': u.input + r.inputTokens,
+      'cached': u.cached + r.cachedTokens,
       'output': u.output + r.outputTokens,
     };
     // Vyradený model sa nahradil iným, nabudúce sa ide rovno naň.

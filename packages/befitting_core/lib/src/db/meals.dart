@@ -41,7 +41,7 @@ DayPart partAt(DateTime local) => switch (local.hour * 60 + local.minute) {
   _ => DayPart.snack,
 };
 
-typedef AskLlm = Future<String> Function(String prompt, List<Uint8List> jpegs);
+typedef AskLlm = Future<String> Function(String system, String prompt, List<Uint8List> jpegs);
 
 extension MealsDb on BefittingDb {
   static String _day(DateTime t) => dayKey(dayOf(t.toUtc(), t.timeZoneOffset));
@@ -248,11 +248,11 @@ extension MealsDb on BefittingDb {
 
     MealAnalysis result;
     try {
-      result = parseMeal(await ask(prompt, jpegs), own: own);
+      result = parseMeal(await ask(mealRules, prompt, jpegs), own: own);
     } on FormatException catch (e) {
       final again = '$prompt\nYour previous answer was rejected: ${e.message}. Return the corrected JSON only.';
       try {
-        result = parseMeal(await ask(again, jpegs), own: own);
+        result = parseMeal(await ask(mealRules, again, jpegs), own: own);
       } on FormatException catch (e) {
         throw LlmException(LlmFailure.badAnswer, e.message);
       }

@@ -115,7 +115,12 @@ class _AiPageState extends State<AiPage> {
           onChanged: (m) => setState(() => _app.setModel(m!)),
         ),
         const SizedBox(height: 12),
-        Text('Tento mesiac: ${usage.calls} volaní, ${grouped(usage.input + usage.output)} tokenov.', style: body(14)),
+        Text(
+          'Tento mesiac: ${usage.calls} volaní, ${grouped(usage.input)} tokenov odoslaných'
+          '${usage.cached > 0 ? ' (z toho ${grouped(usage.cached)} zľavnených z cache)' : ''}'
+          ' a ${grouped(usage.output)} prijatých.',
+          style: body(14),
+        ),
       ] else ...[
         TextField(
           controller: _key,

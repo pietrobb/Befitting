@@ -41,17 +41,23 @@ class LlmException implements Exception {
 }
 
 class LlmReply {
-  const LlmReply(this.text, {required this.model, this.inputTokens = 0, this.outputTokens = 0});
+  const LlmReply(this.text, {required this.model, this.inputTokens = 0, this.cachedTokens = 0, this.outputTokens = 0});
 
   final String text;
 
   /// Model, ktorý naozaj odpovedal. Líši sa od žiadaného, ak ho poskytovateľ medzitým vyradil.
   final String model;
   final int inputTokens;
+
+  /// Koľko z [inputTokens] prišlo z cache poskytovateľa.
+  final int cachedTokens;
   final int outputTokens;
 }
 
-/// Jedna otázka s fotkami, jedna odpoveď. Opakovanie a náhrada vyradeného modelu sú podľa VoiceJaru.
+/// Jedna otázka s fotkami, jedna odpoveď.
+///
+/// Cache poskytovateľov porovnáva zadanie od prvého znaku. Stála časť preto ide zvlášť ako `system` pred fotky
+/// a otázku. Gemini a Groq ju berú z cache samy, Claude a OpenAI potrebujú vyznačiť jej koniec. Opakovanie a náhrada vyradeného modelu sú podľa VoiceJaru.
 class LlmClient {
   LlmClient({http.Client? client, this.retryDelay = const Duration(seconds: 1)}) : _http = client ?? http.Client();
 
@@ -66,17 +72,18 @@ class LlmClient {
     LlmProvider provider,
     String key,
     String prompt, {
+    String? system,
     String? model,
     List<Uint8List> jpegs = const [],
   }) async {
     final wanted = model ?? provider.defaultModel;
     try {
-      return await _ask(provider, key, wanted, prompt, jpegs);
+      return await _ask(provider, key, wanted, system, prompt, jpegs);
     } on LlmException catch (e) {
       if (e.failure != LlmFailure.modelGone) rethrow;
       final other = await _replacement(provider, key, wanted);
       if (other == null) rethrow;
-      return _ask(provider, key, other, prompt, jpegs);
+      return _ask(provider, key, other, system, prompt, jpegs);
     }
   }
 
@@ -123,12 +130,29 @@ class LlmClient {
     },
   };
 
-  Future<LlmReply> _ask(LlmProvider provider, String key, String model, String prompt, List<Uint8List> jpegs) async {
+  /// OpenAI pozná vyznačenie cache od GPT-5.6, staršie modely ukladajú samy.
+  static final _marksCache = RegExp(r'^gpt-(5\.[6-9]|[6-9]|\d\d)');
+
+  Future<LlmReply> _ask(
+    LlmProvider provider,
+    String key,
+    String model,
+    String? system,
+    String prompt,
+    List<Uint8List> jpegs,
+  ) async {
+    final marks = provider == LlmProvider.openai && _marksCache.hasMatch(model);
     final images = [for (final j in jpegs.take(provider.maxImages)) base64Encode(j)];
     final (url, body) = switch (provider) {
       LlmProvider.gemini => (
         'https://generativelanguage.googleapis.com/v1beta/models/$model:generateContent',
         {
+          if (system != null)
+            'systemInstruction': {
+              'parts': [
+                {'text': system},
+              ],
+            },
           'contents': [
             {
               'role': 'user',
@@ -149,6 +173,14 @@ class LlmClient {
         {
           'model': model,
           'max_tokens': _maxTokens,
+          if (system != null)
+            'system': [
+              {
+                'type': 'text',
+                'text': system,
+                'cache_control': {'type': 'ephemeral'},
+              },
+            ],
           'messages': [
             {
               'role': 'user',
@@ -173,7 +205,20 @@ class LlmClient {
           'max_completion_tokens': _maxTokens,
           'response_format': {'type': 'json_object'},
           if (model.contains('qwen')) 'reasoning_format': 'hidden',
+          // Bez toho by sa za príplatok ukladala aj fotka a otázka, ktoré sa už nezopakujú.
+          if (marks) 'prompt_cache_options': {'mode': 'explicit'},
           'messages': [
+            if (system != null)
+              {
+                'role': provider == LlmProvider.openai ? 'developer' : 'system',
+                'content': [
+                  {
+                    'type': 'text',
+                    'text': system,
+                    if (marks) 'prompt_cache_breakpoint': {'mode': 'explicit'},
+                  },
+                ],
+              },
             {
               'role': 'user',
               'content': [
@@ -192,14 +237,16 @@ class LlmClient {
     final json = jsonEncode(body);
     final data = await _send(() => _http.post(Uri.parse(url), headers: _headers(provider, key), body: json));
     int tokens(String group, String name) => ((data[group] as Map?)?[name] as num?)?.toInt() ?? 0;
+    final details = (data['usage'] as Map?)?['prompt_tokens_details'] as Map?;
     // Odpoveď môže mať viac častí, prvá býva uvažovanie modelu.
-    final (parts, input, output) = switch (provider) {
+    final (parts, input, cached, output) = switch (provider) {
       LlmProvider.gemini => (
         [
           for (final p in (data['candidates'] as List?)?.firstOrNull?['content']?['parts'] as List? ?? const [])
             if (p['thought'] != true) p['text'],
         ],
         tokens('usageMetadata', 'promptTokenCount'),
+        tokens('usageMetadata', 'cachedContentTokenCount'),
         tokens('usageMetadata', 'candidatesTokenCount') + tokens('usageMetadata', 'thoughtsTokenCount'),
       ),
       LlmProvider.anthropic => (
@@ -207,18 +254,23 @@ class LlmClient {
           for (final p in data['content'] as List? ?? const [])
             if (p['type'] == 'text') p['text'],
         ],
-        tokens('usage', 'input_tokens'),
+        // Claude v input_tokens uvádza len to, čo sa cache netýkalo.
+        tokens('usage', 'input_tokens') +
+            tokens('usage', 'cache_creation_input_tokens') +
+            tokens('usage', 'cache_read_input_tokens'),
+        tokens('usage', 'cache_read_input_tokens'),
         tokens('usage', 'output_tokens'),
       ),
       LlmProvider.openai || LlmProvider.groq => (
         [(data['choices'] as List?)?.firstOrNull?['message']?['content']],
         tokens('usage', 'prompt_tokens'),
+        (details?['cached_tokens'] as num?)?.toInt() ?? 0,
         tokens('usage', 'completion_tokens'),
       ),
     };
     final text = parts.whereType<String>().join().trim();
     if (text.isEmpty) throw const LlmException(LlmFailure.badAnswer, 'prázdna odpoveď');
-    return LlmReply(text, model: model, inputTokens: input, outputTokens: output);
+    return LlmReply(text, model: model, inputTokens: input, cachedTokens: cached, outputTokens: output);
   }
 
   Future<Map<String, dynamic>> _send(Future<http.Response> Function() request) async {

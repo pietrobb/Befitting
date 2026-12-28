@@ -1,5 +1,6 @@
 import 'dart:convert';
 import 'dart:io';
+import 'dart:math';
 import 'dart:typed_data';
 
 import 'package:befitting_core/befitting_core.dart';
@@ -22,14 +23,19 @@ final answers = <LlmProvider, Object>{
         },
       },
     ],
-    'usageMetadata': {'promptTokenCount': 10, 'candidatesTokenCount': 2, 'thoughtsTokenCount': 3},
+    'usageMetadata': {
+      'promptTokenCount': 10,
+      'cachedContentTokenCount': 7,
+      'candidatesTokenCount': 2,
+      'thoughtsTokenCount': 3,
+    },
   },
   LlmProvider.anthropic: {
     'content': [
       {'type': 'thinking', 'thinking': 'premýšľam'},
       {'type': 'text', 'text': 'čaj'},
     ],
-    'usage': {'input_tokens': 10, 'output_tokens': 5},
+    'usage': {'input_tokens': 2, 'cache_creation_input_tokens': 1, 'cache_read_input_tokens': 7, 'output_tokens': 5},
   },
   for (final p in [LlmProvider.openai, LlmProvider.groq])
     p: {
@@ -38,7 +44,11 @@ final answers = <LlmProvider, Object>{
           'message': {'content': 'čaj'},
         },
       ],
-      'usage': {'prompt_tokens': 10, 'completion_tokens': 5},
+      'usage': {
+        'prompt_tokens': 10,
+        'completion_tokens': 5,
+        'prompt_tokens_details': {'cached_tokens': 7},
+      },
     },
 };
 
@@ -56,14 +66,40 @@ void main() {
         return json(answers[p]!);
       });
       final jpeg = Uint8List.fromList([255, 216, 1, 2]);
-      final reply = await c.ask(p, 'tajne', 'Čo je to?', jpegs: [jpeg]);
-      expect((reply.text, reply.model, reply.inputTokens, reply.outputTokens), ('čaj', p.defaultModel, 10, 5));
+      final reply = await c.ask(p, 'tajne', 'Čo je to?', system: 'Stále pokyny', jpegs: [jpeg]);
+      expect(
+        (reply.text, reply.model, reply.inputTokens, reply.cachedTokens, reply.outputTokens),
+        ('čaj', p.defaultModel, 10, 7, 5),
+      );
       expect('${sent.url}', isNot(contains('tajne')));
       expect(sent.headers.values.join(), contains('tajne'));
       expect(sent.body, contains(base64Encode(jpeg)));
-      expect(utf8.decode(sent.bodyBytes), contains('Čo je to?'));
+      final sentText = utf8.decode(sent.bodyBytes);
+      final order = [
+        for (final s in ['Stále pokyny', 'Čo je to?', base64Encode(jpeg)]) sentText.indexOf(s),
+      ];
+      expect(order, everyElement(isNonNegative));
+      expect(order.first, lessThan(order.skip(1).reduce(min)), reason: 'cache porovnáva zadanie od začiatku');
     });
   }
+
+  test('koniec stálych pokynov sa vyznačí len tomu, kto to pozná', () async {
+    Future<String> body(LlmProvider p, [String? model]) async {
+      late String sent;
+      final c = client((r) async {
+        sent = utf8.decode(r.bodyBytes);
+        return json(answers[p]!);
+      });
+      await c.ask(p, 'k', 'x', system: 'Stále pokyny', model: model);
+      return sent;
+    }
+
+    expect(await body(LlmProvider.anthropic), contains('"text":"Stále pokyny","cache_control":{"type":"ephemeral"}'));
+    expect(await body(LlmProvider.openai), contains('"prompt_cache_breakpoint":{"mode":"explicit"}'));
+    expect(await body(LlmProvider.openai, 'gpt-5.4-mini'), isNot(contains('cache')));
+    expect(await body(LlmProvider.groq), isNot(contains('cache')));
+    expect(await body(LlmProvider.gemini), isNot(contains('cache')));
+  });
 
   test('výpadok servera sa skúsi trikrát, zlý kľúč len raz', () async {
     var calls = 0;
