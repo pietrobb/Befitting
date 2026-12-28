@@ -60,8 +60,37 @@ final class RemindersTests: XCTestCase {
   }
 }
 
+final class TodayTests: XCTestCase {
+  private let now = Date()
+
+  func test_vcerajsie_jedlo_sa_vo_widgete_neukaze_ale_ciel_ano() {
+    let old = Today(day: "2020-01-01", kcal: 1_900, goal: 2_100, weighed: true, closed: true)
+    XCTAssertEqual(old.on(now), Today(day: DayKey.of(now), goal: 2_100))
+  }
+
+  func test_dnesok_sa_nemeni() {
+    let today = Today(day: DayKey.of(now), kcal: 640, goal: 2_100, weighed: true, closed: false)
+    XCTAssertEqual(today.on(now), today)
+  }
+
+  func test_den_widgetu_sa_konci_o_stvrtej() {
+    var c = Calendar(identifier: .gregorian)
+    c.timeZone = TimeZone(identifier: "Europe/Bratislava")!
+    func at(_ day: Int, _ hour: Int) -> Date { c.date(from: DateComponents(year: 2026, month: 12, day: day, hour: hour))! }
+    XCTAssertEqual(DayKey.end(after: at(28, 15), c), at(29, 4))
+    XCTAssertEqual(DayKey.end(after: at(28, 2), c), at(28, 4))
+  }
+
+  func test_tisicky_oddeli_pevna_medzera() {
+    XCTAssertEqual(Today.grouped(0), "0")
+    XCTAssertEqual(Today.grouped(640), "640")
+    XCTAssertEqual(Today.grouped(1_240), "1\u{00A0}240")
+    XCTAssertEqual(Today.grouped(12_345), "12\u{00A0}345")
+  }
+}
+
 final class LanguageTests: XCTestCase {
-  override func tearDown() { UserDefaults.standard.removeObject(forKey: "language") }
+  override func tearDown() { shared.removeObject(forKey: "language") }
 
   func test_texty_su_v_jazyku_zvolenom_v_appke() {
     Language.save("sk")

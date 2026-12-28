@@ -58,7 +58,9 @@ struct BackupFolder {
   }
 
   var name: String {
-    (try? url.resourceValues(forKeys: [.localizedNameKey]).localizedName) ?? Language.text("folder_chosen")
+    let found = try? url.resourceValues(forKeys: [.localizedNameKey]).localizedName
+    // Tak sa volá samotné „Na mojom iPhone“, používateľ toto meno nikdy nevidel.
+    return found == nil || found == "File Provider Storage" ? Language.text("folder_chosen") : found!
   }
 
   /// Uloží zálohu a až po úspechu zmaže staré, najnovšie zostanú. Cudzích súborov sa nedotkne.

@@ -172,16 +172,20 @@ class _Problem extends StatelessWidget {
   @override
   Widget build(BuildContext context) => ColoredBox(
     color: Colors.black,
-    child: Center(
-      child: Padding(
-        padding: const EdgeInsets.all(24),
-        child: Notice(
-          denied
-              ? tr('Appka nemá povolený fotoaparát. Číslo kódu sa dá aj napísať do hľadania.')
-              : tr('Fotoaparát sa nedá spustiť. Číslo kódu sa dá napísať do hľadania.'),
-          action: denied ? tr('Otvoriť nastavenia') : null,
-          onAction: () => Tracking.fix('settings'),
-        ),
+    child: Padding(
+      padding: const EdgeInsets.all(24),
+      child: Column(
+        mainAxisAlignment: MainAxisAlignment.center,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Notice(
+            denied
+                ? tr('Appka nemá povolený fotoaparát. Číslo kódu sa dá aj napísať do hľadania.')
+                : tr('Fotoaparát sa nedá spustiť. Číslo kódu sa dá napísať do hľadania.'),
+            action: denied ? tr('Otvoriť nastavenia') : null,
+            onAction: () => Tracking.fix('settings'),
+          ),
+        ],
       ),
     ),
   );

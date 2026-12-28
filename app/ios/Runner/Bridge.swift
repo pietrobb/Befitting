@@ -1,5 +1,6 @@
 import Flutter
 import UIKit
+import WidgetKit
 
 /// Rozhranie `befitting/tracking` z `lib/tracking.dart`, náprotivok MainActivity.kt.
 final class Bridge {
@@ -41,6 +42,7 @@ final class Bridge {
     case "language":
       Language.save(call.arguments as! String)
       Reminders.refresh()
+      WidgetCenter.shared.reloadAllTimelines()
       result(nil)
     case "today":
       let a = call.arguments as! [String: Any]
@@ -50,6 +52,7 @@ final class Bridge {
       if today != Today.load() {
         today.save()
         Reminders.refresh()
+        WidgetCenter.shared.reloadAllTimelines()
       }
       result(nil)
     case "reminders":

@@ -14,7 +14,7 @@ final class Dictation: UIViewController {
   private let request = SFSpeechAudioBufferRecognitionRequest()
   private var task: SFSpeechRecognitionTask?
   private var quiet: Timer?
-  private var done: ((String?) -> Void)?
+  private var done: ((Result<String?, Error>) -> Void)?
   private let said = UILabel()
 
   /// Vypýta si povolenia a otvorí okno. Vráti text, `nil` = používateľ ho zavrel.
@@ -30,7 +30,7 @@ final class Dictation: UIViewController {
           }
           let page = Dictation(recognizer)
           do { try page.listen() } catch { return done(.failure(error)) }
-          page.done = { done(.success($0)) }
+          page.done = done
           let frame = UINavigationController(rootViewController: page)
           frame.isModalInPresentation = true
           frame.sheetPresentationController?.detents = [.medium()]
@@ -101,12 +101,14 @@ final class Dictation: UIViewController {
         self?.close(self?.said.text)
       }
       if result.isFinal { close(said.text) }
-    } else if error != nil {
-      close(said.text)
+    } else if let error = error as NSError? {
+      // Ticho nie je chyba. Bez textu ide najčastejšie o vypnuté diktovanie v Nastaveniach telefónu.
+      let silent = error.domain == "kAFAssistantErrorDomain" && error.code == 1110
+      close(said.text, said.text == nil && !silent ? error : nil)
     }
   }
 
-  private func close(_ text: String?) {
+  private func close(_ text: String?, _ error: Error? = nil) {
     guard let done else { return }
     self.done = nil
     quiet?.invalidate()
@@ -115,7 +117,7 @@ final class Dictation: UIViewController {
     request.endAudio()
     task?.cancel()
     try? AVAudioSession.sharedInstance().setActive(false, options: .notifyOthersOnDeactivation)
-    let answer = text?.isEmpty == false ? text : nil
+    let answer: Result<String?, Error> = error.map { .failure($0) } ?? .success(text?.isEmpty == false ? text : nil)
     guard presentingViewController != nil else { return done(answer) }
     dismiss(animated: true) { done(answer) }
   }

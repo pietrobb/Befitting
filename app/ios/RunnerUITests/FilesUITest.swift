@@ -4,15 +4,11 @@ import XCTest
 final class FilesUITest: AppCase {
   func testZalohaZmazanieAObnova() {
     launch()
-    if find("Zadať váhu", within: 6) != nil {
-      tap("Zadať váhu")
-      type("82,5")
-      tap("Uložiť")
-      tap("Zapísať")
-    }
+    if find("Dnes nie", within: 6) != nil { tap("Dnes nie") }
+    addEgg()
     menu("Dáta a zálohy")
     let before = counts()
-    XCTAssertFalse(before.contains("merania 0"), before)
+    XCTAssertFalse(before.contains("Jedlá 0"), before)
 
     tap("Vytvoriť úplnú zálohu")
     type("tajne")
@@ -58,6 +54,8 @@ final class FilesUITest: AppCase {
     weekly.tap()
     type("tajne")
     tap("Vybrať priečinok")
+    // Prvé otvorenie ukáže „Posledné“, kde žiadny priečinok nie je.
+    if app.tabBars.buttons["Prechádzať"].waitForExistence(timeout: 5) { app.tabBars.buttons["Prechádzať"].tap() }
     tapInFiles("Otvoriť")
     XCTAssertNotNil(find("Prvá záloha je v priečinku"))
     shot("43 týždenná záloha")

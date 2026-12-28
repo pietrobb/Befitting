@@ -29,30 +29,10 @@ final class ScreensTest: AppCase {
     }
   }
 
-  func testMapa() {
-    launch()
-    if find("Dnes nie", within: 6) != nil { tap("Dnes nie") }
-    tap("Mapa a podrobnosti")
-    Thread.sleep(forTimeInterval: 8)
-    shot("20 mapa")
-    app.swipeUp()
-    shot("21 podrobnosti")
-  }
-
   func testRucneJedlo() {
     launch()
     if find("Dnes nie", within: 6) != nil { tap("Dnes nie") }
-    tap("Pridať jedlo")
-    tap("Ručne")
-    tap("Pridať")
-    type("vajce")
-    shot("30 hľadanie")
-    tap("Vajce")
-    shot("31 množstvo")
-    type("110")
-    tap("Uložiť")
-    shot("32 potvrdenie")
-    tap("Potvrdiť jedlo")
+    addEgg()
     shot("33 jedlo zapísané")
   }
 }

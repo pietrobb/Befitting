@@ -49,18 +49,39 @@ class AppCase: XCTestCase {
     Thread.sleep(forTimeInterval: 0.8)
   }
 
-  func type(_ text: String, into index: Int = 0) {
+  func type(_ text: String, into index: Int = 0, replacing: Bool = false) {
     // Bežné pole, heslo a viacriadkový text.
     let kinds: [XCUIElement.ElementType] = [.textField, .secureTextField, .textView]
     let any = NSPredicate(format: "elementType IN %@", kinds.map { NSNumber(value: $0.rawValue) })
     let field = app.descendants(matching: .any).matching(any).element(boundBy: index)
     XCTAssertTrue(field.waitForExistence(timeout: 5))
     field.tap()
+    if replacing { field.typeText(String(repeating: XCUIKeyboardKey.delete.rawValue, count: 3)) }
     field.typeText(text)
   }
 
   func menu(_ item: String) {
     tap("Menu")
     tap(item)
+  }
+
+  /// Odpovie na systémovú otázku, ak príde.
+  func allow(_ button: String, within seconds: TimeInterval = 5) {
+    let b = springboard.buttons[button]
+    if b.waitForExistence(timeout: seconds) { b.tap() }
+  }
+
+  func addEgg() {
+    tap("Pridať jedlo")
+    tap("Ručne")
+    tap("Pridať")
+    type("vajce")
+    shot("30 hľadanie")
+    tap("Vajce")
+    shot("31 množstvo")
+    type("110")
+    tap("Uložiť")
+    shot("32 potvrdenie")
+    tap("Potvrdiť jedlo")
   }
 }

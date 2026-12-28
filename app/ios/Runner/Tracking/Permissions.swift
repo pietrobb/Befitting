@@ -39,7 +39,9 @@ final class Permissions: NSObject {
     let center = UNUserNotificationCenter.current()
     center.getNotificationSettings { s in
       if s.authorizationStatus == .notDetermined {
-        center.requestAuthorization(options: [.alert, .sound]) { _, _ in }
+        center.requestAuthorization(options: [.alert, .sound]) { granted, _ in
+          if granted { DispatchQueue.main.async { Reminders.refresh() } }
+        }
       } else {
         DispatchQueue.main.async { self.openSettings() }
       }

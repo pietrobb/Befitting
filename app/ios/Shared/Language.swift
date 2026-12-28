@@ -4,10 +4,10 @@ import Foundation
 enum Language {
   private static let key = "language"
 
-  static func save(_ code: String) { UserDefaults.standard.set(code, forKey: key) }
+  static func save(_ code: String) { shared.set(code, forKey: key) }
 
   static var code: String {
-    UserDefaults.standard.string(forKey: key)
+    shared.string(forKey: key)
       ?? Bundle.main.preferredLocalizations.first ?? "en"
   }
 

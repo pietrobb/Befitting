@@ -19,11 +19,6 @@ final class WalkTest: AppCase {
     }
   }
 
-  private func allow(_ button: String) {
-    let b = springboard.buttons[button]
-    if b.waitForExistence(timeout: 5) { b.tap() }
-  }
-
   /// Verejná funkcia na zamknutie v XCTest nie je.
   private func lock() {
     let press = NSSelectorFromString("pressLockButton")
@@ -58,6 +53,8 @@ final class WalkTest: AppCase {
     shot("53 po odomknutí")
     tap("Ukončiť")
     shot("54 uložená trasa")
-    print("STROM", app.debugDescription)
+    tap("Mapa a podrobnosti")
+    Thread.sleep(forTimeInterval: 8)
+    shot("55 mapa")
   }
 }
