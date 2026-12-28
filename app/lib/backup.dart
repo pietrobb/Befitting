@@ -194,7 +194,7 @@ extension AppBackup on AppData {
 
   Future<void> writeCsv(File to) async {
     final a = Archive();
-    for (final MapEntry(:key, :value) in (await db.csvFiles()).entries) {
+    for (final MapEntry(:key, :value) in (await db.csvFiles(today)).entries) {
       a.addFile(ArchiveFile.string(key, value));
     }
     await to.writeAsBytes(ZipEncoder().encodeBytes(a), flush: true);

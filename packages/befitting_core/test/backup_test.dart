@@ -8,6 +8,7 @@ import 'package:drift/native.dart';
 import 'package:test/test.dart';
 
 void main() {
+  final today = DateTime.utc(2026, 5, 2);
   driftRuntimeOptions.dontWarnAboutMultipleDatabases = true;
   final at = DateTime(2026, 5, 1, 12, 30);
   late BefittingDb db;
@@ -79,7 +80,7 @@ void main() {
     await other.load(await viaFile(await db.dump()));
     expect(await rows(other), before);
     expect(await other.dump(), await db.dump());
-    expect(await other.csvFiles(), await db.csvFiles());
+    expect(await other.csvFiles(today), await db.csvFiles(today));
     expect((await other.profile()).heightCm, 180);
   });
 
@@ -153,9 +154,9 @@ void main() {
   });
 
   test('tabuľky pre Excel', () async {
-    expect((await db.csvFiles())['miery.csv'], '\uFEFFdeň;čas;miera;hodnota;jednotka\r\n');
+    expect((await db.csvFiles(today))['miery.csv'], '\uFEFFdeň;čas;miera;hodnota;jednotka\r\n');
     await fill();
-    final files = await db.csvFiles();
+    final files = await db.csvFiles(today);
     List<String> lines(String name) => files[name]!.substring(1).trimRight().split('\r\n');
     expect(lines('dni.csv').first, startsWith('deň;uzavretý;príjem kcal;'));
     expect(lines('dni.csv')[1], startsWith('2026-05-01;áno;150;5,13;28,8;0,6;0;0;98,2;101;7000;'));

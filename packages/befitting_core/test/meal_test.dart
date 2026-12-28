@@ -431,15 +431,28 @@ void main() {
     });
 
     test('uzavretie dňa a zmazané jedlo', () async {
-      expect(await db.isClosed('2026-05-02'), isFalse);
+      Future<bool> closed({int today = 2}) => db.isClosed('2026-05-02', today: DateTime.utc(2026, 5, today));
+      expect(await closed(), isFalse);
       await db.setClosed('2026-05-02', closed: true);
-      expect(await db.isClosed('2026-05-02'), isTrue);
+      expect(await closed(), isTrue);
       await db.setClosed('2026-05-02', closed: false);
-      expect(await db.isClosed('2026-05-02'), isFalse);
+      expect(await closed(), isFalse);
       final id = await db.addMeal(noon, text: 'x');
       await db.trash(db.meals, id, noon);
       expect(await db.mealsOn('2026-05-02'), isEmpty);
       expect(await db.waitingMeals(), isEmpty);
+    });
+
+    test('skončený deň s jedlom sa uzavrie sám, znova otvorený zostane otvorený', () async {
+      Future<bool> closed(int today) => db.isClosed('2026-05-02', today: DateTime.utc(2026, 5, today));
+      expect(await closed(3), isFalse, reason: 'bez jedla sa nevie, či sa nejedlo alebo nezapisovalo');
+      final id = await db.addMeal(noon, text: 'x');
+      expect([await closed(2), await closed(3)], [false, true]);
+      await db.trash(db.meals, id, noon);
+      expect(await closed(3), isFalse);
+      await db.addMeal(noon, text: 'y');
+      await db.setClosed('2026-05-02', closed: false);
+      expect(await closed(3), isFalse);
     });
 
     test('pás a váha sa nemiešajú, profil je jeden', () async {

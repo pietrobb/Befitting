@@ -19,24 +19,30 @@ class DayIntake {
   double get kcal => parts.values.fold(0, (s, v) => s + v);
 }
 
+/// Poddotaz s uzavretými dňami. Skončený deň s jedlom je uzavretý sám, ak ho používateľ znova neotvoril.
+String closedDays(DateTime today) => '''
+    SELECT day FROM days WHERE closed = 1
+    UNION SELECT day FROM meals
+    WHERE day < '${dayKey(today)}' AND deleted_at IS NULL AND day NOT IN (SELECT day FROM days)''';
+
 extension StatsDb on BefittingDb {
-  /// Dni s jedlom alebo uzavreté dni od [from] po [to] vrátane.
-  Future<Map<DateTime, DayIntake>> intakeByDay(DateTime from, DateTime to) async {
+  /// Dni s jedlom alebo uzavreté dni od [from] po [today] vrátane.
+  Future<Map<DateTime, DayIntake>> intakeByDay(DateTime from, DateTime today) async {
     final rows = await customSelect(
       '''
       SELECT m.day AS day, m.part AS part, sum(i.kcal) AS kcal, sum(i.alcohol) AS alcohol
       FROM meals m JOIN meal_items i ON i.meal = m.id
       WHERE m.day BETWEEN ? AND ? AND m.status = 'confirmed' AND m.deleted_at IS NULL AND i.deleted_at IS NULL
       GROUP BY m.day, m.part''',
-      variables: [Variable(dayKey(from)), Variable(dayKey(to))],
+      variables: [Variable(dayKey(from)), Variable(dayKey(today))],
       readsFrom: {meals, mealItems},
     ).get();
     final closedRows = await customSelect(
       '''
-      SELECT d.day AS day FROM days d
-      WHERE d.closed = 1 AND d.day BETWEEN ? AND ? AND NOT EXISTS (
+      SELECT d.day AS day FROM (${closedDays(today)}) d
+      WHERE d.day BETWEEN ? AND ? AND NOT EXISTS (
         SELECT 1 FROM meals m WHERE m.day = d.day AND m.status <> 'confirmed' AND m.deleted_at IS NULL)''',
-      variables: [Variable(dayKey(from)), Variable(dayKey(to))],
+      variables: [Variable(dayKey(from)), Variable(dayKey(today))],
       readsFrom: {days, meals},
     ).get();
     final closed = {for (final r in closedRows) r.read<String>('day')};

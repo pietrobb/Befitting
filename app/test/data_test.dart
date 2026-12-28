@@ -159,7 +159,7 @@ void main() {
     expect((b.meals, b.tracks, b.measures), (1, 1, 1));
     await fresh.restore(b);
     expect(await fresh.db.counts(), await app.db.counts());
-    expect(await fresh.db.csvFiles(), await app.db.csvFiles());
+    expect(await fresh.db.csvFiles(app.today), await app.db.csvFiles(app.today));
     expect(fresh.movement.tracks.single.distanceM, app.movement.tracks.single.distanceM);
     expect(File('${fresh.dir.path}/photos/jedlo-1.jpg').readAsBytesSync(), [1, 2, 3]);
     expect((fresh.askWeight, fresh.voice.hasDog, fresh.hasAi), (false, true, true));

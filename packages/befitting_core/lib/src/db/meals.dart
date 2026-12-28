@@ -7,6 +7,7 @@ import '../meal_ai.dart';
 import '../nutrition.dart';
 import 'database.dart';
 import 'foods.dart';
+import 'stats.dart';
 import 'tables.dart';
 
 /// Jedlo so svojimi položkami.
@@ -302,9 +303,13 @@ extension MealsDb on BefittingDb {
     });
   }
 
-  Future<bool> isClosed(String day) async =>
-      (await (select(days)..where((d) => d.day.equals(day))).getSingleOrNull())?.closed ?? false;
+  Future<bool> isClosed(String day, {required DateTime today}) async => (await customSelect(
+    'SELECT 1 WHERE ? IN (${closedDays(today)})',
+    variables: [Variable(day)],
+    readsFrom: {days, meals},
+  ).get()).isNotEmpty;
 
+  /// Otvorený deň zostane otvorený, aj keď sa skončí.
   Future<void> setClosed(String day, {required bool closed}) => into(days).insert(
     DaysCompanion.insert(day: day, closed: Value(closed)),
     onConflict: DoUpdate((_) => DaysCompanion(closed: Value(closed))),

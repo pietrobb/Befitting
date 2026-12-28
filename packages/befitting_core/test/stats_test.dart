@@ -114,12 +114,13 @@ void main() {
       );
 
   group('skutočná spotreba z denníka', () {
-    /// Posledný deň je včera, dnešok ešte nie je uzavretý.
+    /// Posledný deň je včera, dnešok ešte neskončil.
     Future<void> diary(int days, {int gap = 0}) async {
       for (var i = 1; i <= days; i++) {
         await weigh(ago(i), 95 + 0.05 * i);
         await eat(ago(i), 2350);
-        if (i > gap) await db.setClosed(dayKey(ago(i)), closed: true);
+        // Skončené dni sa uzavreli samy, posledných [gap] používateľ znova otvoril.
+        if (i <= gap) await db.setClosed(dayKey(ago(i)), closed: false);
       }
       await eat(today, 300);
     }
@@ -150,7 +151,7 @@ void main() {
       expect((await db.expenditureOn(today))!.days, 42);
     });
 
-    test('neuzavretý týždeň na konci výpočet zastaví', () async {
+    test('znova otvorený týždeň na konci výpočet zastaví', () async {
       await diary(20, gap: 7);
       expect(await db.expenditureOn(today), isNull);
     });

@@ -2,6 +2,7 @@ import '../i18n.dart';
 import 'package:drift/drift.dart';
 
 import 'database.dart';
+import 'stats.dart';
 
 /// Verzia tvaru zálohy. Zvýši sa, keď ju staršia appka už neprečíta.
 const backupFormat = 1;
@@ -88,8 +89,8 @@ extension BackupDb on BefittingDb {
   }
 
   /// Tabuľky pre Excel, kľúč je názov súboru. Rátajú sa potvrdené jedlá, kôš v nich nie je.
-  Future<Map<String, String>> csvFiles() async => {
-    for (final MapEntry(:key, :value) in _csv.entries) key: await _table(value),
+  Future<Map<String, String>> csvFiles(DateTime today) async => {
+    for (final MapEntry(:key, :value) in _csv(today).entries) key: await _table(value),
   };
 
   Future<String> _table(String sql) async {
@@ -135,8 +136,9 @@ const _parts =
     "CASE m.part WHEN 'breakfast' THEN 'raňajky' WHEN 'lunch' THEN 'obed' WHEN 'dinner' THEN 'večera' "
     "ELSE 'desiata alebo olovrant' END";
 
-final _csv = {
-  'dni.csv': '''
+Map<String, String> _csv(DateTime today) => {
+  'dni.csv':
+      '''
     WITH eaten AS (
       SELECT m.day, sum(i.kcal) kcal, sum(i.protein) protein, sum(i.carbs) carbs, sum(i.fat) fat,
              sum(i.fiber) fiber, sum(i.alcohol) alcohol
@@ -151,12 +153,12 @@ final _csv = {
     every AS (
       SELECT day FROM eaten UNION SELECT day FROM moved UNION SELECT day FROM body
       UNION SELECT day FROM step_days UNION SELECT day FROM days)
-    SELECT e.day AS "deň", CASE d.closed WHEN 1 THEN 'áno' ELSE 'nie' END AS "uzavretý",
+    SELECT e.day AS "deň", CASE WHEN e.day IN (${closedDays(today)}) THEN 'áno' ELSE 'nie' END AS "uzavretý",
            t.kcal AS "príjem kcal", t.protein AS "bielkoviny g", t.carbs AS "sacharidy g", t.fat AS "tuky g",
            t.fiber AS "vláknina g", t.alcohol AS "alkohol g", b.kg AS "váha kg", b.cm AS "pás cm",
            s.steps AS "kroky", v.m / 1000 AS "trasy km", v.up AS "stúpanie m", v.kcal AS "energia trás kcal"
     FROM every e LEFT JOIN eaten t ON t.day = e.day LEFT JOIN moved v ON v.day = e.day
-         LEFT JOIN body b ON b.day = e.day LEFT JOIN step_days s ON s.day = e.day LEFT JOIN days d ON d.day = e.day
+         LEFT JOIN body b ON b.day = e.day LEFT JOIN step_days s ON s.day = e.day
     ORDER BY e.day''',
   'jedla.csv':
       '''

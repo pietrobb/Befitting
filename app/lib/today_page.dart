@@ -83,7 +83,7 @@ class _TodayPageState extends State<TodayPage> with WidgetsBindingObserver {
   Future<void> _load() async {
     final day = dayKey(_day);
     final meals = await _app.db.mealsOn(day);
-    final closed = await _app.db.isClosed(day);
+    final closed = await _app.db.isClosed(day, today: _app.today);
     final profile = await _app.db.profile();
     final weight = (await _app.db.measures(MeasureKind.weight, limit: 1)).firstOrNull?.value;
     final all = await _app.db.confirmedMeals();
@@ -459,17 +459,38 @@ class _Row extends StatelessWidget {
     color: color,
     borderRadius: BorderRadius.circular(20),
     clipBehavior: Clip.antiAlias,
-    child: ListTile(
-      minTileHeight: 70,
-      onTap: onTap,
-      leading: CircleAvatar(
-        radius: 16,
-        backgroundColor: iconColor,
-        child: Icon(icon, size: 20, color: Palette.ink),
+    // ListTile tu byť nesmie: IntrinsicHeight by nezarátal druhý riadok názvu a spodok obrazovky by sa odrezal.
+    child: MergeSemantics(
+      child: InkWell(
+        onTap: onTap,
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(minHeight: 70),
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(16, 8, 24, 8),
+            child: Row(
+              spacing: 16,
+              children: [
+                CircleAvatar(
+                  radius: 16,
+                  backgroundColor: iconColor,
+                  child: Icon(icon, size: 20, color: Palette.ink),
+                ),
+                Expanded(
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(title, maxLines: 2, overflow: TextOverflow.ellipsis, style: body(16, weight: 700)),
+                      Text(subtitle, style: body(13)),
+                    ],
+                  ),
+                ),
+                if (trailing != null) Text(trailing!, style: display(20)),
+              ],
+            ),
+          ),
+        ),
       ),
-      title: Text(title, maxLines: 2, overflow: TextOverflow.ellipsis, style: body(16, weight: 700)),
-      subtitle: Text(subtitle, style: body(13)),
-      trailing: trailing == null ? null : Text(trailing!, style: display(20)),
     ),
   );
 }

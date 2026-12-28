@@ -1190,6 +1190,59 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
+  testWidgets('plný deň s dlhými názvami sa dá posunúť až po tlačidlo Uzavrieť deň', (tester) async {
+    await tester.runAsync(() async {
+      for (var i = 0; i < 8; i++) {
+        final id = await app.db.addMeal(DateTime.now(), status: MealStatus.toConfirm);
+        await app.db.addItem(
+          id,
+          const FoodDraft(
+            name: 'Teľacie klobásky s bylinkami a parmezánom, Meat (R)evolution',
+            amount: 100,
+            per100: Nutrients(kcal: 278, protein: 19),
+            source: ValueSource.packaging,
+          ),
+        );
+        await app.db.confirmMeal(id);
+      }
+    });
+    await show(
+      tester,
+      () => Scaffold(
+        body: TodayPage(app, onMovement: () {}, now: () => app.today.add(const Duration(hours: 23))),
+      ),
+      size: const Size(411, 830),
+    );
+    expect(tester.takeException(), isNull);
+    await tester.drag(find.byType(SingleChildScrollView).first, const Offset(0, -5000));
+    await settle(tester);
+    expect(tester.getBottomLeft(find.widgetWithText(OutlinedButton, 'Uzavrieť deň')).dy, closeTo(830 - 16, 0.01));
+    await tester.tap(find.text('Uzavrieť deň'));
+    await settle(tester);
+    expect(find.text('Znova otvoriť deň'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('skončený deň s jedlom je uzavretý sám a dá sa znova otvoriť', (tester) async {
+    final y = app.today.subtract(const Duration(days: 1));
+    await tester.runAsync(() async {
+      final m = await app.db.addMeal(DateTime(y.year, y.month, y.day, 12), text: 'vajcia');
+      await app.analyze(m);
+      await app.db.confirmMeal(m);
+    });
+    app.showDay(y);
+    await show(
+      tester,
+      () => Scaffold(body: TodayPage(app, onMovement: () {})),
+      size: const Size(320, 900),
+    );
+    await tester.ensureVisible(find.text('Znova otvoriť deň'));
+    await tester.tap(find.text('Znova otvoriť deň'));
+    await settle(tester);
+    expect(find.text('Uzavrieť deň'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
   test('deň sa dá uzavrieť od šiestej večer alebo od skoršej pripomienky, aj po polnoci', () {
     final day = DateTime.utc(2026, 5, 1);
     bool at(int d, int h, [int m = 0]) => app.canClose(day, DateTime(2026, 5, d, h, m));
