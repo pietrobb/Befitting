@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="channel_tracking">Urmărirea mișcării</string>
+    <string name="state_idle">Aștept să mergeți</string>
+    <string name="state_candidate">Verific dacă mergeți</string>
+    <string name="state_recording">Înregistrez traseul</string>
+    <string name="state_paused">Pauză, fără mișcare înregistrarea se salvează singură</string>
+    <string name="action_go_out">Ies afară</string>
+    <string name="action_stop">Opriți înregistrarea</string>
+    <string name="share_label">Introduceți masa</string>
+    <string name="channel_reminders">Mementouri</string>
+    <string name="remind_weigh">Greutatea de azi</string>
+    <string name="remind_weigh_text">Încă nu ați introdus-o. Este de ajuns o atingere.</string>
+    <string name="remind_close">Închideți ziua</string>
+    <string name="remind_close_text">Este introdus tot ce ați mâncat astăzi?</string>
+    <string name="widget_about">Aportul de azi și introducere rapidă</string>
+    <string name="widget_goal">astăzi din %1$s</string>
+    <string name="widget_today">astăzi</string>
+    <string name="widget_meal">Mâncare</string>
+    <string name="share_photo_lost">Fotografia nu a putut fi preluată, adăugați-o din galerie.</string>
+    <string name="share_unusable">Aceasta nu se poate adăuga la o masă.</string>
+    <string name="folder_chosen">dosarul ales</string>
+    <string name="scan_hint">Îndreptați spre codul de bare.\nLumina se aprinde cu butonul de mărire a volumului.</string>
+    <string name="widget_kcal">%1$s kcal</string>
+</resources>
