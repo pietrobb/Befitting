@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="channel_tracking">Hareket takibi</string>
+    <string name="state_idle">Yürüyüş bekliyorum</string>
+    <string name="state_candidate">Yürüyüşü kontrol ediyorum</string>
+    <string name="state_recording">Rotayı kaydediyorum</string>
+    <string name="state_paused">Duraklatıldı, hareket olmazsa kayıt kendiliğinden kaydedilir</string>
+    <string name="action_go_out">Dışarı çıkıyorum</string>
+    <string name="action_stop">Kaydı bitir</string>
+    <string name="share_label">Öğün gir</string>
+    <string name="channel_reminders">Hatırlatıcılar</string>
+    <string name="remind_weigh">Bugünkü kilo</string>
+    <string name="remind_weigh_text">Henüz girmediniz. Bir dokunuş yeter.</string>
+    <string name="remind_close">Günü kapat</string>
+    <string name="remind_close_text">Bugün yediğiniz her şey girildi mi?</string>
+    <string name="widget_about">Bugünkü alım ve hızlı giriş</string>
+    <string name="widget_goal">bugün, hedef %1$s</string>
+    <string name="widget_today">bugün</string>
+    <string name="widget_meal">Yemek</string>
+    <string name="share_photo_lost">Fotoğraf alınamadı, galeriden ekleyin.</string>
+    <string name="share_unusable">Bu, öğüne eklenemez.</string>
+    <string name="folder_chosen">seçilen klasör</string>
+    <string name="scan_hint">Barkoda doğrultun.\nIşık, ses açma tuşuyla yanar.</string>
+    <string name="widget_kcal">%1$s kcal</string>
+</resources>
