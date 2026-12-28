@@ -342,6 +342,42 @@ void main() {
     expect(meal.total.kcal, closeTo(143 + 88.4, 0.01));
   });
 
+  testWidgets('výrobok bez názvu na fotke sa dá pomenovať a zapamätá sa', (tester) async {
+    llm.answer = jsonEncode({
+      'items': [
+        {
+          'name': null,
+          'amount': 100,
+          'unit': 'g',
+          'amount_source': 'user',
+          'value_source': 'packaging',
+          'per_100': {'kcal': 193, 'protein': 11, 'carbs': 33, 'fat': 0.5},
+        },
+      ],
+    });
+    final id = await tester.runAsync(() async {
+      File('${dir.path}/a.jpg').writeAsBytesSync([1, 2, 3]);
+      final id = await app.db.addMeal(DateTime.now(), text: '100 g', photoPaths: [('a.jpg', PhotoKind.plate)]);
+      expect(await app.analyze(id), isNull);
+      return id;
+    });
+    await show(tester, () => MealPage(app, id!));
+    expect(find.text(unnamedFood), findsOneWidget);
+    expect(tester.takeException(), isNull);
+    await tester.ensureVisible(find.text('Pomenovať'));
+    await tester.tap(find.text('Pomenovať'));
+    await settle(tester);
+    await tester.enterText(find.byType(TextField), 'Celozrnný chlieb');
+    await tester.tap(find.text('Uložiť'));
+    await settle(tester);
+    expect(find.text('Celozrnný chlieb'), findsOneWidget);
+    expect(find.text('Pomenovať'), findsNothing);
+    await tester.tap(find.text('Potvrdiť jedlo'));
+    await settle(tester);
+    final own = await tester.runAsync(() => app.db.ownFoods());
+    expect(own!.map((f) => (f.name, f.kcal)), [('Celozrnný chlieb', 193)]);
+  });
+
   testWidgets('bez kľúča AI sa jedlo dá zapísať ručne z tabuľky', (tester) async {
     await app.forgetKey();
     await show(tester, () => AddMealPage(app));

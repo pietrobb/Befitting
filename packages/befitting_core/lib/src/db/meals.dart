@@ -181,6 +181,9 @@ extension MealsDb on BefittingDb {
     );
   }
 
+  Future<void> renameItem(String id, String name) =>
+      (update(mealItems)..where((i) => i.id.equals(id))).write(MealItemsCompanion(name: Value(name)));
+
   Future<void> setMealTime(String id, DateTime at) => (update(meals)..where((m) => m.id.equals(id))).write(
     MealsCompanion(
       at: Value(at.millisecondsSinceEpoch),
@@ -210,7 +213,7 @@ extension MealsDb on BefittingDb {
       const MealsCompanion(status: Value(MealStatus.confirmed), question: Value(null)),
     );
     for (final i in (await mealById(id))!.items) {
-      if (i.source != ValueSource.packaging && i.source != ValueSource.manual) continue;
+      if (i.source != ValueSource.packaging && i.source != ValueSource.manual || i.name == unnamedFood) continue;
       await saveFood(
         name: i.name,
         per100: i.nutrients.portion(100, of: i.grams),

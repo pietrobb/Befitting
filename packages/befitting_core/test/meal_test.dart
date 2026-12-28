@@ -8,7 +8,7 @@ import 'package:drift/native.dart';
 import 'package:test/test.dart';
 
 Map<String, Object?> food(
-  String name,
+  String? name,
   num amount, {
   String? list,
   String by = 'user',
@@ -116,6 +116,7 @@ void main() {
         answer([food('x', 0)]): 'amount',
         answer([food('x', -5)]): 'amount',
         answer([food('', 5)]): 'name',
+        answer([food(null, 5)]): 'name',
         answer([
           food('x', 5, per100: {'kcal': 9000, 'protein': 0, 'carbs': 0, 'fat': 0}),
         ]): 'kcal',
@@ -269,6 +270,27 @@ void main() {
       expect(prompts.single, contains('OWN: ["Tvaroh"]'));
       final i = (await db.mealById(next))!.items.single;
       expect((i.source, i.kcal, i.protein), (ValueSource.own, 65, 12));
+    });
+
+    test('výrobky bez názvu na fotke sa navzájom neprepíšu, pomenovaný sa zapamätá', () async {
+      Future<String> photo(num kcal) async {
+        final id = await db.addMeal(noon, photoPaths: [('a.jpg', PhotoKind.plate)]);
+        await analyze(id, [
+          answer([
+            food(null, 100, values: 'packaging', per100: {'kcal': kcal, 'protein': 5, 'carbs': 10, 'fat': 4}),
+          ]),
+        ]);
+        return id;
+      }
+
+      final (first, second) = (await photo(100), await photo(120));
+      expect((await db.mealById(first))!.items.single.name, unnamedFood);
+      await db.confirmMeal(first);
+      expect(await db.ownFoods(), isEmpty);
+      await db.renameItem((await db.mealById(second))!.items.single.id, 'Keksy');
+      await db.confirmMeal(second);
+      expect((await db.ownFoods()).map((f) => (f.name, f.kcal)), [('Keksy', 120)]);
+      expect((await db.mealById(first))!.items.single.kcal, 100);
     });
 
     test('odpoveď na otázku pošle jedlo znova a staré položky zmiznú', () async {

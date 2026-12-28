@@ -113,6 +113,14 @@ class _MealPageState extends State<MealPage> {
     await _do(() => amount == 0 ? _db.trash(_db.mealItems, i.id, DateTime.now()) : _db.setAmount(i, amount));
   }
 
+  Future<void> _name(MealItem i) async {
+    final name = await showDialog<String>(
+      context: context,
+      builder: (_) => const _AnswerDialog('Ako sa výrobok volá?', button: 'Uložiť'),
+    );
+    if (name != null && name.isNotEmpty) await _do(() => _db.renameItem(i.id, name));
+  }
+
   Future<void> _changeTime() async {
     final t = _entry!.localTime;
     final now = DateTime.now();
@@ -319,6 +327,15 @@ class _MealPageState extends State<MealPage> {
           Padding(
             padding: const EdgeInsets.only(bottom: 10),
             child: Notice('V správe je aj ${lost.join(', ')}, v položkách to nie je. Skontrolujte množstvá.'),
+          ),
+        if (e.items.where((i) => i.name == unnamedFood).firstOrNull case final i? when !confirmed)
+          Padding(
+            padding: const EdgeInsets.only(bottom: 10),
+            child: Notice(
+              'Na fotke nevidno, čo to je. S názvom si hodnoty zapamätám nabudúce.',
+              action: 'Pomenovať',
+              onAction: () => _name(i),
+            ),
           ),
         if (fat) _fatCard(),
         if (e.meal.question case final q? when !confirmed)
@@ -548,9 +565,10 @@ class _AmountSheetState extends State<_AmountSheet> {
 }
 
 class _AnswerDialog extends StatefulWidget {
-  const _AnswerDialog(this.question);
+  const _AnswerDialog(this.question, {this.button = 'Odoslať'});
 
   final String question;
+  final String button;
 
   @override
   State<_AnswerDialog> createState() => _AnswerDialogState();
@@ -571,7 +589,7 @@ class _AnswerDialogState extends State<_AnswerDialog> {
     content: TextField(controller: _text, autofocus: true, textCapitalization: TextCapitalization.sentences),
     actions: [
       TextButton(onPressed: () => Navigator.pop(context), child: const Text('Zrušiť')),
-      TextButton(onPressed: () => Navigator.pop(context, _text.text.trim()), child: const Text('Odoslať')),
+      TextButton(onPressed: () => Navigator.pop(context, _text.text.trim()), child: Text(widget.button)),
     ],
   );
 }

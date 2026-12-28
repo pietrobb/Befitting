@@ -4,6 +4,10 @@ import 'db/tables.dart';
 import 'food_table.dart';
 import 'nutrition.dart';
 
+/// Názov výrobku z fotky, na ktorej vidno len tabuľku. Medzi vlastné potraviny sa neukladá,
+/// lebo každý ďalší bezmenný výrobok by predošlý prepísal.
+const unnamedFood = 'Výrobok bez názvu';
+
 /// Položka jedla pred uložením. Hodnoty [per100] sú na 100 g alebo 100 ml.
 class FoodDraft {
   const FoodDraft({
@@ -75,6 +79,10 @@ Rules:
 - If the user states the energy or nutrients of a food, use them with value_source "packaging" and list_name null.
 - A photo of packaging: read the nutrition table exactly, value_source "packaging", list_name null. Use the per 100 column.
   The size of the package is not the eaten amount, unless the user says so.
+  name: what the package or the user calls it, with brand or flavour if visible. If neither tells what food it is,
+  name is null. Never invent a name such as "potravina z obalu".
+  If kcal or protein is covered, cut off or blurred, even partly, do not present a guess as read: value_source
+  "estimate" and question asks for that value or a better photo.
 - A photo of a plate: amounts are always "estimate" with a range.
 - eaten_at: only if the message says when; "včera na obed" is yesterday 12:30. Otherwise null.
 - question: one short question in Slovak, formal "vy", only if the answer could change the total by more than 80 kcal.
@@ -108,7 +116,7 @@ MealAnalysis parseMeal(String answer, {List<OwnFood> own = const [], String? tex
   return MealAnalysis(
     [
       for (final (i, item) in items.indexed)
-        _item(item, 'items[$i]', own, labelSeen: labelSeen, text: photos ? null : text),
+        _item(item, 'items[$i]', own, labelSeen: labelSeen, photos: photos, text: photos ? null : text),
     ],
     eatenAt: data['eaten_at'] is String ? DateTime.tryParse(data['eaten_at'] as String)?.toLocal() : null,
     part: DayPart.values.asNameMap()[data['part']],
@@ -135,7 +143,14 @@ bool _statesValues(String text) =>
     RegExp(r'\d').hasMatch(text) &&
     RegExp(r'kcal|kj|kalóri|kalori|bielkov|sacharid|cuk(or|r)|tuk|vlákni|na 100').hasMatch(text.toLowerCase());
 
-FoodDraft _item(Object? item, String at, List<OwnFood> own, {required bool labelSeen, String? text}) {
+FoodDraft _item(
+  Object? item,
+  String at,
+  List<OwnFood> own, {
+  required bool labelSeen,
+  required bool photos,
+  String? text,
+}) {
   if (item is! Map) throw FormatException('$at must be an object');
   double read(Map from, String key, double max, {double? missing}) {
     final v = from[key] ?? missing;
@@ -143,7 +158,9 @@ FoodDraft _item(Object? item, String at, List<OwnFood> own, {required bool label
     return v.toDouble();
   }
 
-  final name = item['name'];
+  // Hodnota z obalu sa po potvrdení pamätá ako vlastná potravina, preto sa modelu neverí len na slovo.
+  final packaging = labelSeen && item['value_source'] == 'packaging';
+  final name = item['name'] ?? (photos ? unnamedFood : null);
   if (name is! String || name.trim().isEmpty) throw FormatException('$at.name is missing');
   final amount = read(item, 'amount', 5000);
   if (amount == 0) throw FormatException('$at.amount must be positive');
@@ -155,8 +172,6 @@ FoodDraft _item(Object? item, String at, List<OwnFood> own, {required bool label
     );
   }
 
-  // Hodnota z obalu sa po potvrdení pamätá ako vlastná potravina, preto sa modelu neverí len na slovo.
-  final packaging = labelSeen && item['value_source'] == 'packaging';
   final listed = item['list_name'];
   final mine = packaging ? null : own.where((f) => f.name == listed).firstOrNull;
   final table = packaging || mine != null ? null : foodTable.where((f) => f.name == listed).firstOrNull;
