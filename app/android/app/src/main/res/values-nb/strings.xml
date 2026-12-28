@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="channel_tracking">Sporing av bevegelse</string>
+    <string name="state_idle">Venter på en gåtur</string>
+    <string name="state_candidate">Sjekker om du går</string>
+    <string name="state_recording">Tar opp ruten</string>
+    <string name="state_paused">Pause, uten bevegelse lagres opptaket av seg selv</string>
+    <string name="action_go_out">Jeg går ut</string>
+    <string name="action_stop">Avslutt opptaket</string>
+    <string name="share_label">Før inn måltid</string>
+    <string name="channel_reminders">Påminnelser</string>
+    <string name="remind_weigh">Dagens vekt</string>
+    <string name="remind_weigh_text">Du har ikke ført den inn ennå. Det holder med et trykk.</string>
+    <string name="remind_close">Avslutt dagen</string>
+    <string name="remind_close_text">Er alt du har spist i dag, ført inn?</string>
+    <string name="widget_about">Dagens inntak og rask innføring</string>
+    <string name="widget_goal">i dag av %1$s</string>
+    <string name="widget_today">i dag</string>
+    <string name="widget_meal">Mat</string>
+    <string name="share_photo_lost">Bildet kunne ikke hentes, legg det til fra galleriet.</string>
+    <string name="share_unusable">Dette kan ikke legges til i et måltid.</string>
+    <string name="folder_chosen">valgt mappe</string>
+    <string name="scan_hint">Rett mot strekkoden.\nLyset tennes med knappen for høyere volum.</string>
+    <string name="widget_kcal">%1$s kcal</string>
+</resources>
