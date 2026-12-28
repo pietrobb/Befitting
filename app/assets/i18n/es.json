@@ -915,5 +915,6 @@
  "neúplná odpoveď": "respuesta incompleta",
  "iná registrácia": "registro distinto",
  "iný účet": "cuenta distinta",
- "neplatná totožnosť": "identidad no válida"
+ "neplatná totožnosť": "identidad no válida",
+ "{0} {1}": "{0} de {1}"
 }

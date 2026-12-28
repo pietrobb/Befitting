@@ -125,7 +125,7 @@ class GoalPlanView extends StatelessWidget {
       'v júli', 'v auguste', 'v septembri', 'v októbri', 'v novembri', 'v decembri',
     ];
     final d = today.add(Duration(days: days));
-    return '${tr(names[d.month - 1])} ${d.year}';
+    return tr('{0} {1}', [tr(names[d.month - 1]), d.year]);
   }
 
   static String _duration(int days) => days < 60

@@ -13,6 +13,9 @@ const _months = [
 ];
 String monthName(int month) => tr(_months[month - 1]);
 
+/// Mesiac s rokom v poradí, na aké je jazyk zvyknutý.
+String monthOfYear(DateTime d) => tr('{0} {1}', [monthName(d.month), d.year]);
+
 /// 1 bod, 2 body, 5 bodov.
 String points(int n) => trCount(n, '{0} bod', '{0} body', '{0} bodov');
 
@@ -44,7 +47,7 @@ class _GoalCardState extends State<GoalCard> {
   String get _past {
     final (day, today) = (widget.day, widget.today);
     if (_period == Period.week || _period.startOf(day) == _period.startOf(today)) return '';
-    return _period == Period.month ? ', ${monthName(day.month)} ${day.year}' : tr(', rok {0}', [day.year]);
+    return _period == Period.month ? ', ${monthOfYear(day)}' : tr(', rok {0}', [day.year]);
   }
 
   static String _range(DateTime from) {

@@ -57,7 +57,7 @@ class HistoryPage extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.baseline,
       textBaseline: TextBaseline.alphabetic,
       children: [
-        Expanded(child: Text('${monthName(m.month)} ${m.year}', style: display(20))),
+        Expanded(child: Text(monthOfYear(m), style: display(20))),
         Text('${kmText(sum.footM + sum.otherM)}, ${points(sum.effort.round())}', style: body(14, weight: 600)),
       ],
     ),
