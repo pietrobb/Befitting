@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="channel_tracking">Bewegung aufzeichnen</string>
+    <string name="state_idle">Warte auf einen Spaziergang</string>
+    <string name="state_candidate">Prüfe, ob Sie gehen</string>
+    <string name="state_recording">Route wird aufgezeichnet</string>
+    <string name="state_paused">Pause, ohne Bewegung wird die Route von selbst gespeichert</string>
+    <string name="action_go_out">Ich gehe raus</string>
+    <string name="action_stop">Aufzeichnung beenden</string>
+    <string name="share_label">Mahlzeit eintragen</string>
+    <string name="channel_reminders">Erinnerungen</string>
+    <string name="remind_weigh">Gewicht heute</string>
+    <string name="remind_weigh_text">Sie haben es noch nicht eingetragen. Einfach tippen.</string>
+    <string name="remind_close">Tag abschließen</string>
+    <string name="remind_close_text">Ist alles eingetragen, was Sie heute gegessen haben?</string>
+    <string name="widget_about">Aufnahme von heute und schnelles Eintragen</string>
+    <string name="widget_goal">heute, von %1$s</string>
+    <string name="widget_today">heute</string>
+    <string name="widget_meal">Essen</string>
+    <string name="share_photo_lost">Das Foto konnte nicht übernommen werden, fügen Sie es aus der Galerie hinzu.</string>
+    <string name="share_unusable">Das lässt sich nicht zu einer Mahlzeit hinzufügen.</string>
+    <string name="folder_chosen">gewählter Ordner</string>
+    <string name="scan_hint">Richten Sie die Kamera auf den Barcode.\nLicht schalten Sie mit der Lauter-Taste ein.</string>
+</resources>
