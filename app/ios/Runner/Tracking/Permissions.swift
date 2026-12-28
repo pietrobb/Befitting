@@ -1,5 +1,4 @@
 import CoreLocation
-import CoreMotion
 import UIKit
 import UserNotifications
 
@@ -8,12 +7,12 @@ final class Permissions: NSObject {
   private static let askedAlways = "askedAlways"
 
   private let locations = CLLocationManager()
-  private let pedometer = CMPedometer()
+  private let pedometer = Pedometer()
 
   /// Bez presnej polohy by trasa skákala po stovkách metrov.
   var location: Bool { someLocation && locations.accuracyAuthorization == .fullAccuracy }
   var background: Bool { locations.authorizationStatus == .authorizedAlways }
-  var activity: Bool { CMPedometer.authorizationStatus() == .authorized }
+  var activity: Bool { Pedometer.status == .authorized }
 
   private var someLocation: Bool {
     [.authorizedAlways, .authorizedWhenInUse].contains(locations.authorizationStatus)
@@ -27,8 +26,8 @@ final class Permissions: NSObject {
     case "background" where !UserDefaults.standard.bool(forKey: Self.askedAlways) && someLocation:
       UserDefaults.standard.set(true, forKey: Self.askedAlways)
       locations.requestAlwaysAuthorization()
-    case "activity" where CMPedometer.authorizationStatus() == .notDetermined:
-      pedometer.queryPedometerData(from: Date(timeIntervalSinceNow: -60), to: Date()) { _, _ in }
+    case "activity" where Pedometer.status == .notDetermined:
+      pedometer.count(from: Date(timeIntervalSinceNow: -60), to: Date()) { _ in }
     case "notifications":
       askNotifications()
     default:

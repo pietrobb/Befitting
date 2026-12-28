@@ -14,7 +14,6 @@ final class Tracker: NSObject, CLLocationManagerDelegate {
   private static let tick: TimeInterval = 5
   private static let flushMs: Int64 = 15_000
   private static let gpsPeriodMs: Int64 = 5_000
-  private static let historyMinutes = 40
   private static let homeRegion = "miesto pokoja"
 
   let store = TrackStore(Tracking.tracks)
@@ -28,10 +27,11 @@ final class Tracker: NSObject, CLLocationManagerDelegate {
 
   /// Zobudenie z pokoja.
   private let wake = CLLocationManager()
-  private let pedometer = CMPedometer()
-  private let history = CMPedometer()
+  private let pedometer = Pedometer()
+  private let history = Pedometer()
   private let altimeter = CMAltimeter()
 
+  private var guarded: CLLocation?
   private var timer: Timer?
   private var sensorsOn = false
   private var holding = false
@@ -47,8 +47,8 @@ final class Tracker: NSObject, CLLocationManagerDelegate {
   private var lastStepsRefresh = Date.distantPast
 
   private static var hasSteps: Bool {
-    CMPedometer.isStepCountingAvailable() && CMPedometer.authorizationStatus() != .denied
-      && CMPedometer.authorizationStatus() != .restricted
+    Pedometer.available && Pedometer.status != .denied
+      && Pedometer.status != .restricted
   }
 
   // Čas, ktorý sa počas záznamu nevráti ani pri zmene hodín v telefóne. Beží aj v spánku.
@@ -91,6 +91,7 @@ final class Tracker: NSObject, CLLocationManagerDelegate {
     } else {
       wake.stopMonitoringSignificantLocationChanges()
       for r in wake.monitoredRegions { wake.stopMonitoring(for: r) }
+      guarded = nil
     }
     syncHardware()
     if enabled { check("arm") }
@@ -112,11 +113,9 @@ final class Tracker: NSObject, CLLocationManagerDelegate {
       route.requestWhenInUseAuthorization()
       return
     }
-    if CMPedometer.isStepCountingAvailable(), CMPedometer.authorizationStatus() == .notDetermined {
+    if Pedometer.available, Pedometer.status == .notDetermined {
       // Kto kroky nepovolí, tomu sa záznam bez nich nesmie sám pozastaviť, preto treba odpoveď vopred.
-      history.queryPedometerData(from: Date(timeIntervalSinceNow: -60), to: Date()) { _, _ in
-        DispatchQueue.main.async { self.begin(sport, done) }
-      }
+      history.count(from: Date(timeIntervalSinceNow: -60), to: Date()) { _ in self.begin(sport, done) }
       return
     }
     begin(sport, done)
@@ -124,7 +123,7 @@ final class Tracker: NSObject, CLLocationManagerDelegate {
 
   private func begin(_ sport: Sport, _ done: (Bool) -> Void) {
     let allowed = [.authorizedAlways, .authorizedWhenInUse].contains(route.authorizationStatus)
-    guard allowed || CMPedometer.authorizationStatus() == .authorized else { return done(false) }
+    guard allowed || Pedometer.status == .authorized else { return done(false) }
     if state == .idle { machine = MotionMachine(hasSteps: Self.hasSteps) }
     handle(machine.onManualStart(now(), sport))
     done(true)
@@ -133,6 +132,12 @@ final class Tracker: NSObject, CLLocationManagerDelegate {
   func stop() { handle(machine.onManualStop(now())) }
 
   // MARK: Automat
+
+  /// Kedy sa uzavrela posledná trasa, prežije aj ukončenie appky.
+  private var lastEndMs: Int64 {
+    get { Int64(UserDefaults.standard.integer(forKey: "tracking.lastEnd")) }
+    set { UserDefaults.standard.set(newValue, forKey: "tracking.lastEnd") }
+  }
 
   private func handle(_ effects: [Effect]) {
     var changed = false
@@ -144,6 +149,7 @@ final class Tracker: NSObject, CLLocationManagerDelegate {
         Diag.log("state", "\(state.rawValue) \(reason)")
       case .trackEnd(_, let kind, let reason):
         Diag.log("track_end", "\(kind.rawValue) \(reason)")
+        lastEndMs = now()
       default: break
       }
     }
@@ -215,21 +221,19 @@ final class Tracker: NSObject, CLLocationManagerDelegate {
   private var watching = false
 
   private func watchSteps() {
-    let wanted = CMPedometer.isStepCountingAvailable() && (enabled || state != .idle)
+    let wanted = Pedometer.available && (enabled || state != .idle)
     if wanted == watching { return }
     watching = wanted
-    guard wanted else { return pedometer.stopUpdates() }
+    guard wanted else { return pedometer.stop() }
     let from = Date()
     countedSteps = 0
     countedUntilMs = ms(from)
-    pedometer.startUpdates(from: from) { [weak self] data, error in
-      DispatchQueue.main.async {
-        guard let self, self.watching else { return }
-        if let data {
-          self.stepped(data.numberOfSteps.intValue, self.ms(data.endDate))
-        } else if error != nil {
-          self.watching = false  // Povolenie ešte chýba, skúsi sa pri ďalšom zosúladení.
-        }
+    pedometer.follow(from: from) { [weak self] heard in
+      guard let self, watching else { return }
+      if let heard {
+        stepped(heard.total, ms(heard.until))
+      } else {
+        watching = false  // Povolenie ešte chýba, skúsi sa pri ďalšom zosúladení.
       }
     }
   }
@@ -248,7 +252,7 @@ final class Tracker: NSObject, CLLocationManagerDelegate {
 
   /// Obnoví kroky dní. Obrazovka sa pýta každú sekundu, systém stačí raz za 10 sekúnd.
   func refreshSteps(_ done: @escaping () -> Void) {
-    guard enabled, CMPedometer.authorizationStatus() == .authorized, CMPedometer.isStepCountingAvailable(),
+    guard enabled, Pedometer.status == .authorized, Pedometer.available,
       Date().timeIntervalSince(lastStepsRefresh) > 10
     else { return done() }
     let first = lastStepsRefresh == .distantPast
@@ -258,11 +262,9 @@ final class Tracker: NSObject, CLLocationManagerDelegate {
     // Staršie dni sa už nemenia, stačí ich prejsť, keď pribudli kroky.
     for w in first ? all : Array(all.suffix(1)) {
       group.enter()
-      history.queryPedometerData(from: w.from, to: w.to) { data, _ in
-        DispatchQueue.main.async {
-          if let n = data?.numberOfSteps.intValue { self.steps.record(w.day, n) }
-          group.leave()
-        }
+      history.count(from: w.from, to: w.to) { n in
+        if let n { self.steps.record(w.day, n) }
+        group.leave()
       }
     }
     group.notify(queue: .main) {
@@ -279,7 +281,7 @@ final class Tracker: NSObject, CLLocationManagerDelegate {
   /// Kroky po minútach od [from] doteraz.
   private func recall(from: Int64, _ done: @escaping (WalkHistory) -> Void) {
     let minutes = max(0, Int((now() - from) / WalkHistory.minuteMs))
-    guard minutes > 0, CMPedometer.isStepCountingAvailable(), CMPedometer.authorizationStatus() == .authorized else {
+    guard minutes > 0, Pedometer.available, Pedometer.status == .authorized else {
       return done(WalkHistory(startMs: from, perMinute: []))
     }
     var counts = [Int](repeating: 0, count: minutes)
@@ -287,11 +289,9 @@ final class Tracker: NSObject, CLLocationManagerDelegate {
     for i in 0..<minutes {
       let start = from + Int64(i) * WalkHistory.minuteMs
       group.enter()
-      history.queryPedometerData(from: date(start), to: date(start + WalkHistory.minuteMs)) { data, _ in
-        DispatchQueue.main.async {
-          counts[i] = data?.numberOfSteps.intValue ?? 0
-          group.leave()
-        }
+      history.count(from: date(start), to: date(start + WalkHistory.minuteMs)) { n in
+        counts[i] = n ?? 0
+        group.leave()
       }
     }
     group.notify(queue: .main) { done(WalkHistory(startMs: from, perMinute: counts)) }
@@ -303,7 +303,7 @@ final class Tracker: NSObject, CLLocationManagerDelegate {
     checking = true
     // Po zobudení na pozadí dá systém appke len pár sekúnd, otázka na kroky sa do nich musí zmestiť.
     let job = UIApplication.shared.beginBackgroundTask()
-    recall(from: now() - Int64(Self.historyMinutes) * WalkHistory.minuteMs) { [self] h in
+    recall(from: WalkHistory.searchFrom(now: now(), lastEndMs: lastEndMs)) { [self] h in
       checking = false
       if state == .idle, h.walkStartMs != nil {
         Diag.log("recalled", why)
@@ -336,14 +336,17 @@ final class Tracker: NSObject, CLLocationManagerDelegate {
     handle(machine.onPressure(t, data.pressure.doubleValue * 10))  // kPa na hPa
   }
 
-  /// Nastraží zobudenie, keď telefón opustí okolie miesta, kde teraz stojí.
+  /// Nastraží zobudenie, keď telefón opustí okolie miesta, kde teraz stojí. Počas záznamu sa okolie posúva
+  /// s ním: keby appku niečo ukončilo, systém ju po stovke metrov spustí a záznam pokračuje.
   private func guardPlace(_ l: CLLocation) {
-    guard enabled, wake.authorizationStatus == .authorizedAlways, l.horizontalAccuracy >= 0,
+    if let old = guarded, state != .idle, old.distance(from: l) < 50 { return }
+    guard enabled || state != .idle, wake.authorizationStatus == .authorizedAlways, l.horizontalAccuracy >= 0,
       CLLocationManager.isMonitoringAvailable(for: CLCircularRegion.self)
     else { return }
     let radius = min(max(100, l.horizontalAccuracy), wake.maximumRegionMonitoringDistance)
     let region = CLCircularRegion(center: l.coordinate, radius: radius, identifier: Self.homeRegion)
     region.notifyOnEntry = false
+    guarded = l
     wake.startMonitoring(for: region)  // Rovnaké meno nahradí predošlé miesto.
   }
 
@@ -358,6 +361,7 @@ final class Tracker: NSObject, CLLocationManagerDelegate {
       if t < sensorsSinceMs || t - lastFixMs < Self.gpsPeriodMs - 500 { continue }
       if lastFixMs == 0 { Diag.log("first_fix", "\(Int(l.horizontalAccuracy)) m") }
       lastFixMs = t
+      guardPlace(l)
       let fix = Fix(
         timeMs: t, lat: l.coordinate.latitude, lon: l.coordinate.longitude, accuracyM: l.horizontalAccuracy,
         altitudeM: l.verticalAccuracy > 0 ? l.altitude : nil, speedMps: l.speed >= 0 ? l.speed : nil)

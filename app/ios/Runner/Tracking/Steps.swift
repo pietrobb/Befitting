@@ -55,8 +55,16 @@ struct WalkHistory {
   /// Zastavenie na prechode alebo pri susedovi.
   private static let maxGap = 2
 
+  /// Dlhšia chôdza by appku zobudila už skôr.
+  private static let searchedMinutes: Int64 = 40
+
   let startMs: Int64
   let perMinute: [Int]
+
+  /// Odkiaľ hľadať chôdzu, ktorá ešte nie je v žiadnej trase.
+  static func searchFrom(now: Int64, lastEndMs: Int64) -> Int64 {
+    max(now - searchedMinutes * minuteMs, lastEndMs)
+  }
 
   /// Kde sa začala chôdza, ktorá ešte trvá.
   var walkStartMs: Int64? {

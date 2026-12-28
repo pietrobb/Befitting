@@ -39,7 +39,7 @@ enum Tracking {
       // Výnimka zo šetrenia batérie na iPhone neexistuje, nie je čo opravovať.
       "battery": true,
       "barometer": CMAltimeter.isRelativeAltitudeAvailable(),
-      "stepCounter": CMPedometer.isStepCountingAvailable(),
+      "stepCounter": Pedometer.available,
       "today": DayKey.of(Date()),
       "stepDays": tracker.steps.days,
       "phone": "Apple \(model), iOS \(UIDevice.current.systemVersion)",

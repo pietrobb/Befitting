@@ -38,6 +38,7 @@
 		CC6687147FBB5D5A7564EE22 /* StepsTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = E6139C52B6B61ACC4F5FB621 /* StepsTests.swift */; };
 		D007CCC6F924572419AA04CB /* TrackStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 61C91776E94F1B1B1E800B38 /* TrackStore.swift */; };
 		D065084E25DE9EB33C93C118 /* InfoPlist.xcstrings in Resources */ = {isa = PBXBuildFile; fileRef = BA20949E6D42CF1672CD5F32 /* InfoPlist.xcstrings */; };
+		D442EA34FDE5421C08A36025 /* Pedometer.swift in Sources */ = {isa = PBXBuildFile; fileRef = CA5654BB406AA3BCE5398198 /* Pedometer.swift */; };
 		EF0EF57D36E0CAE823B7B2A1 /* Permissions.swift in Sources */ = {isa = PBXBuildFile; fileRef = 29C99CA54BB0836DB58E1983 /* Permissions.swift */; };
 /* End PBXBuildFile section */
 
@@ -111,6 +112,7 @@
 		BD4D0BF2427562E3938C4DC4 /* MotionMachine.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = MotionMachine.swift; sourceTree = "<group>"; };
 		C37D6377C323EAE4C718AA36 /* Tracker.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = Tracker.swift; sourceTree = "<group>"; };
 		CA40E89974C7EF9E45D155AD /* Bridge.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = Bridge.swift; sourceTree = "<group>"; };
+		CA5654BB406AA3BCE5398198 /* Pedometer.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = Pedometer.swift; sourceTree = "<group>"; };
 		CD8F1741484514D155EF84C5 /* Exports.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = Exports.swift; sourceTree = "<group>"; };
 		D099D85D0A5F2A29214711C4 /* Steps.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = Steps.swift; sourceTree = "<group>"; };
 		DC4250DCEB12466E3EDEC36B /* Pods_RunnerTests.framework */ = {isa = PBXFileReference; explicitFileType = wrapper.framework; includeInIndex = 0; path = Pods_RunnerTests.framework; sourceTree = BUILT_PRODUCTS_DIR; };
@@ -203,6 +205,7 @@
 				D099D85D0A5F2A29214711C4 /* Steps.swift */,
 				61C91776E94F1B1B1E800B38 /* TrackStore.swift */,
 				C37D6377C323EAE4C718AA36 /* Tracker.swift */,
+				CA5654BB406AA3BCE5398198 /* Pedometer.swift */,
 			);
 			name = Tracking;
 			path = Tracking;
@@ -571,6 +574,7 @@
 				C3828CCB5A5D74FF62007388 /* Steps.swift in Sources */,
 				D007CCC6F924572419AA04CB /* TrackStore.swift in Sources */,
 				703DD3FB01BD5F1C4872EDB2 /* Tracker.swift in Sources */,
+				D442EA34FDE5421C08A36025 /* Pedometer.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

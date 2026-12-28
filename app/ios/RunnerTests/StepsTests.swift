@@ -110,6 +110,13 @@ final class WalkHistoryTests: XCTestCase {
     XCTAssertEqual(steps, 510)
   }
 
+  /// Kto trasu ukončí a kráča ďalej, nesmie ju mať uloženú dvakrát.
+  func test_dohladava_sa_len_po_konci_poslednej_trasy() {
+    let now = 100 * minute
+    XCTAssertEqual(WalkHistory.searchFrom(now: now, lastEndMs: 0), 60 * minute)
+    XCTAssertEqual(WalkHistory.searchFrom(now: now, lastEndMs: 95 * minute), 95 * minute)
+  }
+
   func test_zobudenie_v_aute_zaznam_nezacne() {
     let m = MotionMachine()
     XCTAssertTrue(m.replay(history([0, 3, 0, 0, 4, 0])).isEmpty)
