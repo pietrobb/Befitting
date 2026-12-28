@@ -360,7 +360,8 @@ void main() {
     await tester.tap(find.text('Uložiť'));
     await settle(tester);
     final path = calls.lastWhere((c) => c.$1 == 'saveFile').$2 as String;
-    expect(path, endsWith('.gpx'));
+    // S časom sa dva exporty v jeden deň v Súboroch nezrazia.
+    expect(path, matches(RegExp(r'befitting-trasy-\d{4}-\d\d-\d\d-\d{4}\.gpx$')));
     final saved = File(path).readAsStringSync();
     expect(saved, contains('<trkpt'));
     expect(saved, isNot(contains('lat="10.0"')));

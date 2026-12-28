@@ -188,7 +188,11 @@ void main() {
       },
     );
     await expectLater(waiting, fails(SignInFailure.cancelled));
-    await expectLater(Socket.connect('127.0.0.1', Uri.parse(address).port), throwsA(isA<SocketException>()));
+    // Server sa zatvára bez čakania, macOS vtedy vie vrátiť aj holý OSError.
+    await expectLater(
+      Socket.connect('127.0.0.1', Uri.parse(address).port),
+      throwsA(anyOf(isA<SocketException>(), isA<OSError>())),
+    );
   });
 
   test('obnova vymení oba tokeny, skončené prihlásenie sa ohlási', () async {
