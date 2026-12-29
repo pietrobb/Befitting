@@ -24,6 +24,7 @@ import 'package:befitting/product_page.dart';
 import 'package:befitting/profile_page.dart';
 import 'package:befitting/recipes_page.dart';
 import 'package:befitting/reminders_page.dart';
+import 'package:befitting/review_page.dart';
 import 'package:befitting/routes_page.dart';
 import 'package:befitting/split_page.dart';
 import 'package:befitting/sport.dart';
@@ -243,6 +244,7 @@ void main() {
             ),
           ),
         ),
+        ('Prehľad', () => ReviewPage(app)),
         ('Pridať jedlo', () => AddMealPage(app)),
         (
           'Rozpísané jedlo',

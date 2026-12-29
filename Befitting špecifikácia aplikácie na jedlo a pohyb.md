@@ -250,6 +250,13 @@ Vysvetlenie je v Štatistikách a vždy za posledné štyri týždne. Treba 14 d
 - **Alkohol** od 50 kcal denne, **zaznamenaný pohyb** pri zmene od 50 kcal a 25 % medzi polovicami obdobia, **pás** pri zmenšení od 1 cm, keď váha neklesla.
 - Na čo údaje nestačia, je vypísané zvlášť. Koľko z váhy je voda, appka neodhaduje.
 
+### Týždenný prehľad a návrh cieľa
+
+- Porovnáva skončený týždeň alebo štyri týždne (od pondelka) s rovnako dlhým obdobím pred nimi. Chýbajúci údaj je „bez údajov“, nie nula.
+- Rozdiel priemernej váhy menší než dve štandardné odchýlky označí ako bežné kolísanie.
+- Cieľ navrhuje len zo spotreby zmeranej aspoň z 28 dní a len pri chudnutí na zdravú váhu. Doterajší cieľ je v poriadku medzi 0,25 a 0,75 % hmotnosti týždenne, inak navrhne 0,5 %, a ak by to bolo pod bezpečnou hranicou, 0,25 %.
+- Rozdiel menší než 100 kcal alebo než presnosť merania nie je dôvod na zmenu. Cieľ zmení až používateľ ťuknutím a dá sa vrátiť.
+
 ### Ovládanie
 
 - Widget na ploche: Pridať jedlo, Idem von, dnešný súčet. Po zväčšení na výšku aj prvé tri obľúbené jedlá.
