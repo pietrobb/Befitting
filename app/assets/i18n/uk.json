@@ -1157,5 +1157,7 @@
  "Licencie použitých knižníc": "Ліцензії використаних бібліотек",
  "Zdroje dát": "Джерела даних",
  "Súhlas s odosielaním": "Згода на надсилання",
- "Bez súhlasu sa AI nepošle nič. Čo sa posiela, je napísané nižšie.": "Без згоди ШІ не отримає нічого. Що надсилається, написано нижче."
+ "Bez súhlasu sa AI nepošle nič. Čo sa posiela, je napísané nižšie.": "Без згоди ШІ не отримає нічого. Що надсилається, написано нижче.",
+ "Poloha aj pri zavretej appke": "Місцеположення, коли застосунок закритий",
+ "Befitting zaznamenáva polohu, aby sám uložil trasu, vzdialenosť a stúpanie vašej chôdze, aj keď je appka zavretá alebo ju nepoužívate. Trasy zostávajú v telefóne.": "Befitting збирає дані про місцеположення, щоб самостійно записувати маршрут, відстань і підйом ваших прогулянок, навіть коли застосунок закритий або не використовується. Маршрути залишаються в телефоні."
 }

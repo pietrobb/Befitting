@@ -1151,5 +1151,7 @@
  "Licencie použitých knižníc": "Käytettyjen kirjastojen lisenssit",
  "Zdroje dát": "Tietolähteet",
  "Súhlas s odosielaním": "Suostumus lähettämiseen",
- "Bez súhlasu sa AI nepošle nič. Čo sa posiela, je napísané nižšie.": "Ilman suostumusta tekoälylle ei lähetetä mitään. Lähetettävät tiedot on kerrottu alla."
+ "Bez súhlasu sa AI nepošle nič. Čo sa posiela, je napísané nižšie.": "Ilman suostumusta tekoälylle ei lähetetä mitään. Lähetettävät tiedot on kerrottu alla.",
+ "Poloha aj pri zavretej appke": "Sijainti, kun sovellus on suljettu",
+ "Befitting zaznamenáva polohu, aby sám uložil trasu, vzdialenosť a stúpanie vašej chôdze, aj keď je appka zavretá alebo ju nepoužívate. Trasy zostávajú v telefóne.": "Befitting kerää sijaintitietoja, jotta se tallentaa kävelyjesi reitin, matkan ja nousun itsestään, myös kun sovellus on suljettu tai se ei ole käytössä. Reitit pysyvät puhelimessa."
 }

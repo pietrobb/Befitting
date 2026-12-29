@@ -1145,5 +1145,7 @@
  "Licencie použitých knižníc": "Kullanılan kitaplıkların lisansları",
  "Zdroje dát": "Veri kaynakları",
  "Súhlas s odosielaním": "Gönderme onayı",
- "Bez súhlasu sa AI nepošle nič. Čo sa posiela, je napísané nižšie.": "Onay olmadan yapay zekâya hiçbir şey gönderilmez. Nelerin gönderildiği aşağıda yazıyor."
+ "Bez súhlasu sa AI nepošle nič. Čo sa posiela, je napísané nižšie.": "Onay olmadan yapay zekâya hiçbir şey gönderilmez. Nelerin gönderildiği aşağıda yazıyor.",
+ "Poloha aj pri zavretej appke": "Uygulama kapalıyken konum",
+ "Befitting zaznamenáva polohu, aby sám uložil trasu, vzdialenosť a stúpanie vašej chôdze, aj keď je appka zavretá alebo ju nepoužívate. Trasy zostávajú v telefóne.": "Befitting, uygulama kapalıyken veya kullanılmıyorken bile yürüyüşlerinizin rotasını, mesafesini ve tırmanışını kendiliğinden kaydetmek için konum verisi toplar. Rotalar telefonda kalır."
 }

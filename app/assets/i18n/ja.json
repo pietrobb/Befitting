@@ -1145,5 +1145,7 @@
  "Licencie použitých knižníc": "使用ライブラリのライセンス",
  "Zdroje dát": "データの出典",
  "Súhlas s odosielaním": "送信への同意",
- "Bez súhlasu sa AI nepošle nič. Čo sa posiela, je napísané nižšie.": "同意がなければ AI には何も送信されません。送信する内容は下に書いてあります。"
+ "Bez súhlasu sa AI nepošle nič. Čo sa posiela, je napísané nižšie.": "同意がなければ AI には何も送信されません。送信する内容は下に書いてあります。",
+ "Poloha aj pri zavretej appke": "アプリを閉じているときの位置情報",
+ "Befitting zaznamenáva polohu, aby sám uložil trasu, vzdialenosť a stúpanie vašej chôdze, aj keď je appka zavretá alebo ju nepoužívate. Trasy zostávajú v telefóne.": "Befitting は、アプリを閉じているときや使用していないときも、ウォーキングのルート、距離、上りを自動で記録するために位置情報を収集します。ルートはスマートフォン内に残ります。"
 }

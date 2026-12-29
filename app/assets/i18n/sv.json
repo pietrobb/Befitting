@@ -1151,5 +1151,7 @@
  "Licencie použitých knižníc": "Licenser för använda bibliotek",
  "Zdroje dát": "Datakällor",
  "Súhlas s odosielaním": "Samtycke till att skicka",
- "Bez súhlasu sa AI nepošle nič. Čo sa posiela, je napísané nižšie.": "Utan samtycke skickas inget till AI. Vad som skickas står nedan."
+ "Bez súhlasu sa AI nepošle nič. Čo sa posiela, je napísané nižšie.": "Utan samtycke skickas inget till AI. Vad som skickas står nedan.",
+ "Poloha aj pri zavretej appke": "Plats när appen är stängd",
+ "Befitting zaznamenáva polohu, aby sám uložil trasu, vzdialenosť a stúpanie vašej chôdze, aj keď je appka zavretá alebo ju nepoužívate. Trasy zostávajú v telefóne.": "Befitting samlar in platsdata för att själv spela in rutt, sträcka och stigning på dina promenader, även när appen är stängd eller inte används. Rutterna stannar i telefonen."
 }

@@ -1145,5 +1145,7 @@
  "Licencie použitých knižníc": "사용한 라이브러리의 라이선스",
  "Zdroje dát": "데이터 출처",
  "Súhlas s odosielaním": "전송 동의",
- "Bez súhlasu sa AI nepošle nič. Čo sa posiela, je napísané nižšie.": "동의하지 않으면 AI에 아무것도 보내지 않습니다. 보내는 내용은 아래에 있습니다."
+ "Bez súhlasu sa AI nepošle nič. Čo sa posiela, je napísané nižšie.": "동의하지 않으면 AI에 아무것도 보내지 않습니다. 보내는 내용은 아래에 있습니다.",
+ "Poloha aj pri zavretej appke": "앱이 닫혀 있을 때의 위치",
+ "Befitting zaznamenáva polohu, aby sám uložil trasu, vzdialenosť a stúpanie vašej chôdze, aj keď je appka zavretá alebo ju nepoužívate. Trasy zostávajú v telefóne.": "Befitting은 앱이 닫혀 있거나 사용 중이 아닐 때도 걷기 경로, 거리, 오르막을 자동으로 기록하기 위해 위치 데이터를 수집합니다. 경로는 휴대전화에만 남습니다."
 }

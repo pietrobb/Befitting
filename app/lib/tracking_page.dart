@@ -154,7 +154,7 @@ class _TrackingPageState extends State<TrackingPage> with WidgetsBindingObserver
                               spacing: 14,
                               children: [
                                 if (today)
-                                  for (final p in s.problems) ProblemRow(p, () => _do(() => Tracking.fix(p.fix!))),
+                                  for (final p in s.problems) ProblemRow(p, () => _do(() => fixProblem(context, p))),
                                 if (today && !s.enabled)
                                   Notice(
                                     tr('Chôdza sa nezaznamenáva sama a kroky sa nerátajú.'),

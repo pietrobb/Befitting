@@ -1145,5 +1145,7 @@
  "Licencie použitých knižníc": "A felhasznált könyvtárak licencei",
  "Zdroje dát": "Adatforrások",
  "Súhlas s odosielaním": "Hozzájárulás a küldéshez",
- "Bez súhlasu sa AI nepošle nič. Čo sa posiela, je napísané nižšie.": "Hozzájárulás nélkül az AI semmit sem kap. Hogy mit küldünk, lent olvasható."
+ "Bez súhlasu sa AI nepošle nič. Čo sa posiela, je napísané nižšie.": "Hozzájárulás nélkül az AI semmit sem kap. Hogy mit küldünk, lent olvasható.",
+ "Poloha aj pri zavretej appke": "Helyzet bezárt alkalmazásnál is",
+ "Befitting zaznamenáva polohu, aby sám uložil trasu, vzdialenosť a stúpanie vašej chôdze, aj keď je appka zavretá alebo ju nepoužívate. Trasy zostávajú v telefóne.": "A Befitting helyadatokat gyűjt, hogy magától rögzítse a séták útvonalát, távolságát és emelkedését, akkor is, ha az alkalmazás be van zárva vagy nincs használatban. Az útvonalak a telefonon maradnak."
 }

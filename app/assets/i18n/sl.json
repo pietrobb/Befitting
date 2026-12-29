@@ -1163,5 +1163,7 @@
  "Licencie použitých knižníc": "Licence uporabljenih knjižnic",
  "Zdroje dát": "Viri podatkov",
  "Súhlas s odosielaním": "Soglasje za pošiljanje",
- "Bez súhlasu sa AI nepošle nič. Čo sa posiela, je napísané nižšie.": "Brez soglasja se AI ne pošlje nič. Kaj se pošilja, je napisano spodaj."
+ "Bez súhlasu sa AI nepošle nič. Čo sa posiela, je napísané nižšie.": "Brez soglasja se AI ne pošlje nič. Kaj se pošilja, je napisano spodaj.",
+ "Poloha aj pri zavretej appke": "Lokacija tudi pri zaprti aplikaciji",
+ "Befitting zaznamenáva polohu, aby sám uložil trasu, vzdialenosť a stúpanie vašej chôdze, aj keď je appka zavretá alebo ju nepoužívate. Trasy zostávajú v telefóne.": "Befitting zbira podatke o lokaciji, da sam posname pot, razdaljo in vzpon vaše hoje, tudi ko je aplikacija zaprta ali se ne uporablja. Poti ostanejo v telefonu."
 }

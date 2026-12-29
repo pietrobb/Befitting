@@ -1151,5 +1151,7 @@
  "Licencie použitých knižníc": "Lizenzen der verwendeten Bibliotheken",
  "Zdroje dát": "Datenquellen",
  "Súhlas s odosielaním": "Zustimmung zum Senden",
- "Bez súhlasu sa AI nepošle nič. Čo sa posiela, je napísané nižšie.": "Ohne Zustimmung wird nichts an die KI gesendet. Was gesendet wird, steht unten."
+ "Bez súhlasu sa AI nepošle nič. Čo sa posiela, je napísané nižšie.": "Ohne Zustimmung wird nichts an die KI gesendet. Was gesendet wird, steht unten.",
+ "Poloha aj pri zavretej appke": "Standort bei geschlossener App",
+ "Befitting zaznamenáva polohu, aby sám uložil trasu, vzdialenosť a stúpanie vašej chôdze, aj keď je appka zavretá alebo ju nepoužívate. Trasy zostávajú v telefóne.": "Befitting erfasst den Standort, um Route, Distanz und Anstieg Ihrer Wege von selbst aufzuzeichnen, auch wenn die App geschlossen ist oder nicht verwendet wird. Die Routen bleiben auf dem Telefon."
 }

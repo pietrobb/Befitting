@@ -39,6 +39,7 @@ import 'package:befitting/stats_page.dart';
 import 'package:befitting/today_page.dart';
 import 'package:befitting/track_view.dart';
 import 'package:befitting/tracking_page.dart';
+import 'package:befitting/tracking.dart';
 import 'package:befitting/tracking_settings_page.dart';
 import 'package:befitting/trash_page.dart';
 import 'package:befitting/trim_page.dart';
@@ -323,6 +324,7 @@ void main() {
         ('Ručný pohyb', () => ManualPage(app)),
         ('AI', () => AiPage(app)),
         ('Súhlas s AI', () => _Opened((context) => askAiConsent(context, app))),
+        ('Poloha na pozadí', () => _Opened((context) => fixProblem(context, const TrackingProblem('', 'background')))),
         ('O appke', () => const AboutPage()),
         ('Zálohy', () => DataPage(app)),
         ('Poškodené dáta', () => TroublePage(dir, 'SqliteException(26)', onRetry: () async {})),

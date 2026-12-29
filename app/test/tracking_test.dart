@@ -2,10 +2,12 @@ import 'package:befitting/pace_view.dart';
 import 'package:befitting/sport.dart';
 import 'package:befitting/track_art.dart';
 import 'package:befitting/tracking.dart';
+import 'package:befitting/tracking_settings_page.dart';
 import 'package:befitting/track_view.dart';
 import 'package:befitting/ask_number.dart';
 import 'package:befitting_core/befitting_core.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 const ok = {
@@ -44,6 +46,39 @@ void main() {
   test('poloha vždy sa pýta až po bežnej polohe', () {
     expect(TrackingStatus({...ok, 'location': false, 'background': false}).problems.map((p) => p.fix), ['location']);
     expect(TrackingStatus({...ok, 'background': false}).problems.map((p) => p.fix), ['background']);
+  });
+
+  testWidgets('pred otázkou na polohu vždy appka vysvetlí, načo ju zbiera', (tester) async {
+    final asked = <Object?>[];
+    const channel = MethodChannel('befitting/tracking');
+    tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(channel, (call) async => asked.add(call.arguments));
+    addTearDown(() => tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(channel, null));
+    Future<void> fix(String what) async {
+      await tester.tap(find.text(what));
+      await tester.pumpAndSettle();
+    }
+
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Builder(
+          builder: (context) => Column(
+            children: [
+              for (final what in ['location', 'background'])
+                TextButton(onPressed: () => fixProblem(context, TrackingProblem('', what)), child: Text(what)),
+            ],
+          ),
+        ),
+      ),
+    );
+    await fix('location');
+    expect(asked, ['location']);
+    await fix('background');
+    expect(find.textContaining('aj keď je appka zavretá'), findsOneWidget);
+    await fix('Zrušiť');
+    expect(asked, ['location']);
+    await fix('background');
+    await fix('Pokračovať');
+    expect(asked, ['location', 'background']);
   });
 
   test('kroky dnes sú len z dneška, bez sledovania sa neukážu (P10)', () {

@@ -1157,5 +1157,7 @@
  "Licencie použitých knižníc": "Licențele bibliotecilor folosite",
  "Zdroje dát": "Surse de date",
  "Súhlas s odosielaním": "Acord pentru trimitere",
- "Bez súhlasu sa AI nepošle nič. Čo sa posiela, je napísané nižšie.": "Fără acord nu se trimite nimic către AI. Ce se trimite scrie mai jos."
+ "Bez súhlasu sa AI nepošle nič. Čo sa posiela, je napísané nižšie.": "Fără acord nu se trimite nimic către AI. Ce se trimite scrie mai jos.",
+ "Poloha aj pri zavretej appke": "Locația când aplicația este închisă",
+ "Befitting zaznamenáva polohu, aby sám uložil trasu, vzdialenosť a stúpanie vašej chôdze, aj keď je appka zavretá alebo ju nepoužívate. Trasy zostávajú v telefóne.": "Befitting colectează date de locație pentru a înregistra singură traseul, distanța și urcarea plimbărilor, chiar și când aplicația este închisă sau nu este folosită. Traseele rămân pe telefon."
 }

@@ -1151,5 +1151,7 @@
  "Licencie použitých knižníc": "Άδειες των βιβλιοθηκών που χρησιμοποιούνται",
  "Zdroje dát": "Πηγές δεδομένων",
  "Súhlas s odosielaním": "Συγκατάθεση για αποστολή",
- "Bez súhlasu sa AI nepošle nič. Čo sa posiela, je napísané nižšie.": "Χωρίς συγκατάθεση δεν στέλνεται τίποτα στο AI. Τι στέλνεται, γράφεται παρακάτω."
+ "Bez súhlasu sa AI nepošle nič. Čo sa posiela, je napísané nižšie.": "Χωρίς συγκατάθεση δεν στέλνεται τίποτα στο AI. Τι στέλνεται, γράφεται παρακάτω.",
+ "Poloha aj pri zavretej appke": "Τοποθεσία με κλειστή εφαρμογή",
+ "Befitting zaznamenáva polohu, aby sám uložil trasu, vzdialenosť a stúpanie vašej chôdze, aj keď je appka zavretá alebo ju nepoužívate. Trasy zostávajú v telefóne.": "Το Befitting συλλέγει δεδομένα τοποθεσίας για να καταγράφει μόνο του τη διαδρομή, την απόσταση και την ανάβαση των περιπάτων σας, ακόμη και όταν η εφαρμογή είναι κλειστή ή δεν χρησιμοποιείται. Οι διαδρομές μένουν στο τηλέφωνο."
 }

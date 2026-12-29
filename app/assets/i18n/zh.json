@@ -1145,5 +1145,7 @@
  "Licencie použitých knižníc": "所用库的许可",
  "Zdroje dát": "数据来源",
  "Súhlas s odosielaním": "同意发送",
- "Bez súhlasu sa AI nepošle nič. Čo sa posiela, je napísané nižšie.": "未经同意不会向 AI 发送任何内容。发送的内容见下文。"
+ "Bez súhlasu sa AI nepošle nič. Čo sa posiela, je napísané nižšie.": "未经同意不会向 AI 发送任何内容。发送的内容见下文。",
+ "Poloha aj pri zavretej appke": "应用关闭时的位置信息",
+ "Befitting zaznamenáva polohu, aby sám uložil trasu, vzdialenosť a stúpanie vašej chôdze, aj keď je appka zavretá alebo ju nepoužívate. Trasy zostávajú v telefóne.": "Befitting 会收集位置数据，以便自动记录您步行的路线、距离和爬升，即使应用已关闭或未在使用。路线保留在手机中。"
 }
