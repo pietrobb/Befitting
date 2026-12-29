@@ -65,7 +65,12 @@ final class ScreensTest: AppCase {
     launch()
     if find("Dnes nie", within: 6) != nil { tap("Dnes nie") }
     tap("Jedlo")
-    if find("Poznámka ku dňu", within: 2) == nil { app.swipeUp() }
+    // Pri viacerých jedlách je karta na konci dňa, jej okraj pod spodnou lištou nestačí.
+    guard let bar = find("Štatistiky") else { return XCTFail("Chýba spodná lišta") }
+    for _ in 0..<5 {
+      if let e = find("Poznámka ku dňu", within: 1), e.frame.maxY < bar.frame.minY { break }
+      app.swipeUp()
+    }
     tap("Poznámka ku dňu")
     tap("dobre")
     type("Dlhá prechádzka po daždi")
