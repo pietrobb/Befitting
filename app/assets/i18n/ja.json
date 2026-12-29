@@ -1009,5 +1009,7 @@
  "Zrušiť zápis": "元に戻す",
  "Hľadať v jedlách": "食事を検索",
  "Zatiaľ nie je zapísané žiadne jedlo.": "まだ記録した食事はありません。",
- "Také jedlo v denníku nie je.": "そのような食事は日記にありません。"
+ "Také jedlo v denníku nie je.": "そのような食事は日記にありません。",
+ "Živiny, denný priemer": "栄養素、1日平均",
+ "z uzavretých dní, percentá sú podiel na energii": "締めた日の平均。％はエネルギーに占める割合です"
 }

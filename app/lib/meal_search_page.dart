@@ -120,10 +120,7 @@ class _MealSearchPageState extends State<MealSearchPage> {
     return ListTile(
       onTap: () => _open(e),
       title: Text(e.title, maxLines: 2, overflow: TextOverflow.ellipsis, style: body(16, weight: 600)),
-      subtitle: Text(
-        '${weekdayName(day)} ${shortDate(day, _app.today)}, ${hourMinute(e.localTime)}',
-        style: body(13),
-      ),
+      subtitle: Text('${weekdayName(day)} ${shortDate(day, _app.today)}, ${hourMinute(e.localTime)}', style: body(13)),
       trailing: e.items.isEmpty
           ? null
           : Row(

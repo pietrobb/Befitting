@@ -33,6 +33,24 @@ void main() {
     if (confirm) await db.confirmMeal(id);
   }
 
+  test('živiny dňa sú súčtom potvrdených jedál', () async {
+    for (final confirm in [true, true, false]) {
+      final id = await db.addMeal(DateTime(2026, 5, 27, confirm ? 8 : 18), status: MealStatus.toConfirm);
+      await db.addItem(
+        id,
+        const FoodDraft(
+          name: 'x',
+          amount: 200,
+          per100: Nutrients(kcal: 100, protein: 5, carbs: 10, fat: 3, fiber: 2, alcohol: 1),
+          source: ValueSource.table,
+        ),
+      );
+      if (confirm) await db.confirmMeal(id);
+    }
+    final n = (await db.intakeByDay(ago(6), today))[ago(1)]!.nutrients;
+    expect((n.kcal, n.protein, n.carbs, n.fat, n.fiber, n.alcohol), (400, 20, 40, 12, 8, 4));
+  });
+
   Future<void> weigh(DateTime day, double kg) => db.setWeight(kg, DateTime(day.year, day.month, day.day, 7));
 
   test('potraviny sa zoskupia podľa toho, čo sú', () {

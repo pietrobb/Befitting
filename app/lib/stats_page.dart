@@ -173,7 +173,7 @@ class _StatsPageState extends State<StatsPage> {
       ),
     ),
     if (d.sources.isNotEmpty) _suspects(d),
-    if (d.intake.values.any((i) => i.kcal > 0)) ...[_intake(d), _parts(d)],
+    if (d.intake.values.any((i) => i.kcal > 0)) ...[_intake(d), ?_nutrients(d), _parts(d)],
     if (d.intake.values.any((i) => i.alcoholG >= 1)) _alcohol(d),
     if (d.waist.isNotEmpty) _waist(d),
     _movement(d),
@@ -378,6 +378,32 @@ class _StatsPageState extends State<StatsPage> {
       ),
       const SizedBox(height: 6),
       if (_closed(d).isNotEmpty) _legend(Palette.ink, 16, 4, tr('priemer uzavretých dní')),
+    ]);
+  }
+
+  /// Z čoho je energia uzavretých dní, `null` kým žiadny nie je.
+  Widget? _nutrients(_Data d) {
+    final days = [
+      for (final i in d.intake.values)
+        if (i.closed && i.kcal > 0) i.nutrients,
+    ];
+    if (days.isEmpty) return null;
+    final n = days.reduce((a, b) => a + b).portion(1, of: days.length.toDouble());
+    final shares = [
+      (tr('Bielkoviny'), n.protein, 4 * n.protein, Palette.proteinBlue),
+      (tr('Sacharidy'), n.carbs, 4 * n.carbs, Palette.mustard),
+      (tr('Tuky'), n.fat, 9 * n.fat, Palette.tomato),
+      if (n.fiber >= 1) (tr('Vláknina'), n.fiber, 2 * n.fiber, Palette.hillGreen),
+      if (n.alcohol >= 1) (tr('Alkohol'), n.alcohol, 7 * n.alcohol, Palette.ink),
+    ];
+    if (n.macroKcal == 0) return null;
+    final most = shares.map((s) => s.$3).reduce(max) / n.macroKcal;
+    return _card(Colors.white, [
+      Text(tr('Živiny, denný priemer'), style: body(15, weight: 600)),
+      Text(tr('z uzavretých dní, percentá sú podiel na energii'), style: body(13)),
+      const SizedBox(height: 6),
+      for (final (name, grams, kcal, color) in shares)
+        ShareBar('$name\n${grams.round()} ${tr('g')}', kcal / n.macroKcal, of: most, color: color, back: Palette.field),
     ]);
   }
 

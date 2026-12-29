@@ -1015,5 +1015,7 @@
  "Zrušiť zápis": "Kumoa",
  "Hľadať v jedlách": "Hae aterioista",
  "Zatiaľ nie je zapísané žiadne jedlo.": "Yhtään ateriaa ei ole vielä kirjattu.",
- "Také jedlo v denníku nie je.": "Päiväkirjassa ei ole sellaista ateriaa."
+ "Také jedlo v denníku nie je.": "Päiväkirjassa ei ole sellaista ateriaa.",
+ "Živiny, denný priemer": "Ravintoaineet, päivän keskiarvo",
+ "z uzavretých dní, percentá sú podiel na energii": "suljetuilta päiviltä, prosentit ovat osuus energiasta"
 }

@@ -6,6 +6,7 @@ import 'app_data.dart';
 import 'design.dart';
 import 'favorites.dart';
 import 'food_picker.dart';
+import 'macros.dart';
 import 'recipes_page.dart';
 import 'today_page.dart';
 import 'track_view.dart';
@@ -377,6 +378,7 @@ class _MealPageState extends State<MealPage> {
             child: Text(tr('Zatiaľ žiadna položka. Nájdete ju tlačidlom Pridať.'), style: body(15)),
           ),
         const SizedBox(height: 14),
+        if (e.items.isNotEmpty) Padding(padding: const EdgeInsets.only(bottom: 12), child: Macros(e.total)),
         if (lost.isNotEmpty && !confirmed)
           Padding(
             padding: const EdgeInsets.only(bottom: 10),

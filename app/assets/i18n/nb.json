@@ -1015,5 +1015,7 @@
  "Zrušiť zápis": "Angre",
  "Hľadať v jedlách": "Søk i måltider",
  "Zatiaľ nie je zapísané žiadne jedlo.": "Ingen måltider er lagret ennå.",
- "Také jedlo v denníku nie je.": "Det finnes ikke noe slikt måltid i dagboken."
+ "Také jedlo v denníku nie je.": "Det finnes ikke noe slikt måltid i dagboken.",
+ "Živiny, denný priemer": "Næringsstoffer, gjennomsnitt per dag",
+ "z uzavretých dní, percentá sú podiel na energii": "fra avsluttede dager, prosentene er andel av energien"
 }

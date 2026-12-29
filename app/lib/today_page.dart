@@ -14,6 +14,7 @@ import 'data_page.dart';
 import 'day_bar.dart';
 import 'day_energy.dart';
 import 'design.dart';
+import 'macros.dart';
 import 'meal_page.dart';
 import 'profile_page.dart';
 import 'settings_ui.dart';
@@ -176,9 +177,7 @@ class _TodayPageState extends State<TodayPage> with WidgetsBindingObserver {
         if (m.meal.status == MealStatus.confirmed) m,
     ];
     final open = _meals.length - eaten.length;
-    final protein = eaten.fold(0.0, (s, m) => s + m.total.protein);
-    final alcohol = eaten.fold(0.0, (s, m) => s + m.total.alcohol);
-    final kcal = eaten.fold(0.0, (s, m) => s + m.total.kcal);
+    final total = eaten.fold(const Nutrients(), (s, m) => s + m.total);
     final goal = _profile?.goalKcal;
     final bonus = goalBonus(movement: _moved, included: _usual?.movement);
     final line = _app.say('today ${dayKey(_day)}${_closed ? ' closed' : ''}', _cues());
@@ -225,15 +224,19 @@ class _TodayPageState extends State<TodayPage> with WidgetsBindingObserver {
                               crossAxisAlignment: CrossAxisAlignment.stretch,
                               spacing: 8,
                               children: [
-                                _Protein(protein, _profile?.goalProteinG),
+                                _Protein(total.protein, _profile?.goalProteinG),
+                                if (eaten.isNotEmpty) Macros(total),
                                 if (_weekAlcohol >= 1)
                                   Text(
-                                    tr('Alkohol {0} g, od pondelka {1} g', [alcohol.round(), _weekAlcohol.round()]),
+                                    tr('Alkohol {0} g, od pondelka {1} g', [
+                                      total.alcohol.round(),
+                                      _weekAlcohol.round(),
+                                    ]),
                                     style: body(14),
                                   ),
                                 DayEnergyCard(
                                   _energy,
-                                  eaten: eaten.isEmpty && !_closed ? null : kcal.round(),
+                                  eaten: eaten.isEmpty && !_closed ? null : total.kcal.round(),
                                   usual: _usual,
                                   planned: goal == null || _usual == null ? null : _usual!.kcal.round() - goal.round(),
                                   bonus: goal == null ? null : bonus,

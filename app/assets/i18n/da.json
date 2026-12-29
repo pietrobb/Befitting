@@ -1015,5 +1015,7 @@
  "Zrušiť zápis": "Fortryd",
  "Hľadať v jedlách": "Søg i måltider",
  "Zatiaľ nie je zapísané žiadne jedlo.": "Der er endnu ikke gemt nogen måltider.",
- "Také jedlo v denníku nie je.": "Der er ikke sådan et måltid i dagbogen."
+ "Také jedlo v denníku nie je.": "Der er ikke sådan et måltid i dagbogen.",
+ "Živiny, denný priemer": "Næringsstoffer, gennemsnit pr. dag",
+ "z uzavretých dní, percentá sú podiel na energii": "fra lukkede dage, procenterne er andelen af energien"
 }

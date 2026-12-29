@@ -1015,5 +1015,7 @@
  "Zrušiť zápis": "Ångra",
  "Hľadať v jedlách": "Sök bland måltider",
  "Zatiaľ nie je zapísané žiadne jedlo.": "Inga måltider är sparade än.",
- "Také jedlo v denníku nie je.": "Det finns ingen sådan måltid i dagboken."
+ "Také jedlo v denníku nie je.": "Det finns ingen sådan måltid i dagboken.",
+ "Živiny, denný priemer": "Näringsämnen, dagligt genomsnitt",
+ "z uzavretých dní, percentá sú podiel na energii": "från stängda dagar, procenten är andelen av energin"
 }

@@ -1015,5 +1015,7 @@
  "Zrušiť zápis": "Annuler",
  "Hľadať v jedlách": "Rechercher dans les repas",
  "Zatiaľ nie je zapísané žiadne jedlo.": "Aucun repas enregistré pour l’instant.",
- "Také jedlo v denníku nie je.": "Aucun repas de ce type dans le journal."
+ "Také jedlo v denníku nie je.": "Aucun repas de ce type dans le journal.",
+ "Živiny, denný priemer": "Nutriments, moyenne par jour",
+ "z uzavretých dní, percentá sú podiel na energii": "sur les journées clôturées, les pourcentages indiquent la part de l’énergie"
 }

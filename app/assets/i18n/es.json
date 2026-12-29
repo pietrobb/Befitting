@@ -1015,5 +1015,7 @@
  "Zrušiť zápis": "Deshacer",
  "Hľadať v jedlách": "Buscar en las comidas",
  "Zatiaľ nie je zapísané žiadne jedlo.": "Todavía no hay ninguna comida anotada.",
- "Také jedlo v denníku nie je.": "No hay ninguna comida así en el diario."
+ "Také jedlo v denníku nie je.": "No hay ninguna comida así en el diario.",
+ "Živiny, denný priemer": "Nutrientes, promedio diario",
+ "z uzavretých dní, percentá sú podiel na energii": "de los días cerrados, los porcentajes son la parte de la energía"
 }

@@ -1015,5 +1015,7 @@
  "Zrušiť zápis": "Отмяна на записа",
  "Hľadať v jedlách": "Търсене в храненията",
  "Zatiaľ nie je zapísané žiadne jedlo.": "Все още няма записано хранене.",
- "Také jedlo v denníku nie je.": "Няма такова хранене в дневника."
+ "Také jedlo v denníku nie je.": "Няма такова хранене в дневника.",
+ "Živiny, denný priemer": "Хранителни вещества, средно на ден",
+ "z uzavretých dní, percentá sú podiel na energii": "от приключените дни, процентите са дял от енергията"
 }

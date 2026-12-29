@@ -1015,5 +1015,7 @@
  "Zrušiť zápis": "Undo",
  "Hľadať v jedlách": "Search meals",
  "Zatiaľ nie je zapísané žiadne jedlo.": "No meals logged yet.",
- "Také jedlo v denníku nie je.": "There is no such meal in the diary."
+ "Také jedlo v denníku nie je.": "There is no such meal in the diary.",
+ "Živiny, denný priemer": "Nutrients, daily average",
+ "z uzavretých dní, percentá sú podiel na energii": "from closed days, percentages are the share of energy"
 }

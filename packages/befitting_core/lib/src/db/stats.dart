@@ -3,20 +3,24 @@ import 'package:drift/drift.dart';
 import '../day.dart';
 import '../expenditure.dart';
 import '../food_groups.dart';
+import '../nutrition.dart';
 import 'database.dart';
 import 'tables.dart';
 
 /// Potvrdené jedlá jedného dňa.
 class DayIntake {
-  const DayIntake({required this.parts, required this.alcoholG, required this.closed});
+  const DayIntake({required this.parts, required this.nutrients, required this.closed});
 
   final Map<DayPart, double> parts;
-  final double alcoholG;
+
+  /// Súčet dňa.
+  final Nutrients nutrients;
 
   /// Len uzavretý deň vstupuje do priemeru a spotreby. S nepotvrdeným jedlom je neúplný, a teda ešte neplatí.
   final bool closed;
 
-  double get kcal => parts.values.fold(0, (s, v) => s + v);
+  double get kcal => nutrients.kcal;
+  double get alcoholG => nutrients.alcohol;
 }
 
 /// Poddotaz s uzavretými dňami. Skončený deň s jedlom je uzavretý sám, ak ho používateľ znova neotvoril.
@@ -30,7 +34,8 @@ extension StatsDb on BefittingDb {
   Future<Map<DateTime, DayIntake>> intakeByDay(DateTime from, DateTime today) async {
     final rows = await customSelect(
       '''
-      SELECT m.day AS day, m.part AS part, sum(i.kcal) AS kcal, sum(i.alcohol) AS alcohol
+      SELECT m.day AS day, m.part AS part, sum(i.kcal) AS kcal, sum(i.protein) AS protein, sum(i.carbs) AS carbs,
+             sum(i.fat) AS fat, sum(i.fiber) AS fiber, sum(i.alcohol) AS alcohol
       FROM meals m JOIN meal_items i ON i.meal = m.id
       WHERE m.day BETWEEN ? AND ? AND m.status = 'confirmed' AND m.deleted_at IS NULL AND i.deleted_at IS NULL
       GROUP BY m.day, m.part''',
@@ -47,15 +52,27 @@ extension StatsDb on BefittingDb {
     ).get();
     final closed = {for (final r in closedRows) r.read<String>('day')};
     final parts = <String, Map<DayPart, double>>{for (final d in closed) d: {}};
-    final alcohol = <String, double>{};
+    final sums = <String, Nutrients>{};
     for (final r in rows) {
       final day = r.read<String>('day');
-      (parts[day] ??= {})[DayPart.values.byName(r.read<String>('part'))] = r.read<double>('kcal');
-      alcohol[day] = (alcohol[day] ?? 0) + r.read<double>('alcohol');
+      final n = Nutrients(
+        kcal: r.read<double>('kcal'),
+        protein: r.read<double>('protein'),
+        carbs: r.read<double>('carbs'),
+        fat: r.read<double>('fat'),
+        fiber: r.read<double>('fiber'),
+        alcohol: r.read<double>('alcohol'),
+      );
+      (parts[day] ??= {})[DayPart.values.byName(r.read<String>('part'))] = n.kcal;
+      sums[day] = (sums[day] ?? const Nutrients()) + n;
     }
     return {
       for (final MapEntry(:key, :value) in parts.entries)
-        dayFromKey(key): DayIntake(parts: value, alcoholG: alcohol[key] ?? 0, closed: closed.contains(key)),
+        dayFromKey(key): DayIntake(
+          parts: value,
+          nutrients: sums[key] ?? const Nutrients(),
+          closed: closed.contains(key),
+        ),
     };
   }
 

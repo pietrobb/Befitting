@@ -1015,5 +1015,7 @@
  "Zrušiť zápis": "Rückgängig",
  "Hľadať v jedlách": "Mahlzeiten durchsuchen",
  "Zatiaľ nie je zapísané žiadne jedlo.": "Noch ist keine Mahlzeit eingetragen.",
- "Také jedlo v denníku nie je.": "So eine Mahlzeit steht nicht im Tagebuch."
+ "Také jedlo v denníku nie je.": "So eine Mahlzeit steht nicht im Tagebuch.",
+ "Živiny, denný priemer": "Nährstoffe, Tagesdurchschnitt",
+ "z uzavretých dní, percentá sú podiel na energii": "aus abgeschlossenen Tagen, die Prozente sind der Anteil an der Energie"
 }

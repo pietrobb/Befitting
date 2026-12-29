@@ -1009,5 +1009,7 @@
  "Zrušiť zápis": "Visszavonás",
  "Hľadať v jedlách": "Keresés az étkezések között",
  "Zatiaľ nie je zapísané žiadne jedlo.": "Még nincs beírt étkezés.",
- "Také jedlo v denníku nie je.": "Ilyen étkezés nincs a naplóban."
+ "Také jedlo v denníku nie je.": "Ilyen étkezés nincs a naplóban.",
+ "Živiny, denný priemer": "Tápanyagok, napi átlag",
+ "z uzavretých dní, percentá sú podiel na energii": "a lezárt napokból, a százalék az energia aránya"
 }
