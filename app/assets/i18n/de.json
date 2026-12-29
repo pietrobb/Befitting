@@ -1017,5 +1017,8 @@
  "Zatiaľ nie je zapísané žiadne jedlo.": "Noch ist keine Mahlzeit eingetragen.",
  "Také jedlo v denníku nie je.": "So eine Mahlzeit steht nicht im Tagebuch.",
  "Živiny, denný priemer": "Nährstoffe, Tagesdurchschnitt",
- "z uzavretých dní, percentá sú podiel na energii": "aus abgeschlossenen Tagen, die Prozente sind der Anteil an der Energie"
+ "z uzavretých dní, percentá sú podiel na energii": "aus abgeschlossenen Tagen, die Prozente sind der Anteil an der Energie",
+ "Upraviť hodnoty": "Werte bearbeiten",
+ "Zo živín vychádza {0} kcal, zadané je {1}. Nie je v niektorom čísle preklep?": "Aus den Nährstoffen ergeben sich {0} kcal, eingegeben sind {1}. Ist eine der Zahlen vertippt?",
+ "Použiť {0} kcal": "{0} kcal verwenden"
 }

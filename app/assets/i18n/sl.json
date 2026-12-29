@@ -1029,5 +1029,8 @@
  "Zatiaľ nie je zapísané žiadne jedlo.": "Zaenkrat ni vnesen noben obrok.",
  "Také jedlo v denníku nie je.": "Takega obroka v dnevniku ni.",
  "Živiny, denný priemer": "Hranila, dnevno povprečje",
- "z uzavretých dní, percentá sú podiel na energii": "iz zaključenih dni, odstotki so delež energije"
+ "z uzavretých dní, percentá sú podiel na energii": "iz zaključenih dni, odstotki so delež energije",
+ "Upraviť hodnoty": "Uredi vrednosti",
+ "Zo živín vychádza {0} kcal, zadané je {1}. Nie je v niektorom čísle preklep?": "Iz hranil izhaja {0} kcal, vneseno pa je {1}. Ali je v kateri številki tipkarska napaka?",
+ "Použiť {0} kcal": "Uporabi {0} kcal"
 }

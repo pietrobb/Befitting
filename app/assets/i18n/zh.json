@@ -1011,5 +1011,8 @@
  "Zatiaľ nie je zapísané žiadne jedlo.": "还没有记录任何饮食。",
  "Také jedlo v denníku nie je.": "日记中没有这样的饮食。",
  "Živiny, denný priemer": "营养素，每日平均",
- "z uzavretých dní, percentá sú podiel na energii": "来自已结束的日子，百分比为能量占比"
+ "z uzavretých dní, percentá sú podiel na energii": "来自已结束的日子，百分比为能量占比",
+ "Upraviť hodnoty": "修改数值",
+ "Zo živín vychádza {0} kcal, zadané je {1}. Nie je v niektorom čísle preklep?": "按营养素计算为 {0} 千卡，但输入的是 {1}。是不是有数字输错了？",
+ "Použiť {0} kcal": "使用 {0} 千卡"
 }

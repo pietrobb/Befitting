@@ -1011,5 +1011,8 @@
  "Zatiaľ nie je zapísané žiadne jedlo.": "아직 입력한 식사가 없습니다.",
  "Také jedlo v denníku nie je.": "일기에 그런 식사가 없습니다.",
  "Živiny, denný priemer": "영양소, 하루 평균",
- "z uzavretých dní, percentá sú podiel na energii": "마감한 날 기준, 백분율은 에너지 비율"
+ "z uzavretých dní, percentá sú podiel na energii": "마감한 날 기준, 백분율은 에너지 비율",
+ "Upraviť hodnoty": "값 수정",
+ "Zo živín vychádza {0} kcal, zadané je {1}. Nie je v niektorom čísle preklep?": "영양소로 계산하면 {0} kcal인데 입력값은 {1}입니다. 숫자에 오타가 있지 않나요?",
+ "Použiť {0} kcal": "{0} kcal 사용"
 }

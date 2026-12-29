@@ -268,6 +268,10 @@ void main() {
         ('Rozdelenie', () => SplitPage(app, track())),
         ('Orezanie', () => TrimPage(app, track())),
         ('Vlastné hodnoty', () => const FoodValuesDialog(drink: true)),
+        (
+          'Nesediace hodnoty',
+          () => const FoodValuesDialog(name: '1', askAmount: false, per100: Nutrients(kcal: 137, carbs: 80, fat: 7)),
+        ),
         ('Nápoje', () => const _Opened(askDrink)),
         ('Ako idete', () => const _Opened(askSport)),
         ('Body', () => const _Opened(showGoalInfo)),

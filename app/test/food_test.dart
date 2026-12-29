@@ -771,6 +771,39 @@ void main() {
     });
   });
 
+  testWidgets('živiny položky sa dajú opraviť a nesediace kalórie appka vyčíta', (tester) async {
+    final id = (await tester.runAsync(() async {
+      final id = await app.db.addMeal(DateTime.now(), status: MealStatus.toConfirm);
+      await app.db.addItem(
+        id,
+        const FoodDraft(
+          name: 'Vločky',
+          amount: 50,
+          per100: Nutrients(kcal: 137, protein: 13, carbs: 59, fat: 7, fiber: 10),
+          source: ValueSource.packaging,
+        ),
+      );
+      return id;
+    }))!;
+    await show(tester, () => MealPage(app, id));
+    expect(find.text('kalórie nesedia so živinami'), findsOneWidget);
+    await tester.tap(find.text('50 g'));
+    await settle(tester);
+    expect(tester.takeException(), isNull);
+    await tester.tap(find.text('Upraviť hodnoty'));
+    await settle(tester);
+    expect(find.textContaining('Zo živín vychádza 371 kcal, zadané je 137.'), findsOneWidget);
+    await tester.ensureVisible(find.text('Použiť 371 kcal'));
+    await tester.tap(find.text('Použiť 371 kcal'));
+    await tester.pump();
+    expect(find.textContaining('Zo živín vychádza'), findsNothing);
+    await tester.tap(find.text('Uložiť'));
+    await settle(tester);
+    expect(find.text('kalórie nesedia so živinami'), findsNothing);
+    expect(find.text('zadané ručne'), findsOneWidget);
+    expect((await tester.runAsync(() => app.db.mealById(id)))!.total.kcal, 185.5);
+  });
+
   testWidgets('hľadanie v histórii: bez diakritiky, po častiach, otvorenie aj zopakovanie do prezeraného dňa', (
     tester,
   ) async {

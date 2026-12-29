@@ -1017,5 +1017,8 @@
  "Zatiaľ nie je zapísané žiadne jedlo.": "Yhtään ateriaa ei ole vielä kirjattu.",
  "Také jedlo v denníku nie je.": "Päiväkirjassa ei ole sellaista ateriaa.",
  "Živiny, denný priemer": "Ravintoaineet, päivän keskiarvo",
- "z uzavretých dní, percentá sú podiel na energii": "suljetuilta päiviltä, prosentit ovat osuus energiasta"
+ "z uzavretých dní, percentá sú podiel na energii": "suljetuilta päiviltä, prosentit ovat osuus energiasta",
+ "Upraviť hodnoty": "Muokkaa arvoja",
+ "Zo živín vychádza {0} kcal, zadané je {1}. Nie je v niektorom čísle preklep?": "Ravintoaineista tulee {0} kcal, mutta syötetty on {1}. Onko jossakin luvussa kirjoitusvirhe?",
+ "Použiť {0} kcal": "Käytä {0} kcal"
 }

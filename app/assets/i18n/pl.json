@@ -1023,5 +1023,8 @@
  "Zatiaľ nie je zapísané žiadne jedlo.": "Nie zapisano jeszcze żadnego posiłku.",
  "Také jedlo v denníku nie je.": "Nie ma takiego posiłku w dzienniku.",
  "Živiny, denný priemer": "Składniki odżywcze, średnia dzienna",
- "z uzavretých dní, percentá sú podiel na energii": "z zamkniętych dni, procenty to udział w energii"
+ "z uzavretých dní, percentá sú podiel na energii": "z zamkniętych dni, procenty to udział w energii",
+ "Upraviť hodnoty": "Zmień wartości",
+ "Zo živín vychádza {0} kcal, zadané je {1}. Nie je v niektorom čísle preklep?": "Ze składników wychodzi {0} kcal, a wpisano {1}. Czy w którejś liczbie nie ma literówki?",
+ "Použiť {0} kcal": "Użyj {0} kcal"
 }

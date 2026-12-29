@@ -1017,5 +1017,8 @@
  "Zatiaľ nie je zapísané žiadne jedlo.": "Все още няма записано хранене.",
  "Také jedlo v denníku nie je.": "Няма такова хранене в дневника.",
  "Živiny, denný priemer": "Хранителни вещества, средно на ден",
- "z uzavretých dní, percentá sú podiel na energii": "от приключените дни, процентите са дял от енергията"
+ "z uzavretých dní, percentá sú podiel na energii": "от приключените дни, процентите са дял от енергията",
+ "Upraviť hodnoty": "Редактиране на стойностите",
+ "Zo živín vychádza {0} kcal, zadané je {1}. Nie je v niektorom čísle preklep?": "От хранителните вещества излизат {0} ккал, въведени са {1}. Няма ли грешка в някое число?",
+ "Použiť {0} kcal": "Използване на {0} ккал"
 }

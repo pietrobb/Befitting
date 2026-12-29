@@ -1023,5 +1023,8 @@
  "Zatiaľ nie je zapísané žiadne jedlo.": "Поки нічого не записано.",
  "Také jedlo v denníku nie je.": "Такої їжі в щоденнику немає.",
  "Živiny, denný priemer": "Поживні речовини, середнє за день",
- "z uzavretých dní, percentá sú podiel na energii": "за закритими днями, відсотки — частка енергії"
+ "z uzavretých dní, percentá sú podiel na energii": "за закритими днями, відсотки — частка енергії",
+ "Upraviť hodnoty": "Змінити значення",
+ "Zo živín vychádza {0} kcal, zadané je {1}. Nie je v niektorom čísle preklep?": "За поживними речовинами виходить {0} ккал, а вказано {1}. Чи немає помилки в одному з чисел?",
+ "Použiť {0} kcal": "Узяти {0} ккал"
 }

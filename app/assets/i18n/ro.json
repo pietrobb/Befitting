@@ -1023,5 +1023,8 @@
  "Zatiaľ nie je zapísané žiadne jedlo.": "Încă nu este salvată nicio masă.",
  "Také jedlo v denníku nie je.": "În jurnal nu există o astfel de masă.",
  "Živiny, denný priemer": "Nutrienți, media zilnică",
- "z uzavretých dní, percentá sú podiel na energii": "din zilele închise, procentele sunt ponderea din energie"
+ "z uzavretých dní, percentá sú podiel na energii": "din zilele închise, procentele sunt ponderea din energie",
+ "Upraviť hodnoty": "Modificați valorile",
+ "Zo živín vychádza {0} kcal, zadané je {1}. Nie je v niektorom čísle preklep?": "Din nutrienți rezultă {0} kcal, dar este introdus {1}. Nu cumva este o greșeală într-un număr?",
+ "Použiť {0} kcal": "Folosiți {0} kcal"
 }

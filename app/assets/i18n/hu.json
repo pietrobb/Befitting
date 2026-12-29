@@ -1011,5 +1011,8 @@
  "Zatiaľ nie je zapísané žiadne jedlo.": "Még nincs beírt étkezés.",
  "Také jedlo v denníku nie je.": "Ilyen étkezés nincs a naplóban.",
  "Živiny, denný priemer": "Tápanyagok, napi átlag",
- "z uzavretých dní, percentá sú podiel na energii": "a lezárt napokból, a százalék az energia aránya"
+ "z uzavretých dní, percentá sú podiel na energii": "a lezárt napokból, a százalék az energia aránya",
+ "Upraviť hodnoty": "Értékek módosítása",
+ "Zo živín vychádza {0} kcal, zadané je {1}. Nie je v niektorom čísle preklep?": "A tápanyagokból {0} kcal jön ki, de {1} van beírva. Nincs elírás valamelyik számban?",
+ "Použiť {0} kcal": "{0} kcal használata"
 }

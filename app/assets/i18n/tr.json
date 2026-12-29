@@ -1011,5 +1011,8 @@
  "Zatiaľ nie je zapísané žiadne jedlo.": "Henüz kayıtlı öğün yok.",
  "Také jedlo v denníku nie je.": "Günlükte böyle bir öğün yok.",
  "Živiny, denný priemer": "Besin ögeleri, günlük ortalama",
- "z uzavretých dní, percentá sú podiel na energii": "kapatılan günlerden, yüzdeler enerjideki paydır"
+ "z uzavretých dní, percentá sú podiel na energii": "kapatılan günlerden, yüzdeler enerjideki paydır",
+ "Upraviť hodnoty": "Değerleri düzenle",
+ "Zo živín vychádza {0} kcal, zadané je {1}. Nie je v niektorom čísle preklep?": "Besin ögelerinden {0} kcal çıkıyor, ancak {1} girilmiş. Sayılardan birinde yazım hatası olabilir mi?",
+ "Použiť {0} kcal": "{0} kcal kullan"
 }

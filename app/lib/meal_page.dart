@@ -6,6 +6,7 @@ import 'app_data.dart';
 import 'design.dart';
 import 'favorites.dart';
 import 'food_picker.dart';
+import 'food_values.dart';
 import 'macros.dart';
 import 'recipes_page.dart';
 import 'today_page.dart';
@@ -120,15 +121,34 @@ class _MealPageState extends State<MealPage> {
   Future<void> _edit(MealItem i) async {
     final usual = await _db.usualPortion(i.name, i.unit);
     if (!mounted) return;
-    final amount = await showModalBottomSheet<double>(
+    final answer = await showModalBottomSheet<({double? amount})>(
       context: context,
       isScrollControlled: true,
       showDragHandle: true,
       backgroundColor: Colors.white,
       builder: (_) => _AmountSheet(i, usual),
     );
-    if (amount == null) return;
-    await (amount == 0 ? _remove(i) : _do(() => _db.setAmount(i, amount)));
+    if (answer == null || !mounted) return;
+    await switch (answer.amount) {
+      null => _values(i),
+      0 => _remove(i),
+      final amount => _do(() => _db.setAmount(i, amount)),
+    };
+  }
+
+  /// Oprava hodnôt, ktoré AI alebo databáza zapísala zle.
+  Future<void> _values(MealItem i) async {
+    final d = await showDialog<FoodDraft>(
+      context: context,
+      builder: (_) => FoodValuesDialog(
+        title: tr('Upraviť hodnoty'),
+        name: _nameOf(i),
+        per100: i.nutrients.portion(100, of: i.grams),
+        drink: i.unit == FoodUnit.ml,
+        askAmount: false,
+      ),
+    );
+    if (d != null) await _do(() => _db.setItemValues(i, d));
   }
 
   Future<void> _remove(MealItem i) async {
@@ -547,7 +567,8 @@ class _MealPageState extends State<MealPage> {
   );
 }
 
-/// Množstvo položky: tri rýchle veľkosti pri odhade, presné číslo, odstránenie. Vráti 0 pri odstránení.
+/// Množstvo položky: tri rýchle veľkosti pri odhade, presné číslo, odstránenie. Vráti 0 pri odstránení a `null`
+/// namiesto množstva, keď chce používateľ opraviť živiny.
 class _AmountSheet extends StatefulWidget {
   const _AmountSheet(this.item, this.usual);
 
@@ -573,7 +594,7 @@ class _AmountSheetState extends State<_AmountSheet> {
   Widget build(BuildContext context) {
     final i = widget.item;
     final amount = parseNumber(_text.text, min: 0.1, max: 5000);
-    final kcal = amount == null ? null : i.nutrients.portion(amount, of: i.grams).kcal.round();
+    final n = amount == null ? null : i.nutrients.portion(amount, of: i.grams);
     return Padding(
       padding: EdgeInsets.fromLTRB(20, 0, 20, 20 + MediaQuery.viewInsetsOf(context).bottom),
       child: Column(
@@ -595,7 +616,7 @@ class _AmountSheetState extends State<_AmountSheet> {
                         backgroundColor: Palette.mustardTint,
                         foregroundColor: Palette.ink,
                       ),
-                      onPressed: () => Navigator.pop(context, v),
+                      onPressed: () => Navigator.pop(context, (amount: v)),
                       child: Text(
                         '$label\n${amountText(v)} ${tr(i.unit.name)}',
                         textAlign: TextAlign.center,
@@ -610,7 +631,7 @@ class _AmountSheetState extends State<_AmountSheet> {
               alignment: Alignment.centerLeft,
               child: ActionChip(
                 label: Text(usualText(u, i.unit), style: body(14, weight: 600)),
-                onPressed: () => Navigator.pop(context, u),
+                onPressed: () => Navigator.pop(context, (amount: u)),
               ),
             ),
           TextField(
@@ -619,20 +640,29 @@ class _AmountSheetState extends State<_AmountSheet> {
             keyboardType: const TextInputType.numberWithOptions(decimal: true),
             decoration: InputDecoration(
               suffixText: tr(i.unit.name),
-              helperText: kcal == null ? null : '$kcal ${tr('kcal')}',
+              helperText: n == null ? null : '${n.kcal.round()} ${tr('kcal, {0} g bielkovín', [n.protein.round()])}',
             ),
             onChanged: (_) => setState(() {}),
+          ),
+          if (n != null) Macros(n),
+          Align(
+            alignment: Alignment.centerLeft,
+            child: TextButton.icon(
+              onPressed: () => Navigator.pop(context, (amount: null)),
+              icon: const Icon(Icons.tune_rounded),
+              label: Text(tr('Upraviť hodnoty')),
+            ),
           ),
           Row(
             children: [
               TextButton.icon(
-                onPressed: () => Navigator.pop(context, 0.0),
+                onPressed: () => Navigator.pop(context, (amount: 0.0)),
                 icon: const Icon(Icons.delete_outline),
                 label: Text(tr('Odstrániť')),
               ),
               const Spacer(),
               FilledButton(
-                onPressed: amount == null ? null : () => Navigator.pop(context, amount),
+                onPressed: amount == null ? null : () => Navigator.pop(context, (amount: amount)),
                 child: Text(tr('Uložiť')),
               ),
             ],

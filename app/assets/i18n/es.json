@@ -1017,5 +1017,8 @@
  "Zatiaľ nie je zapísané žiadne jedlo.": "Todavía no hay ninguna comida anotada.",
  "Také jedlo v denníku nie je.": "No hay ninguna comida así en el diario.",
  "Živiny, denný priemer": "Nutrientes, promedio diario",
- "z uzavretých dní, percentá sú podiel na energii": "de los días cerrados, los porcentajes son la parte de la energía"
+ "z uzavretých dní, percentá sú podiel na energii": "de los días cerrados, los porcentajes son la parte de la energía",
+ "Upraviť hodnoty": "Editar valores",
+ "Zo živín vychádza {0} kcal, zadané je {1}. Nie je v niektorom čísle preklep?": "Los nutrientes suman {0} kcal, pero ha introducido {1}. ¿Hay alguna errata en los números?",
+ "Použiť {0} kcal": "Usar {0} kcal"
 }

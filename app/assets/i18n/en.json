@@ -1017,5 +1017,8 @@
  "Zatiaľ nie je zapísané žiadne jedlo.": "No meals logged yet.",
  "Také jedlo v denníku nie je.": "There is no such meal in the diary.",
  "Živiny, denný priemer": "Nutrients, daily average",
- "z uzavretých dní, percentá sú podiel na energii": "from closed days, percentages are the share of energy"
+ "z uzavretých dní, percentá sú podiel na energii": "from closed days, percentages are the share of energy",
+ "Upraviť hodnoty": "Edit values",
+ "Zo živín vychádza {0} kcal, zadané je {1}. Nie je v niektorom čísle preklep?": "The nutrients add up to {0} kcal, but {1} is entered. Is there a typo in one of the numbers?",
+ "Použiť {0} kcal": "Use {0} kcal"
 }

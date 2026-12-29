@@ -112,6 +112,18 @@ class _FoodValuesDialogState extends State<FoodValuesDialog> {
               onChanged: (on) => setState(() => _drink = on),
             ),
             if (_drink) _number(_percent, tr('Alkohol'), '%'),
+            if (d != null && d.per100.mismatched)
+              Padding(
+                padding: const EdgeInsets.only(top: 12),
+                child: Notice(
+                  tr('Zo živín vychádza {0} kcal, zadané je {1}. Nie je v niektorom čísle preklep?', [
+                    d.per100.macroKcal.round(),
+                    d.per100.kcal.round(),
+                  ]),
+                  action: tr('Použiť {0} kcal', [d.per100.macroKcal.round()]),
+                  onAction: () => setState(() => _values[0].text = '${d.per100.macroKcal.round()}'),
+                ),
+              ),
           ],
         ),
       ),

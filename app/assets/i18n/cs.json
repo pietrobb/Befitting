@@ -1023,5 +1023,8 @@
  "Zatiaľ nie je zapísané žiadne jedlo.": "Zatím není zapsané žádné jídlo.",
  "Také jedlo v denníku nie je.": "Takové jídlo v deníku není.",
  "Živiny, denný priemer": "Živiny, denní průměr",
- "z uzavretých dní, percentá sú podiel na energii": "z uzavřených dnů, procenta jsou podíl na energii"
+ "z uzavretých dní, percentá sú podiel na energii": "z uzavřených dnů, procenta jsou podíl na energii",
+ "Upraviť hodnoty": "Upravit hodnoty",
+ "Zo živín vychádza {0} kcal, zadané je {1}. Nie je v niektorom čísle preklep?": "Z živin vychází {0} kcal, zadáno je {1}. Není v některém čísle překlep?",
+ "Použiť {0} kcal": "Použít {0} kcal"
 }

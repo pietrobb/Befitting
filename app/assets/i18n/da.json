@@ -1017,5 +1017,8 @@
  "Zatiaľ nie je zapísané žiadne jedlo.": "Der er endnu ikke gemt nogen måltider.",
  "Také jedlo v denníku nie je.": "Der er ikke sådan et måltid i dagbogen.",
  "Živiny, denný priemer": "Næringsstoffer, gennemsnit pr. dag",
- "z uzavretých dní, percentá sú podiel na energii": "fra lukkede dage, procenterne er andelen af energien"
+ "z uzavretých dní, percentá sú podiel na energii": "fra lukkede dage, procenterne er andelen af energien",
+ "Upraviť hodnoty": "Rediger værdier",
+ "Zo živín vychádza {0} kcal, zadané je {1}. Nie je v niektorom čísle preklep?": "Næringsstofferne giver {0} kcal, men der står {1}. Er der en tastefejl i et af tallene?",
+ "Použiť {0} kcal": "Brug {0} kcal"
 }

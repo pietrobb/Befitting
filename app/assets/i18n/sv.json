@@ -1017,5 +1017,8 @@
  "Zatiaľ nie je zapísané žiadne jedlo.": "Inga måltider är sparade än.",
  "Také jedlo v denníku nie je.": "Det finns ingen sådan måltid i dagboken.",
  "Živiny, denný priemer": "Näringsämnen, dagligt genomsnitt",
- "z uzavretých dní, percentá sú podiel na energii": "från stängda dagar, procenten är andelen av energin"
+ "z uzavretých dní, percentá sú podiel na energii": "från stängda dagar, procenten är andelen av energin",
+ "Upraviť hodnoty": "Ändra värden",
+ "Zo živín vychádza {0} kcal, zadané je {1}. Nie je v niektorom čísle preklep?": "Näringsämnena ger {0} kcal, men {1} är angivet. Finns det ett skrivfel i någon av siffrorna?",
+ "Použiť {0} kcal": "Använd {0} kcal"
 }
