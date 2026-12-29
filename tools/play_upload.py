@@ -1,0 +1,77 @@
+"""Nahrá texty, obrázky a AAB do Google Play ako koncept interného testu. Ostré vydanie sa odosiela v Play Console.
+
+python tools/play_upload.py <kľúč servisného účtu.json> <súbor.aab> <kontaktný e-mail>
+"""
+
+import json
+import sys
+from pathlib import Path
+
+from google.oauth2 import service_account
+from googleapiclient.discovery import build
+from googleapiclient.http import MediaFileUpload
+
+PACKAGE = "io.github.pietrobb.befitting"
+ROOT = Path(__file__).resolve().parents[1]
+NOTES = {
+    "en-US": "First version on Google Play. Snap, say, scan or tap your meal, and see what you really burn.",
+    "sk": "Prvá verzia na Google Play. Jedlo odfoťte, povedzte, naskenujte alebo ťuknite a uvidíte, čo naozaj spálite.",
+}
+
+
+def main(key, aab, email):
+    credentials = service_account.Credentials.from_service_account_file(
+        key, scopes=["https://www.googleapis.com/auth/androidpublisher"]
+    )
+    edits = build("androidpublisher", "v3", credentials=credentials, cache_discovery=False).edits()
+
+    def start():
+        return {"packageName": PACKAGE, "editId": edits.insert(packageName=PACKAGE, body={}).execute()["id"]}
+
+    # Zvlášť, lebo na zostavu a na záznam v obchode treba v Play Console iné oprávnenie.
+    edit = start()
+    media = MediaFileUpload(aab, mimetype="application/octet-stream", chunksize=8 << 20, resumable=True)
+    request, bundle = edits.bundles().upload(**edit, media_body=media), None
+    while bundle is None:
+        _, bundle = request.next_chunk()
+    release = {
+        "versionCodes": [str(bundle["versionCode"])],
+        "status": "draft",
+        "releaseNotes": [{"language": k, "text": v} for k, v in NOTES.items()],
+    }
+    edits.tracks().update(**edit, track="internal", body={"track": "internal", "releases": [release]}).execute()
+    edits.commit(**edit).execute()
+    print("zostava nahratá, verzia", bundle["versionCode"], bundle["sha256"], flush=True)
+
+    edit = start()
+    edits.details().update(
+        **edit,
+        body={
+            "defaultLanguage": "en-US",
+            "contactEmail": email,
+            "contactWebsite": "https://github.com/pietrobb/Befitting",
+        },
+    ).execute()
+    for path in sorted((ROOT / "store/listing").glob("*.json")):
+        text = json.loads(path.read_text(encoding="utf-8"))
+        language = text.pop("language")
+        edits.listings().update(**edit, language=language, body=text).execute()
+
+    images = {
+        "icon": [ROOT / "store/android/icon-512.png"],
+        "featureGraphic": [ROOT / "store/android/feature-graphic-1024x500.png"],
+        # Google Play berie najviac osem snímok, tmavý vzhľad je deviaty.
+        "phoneScreenshots": sorted((ROOT / "docs/screenshots").glob("*.png"))[:8],
+    }
+    for kind, paths in images.items():
+        edits.images().deleteall(**edit, language="en-US", imageType=kind).execute()
+        for path in paths:
+            media = MediaFileUpload(str(path), mimetype="image/png")
+            edits.images().upload(**edit, language="en-US", imageType=kind, media_body=media).execute()
+
+    edits.commit(**edit).execute()
+    print("texty a obrázky nahraté")
+
+
+if __name__ == "__main__":
+    main(*sys.argv[1:])

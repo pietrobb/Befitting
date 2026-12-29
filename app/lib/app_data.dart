@@ -18,8 +18,11 @@ import 'voice.dart';
 class KeyStore {
   const KeyStore();
 
-  /// Práca bez obrazovky beží na iPhone aj zamknutom, predvolene by sa vtedy kľúče nedali prečítať.
-  static const _storage = FlutterSecureStorage(iOptions: IOSOptions(accessibility: KeychainAccessibility.first_unlock));
+  /// Práca bez obrazovky beží na iPhone aj zamknutom, predvolene by sa vtedy kľúče nedali prečítať. Do zálohy telefónu
+  /// sa v použiteľnej podobe nedostanú.
+  static const _storage = FlutterSecureStorage(
+    iOptions: IOSOptions(accessibility: KeychainAccessibility.first_unlock_this_device),
+  );
 
   Future<String?> read(LlmProvider p) => _storage.read(key: 'llm_${p.name}');
   Future<void> write(LlmProvider p, String? key) => _storage.write(key: 'llm_${p.name}', value: key);
@@ -31,6 +34,8 @@ class KeyStore {
   /// Účet na Open Food Facts.
   Future<String?> readFacts() => _storage.read(key: 'open_food_facts');
   Future<void> writeFacts(String? account) => _storage.write(key: 'open_food_facts', value: account);
+
+  Future<void> clear() => _storage.deleteAll();
 }
 
 /// Kam a kedy sa ukladá týždenná záloha.
@@ -55,6 +60,11 @@ class AppData extends ChangeNotifier {
   /// Keď sa databáza nedá otvoriť, vyhodí jej chybu a súbor zostane, ako bol.
   static Future<AppData> open(TrackingStatus s, {KeyStore keys = const KeyStore(), LlmClient? llm}) async {
     final dir = Directory(s.tracksDir).parent;
+    // iOS necháva kľúče v telefóne aj po odinštalovaní appky. Odložená poškodená databáza nie je nová inštalácia.
+    if (defaultTargetPlatform == TargetPlatform.iOS &&
+        !dir.listSync().any((f) => f.uri.pathSegments.last.startsWith('befitting'))) {
+      await keys.clear();
+    }
     final db = BefittingDb.file(File('${dir.path}/$databaseFile'));
     final voice = Voice(await rootBundle.loadString('assets/voices/komornik.json'));
     final app = AppData(dir, db, voice, keys: keys, llm: llm);
