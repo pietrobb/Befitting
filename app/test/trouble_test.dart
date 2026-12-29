@@ -176,6 +176,9 @@ void main() {
   testWidgets('podklady obsahujú chybu aj poškodený súbor', (tester) async {
     await start(tester);
     await tap(tester, 'Poslať podklady k chybe');
+    for (var i = 0; i < 20 && !calls.any((c) => c.$1 == 'sendFile'); i++) {
+      await settle(tester);
+    }
     final sent = calls.lastWhere((c) => c.$1 == 'sendFile').$2 as String;
     final zip = ZipDecoder().decodeBytes(File(sent).readAsBytesSync());
     expect(zip.files.map((f) => f.name), ['chyba.txt', 'befitting.db']);
