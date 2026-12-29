@@ -29,11 +29,11 @@ import UserNotifications
     Reminders.refresh()  // Povolenie mohlo pribudnúť v Nastaveniach.
   }
 
-  /// Widget otvára befitting://meal, befitting://goOut a befitting://food.
+  /// Widget otvára befitting://meal, befitting://goOut, befitting://food a befitting://favorite/id.
   override func application(
     _ app: UIApplication, open url: URL, options: [UIApplication.OpenURLOptionsKey: Any] = [:]
   ) -> Bool {
-    guard url.scheme == "befitting", let what = url.host.flatMap(Launch.What.init) else {
+    guard let what = Launch.what(url) else {
       return super.application(app, open: url, options: options)
     }
     Launch.opened(by: what)
@@ -63,9 +63,7 @@ import UserNotifications
     _ center: UNUserNotificationCenter, didReceive response: UNNotificationResponse,
     withCompletionHandler done: @escaping () -> Void
   ) {
-    let id = response.notification.request.identifier
-    // Uzavretie dňa je na obrazovke Jedlo, na váhu sa appka po otvorení opýta sama.
-    if id.hasPrefix(Reminders.What.close.rawValue) { Launch.opened(by: .food) }
+    if let what = Launch.what(reminder: response.notification.request.identifier) { Launch.opened(by: what) }
     done()
   }
 }

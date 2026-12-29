@@ -5,6 +5,7 @@ private let ink = Color(red: 0x23 / 255, green: 0x11 / 255, blue: 0x2F / 255)
 private let pink = Color(red: 1, green: 0xC4 / 255, blue: 0xDA / 255)
 private let tomato = Color(red: 1, green: 0x6A / 255, blue: 0x48 / 255)
 private let mint = Color(red: 0x58 / 255, green: 0xD3 / 255, blue: 0xA0 / 255)
+private let cream = Color(red: 1, green: 0xE4 / 255, blue: 0xDC / 255)
 
 struct TodayEntry: TimelineEntry {
   let date: Date
@@ -16,7 +17,9 @@ struct TodayProvider: TimelineProvider {
 
   func getSnapshot(in context: Context, completion: @escaping (TodayEntry) -> Void) {
     let now = Date()
-    completion(context.isPreview ? placeholder(in: context) : TodayEntry(date: now, today: Today.load().on(now)))
+    let today = Today.load().on(now)
+    let preview = Today(kcal: 1240, favorites: today.favorites)
+    completion(TodayEntry(date: now, today: context.isPreview ? preview : today))
   }
 
   /// Zmeny hlási appka. Sám sa widget prekreslí len o 4:00, keď sa začne nový deň.
@@ -33,21 +36,29 @@ struct TodayView: View {
 
   var body: some View {
     Group {
-      if family == .systemSmall {
-        total
-      } else {
-        HStack(spacing: 12) {
-          total
-          VStack(spacing: 8) {
-            button("widget_meal", "fork.knife", tomato, "meal")
-            button("action_go_out", "figure.walk", mint, "goOut")
-          }
-          .frame(maxWidth: 160)
+      switch family {
+      case .systemSmall: total
+      case .systemLarge:
+        VStack(spacing: 8) {
+          totalAndButtons.frame(maxHeight: 130)
+          ForEach(today.favorites, id: \.id) { favorite($0) }
         }
+      default: totalAndButtons
       }
     }
     .foregroundColor(ink)
     .widgetURL(URL(string: "befitting://food"))
+  }
+
+  private var totalAndButtons: some View {
+    HStack(spacing: 12) {
+      total
+      VStack(spacing: 8) {
+        button("widget_meal", "fork.knife", tomato, "meal")
+        button("action_go_out", "figure.walk", mint, "goOut")
+      }
+      .frame(maxWidth: 160)
+    }
   }
 
   private var total: some View {
@@ -78,6 +89,17 @@ struct TodayView: View {
         .background(color, in: RoundedRectangle(cornerRadius: 18))
     }
   }
+
+  private func favorite(_ meal: Today.Favorite) -> some View {
+    Link(destination: URL(string: "befitting://favorite/\(meal.id)")!) {
+      Text(meal.name)
+        .font(.subheadline.weight(.bold))
+        .lineLimit(2)
+        .padding(.horizontal, 14)
+        .frame(maxWidth: .infinity, maxHeight: 56, alignment: .leading)
+        .background(cream, in: RoundedRectangle(cornerRadius: 18))
+    }
+  }
 }
 
 extension View {
@@ -87,13 +109,13 @@ extension View {
   }
 }
 
-/// Dnešný súčet, Pridať jedlo a Idem von.
+/// Dnešný súčet, Pridať jedlo a Idem von. Veľký aj obľúbené jedlá.
 @main
 struct TodayWidget: Widget {
   var body: some WidgetConfiguration {
     StaticConfiguration(kind: "today", provider: TodayProvider()) { TodayView(today: $0.today).onPink() }
       .configurationDisplayName("Befitting")
       .description(Language.text("widget_about"))
-      .supportedFamilies([.systemSmall, .systemMedium])
+      .supportedFamilies([.systemSmall, .systemMedium, .systemLarge])
   }
 }

@@ -33,11 +33,20 @@ struct Today: Codable, Equatable {
   var goal = 0
   var weighed = false
   var closed = false
+  /// Koľko jedál čaká na potvrdenie, aj zo starších dní.
+  var unconfirmed = 0
+  var favorites: [Favorite] = []
 
-  /// Zjedené zo včerajška už neplatí, cieľ áno.
+  /// Obľúbené jedlo do widgetu.
+  struct Favorite: Codable, Equatable {
+    let id: String
+    let name: String
+  }
+
+  /// Zjedené zo včerajška už neplatí, cieľ, nepotvrdené a obľúbené jedlá áno.
   func on(_ date: Date, _ calendar: Calendar = .current) -> Today {
     let now = DayKey.of(date, calendar)
-    return day == now ? self : Today(day: now, goal: goal)
+    return day == now ? self : Today(day: now, goal: goal, unconfirmed: unconfirmed, favorites: favorites)
   }
 
   /// S pevnou medzerou medzi tisíckami.

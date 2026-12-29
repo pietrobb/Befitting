@@ -48,7 +48,8 @@ final class Bridge {
       let a = call.arguments as! [String: Any]
       let today = Today(
         day: a["day"] as! String, kcal: a["kcal"] as! Int, goal: a["goal"] as? Int ?? 0,
-        weighed: a["weighed"] as! Bool, closed: a["closed"] as! Bool)
+        weighed: a["weighed"] as! Bool, closed: a["closed"] as! Bool, unconfirmed: a["unconfirmed"] as! Int,
+        favorites: (a["favorites"] as! [[String: String]]).map { .init(id: $0["id"]!, name: $0["name"]!) })
       if today != Today.load() {
         today.save()
         Reminders.refresh()
@@ -57,7 +58,7 @@ final class Bridge {
       result(nil)
     case "reminders":
       let a = call.arguments as! [String: Any]
-      Reminders.set(weigh: a["weigh"] as? Int, close: a["close"] as? Int)
+      Reminders.set([.weigh: a["weigh"] as? Int, .close: a["close"] as? Int, .confirm: a["confirm"] as? Int])
       result(nil)
     case "launchedBy":
       result(Launch.take())

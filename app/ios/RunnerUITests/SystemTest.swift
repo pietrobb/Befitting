@@ -10,6 +10,22 @@ final class SystemTest: AppCase {
 
   /// Pripomienka príde aj pri zavretej appke a ťuknutie na ňu otvorí Jedlo.
   func testPripomienkaUzavretiaDna() {
+    remindToClose(expecting: "Je zapísané všetko, čo ste dnes jedli?")
+    XCTAssertNotNil(find("Bielkoviny"))
+    shot("63 po ťuknutí")
+  }
+
+  /// S nepotvrdeným jedlom príde v čase uzavretia dňa pripomienka naň.
+  func testPripomienkaNepotvrdenehoJedla() {
+    addEgg(confirmed: false)
+    remindToClose(expecting: "Do súčtu sa rátajú až po potvrdení")
+    shot("69 nepotvrdené po ťuknutí")
+    tap("Vajce")
+    tap("Potvrdiť jedlo")
+  }
+
+  /// Zapne uzavretie dňa o chvíľu, počká na pripomienku s textom [text] a ťukne na ňu.
+  private func remindToClose(expecting text: String) {
     menu("Pripomienky")
     let close = app.switches.matching(NSPredicate(format: "label BEGINSWITH %@", "Uzavretie dňa")).firstMatch
     if close.value as? String == "0" { close.tap() }
@@ -25,12 +41,10 @@ final class SystemTest: AppCase {
     tap("Späť")
     XCUIDevice.shared.press(.home)
     let banner = springboard.descendants(matching: .any)
-      .matching(NSPredicate(format: "label CONTAINS %@", "Je zapísané všetko, čo ste dnes jedli?")).firstMatch
+      .matching(NSPredicate(format: "label CONTAINS %@", text)).firstMatch
     XCTAssertTrue(banner.waitForExistence(timeout: 130))
     shot("62 pripomienka")
     banner.tap()
-    XCTAssertNotNil(find("Bielkoviny"))
-    shot("63 po ťuknutí")
   }
 
   func testDiktovanie() {

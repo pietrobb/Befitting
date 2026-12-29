@@ -71,7 +71,7 @@ class AppCase: XCTestCase {
     if b.waitForExistence(timeout: seconds) { b.tap() }
   }
 
-  func addEgg() {
+  func addEgg(confirmed: Bool = true) {
     tap("Pridať jedlo")
     tap("Ručne")
     type("vajce")
@@ -81,6 +81,6 @@ class AppCase: XCTestCase {
     type("110")
     tap("Uložiť")
     shot("32 potvrdenie")
-    tap("Potvrdiť jedlo")
+    tap(confirmed ? "Potvrdiť jedlo" : "Späť")
   }
 }

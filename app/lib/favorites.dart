@@ -106,7 +106,9 @@ class FavoriteList extends StatelessWidget {
     children: [
       Text(tr('Obľúbené'), style: display(20)),
       if (Platform.isAndroid)
-        Text(tr('Prvé tri ponúkne aj widget na ploche, keď ho zväčšíte na výšku.'), style: body(13)),
+        Text(tr('Prvé tri ponúkne aj widget na ploche, keď ho zväčšíte na výšku.'), style: body(13))
+      else if (Platform.isIOS)
+        Text(tr('Prvé tri ponúkne aj veľký widget na ploche.'), style: body(13)),
       for (final e in favorites)
         ListTile(
           contentPadding: EdgeInsets.zero,

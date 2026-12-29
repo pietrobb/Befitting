@@ -14,7 +14,57 @@ final class RemindersTests: XCTestCase {
   }
 
   private func plan(_ minutes: Int?, done: String? = nil, now: Date) -> [Date] {
-    Reminders.plan(minutes: minutes, doneDay: done, now: now, calendar: calendar)
+    let today = Today(day: done ?? "", closed: done != nil)
+    return plan(minutes.map { [.close: $0] } ?? [:], today, now: now)[.close] ?? []
+  }
+
+  private func plan(_ times: [Reminders.What: Int], _ today: Today, now: Date) -> [Reminders.What: [Date]] {
+    Reminders.plan(times, today, now: now, calendar: calendar)
+  }
+
+  private func shown(
+    _ alarm: Reminders.What, on: Set<Reminders.What>, done: Set<Reminders.What> = []
+  ) -> Reminders.What? {
+    Reminders.shown(at: alarm, on: on.contains, done: done.contains)
+  }
+
+  // Tri testy pravidla sú rovnaké ako v ReminderTest.kt.
+  func test_splnena_pripomienka_sa_neukaze() {
+    XCTAssertEqual(shown(.weigh, on: [.weigh]), .weigh)
+    XCTAssertNil(shown(.weigh, on: [.weigh], done: [.weigh]))
+    XCTAssertEqual(shown(.confirm, on: [.confirm]), .confirm)
+    XCTAssertNil(shown(.confirm, on: [.confirm], done: [.confirm]))
+  }
+
+  func test_vecer_pride_najviac_jedna_pripomienka() {
+    let both: Set<Reminders.What> = [.close, .confirm]
+    XCTAssertNil(shown(.confirm, on: both))
+    XCTAssertEqual(shown(.close, on: both), .confirm)
+    XCTAssertEqual(shown(.close, on: both, done: [.close]), .confirm)
+    XCTAssertEqual(shown(.close, on: both, done: [.confirm]), .close)
+    XCTAssertNil(shown(.close, on: both, done: both))
+  }
+
+  func test_vypnute_nepotvrdene_jedla_sa_pri_uzavreti_dna_nespomenu() {
+    XCTAssertEqual(shown(.close, on: [.close]), .close)
+  }
+
+  func test_nepotvrdene_jedlo_sa_pripomina_aj_v_dalsie_dni() {
+    let today = Today(day: "2026-12-28", unconfirmed: 2)
+    let days = plan([.confirm: 20 * 60], today, now: at(12, 28, 19))
+    XCTAssertEqual(days[.confirm]?.prefix(2), [at(12, 28, 20), at(12, 29, 20)])
+    XCTAssertEqual(plan([.confirm: 20 * 60], Today(day: "2026-12-28"), now: at(12, 28, 19)), [:])
+  }
+
+  func test_nepotvrdene_jedlo_pride_v_case_uzavretia_a_namiesto_neho() {
+    let times: [Reminders.What: Int] = [.weigh: 450, .close: 21 * 60, .confirm: 20 * 60]
+    let waiting = plan(times, Today(day: "2026-12-28", unconfirmed: 1), now: at(12, 28, 19))
+    XCTAssertEqual(waiting[.confirm]?.first, at(12, 28, 21))
+    XCTAssertNil(waiting[.close])
+    XCTAssertLessThanOrEqual(waiting.values.joined().count, 64)
+    let confirmed = plan(times, Today(day: "2026-12-28"), now: at(12, 28, 19))
+    XCTAssertEqual(confirmed[.close]?.first, at(12, 28, 21))
+    XCTAssertNil(confirmed[.confirm])
   }
 
   func test_vypnuta_pripomienka_nic_nenaplanuje() {
@@ -64,8 +114,10 @@ final class TodayTests: XCTestCase {
   private let now = Date()
 
   func test_vcerajsie_jedlo_sa_vo_widgete_neukaze_ale_ciel_ano() {
-    let old = Today(day: "2020-01-01", kcal: 1_900, goal: 2_100, weighed: true, closed: true)
-    XCTAssertEqual(old.on(now), Today(day: DayKey.of(now), goal: 2_100))
+    let eggs = [Today.Favorite(id: "a-1", name: "Vajcia")]
+    let old = Today(
+      day: "2020-01-01", kcal: 1_900, goal: 2_100, weighed: true, closed: true, unconfirmed: 2, favorites: eggs)
+    XCTAssertEqual(old.on(now), Today(day: DayKey.of(now), goal: 2_100, unconfirmed: 2, favorites: eggs))
   }
 
   func test_dnesok_sa_nemeni() {
@@ -86,6 +138,36 @@ final class TodayTests: XCTestCase {
     XCTAssertEqual(Today.grouped(640), "640")
     XCTAssertEqual(Today.grouped(1_240), "1\u{00A0}240")
     XCTAssertEqual(Today.grouped(12_345), "12\u{00A0}345")
+  }
+}
+
+final class LaunchTests: XCTestCase {
+  private func what(_ url: String) -> String? { Launch.what(URL(string: url)!) }
+
+  func test_odkazy_widgetu() {
+    XCTAssertEqual(what("befitting://meal"), "meal")
+    XCTAssertEqual(what("befitting://goOut"), "goOut")
+    XCTAssertEqual(what("befitting://food"), "food")
+    XCTAssertEqual(what("befitting://favorite/0f8c-1"), "favorite:0f8c-1")
+  }
+
+  func test_cudzi_alebo_neuplny_odkaz_nic_neotvori() {
+    XCTAssertNil(what("befitting://favorite"))
+    XCTAssertNil(what("befitting://favorite/"))
+    XCTAssertNil(what("befitting://ine"))
+    XCTAssertNil(what("https://meal"))
+  }
+
+  func test_tuknutie_na_pripomienku() {
+    XCTAssertEqual(Launch.what(reminder: "close 1"), "food")
+    XCTAssertEqual(Launch.what(reminder: "confirm 1"), "confirm")
+    XCTAssertNil(Launch.what(reminder: "weigh 1"))
+  }
+
+  func test_plati_len_raz() {
+    Launch.opened(by: "confirm")
+    XCTAssertEqual(Launch.take(), "confirm")
+    XCTAssertNil(Launch.take())
   }
 }
 
