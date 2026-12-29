@@ -405,8 +405,8 @@
  "Zmenšiť mapu": "Уменьшить карту",
  "Zväčšiť mapu": "Увеличить карту",
  "Celý deň": "Весь день",
- "Mapový podklad z internetu": "Карта из интернета",
- "Server mapy uvidí približnú oblasť, trasu nie.": "Сервер карт видит примерную местность, а маршрут — нет.",
+ "Mapa a výšky terénu z internetu": "Карта и высоты местности из интернета",
+ "Servery uvidia približnú oblasť, trasu nie.": "Серверы видят примерный район, но не маршрут.",
  "Rovnaká trasa": "Тот же маршрут",
  "Premenovať trasu": "Переименовать маршрут",
  "{0}. prechod z {1}{2}": "Проход {0} из {1}{2}",
@@ -548,7 +548,7 @@
  "Šetrenie batérie môže sledovanie zastaviť.": "Экономия батареи может остановить отслеживание.",
  "Poloha je v telefóne vypnutá.": "Местоположение в телефоне отключено.",
  "Telefón nemá krokomer, chôdzu sám nerozpozná.": "В телефоне нет шагомера, он не распознает ходьбу сам.",
- "Telefón nemá barometer, stúpanie sa zatiaľ nezmeria.": "В телефоне нет барометра, подъём пока не измерить.",
+ "Telefón nemá barometer, stúpanie sa odhadne z výšok terénu.": "В телефоне нет барометра, подъём оценивается по высотам местности.",
  "Chyba systému: {0}": "Ошибка системы: {0}",
  "Najprv povoľte polohu.": "Сначала разрешите местоположение.",
  "Chôdza sa nezaznamenáva sama a kroky sa nerátajú.": "Ходьба не записывается сама, а шаги не считаются.",
@@ -1120,5 +1120,6 @@
  "Každá minúta je jeden bod. Energia sa odhadne, len ak zadáte dĺžku.": "Каждая минута — один балл. Энергия оценивается, только если вы введёте расстояние.",
  "Vzhľad": "Оформление",
  "Svetlý": "Светлое",
- "Tmavý": "Тёмное"
+ "Tmavý": "Тёмное",
+ "Stúpanie je odhad z výšok terénu (Mapzen, EU-DEM, SRTM), menej presný než barometer.": "Подъём — оценка по высотам местности (Mapzen, EU-DEM, SRTM), менее точная, чем с барометром."
 }

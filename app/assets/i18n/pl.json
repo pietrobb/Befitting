@@ -405,8 +405,8 @@
  "Zmenšiť mapu": "Zmniejsz mapę",
  "Zväčšiť mapu": "Powiększ mapę",
  "Celý deň": "Cały dzień",
- "Mapový podklad z internetu": "Podkład mapy z internetu",
- "Server mapy uvidí približnú oblasť, trasu nie.": "Serwer map zobaczy przybliżony obszar, trasy nie.",
+ "Mapa a výšky terénu z internetu": "Mapa i wysokości terenu z internetu",
+ "Servery uvidia približnú oblasť, trasu nie.": "Serwery zobaczą przybliżony obszar, trasy nie.",
  "Rovnaká trasa": "Ta sama trasa",
  "Premenovať trasu": "Zmień nazwę trasy",
  "{0}. prechod z {1}{2}": "Przejście {0} z {1}{2}",
@@ -548,7 +548,7 @@
  "Šetrenie batérie môže sledovanie zastaviť.": "Oszczędzanie baterii może zatrzymać śledzenie.",
  "Poloha je v telefóne vypnutá.": "Lokalizacja jest w telefonie wyłączona.",
  "Telefón nemá krokomer, chôdzu sám nerozpozná.": "Telefon nie ma krokomierza i sam nie rozpozna marszu.",
- "Telefón nemá barometer, stúpanie sa zatiaľ nezmeria.": "Telefon nie ma barometru, przewyższenia na razie nie można zmierzyć.",
+ "Telefón nemá barometer, stúpanie sa odhadne z výšok terénu.": "Telefon nie ma barometru, przewyższenie zostanie oszacowane z wysokości terenu.",
  "Chyba systému: {0}": "Błąd systemu: {0}",
  "Najprv povoľte polohu.": "Najpierw zezwól na lokalizację.",
  "Chôdza sa nezaznamenáva sama a kroky sa nerátajú.": "Marsz nie zapisuje się sam, a kroki nie są liczone.",
@@ -1120,5 +1120,6 @@
  "Každá minúta je jeden bod. Energia sa odhadne, len ak zadáte dĺžku.": "Każda minuta to jeden punkt. Energia zostanie oszacowana tylko po podaniu długości.",
  "Vzhľad": "Wygląd",
  "Svetlý": "Jasny",
- "Tmavý": "Ciemny"
+ "Tmavý": "Ciemny",
+ "Stúpanie je odhad z výšok terénu (Mapzen, EU-DEM, SRTM), menej presný než barometer.": "Przewyższenie to szacunek z wysokości terenu (Mapzen, EU-DEM, SRTM), mniej dokładny niż barometr."
 }

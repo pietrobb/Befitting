@@ -71,6 +71,7 @@ class TrackDetail extends StatelessWidget {
     final t = track;
     final bare = !t.hasRoute;
     final climb = t.climbing;
+    final about = t.fromTerrain ? '≈ ' : '';
     final walk = t.sport == Sport.walk;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -124,8 +125,8 @@ class TrackDetail extends StatelessWidget {
           Row(
             spacing: 8,
             children: [
-              _Tile(tr('Stúpanie'), climb == null ? null : '${climb.ascentM.round()}', 'm', Palette.mintTint),
-              if (climb != null) _Tile(tr('Klesanie'), '${climb.descentM.round()}', 'm', Palette.mintTint),
+              _Tile(tr('Stúpanie'), climb == null ? null : '$about${climb.ascentM.round()}', 'm', Palette.mintTint),
+              if (climb != null) _Tile(tr('Klesanie'), '$about${climb.descentM.round()}', 'm', Palette.mintTint),
               if (t.byHand != null) _Tile(tr('Priemer'), number(t.pace.movingMps! * 3.6), 'km/h', Palette.field),
               if (walk && t.byHand == null) _Tile(tr('Kroky'), grouped(t.steps), '', Palette.skyTint),
             ],
@@ -150,7 +151,12 @@ class TrackDetail extends StatelessWidget {
             style: body(13),
           )
         else if (!bare && climb == null && energyKcal != null && t.sport != Sport.other)
-          Text(tr('Bez barometra sa energia ráta ako po rovine.'), style: body(13)),
+          Text(tr('Bez barometra sa energia ráta ako po rovine.'), style: body(13))
+        else if (!bare && t.fromTerrain)
+          Text(
+            tr('Stúpanie je odhad z výšok terénu (Mapzen, EU-DEM, SRTM), menej presný než barometer.'),
+            style: body(13),
+          ),
         if (!bare && !walk)
           Text(
             t.sport == Sport.other
@@ -291,6 +297,7 @@ class DaySummary extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final sum = sumOf(tracks);
+    final about = tracks.any((t) => t.fromTerrain) ? '≈ ' : '';
     final outside = sum.footM + sum.otherM > 0;
     final measured = tracks.where((t) => t.hasDistance);
     final noWeight = measured.any((t) => energy[t] == null);
@@ -341,7 +348,12 @@ class DaySummary extends StatelessWidget {
           spacing: 8,
           children: [
             if (outside)
-              _Tile(tr('Stúpanie'), sum.ascentM == null ? null : '${sum.ascentM!.round()}', 'm', Palette.mintTint),
+              _Tile(
+                tr('Stúpanie'),
+                sum.ascentM == null ? null : '$about${sum.ascentM!.round()}',
+                'm',
+                Palette.mintTint,
+              ),
             stepsTile,
           ],
         ),

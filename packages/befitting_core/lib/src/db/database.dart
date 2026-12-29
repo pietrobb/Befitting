@@ -272,6 +272,11 @@ class BefittingDb extends _$BefittingDb {
     };
     final climb = route ? t.climbing : null;
     final distance = route ? t.distanceM : null;
+    final method = climb == null || t.byHand != null
+        ? null
+        : t.fromTerrain
+        ? HeightMethod.terrain
+        : HeightMethod.barometer;
     final sameHeights = old?.ascentM == climb?.ascentM && old?.descentM == climb?.descentM;
     final sameTime = old?.at == t.startMs && old?.endAt == t.endMs;
     if (old?.kind == kind && old?.energyKcal == energy && old?.distanceM == distance && sameHeights && sameTime) {
@@ -290,6 +295,7 @@ class BefittingDb extends _$BefittingDb {
             energyKcal: Value(energy),
             ascentM: Value(climb?.ascentM),
             descentM: Value(climb?.descentM),
+            heightMethod: Value(method),
           ),
         );
         if (sameHeights && sameTime && old.distanceM == distance) return;
@@ -309,7 +315,7 @@ class BefittingDb extends _$BefittingDb {
           descentM: Value(climb?.descentM),
           energyKcal: Value(energy),
           steps: Value(t.steps),
-          heightMethod: Value(climb == null || t.byHand != null ? null : HeightMethod.barometer),
+          heightMethod: Value(method),
           origin: Value(trackOrigin(t.id)),
         ),
       );

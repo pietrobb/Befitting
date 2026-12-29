@@ -17,6 +17,7 @@ import java.util.UUID
  *     B;čas;tlak hPa      K;čas;počet nových krokov
  *     N;čas;šírka;dĺžka;presnosť m   približná poloha z Wi-Fi a sietí, nepatrí do trasy
  *     M;čas;stav;dôvod    E;koniec;WALK|INDOOR|ASK|UNPLACED;dôvod
+ *     Z;čas;výška m       výška terénu pri trase bez barometra, doplní ju appka pred E
  *     T;od;do             používateľ trasu orezal, pripisuje ho appka až za E
  *     D;od;do;značka      časť rozdeleného záznamu, časti majú rovnakú značku
  *     H;metre|;stúpanie|  pohyb zapísaný ručne, bez bodov

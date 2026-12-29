@@ -401,8 +401,8 @@
  "Zmenšiť mapu": "Μικρότερος χάρτης",
  "Zväčšiť mapu": "Μεγαλύτερος χάρτης",
  "Celý deň": "Όλη η ημέρα",
- "Mapový podklad z internetu": "Υπόβαθρο χάρτη από το ίντερνετ",
- "Server mapy uvidí približnú oblasť, trasu nie.": "Ο διακομιστής του χάρτη βλέπει την περιοχή κατά προσέγγιση, όχι τη διαδρομή.",
+ "Mapa a výšky terénu z internetu": "Χάρτης και υψόμετρα εδάφους από το διαδίκτυο",
+ "Servery uvidia približnú oblasť, trasu nie.": "Οι διακομιστές βλέπουν την κατά προσέγγιση περιοχή, όχι τη διαδρομή.",
  "Rovnaká trasa": "Ίδια διαδρομή",
  "Premenovať trasu": "Μετονομασία διαδρομής",
  "{0}. prechod z {1}{2}": "Πέρασμα {0} από {1}{2}",
@@ -543,7 +543,7 @@
  "Šetrenie batérie môže sledovanie zastaviť.": "Η εξοικονόμηση μπαταρίας μπορεί να σταματήσει την παρακολούθηση.",
  "Poloha je v telefóne vypnutá.": "Η τοποθεσία είναι απενεργοποιημένη στο τηλέφωνο.",
  "Telefón nemá krokomer, chôdzu sám nerozpozná.": "Το τηλέφωνο δεν έχει μετρητή βημάτων και δεν αναγνωρίζει μόνο του το περπάτημα.",
- "Telefón nemá barometer, stúpanie sa zatiaľ nezmeria.": "Το τηλέφωνο δεν έχει βαρόμετρο, η ανάβαση δεν μετριέται προς το παρόν.",
+ "Telefón nemá barometer, stúpanie sa odhadne z výšok terénu.": "Το τηλέφωνο δεν έχει βαρόμετρο, η ανάβαση εκτιμάται από τα υψόμετρα του εδάφους.",
  "Chyba systému: {0}": "Σφάλμα συστήματος: {0}",
  "Najprv povoľte polohu.": "Επιτρέψτε πρώτα την τοποθεσία.",
  "Chôdza sa nezaznamenáva sama a kroky sa nerátajú.": "Το περπάτημα δεν καταγράφεται μόνο του και τα βήματα δεν μετρούν.",
@@ -1114,5 +1114,6 @@
  "Každá minúta je jeden bod. Energia sa odhadne, len ak zadáte dĺžku.": "Κάθε λεπτό είναι ένας πόντος. Η ενέργεια εκτιμάται μόνο αν δώσετε την απόσταση.",
  "Vzhľad": "Εμφάνιση",
  "Svetlý": "Φωτεινή",
- "Tmavý": "Σκούρα"
+ "Tmavý": "Σκούρα",
+ "Stúpanie je odhad z výšok terénu (Mapzen, EU-DEM, SRTM), menej presný než barometer.": "Η ανάβαση είναι εκτίμηση από τα υψόμετρα του εδάφους (Mapzen, EU-DEM, SRTM), λιγότερο ακριβής από βαρόμετρο."
 }

@@ -7,16 +7,16 @@ import 'package:flutter/material.dart';
 import 'design.dart';
 import 'pace_view.dart';
 
-/// Najvyššie miesto trasy, `null` na rovine alebo bez barometra.
+/// Najvyššie miesto trasy, `null` na rovine alebo bez výšok.
 ({int timeMs, double heightM})? summit(Track t) {
   final h = t.heights;
   if (h == null) return null;
   final top = h.reduce(max);
   if (top - h.reduce(min) < 10) return null;
-  return (timeMs: t.pressures[h.indexOf(top)].timeMs, heightM: top);
+  return (timeMs: t.heightTimes[h.indexOf(top)], heightM: top);
 }
 
-/// Popis k profilu: čo je od štartu ďalej, vrchol alebo dno údolia. `null` na rovine alebo bez barometra.
+/// Popis k profilu: čo je od štartu ďalej, vrchol alebo dno údolia. `null` na rovine alebo bez výšok.
 String? extremeLabel(Track t) {
   final top = summit(t)?.heightM;
   if (top == null) return null;
@@ -129,12 +129,12 @@ class ProfilePainter extends CustomPainter {
     final low = h.reduce(min);
     // Najmenej 20 m na výšku, aby rovina vyzerala ako rovina.
     final range = max(h.reduce(max) - low, 20);
-    final t0 = track.pressures.first.timeMs;
-    final span = track.pressures.last.timeMs - t0;
+    final t0 = track.heightTimes.first;
+    final span = track.heightTimes.last - t0;
     Offset at(int timeMs, double height) =>
         Offset(size.width * (timeMs - t0) / span, size.height - 18 - (size.height - 58) * (height - low) / range);
 
-    final line = [for (var i = 0; i < h.length; i++) at(track.pressures[i].timeMs, h[i])];
+    final line = [for (var i = 0; i < h.length; i++) at(track.heightTimes[i], h[i])];
     canvas.drawPath(
       Path()..addPolygon([Offset(0, size.height), ...line, Offset(size.width, size.height)], true),
       Paint()..color = Palette.hillGreen,

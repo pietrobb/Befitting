@@ -1,3 +1,4 @@
+import 'terrain.dart';
 import 'track.dart';
 
 /// Obsah súboru `.track` pre pohyb zapísaný ručne. [start] je miestny čas.
@@ -39,7 +40,8 @@ String _with(String text, List<String> added) => [
 
 /// Obsah súboru so spojeným záznamom. Orezanie začiatku prvej časti a konca poslednej zostane.
 String joinTrack(String text, List<Track> parts) {
-  final joined = _with(text, const []);
+  // Výšky terénu môžu byť len z jednej časti, doplnia sa znova pre celok.
+  final joined = _with(withoutTerrain(text), const []);
   final all = Track.parse('', joined);
   final first = parts.reduce((a, b) => b.startMs < a.startMs ? b : a);
   final last = parts.reduce((a, b) => b.endMs > a.endMs ? b : a);

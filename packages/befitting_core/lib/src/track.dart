@@ -7,6 +7,7 @@ import 'effort.dart';
 import 'energy.dart';
 import 'known_route.dart';
 import 'pace.dart';
+import 'terrain.dart';
 
 /// [ask]: záznam z tlačidla „Idem von“ neopustil okolie začiatku, rozhodne používateľ.
 /// [unplaced]: chýbala poloha z GPS, takže sa nevie, či sa chodilo doma alebo vonku.
@@ -34,7 +35,13 @@ double distanceBetween(TrackPoint a, TrackPoint b) {
   return 2 * 6371000 * asin(sqrt(min(1, h)));
 }
 
-typedef _Raw = ({List<TrackPoint> points, List<PressureSample> pressures, List<int> stepTimes, Track? whole});
+typedef _Raw = ({
+  List<TrackPoint> points,
+  List<PressureSample> pressures,
+  List<HeightSample> terrain,
+  List<int> stepTimes,
+  Track? whole,
+});
 
 /// Výsledky, ktoré stačia zoznamom, súčtom a porovnaniu trás.
 typedef _Results = ({
@@ -44,6 +51,7 @@ typedef _Results = ({
   double effort,
   Duration moving,
   Climb? climbing,
+  bool fromTerrain,
   RideCost joules,
   String? shape,
 });
@@ -78,6 +86,7 @@ class Track {
     var last = 0;
     final points = <TrackPoint>[];
     final pressures = <PressureSample>[];
+    final terrain = <HeightSample>[];
     final steps = <int>[];
     (int, int)? kept;
     ({int from, int to, String group})? part;
@@ -104,6 +113,8 @@ class Track {
             );
           case ['B', final t, final hPa]:
             pressures.add(PressureSample(last = int.parse(t), double.parse(hPa)));
+          case ['Z', final t, final m]:
+            terrain.add((timeMs: int.parse(t), m: double.parse(m)));
           case ['K', final t, final n]:
             steps.addAll(List.filled(int.parse(n), last = int.parse(t)));
           case ['E', final t, final k, final r]:
@@ -128,6 +139,7 @@ class Track {
     final raw = (
       points: straightenGuesses([...points.where((p) => p.timeMs <= until)]),
       pressures: [...pressures.where((p) => p.timeMs <= until)],
+      terrain: terrain,
       stepTimes: [...steps.where((s) => s <= until)]..sort(),
       whole: null,
     );
@@ -172,6 +184,7 @@ class Track {
           (final up?, final down?) => Climb(ascentM: up, descentM: down),
           _ => null,
         },
+        fromTerrain: json['terrain'] == true,
         joules: (perKg: number('joules')!, fixed: number('fixed')!),
         shape: json['shape'] as String?,
       ),
@@ -195,6 +208,7 @@ class Track {
     'effort': effort,
     'moving': moving.inMilliseconds,
     if (climbing case final c?) ...{'up': c.ascentM, 'down': c.descentM},
+    if (fromTerrain) 'terrain': true,
     'joules': joulesPerKg,
     'fixed': _joules.fixed,
     'shape': ?RouteShape.of(this)?.encode(),
@@ -221,6 +235,7 @@ class Track {
     final raw = (
       points: [...points.where((p) => inside(p.timeMs))],
       pressures: [...pressures.where((p) => inside(p.timeMs))],
+      terrain: [..._raw.terrain.where((h) => inside(h.timeMs))],
       stepTimes: [...stepTimes.where(inside)],
       whole: whole,
     );
@@ -340,7 +355,7 @@ class Track {
     return out;
   }();
 
-  /// Prejdená dĺžka po svahu, nie vodorovná dĺžka z mapy. Bez barometra sú rovnaké.
+  /// Prejdená dĺžka po svahu, nie vodorovná dĺžka z mapy. Bez výšok sú rovnaké.
   late final double distanceM =
       _results?.distanceM ?? (byHand != null ? byHand!.meters ?? 0 : segments.fold(0.0, (sum, s) => sum + s.meters));
 
@@ -354,18 +369,27 @@ class Track {
 
   bool get closedLoop => path.length > 1 && distanceBetween(path.first, path.last) <= 30;
 
-  /// Výška nad začiatkom pre každú vzorku z [pressures], `null` bez barometra.
-  late final List<double>? heights = relief(pressures, closedLoop: closedLoop);
+  late final List<double>? _barometer = relief(pressures, closedLoop: closedLoop);
 
-  /// `null` bez barometra.
+  /// Výšky sú z modelu terénu, lebo barometer chýbal. Sú menej presné.
+  late final bool fromTerrain = _results?.fromTerrain ?? (_barometer == null && _raw.terrain.length > 1);
+
+  /// Výška nad začiatkom v časoch [heightTimes], `null` bez barometra aj výšok terénu.
+  late final List<double>? heights =
+      _barometer ?? (fromTerrain ? [for (final h in _raw.terrain) h.m - _raw.terrain.first.m] : null);
+  late final List<int> heightTimes = fromTerrain
+      ? [for (final h in _raw.terrain) h.timeMs]
+      : [for (final p in pressures) p.timeMs];
+
+  /// `null`, keď výšky nie sú známe.
   late final Climb? climbing = _results != null
       ? _results.climbing
       : switch (byHand?.ascentM) {
           final up? => Climb(ascentM: up, descentM: up),
-          _ => heights == null ? null : climb(heights!),
+          _ => heights == null ? null : climb(heights!, step: fromTerrain ? terrainStepM : 2),
         };
 
-  /// Úseky na výpočet energie chôdze, dlhé aspoň 25 m. Bez barometra majú sklon nula.
+  /// Úseky na výpočet energie chôdze, dlhé aspoň 25 m. Bez výšok majú sklon nula.
   late final List<Segment> segments = byHand == null ? [for (final s in timedSegments) s.segment] : _guessed;
 
   /// Zapísaný pohyb: polovica cesty hore, polovica dolu. Od 7,5 km/h je to beh.
@@ -436,18 +460,19 @@ class Track {
   double get joulesPerKg => _joules.perKg;
 
   /// Tlak vo chvíli [timeMs], `null` bez barometra.
-  double? pressureAt(int timeMs) => pressures.isEmpty ? null : pressures[_sampleAt(timeMs)].hPa;
+  double? pressureAt(int timeMs) =>
+      pressures.isEmpty ? null : pressures[_firstFrom(timeMs, pressures.length, (i) => pressures[i].timeMs)].hPa;
 
-  /// Výška nad začiatkom vo chvíli [timeMs], `null` bez barometra.
-  double? heightAt(int timeMs) => heights?[_sampleAt(timeMs)];
+  /// Výška nad začiatkom vo chvíli [timeMs], `null`, keď výšky nie sú známe.
+  double? heightAt(int timeMs) => heights?[_firstFrom(timeMs, heightTimes.length, (i) => heightTimes[i])];
 
-  /// Prvá vzorka tlaku od [timeMs], inak posledná.
-  int _sampleAt(int timeMs) {
+  /// Prvá z [n] vzoriek od [timeMs], inak posledná.
+  static int _firstFrom(int timeMs, int n, int Function(int i) at) {
     var lo = 0;
-    var hi = pressures.length - 1;
+    var hi = n - 1;
     while (lo < hi) {
       final mid = (lo + hi) ~/ 2;
-      pressures[mid].timeMs < timeMs ? lo = mid + 1 : hi = mid;
+      at(mid) < timeMs ? lo = mid + 1 : hi = mid;
     }
     return lo;
   }

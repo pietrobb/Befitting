@@ -397,8 +397,8 @@
  "Zmenšiť mapu": "Haritayı küçült",
  "Zväčšiť mapu": "Haritayı büyüt",
  "Celý deň": "Tüm gün",
- "Mapový podklad z internetu": "İnternetten harita altlığı",
- "Server mapy uvidí približnú oblasť, trasu nie.": "Harita sunucusu yaklaşık bölgeyi görür, rotayı görmez.",
+ "Mapa a výšky terénu z internetu": "İnternetten harita ve arazi yükseklikleri",
+ "Servery uvidia približnú oblasť, trasu nie.": "Sunucular yaklaşık bölgeyi görür, rotayı görmez.",
  "Rovnaká trasa": "Aynı rota",
  "Premenovať trasu": "Rotayı yeniden adlandır",
  "{0}. prechod z {1}{2}": "{0}. geçiş, toplam {1}{2}",
@@ -538,7 +538,7 @@
  "Šetrenie batérie môže sledovanie zastaviť.": "Pil tasarrufu takibi durdurabilir.",
  "Poloha je v telefóne vypnutá.": "Telefonda konum kapalı.",
  "Telefón nemá krokomer, chôdzu sám nerozpozná.": "Telefonda adımsayar yok, yürüyüşü kendiliğinden tanıyamaz.",
- "Telefón nemá barometer, stúpanie sa zatiaľ nezmeria.": "Telefonda barometre yok, tırmanış şimdilik ölçülemiyor.",
+ "Telefón nemá barometer, stúpanie sa odhadne z výšok terénu.": "Telefonda barometre yok, tırmanış arazi yüksekliklerinden tahmin edilir.",
  "Chyba systému: {0}": "Sistem hatası: {0}",
  "Najprv povoľte polohu.": "Önce konuma izin verin.",
  "Chôdza sa nezaznamenáva sama a kroky sa nerátajú.": "Yürüyüş kendiliğinden kaydedilmez ve adımlar sayılmaz.",
@@ -1108,5 +1108,6 @@
  "Každá minúta je jeden bod. Energia sa odhadne, len ak zadáte dĺžku.": "Her dakika bir puandır. Enerji yalnızca mesafeyi girerseniz tahmin edilir.",
  "Vzhľad": "Görünüm",
  "Svetlý": "Açık",
- "Tmavý": "Koyu"
+ "Tmavý": "Koyu",
+ "Stúpanie je odhad z výšok terénu (Mapzen, EU-DEM, SRTM), menej presný než barometer.": "Tırmanış, arazi yüksekliklerinden bir tahmindir (Mapzen, EU-DEM, SRTM) ve barometreden daha az doğrudur."
 }

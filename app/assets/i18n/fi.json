@@ -401,8 +401,8 @@
  "Zmenšiť mapu": "Pienempi kartta",
  "Zväčšiť mapu": "Suurempi kartta",
  "Celý deň": "Koko päivä",
- "Mapový podklad z internetu": "Karttapohja internetistä",
- "Server mapy uvidí približnú oblasť, trasu nie.": "Karttapalvelin näkee likimääräisen alueen, ei reittiä.",
+ "Mapa a výšky terénu z internetu": "Kartta ja maaston korkeudet internetistä",
+ "Servery uvidia približnú oblasť, trasu nie.": "Palvelimet näkevät likimääräisen alueen, eivät reittiä.",
  "Rovnaká trasa": "Sama reitti",
  "Premenovať trasu": "Nimeä reitti uudelleen",
  "{0}. prechod z {1}{2}": "Kerta {0}/{1}{2}",
@@ -543,7 +543,7 @@
  "Šetrenie batérie môže sledovanie zastaviť.": "Akunsäästö voi pysäyttää seurannan.",
  "Poloha je v telefóne vypnutá.": "Sijainti on puhelimessa pois päältä.",
  "Telefón nemá krokomer, chôdzu sám nerozpozná.": "Puhelimessa ei ole askelmittaria, eikä se tunnista kävelyä itse.",
- "Telefón nemá barometer, stúpanie sa zatiaľ nezmeria.": "Puhelimessa ei ole ilmanpainemittaria, joten nousua ei voi vielä mitata.",
+ "Telefón nemá barometer, stúpanie sa odhadne z výšok terénu.": "Puhelimessa ei ole ilmanpainemittaria, nousu arvioidaan maaston korkeuksista.",
  "Chyba systému: {0}": "Järjestelmävirhe: {0}",
  "Najprv povoľte polohu.": "Salli ensin sijainti.",
  "Chôdza sa nezaznamenáva sama a kroky sa nerátajú.": "Kävelyä ei tallenneta itsestään eikä askelia lasketa.",
@@ -1114,5 +1114,6 @@
  "Každá minúta je jeden bod. Energia sa odhadne, len ak zadáte dĺžku.": "Jokainen minuutti on yksi piste. Energia arvioidaan vain, jos annat matkan.",
  "Vzhľad": "Ulkoasu",
  "Svetlý": "Vaalea",
- "Tmavý": "Tumma"
+ "Tmavý": "Tumma",
+ "Stúpanie je odhad z výšok terénu (Mapzen, EU-DEM, SRTM), menej presný než barometer.": "Nousu on arvio maaston korkeuksista (Mapzen, EU-DEM, SRTM), epätarkempi kuin ilmanpainemittarilla."
 }

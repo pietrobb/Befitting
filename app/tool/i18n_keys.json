@@ -389,8 +389,8 @@
 "Zmenšiť mapu",
 "Zväčšiť mapu",
 "Celý deň",
-"Mapový podklad z internetu",
-"Server mapy uvidí približnú oblasť, trasu nie.",
+"Mapa a výšky terénu z internetu",
+"Servery uvidia približnú oblasť, trasu nie.",
 "Rovnaká trasa",
 "Premenovať trasu",
 "{0}. prechod z {1}{2}",
@@ -528,7 +528,7 @@
 "Šetrenie batérie môže sledovanie zastaviť.",
 "Poloha je v telefóne vypnutá.",
 "Telefón nemá krokomer, chôdzu sám nerozpozná.",
-"Telefón nemá barometer, stúpanie sa zatiaľ nezmeria.",
+"Telefón nemá barometer, stúpanie sa odhadne z výšok terénu.",
 "Chyba systému: {0}",
 "Najprv povoľte polohu.",
 "Chôdza sa nezaznamenáva sama a kroky sa nerátajú.",
@@ -1096,5 +1096,6 @@
 "Každá minúta je jeden bod. Energia sa odhadne, len ak zadáte dĺžku.",
 "Vzhľad",
 "Svetlý",
-"Tmavý"
+"Tmavý",
+"Stúpanie je odhad z výšok terénu (Mapzen, EU-DEM, SRTM), menej presný než barometer."
 ]

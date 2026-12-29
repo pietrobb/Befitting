@@ -401,8 +401,8 @@
  "Zmenšiť mapu": "Riduci la mappa",
  "Zväčšiť mapu": "Ingrandisci la mappa",
  "Celý deň": "Tutto il giorno",
- "Mapový podklad z internetu": "Sfondo della mappa da internet",
- "Server mapy uvidí približnú oblasť, trasu nie.": "Il server delle mappe vede la zona approssimativa, non il percorso.",
+ "Mapa a výšky terénu z internetu": "Mappa e quote del terreno da internet",
+ "Servery uvidia približnú oblasť, trasu nie.": "I server vedono la zona approssimativa, non il percorso.",
  "Rovnaká trasa": "Stesso percorso",
  "Premenovať trasu": "Rinomina percorso",
  "{0}. prechod z {1}{2}": "Passaggio {0} di {1}{2}",
@@ -543,7 +543,7 @@
  "Šetrenie batérie môže sledovanie zastaviť.": "Il risparmio batteria può fermare il monitoraggio.",
  "Poloha je v telefóne vypnutá.": "La posizione è disattivata nel telefono.",
  "Telefón nemá krokomer, chôdzu sám nerozpozná.": "Il telefono non ha un contapassi e non può riconoscere da solo la camminata.",
- "Telefón nemá barometer, stúpanie sa zatiaľ nezmeria.": "Il telefono non ha un barometro, per ora il dislivello non si può misurare.",
+ "Telefón nemá barometer, stúpanie sa odhadne z výšok terénu.": "Il telefono non ha un barometro, il dislivello sarà stimato dalle quote del terreno.",
  "Chyba systému: {0}": "Errore di sistema: {0}",
  "Najprv povoľte polohu.": "Prima consenta la posizione.",
  "Chôdza sa nezaznamenáva sama a kroky sa nerátajú.": "Le camminate non si registrano da sole e i passi non si contano.",
@@ -1114,5 +1114,6 @@
  "Každá minúta je jeden bod. Energia sa odhadne, len ak zadáte dĺžku.": "Ogni minuto è un punto. L'energia viene stimata solo se inserisce la distanza.",
  "Vzhľad": "Aspetto",
  "Svetlý": "Chiaro",
- "Tmavý": "Scuro"
+ "Tmavý": "Scuro",
+ "Stúpanie je odhad z výšok terénu (Mapzen, EU-DEM, SRTM), menej presný než barometer.": "Il dislivello è una stima dalle quote del terreno (Mapzen, EU-DEM, SRTM), meno precisa di un barometro."
 }

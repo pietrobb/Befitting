@@ -412,7 +412,7 @@ Natívne moduly posielajú do jadra len hotové udalosti: začiatok, bod, tlak, 
 | Pohyb na Androide | Kotlin, služba v popredí typu location | barometer, senzor krokov, Health Connect |
 | Pohyb na iPhone | Swift, Core Location, Core Motion | barometer, Apple Health |
 | Mapy | MapLibre | dlaždice z vymeniteľného zdroja |
-| Výškový model | DMR 5.0 pre Slovensko, inde Copernicus DEM | upravené a zmenšené dlaždice, sťahujú sa podľa oblasti |
+| Výškový model | dlaždice Terrain Tiles (Mapzen, v Európe EU-DEM a SRTM), bod asi 25 m | sťahujú sa podľa oblasti len pre trasy bez barometra; presnejší DMR 5.0 by potreboval vlastný server |
 | Čiarové kódy | Open Food Facts | vlastný User-Agent, najviac 15 čítaní za minútu, výsledky sa ukladajú |
 
 ### Dve zostavy pre Android
@@ -503,7 +503,7 @@ Appka nemá vlastný server. Von ide len to, čo používateľ zapne.
 | AI poskytovateľ | text a fotky jedla | len so zapnutou cloudovou AI |
 | Open Food Facts | čiarový kód | pri skenovaní |
 | Open Food Facts | údaje a fotky obalu, meno a heslo účtu, náhodné označenie inštalácie | len pri výrobku, ktorý používateľ uloží s voľbou „Pridať aj do verejnej databázy“ |
-| Zdroj máp a výšok | číslo mapovej dlaždice, teda približná oblasť | pri prezeraní mapy, dá sa vypnúť |
+| Zdroj máp a výšok | číslo mapovej dlaždice, teda približná oblasť | pri prezeraní mapy a po trase bez barometra, dá sa vypnúť |
 | Health Connect, Apple Health | len typy, ktoré používateľ povolí, len čítanie | pri otvorení appky |
 
 ### Export

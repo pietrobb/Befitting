@@ -401,8 +401,8 @@
  "Zmenšiť mapu": "Kaart verkleinen",
  "Zväčšiť mapu": "Kaart vergroten",
  "Celý deň": "Hele dag",
- "Mapový podklad z internetu": "Kaartachtergrond van internet",
- "Server mapy uvidí približnú oblasť, trasu nie.": "De kaartserver ziet het gebied bij benadering, niet de route.",
+ "Mapa a výšky terénu z internetu": "Kaart en terreinhoogtes van internet",
+ "Servery uvidia približnú oblasť, trasu nie.": "De servers zien het gebied bij benadering, niet de route.",
  "Rovnaká trasa": "Zelfde route",
  "Premenovať trasu": "Route hernoemen",
  "{0}. prechod z {1}{2}": "Keer {0} van {1}{2}",
@@ -543,7 +543,7 @@
  "Šetrenie batérie môže sledovanie zastaviť.": "Batterijbesparing kan het volgen stoppen.",
  "Poloha je v telefóne vypnutá.": "Locatie staat op de telefoon uit.",
  "Telefón nemá krokomer, chôdzu sám nerozpozná.": "De telefoon heeft geen stappenteller en herkent wandelen niet vanzelf.",
- "Telefón nemá barometer, stúpanie sa zatiaľ nezmeria.": "De telefoon heeft geen barometer, stijging kan nog niet worden gemeten.",
+ "Telefón nemá barometer, stúpanie sa odhadne z výšok terénu.": "De telefoon heeft geen barometer, de stijging wordt geschat op basis van terreinhoogtes.",
  "Chyba systému: {0}": "Systeemfout: {0}",
  "Najprv povoľte polohu.": "Sta eerst de locatie toe.",
  "Chôdza sa nezaznamenáva sama a kroky sa nerátajú.": "Wandelen wordt niet vanzelf opgenomen en stappen worden niet geteld.",
@@ -1114,5 +1114,6 @@
  "Každá minúta je jeden bod. Energia sa odhadne, len ak zadáte dĺžku.": "Elke minuut is één punt. De energie wordt alleen geschat als u de afstand invoert.",
  "Vzhľad": "Weergave",
  "Svetlý": "Licht",
- "Tmavý": "Donker"
+ "Tmavý": "Donker",
+ "Stúpanie je odhad z výšok terénu (Mapzen, EU-DEM, SRTM), menej presný než barometer.": "De stijging is geschat op basis van terreinhoogtes (Mapzen, EU-DEM, SRTM) en minder nauwkeurig dan een barometer."
 }
