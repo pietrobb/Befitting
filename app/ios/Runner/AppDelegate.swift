@@ -11,7 +11,9 @@ import UserNotifications
     didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]?
   ) -> Bool {
     Tracker.shared.launched(byLocation: launchOptions?[.location] != nil)
-    // Keď appku na pozadí zobudila poloha, obrazovky netreba. Šetrí to batériu aj čas, ktorý systém dá.
+    Background.register()
+    // Keď appku na pozadí zobudila poloha alebo naplánovaná práca, obrazovky netreba.
+    // Šetrí to batériu aj čas, ktorý systém dá.
     if application.applicationState != .background { showApp() }
     UNUserNotificationCenter.current().delegate = self
     return super.application(application, didFinishLaunchingWithOptions: launchOptions)

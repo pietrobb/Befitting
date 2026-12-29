@@ -55,6 +55,12 @@
 	<key>UIBackgroundModes</key>
 	<array>
 		<string>location</string>
+		<string>processing</string>
+	</array>
+	<key>BGTaskSchedulerPermittedIdentifiers</key>
+	<array>
+		<string>io.github.pietrobb.befitting.meals</string>
+		<string>io.github.pietrobb.befitting.backup</string>
 	</array>
 	<key>CFBundleURLTypes</key>
 	<array>

@@ -161,7 +161,7 @@ class _DataPageState extends State<DataPage> {
       w.folder,
       last == null ? tr('zatiaľ žiadna záloha') : tr('naposledy {0}', [fullDate(last)]),
     ];
-    // Bez otvorenej appky ju robí len Android, viď Background.kt.
+    // iPhone ju bez otvorenia robí tiež (Background.swift), ale kedy, nezaručí a na telefóne to zatiaľ overené nie je.
     return Platform.isIOS
         ? tr('{0}Priečinok „{1}“, {2}. Spraví sa pri otvorení appky.', values)
         : tr('{0}Priečinok „{1}“, {2}. Spraví sa aj bez otvorenia appky.', values);

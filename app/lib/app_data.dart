@@ -17,7 +17,8 @@ import 'voice.dart';
 class KeyStore {
   const KeyStore();
 
-  static const _storage = FlutterSecureStorage();
+  /// Práca bez obrazovky beží na iPhone aj zamknutom, predvolene by sa vtedy kľúče nedali prečítať.
+  static const _storage = FlutterSecureStorage(iOptions: IOSOptions(accessibility: KeychainAccessibility.first_unlock));
 
   Future<String?> read(LlmProvider p) => _storage.read(key: 'llm_${p.name}');
   Future<void> write(LlmProvider p, String? key) => _storage.write(key: 'llm_${p.name}', value: key);
