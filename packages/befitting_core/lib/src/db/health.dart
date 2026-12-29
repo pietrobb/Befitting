@@ -15,22 +15,19 @@ int? moreSteps(int? phone, int? health) => phone == null || health == null ? pho
 /// Údaje, ktoré si appka so súhlasom používateľa prečítala z Health Connect.
 extension HealthDb on BefittingDb {
   /// Z každého dňa si nechá prvé váženie. To isté váženie zapisuje často váha aj ďalšia appka a večerná váha sa s rannou
-  /// porovnať nedá. Meranie, ktoré používateľ v appke zmazal, sa nevráti.
+  /// porovnať nedá. Meranie, ktoré používateľ v appke zmazal, sa nevráti, ani keď ho predtým opravil: oprava z neho
+  /// spraví vlastné, ale čas váženia mu nechá.
   Future<void> saveHealthWeights(List<HealthWeight> read) => transaction(() async {
     final first = <String, HealthWeight>{};
     for (final w in [...read]..sort((a, b) => a.at.compareTo(b.at))) {
       if (w.kg >= 20 && w.kg <= 400) first.putIfAbsent(dayKey(dayOf(w.at.toUtc(), w.offset)), () => w);
     }
+    final times = {for (final w in read) w.at.millisecondsSinceEpoch};
     final known = {
-      for (final m
-          in await (select(bodyMeasures)..where(
-                (m) =>
-                    m.kind.equalsValue(MeasureKind.weight) &
-                    m.source.equalsValue(RecordSource.health) &
-                    m.day.isIn(first.keys),
-              ))
-              .get())
-        m.day: m,
+      for (final m in await (select(
+        bodyMeasures,
+      )..where((m) => m.kind.equalsValue(MeasureKind.weight) & m.day.isIn(first.keys))).get())
+        if (m.source == RecordSource.health || times.contains(m.at)) m.day: m,
     };
     for (final MapEntry(key: day, value: w) in first.entries) {
       final at = w.at.millisecondsSinceEpoch;
@@ -46,7 +43,7 @@ extension HealthDb on BefittingDb {
             source: RecordSource.health,
           ),
         );
-      } else if (old.deletedAt == null && (old.at != at || old.value != w.kg)) {
+      } else if (old.source == RecordSource.health && old.deletedAt == null && (old.at != at || old.value != w.kg)) {
         await (update(
           bodyMeasures,
         )..where((m) => m.id.equals(old.id))).write(BodyMeasuresCompanion(at: Value(at), value: Value(w.kg)));

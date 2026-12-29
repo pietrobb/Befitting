@@ -53,6 +53,22 @@ void main() {
       expect((await db.measures(MeasureKind.weight)).single.value, 80.1);
     });
 
+    for (final between in [true, false]) {
+      test('opravená a potom zmazaná sa nevráti s pôvodnou hodnotou, načítanie medzi tým: $between', () async {
+        final read = [weighed(morning, 60)];
+        await db.saveHealthWeights(read);
+        final m = (await db.measures(MeasureKind.weight)).single;
+        await db.fixMeasure(m.id, 80.1);
+        if (between) await db.saveHealthWeights(read);
+        await db.trash(db.bodyMeasures, m.id, morning);
+        await db.saveHealthWeights(read);
+        expect(await db.measures(MeasureKind.weight), isEmpty);
+        // Ani keď sa neskôr objaví skoršie váženie toho istého dňa.
+        await db.saveHealthWeights([weighed(morning.subtract(const Duration(minutes: 10)), 60.2), ...read]);
+        expect(await db.measures(MeasureKind.weight), isEmpty);
+      });
+    }
+
     test('oprava v pôvodnej appke sa prevezme, nezmysel nie', () async {
       await db.saveHealthWeights([weighed(morning, 80.4)]);
       await db.saveHealthWeights([weighed(morning, 80.6)]);
