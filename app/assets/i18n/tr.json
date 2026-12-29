@@ -1025,5 +1025,6 @@
  "Keď niektoré jedlo ešte čaká na potvrdenie. Dovtedy sa do súčtu neráta.": "Bir öğün hâlâ onay bekliyorsa. O zamana kadar toplama katılmaz.",
  "Príde spolu s uzavretím dňa v jeho čase.": "Günün kapatılmasıyla birlikte, onun saatinde gelir.",
  "Nepotvrdené jedlá: {0}": "Onaylanmamış öğünler: {0}",
- "Do súčtu sa zatiaľ nerátajú. Najstaršie je z {0}.": "Henüz toplama katılmıyorlar. En eskisi: {0}"
+ "Do súčtu sa zatiaľ nerátajú. Najstaršie je z {0}.": "Henüz toplama katılmıyorlar. En eskisi: {0}",
+ "Telefón má upozornenia z appky vypnuté, pripomienky neprídu.": "Uygulamanın bildirimleri telefonda kapalı, hatırlatıcılar gelmeyecek."
 }

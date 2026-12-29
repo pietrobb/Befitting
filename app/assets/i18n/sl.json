@@ -1043,5 +1043,6 @@
  "Keď niektoré jedlo ešte čaká na potvrdenie. Dovtedy sa do súčtu neráta.": "Ko kateri obrok še čaka na potrditev. Do takrat se ne šteje v vsoto.",
  "Príde spolu s uzavretím dňa v jeho čase.": "Pride skupaj z zaključkom dneva, ob njegovi uri.",
  "Nepotvrdené jedlá: {0}": "Nepotrjeni obroki: {0}",
- "Do súčtu sa zatiaľ nerátajú. Najstaršie je z {0}.": "Zaenkrat se ne štejejo v vsoto. Najstarejši je z dne {0}"
+ "Do súčtu sa zatiaľ nerátajú. Najstaršie je z {0}.": "Zaenkrat se ne štejejo v vsoto. Najstarejši je z dne {0}",
+ "Telefón má upozornenia z appky vypnuté, pripomienky neprídu.": "Obvestila aplikacije so v telefonu izklopljena, opomniki ne bodo prišli."
 }

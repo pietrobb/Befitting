@@ -1025,5 +1025,6 @@
  "Keď niektoré jedlo ešte čaká na potvrdenie. Dovtedy sa do súčtu neráta.": "確認待ちの食事があるとき。確認するまで合計に入りません。",
  "Príde spolu s uzavretím dňa v jeho čase.": "一日を締めるリマインダーと同じ時刻に届きます。",
  "Nepotvrdené jedlá: {0}": "未確認の食事：{0}",
- "Do súčtu sa zatiaľ nerátajú. Najstaršie je z {0}.": "まだ合計に入っていません。一番古いものは {0} です。"
+ "Do súčtu sa zatiaľ nerátajú. Najstaršie je z {0}.": "まだ合計に入っていません。一番古いものは {0} です。",
+ "Telefón má upozornenia z appky vypnuté, pripomienky neprídu.": "端末でこのアプリの通知がオフになっているため、リマインダーは届きません。"
 }

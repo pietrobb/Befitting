@@ -1031,5 +1031,6 @@
  "Keď niektoré jedlo ešte čaká na potvrdenie. Dovtedy sa do súčtu neráta.": "Kun jokin ateria odottaa vielä vahvistusta. Siihen asti sitä ei lasketa summaan.",
  "Príde spolu s uzavretím dňa v jeho čase.": "Tulee yhdessä päivän sulkemisen kanssa sen kellonaikaan.",
  "Nepotvrdené jedlá: {0}": "Vahvistamattomia aterioita: {0}",
- "Do súčtu sa zatiaľ nerátajú. Najstaršie je z {0}.": "Niitä ei vielä lasketa summaan. Vanhin on päivältä {0}."
+ "Do súčtu sa zatiaľ nerátajú. Najstaršie je z {0}.": "Niitä ei vielä lasketa summaan. Vanhin on päivältä {0}.",
+ "Telefón má upozornenia z appky vypnuté, pripomienky neprídu.": "Sovelluksen ilmoitukset ovat puhelimessa pois päältä, joten muistutukset eivät tule."
 }

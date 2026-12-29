@@ -2,6 +2,7 @@ package io.github.pietrobb.befitting.tracking
 
 import android.Manifest
 import android.app.AlarmManager
+import android.app.NotificationManager
 import android.app.PendingIntent
 import android.content.BroadcastReceiver
 import android.content.Context
@@ -46,7 +47,6 @@ object Tracking {
     fun granted(context: Context, permission: String): Boolean {
         val since = when (permission) {
             BACKGROUND, ACTIVITY -> 29
-            NOTIFICATIONS -> 33
             else -> 0
         }
         return Build.VERSION.SDK_INT < since ||
@@ -130,7 +130,8 @@ object Tracking {
             "location" to granted(context, LOCATION),
             "background" to granted(context, BACKGROUND),
             "activity" to granted(context, ACTIVITY),
-            "notifications" to granted(context, NOTIFICATIONS),
+            // Aj na staršom Androide bez povolenia sa dajú vypnúť v nastaveniach telefónu.
+            "notifications" to context.getSystemService(NotificationManager::class.java).areNotificationsEnabled(),
             "battery" to context.getSystemService(PowerManager::class.java)
                 .isIgnoringBatteryOptimizations(context.packageName),
             "gpsOn" to context.getSystemService(LocationManager::class.java)

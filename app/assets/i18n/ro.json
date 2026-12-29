@@ -1037,5 +1037,6 @@
  "Keď niektoré jedlo ešte čaká na potvrdenie. Dovtedy sa do súčtu neráta.": "Când o masă încă așteaptă confirmarea. Până atunci nu intră în total.",
  "Príde spolu s uzavretím dňa v jeho čase.": "Vine împreună cu închiderea zilei, la ora acesteia.",
  "Nepotvrdené jedlá: {0}": "Mese neconfirmate: {0}",
- "Do súčtu sa zatiaľ nerátajú. Najstaršie je z {0}.": "Deocamdată nu intră în total. Cea mai veche este din {0}."
+ "Do súčtu sa zatiaľ nerátajú. Najstaršie je z {0}.": "Deocamdată nu intră în total. Cea mai veche este din {0}.",
+ "Telefón má upozornenia z appky vypnuté, pripomienky neprídu.": "Notificările aplicației sunt oprite în telefon, mementourile nu vor sosi."
 }

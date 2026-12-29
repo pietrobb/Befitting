@@ -1031,5 +1031,6 @@
  "Keď niektoré jedlo ešte čaká na potvrdenie. Dovtedy sa do súčtu neráta.": "When a meal is still waiting to be confirmed. Until then it does not count towards the total.",
  "Príde spolu s uzavretím dňa v jeho čase.": "Comes together with closing the day, at its time.",
  "Nepotvrdené jedlá: {0}": "Unconfirmed meals: {0}",
- "Do súčtu sa zatiaľ nerátajú. Najstaršie je z {0}.": "They do not count towards the total yet. The oldest is from {0}."
+ "Do súčtu sa zatiaľ nerátajú. Najstaršie je z {0}.": "They do not count towards the total yet. The oldest is from {0}.",
+ "Telefón má upozornenia z appky vypnuté, pripomienky neprídu.": "Notifications from the app are turned off on the phone, so reminders will not arrive."
 }

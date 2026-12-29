@@ -1025,5 +1025,6 @@
  "Keď niektoré jedlo ešte čaká na potvrdenie. Dovtedy sa do súčtu neráta.": "Ha egy étkezés még megerősítésre vár. Addig nem számít bele az összegbe.",
  "Príde spolu s uzavretím dňa v jeho čase.": "A nap lezárásával együtt érkezik, annak időpontjában.",
  "Nepotvrdené jedlá: {0}": "Megerősítetlen étkezések: {0}",
- "Do súčtu sa zatiaľ nerátajú. Najstaršie je z {0}.": "Még nem számítanak bele az összegbe. A legrégebbi dátuma: {0}"
+ "Do súčtu sa zatiaľ nerátajú. Najstaršie je z {0}.": "Még nem számítanak bele az összegbe. A legrégebbi dátuma: {0}",
+ "Telefón má upozornenia z appky vypnuté, pripomienky neprídu.": "Az alkalmazás értesítései ki vannak kapcsolva a telefonon, az emlékeztetők nem érkeznek meg."
 }

@@ -1031,5 +1031,6 @@
  "Keď niektoré jedlo ešte čaká na potvrdenie. Dovtedy sa do súčtu neráta.": "Når et måltid stadig venter på bekræftelse. Indtil da tæller det ikke med.",
  "Príde spolu s uzavretím dňa v jeho čase.": "Kommer sammen med lukningen af dagen på dens tidspunkt.",
  "Nepotvrdené jedlá: {0}": "Ubekræftede måltider: {0}",
- "Do súčtu sa zatiaľ nerátajú. Najstaršie je z {0}.": "De tæller ikke med endnu. Det ældste er fra {0}."
+ "Do súčtu sa zatiaľ nerátajú. Najstaršie je z {0}.": "De tæller ikke med endnu. Det ældste er fra {0}.",
+ "Telefón má upozornenia z appky vypnuté, pripomienky neprídu.": "Notifikationer fra appen er slået fra i telefonen, så påmindelserne kommer ikke."
 }

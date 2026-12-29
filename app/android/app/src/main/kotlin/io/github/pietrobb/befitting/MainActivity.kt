@@ -54,6 +54,7 @@ class MainActivity : FlutterActivity() {
             }
             "delete" -> { Tracking.files(this).delete(call.arguments as String) { result.success(null) } }
             "fix" -> { fix(call.arguments as String); result.success(null) }
+            "askNotifications" -> { if (!askedNotifications) askNotifications(); result.success(null) }
             "today" -> {
                 Today(this).save(
                     call.argument<String>("day")!!, call.argument<Int>("kcal")!!, call.argument<Int>("goal"),
@@ -141,11 +142,30 @@ class MainActivity : FlutterActivity() {
             "location" -> ask(Tracking.LOCATION, "android.permission.ACCESS_COARSE_LOCATION")
             "background" -> ask(Tracking.BACKGROUND)
             "activity" -> ask(Tracking.ACTIVITY)
-            "notifications" -> ask(Tracking.NOTIFICATIONS)
+            // Po druhom odmietnutí systém otázku už neukáže, vtedy pomôžu len nastavenia.
+            "notifications" ->
+                if (Build.VERSION.SDK_INT >= 33 &&
+                    (!askedNotifications || shouldShowRequestPermissionRationale(Tracking.NOTIFICATIONS))
+                ) {
+                    askNotifications()
+                } else {
+                    startActivity(
+                        Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS).putExtra(Settings.EXTRA_APP_PACKAGE, packageName),
+                    )
+                }
             "battery" -> startActivity(Intent(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS, app))
             "gpsOn" -> startActivity(Intent(Settings.ACTION_LOCATION_SOURCE_SETTINGS))
             "settings" -> startActivity(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, app))
         }
+    }
+
+    private val asked by lazy { getSharedPreferences("asked", MODE_PRIVATE) }
+    private val askedNotifications get() = asked.getBoolean("notifications", false)
+
+    private fun askNotifications() {
+        if (Build.VERSION.SDK_INT < 33) return
+        asked.edit().putBoolean("notifications", true).apply()
+        ask(Tracking.NOTIFICATIONS)
     }
 
     /** Rozpoznanie reči poskytuje telefón, appka zvuk nenahráva ani nepotrebuje povolenie na mikrofón. */

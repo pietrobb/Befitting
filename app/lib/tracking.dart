@@ -73,6 +73,9 @@ abstract final class Tracking {
   static Future<void> stop() => _channel.invokeMethod('stop');
   static Future<void> fix(String what) => _channel.invokeMethod('fix', what);
 
+  /// Otázka na povolenie upozornení. Ukáže sa len raz, ďalšie volania nespravia nič.
+  static Future<void> askNotifications() => _channel.invokeMethod('askNotifications');
+
   /// Rozpoznanie reči telefónu, `null` = používateľ ho zavrel.
   static Future<String?> dictate() => _channel.invokeMethod<String>('dictate');
 

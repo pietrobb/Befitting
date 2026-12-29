@@ -1037,5 +1037,6 @@
  "Keď niektoré jedlo ešte čaká na potvrdenie. Dovtedy sa do súčtu neráta.": "Когда какая-то запись ещё ждёт подтверждения. До этого она не входит в сумму.",
  "Príde spolu s uzavretím dňa v jeho čase.": "Приходит вместе с закрытием дня, в его время.",
  "Nepotvrdené jedlá: {0}": "Неподтверждённых записей: {0}",
- "Do súčtu sa zatiaľ nerátajú. Najstaršie je z {0}.": "Пока они не входят в сумму. Самая старая — от {0}."
+ "Do súčtu sa zatiaľ nerátajú. Najstaršie je z {0}.": "Пока они не входят в сумму. Самая старая — от {0}.",
+ "Telefón má upozornenia z appky vypnuté, pripomienky neprídu.": "Уведомления приложения в телефоне отключены, напоминания приходить не будут."
 }

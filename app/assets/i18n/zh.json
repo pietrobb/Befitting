@@ -1025,5 +1025,6 @@
  "Keď niektoré jedlo ešte čaká na potvrdenie. Dovtedy sa do súčtu neráta.": "当还有饮食等待确认时提醒。在此之前不计入总数。",
  "Príde spolu s uzavretím dňa v jeho čase.": "与“结束这一天”一起在其设定时间提醒。",
  "Nepotvrdené jedlá: {0}": "未确认的饮食：{0}",
- "Do súčtu sa zatiaľ nerátajú. Najstaršie je z {0}.": "暂不计入总数。最早的一条是 {0}。"
+ "Do súčtu sa zatiaľ nerátajú. Najstaršie je z {0}.": "暂不计入总数。最早的一条是 {0}。",
+ "Telefón má upozornenia z appky vypnuté, pripomienky neprídu.": "手机上已关闭本应用的通知，提醒将不会送达。"
 }

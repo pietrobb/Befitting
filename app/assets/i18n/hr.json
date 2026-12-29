@@ -1037,5 +1037,6 @@
  "Keď niektoré jedlo ešte čaká na potvrdenie. Dovtedy sa do súčtu neráta.": "Kad neki obrok još čeka potvrdu. Do tada se ne računa u zbroj.",
  "Príde spolu s uzavretím dňa v jeho čase.": "Dolazi zajedno sa zatvaranjem dana, u njegovo vrijeme.",
  "Nepotvrdené jedlá: {0}": "Nepotvrđeni obroci: {0}",
- "Do súčtu sa zatiaľ nerátajú. Najstaršie je z {0}.": "Zasad se ne računaju u zbroj. Najstariji je od {0}"
+ "Do súčtu sa zatiaľ nerátajú. Najstaršie je z {0}.": "Zasad se ne računaju u zbroj. Najstariji je od {0}",
+ "Telefón má upozornenia z appky vypnuté, pripomienky neprídu.": "Obavijesti iz aplikacije isključene su u telefonu, podsjetnici neće stizati."
 }

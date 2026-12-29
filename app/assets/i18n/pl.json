@@ -1037,5 +1037,6 @@
  "Keď niektoré jedlo ešte čaká na potvrdenie. Dovtedy sa do súčtu neráta.": "Gdy jakiś posiłek czeka jeszcze na potwierdzenie. Do tego czasu nie liczy się do sumy.",
  "Príde spolu s uzavretím dňa v jeho čase.": "Przychodzi razem z zamknięciem dnia, o jego porze.",
  "Nepotvrdené jedlá: {0}": "Niepotwierdzone posiłki: {0}",
- "Do súčtu sa zatiaľ nerátajú. Najstaršie je z {0}.": "Na razie nie liczą się do sumy. Najstarszy jest z {0}."
+ "Do súčtu sa zatiaľ nerátajú. Najstaršie je z {0}.": "Na razie nie liczą się do sumy. Najstarszy jest z {0}.",
+ "Telefón má upozornenia z appky vypnuté, pripomienky neprídu.": "Powiadomienia z aplikacji są w telefonie wyłączone, przypomnienia nie przyjdą."
 }
