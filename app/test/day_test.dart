@@ -151,6 +151,14 @@ void main() {
     }
   }
 
+  /// Zápis na pomalý disk trvá dlhšie než jedno [settle].
+  Future<void> until(WidgetTester tester, bool Function() done) async {
+    for (var i = 0; i < 20 && !done(); i++) {
+      await settle(tester);
+    }
+    await settle(tester);
+  }
+
   Future<void> show(WidgetTester tester, Widget page, {double height = 2400}) async {
     tester.view.physicalSize = Size(320, height);
     tester.view.devicePixelRatio = 1;
@@ -326,8 +334,7 @@ void main() {
     await settle(tester);
     expect(find.textContaining('8:00 – 8:3'), findsOneWidget);
     await tester.tap(find.text('Uložiť orezanú trasu'));
-    await settle(tester);
-    await settle(tester);
+    await until(tester, () => find.byType(TrimPage).evaluate().isEmpty);
     expect(find.byType(TrimPage), findsNothing);
     expect(find.text('5,0 km', findRichText: true), findsNothing);
     expect(app.movement.tracks.single.distanceM, closeTo(2520, 200));
@@ -337,8 +344,7 @@ void main() {
     await tester.tap(find.text('Orezať trasu'));
     await settle(tester);
     await tester.tap(find.text('Vrátiť celú trasu'));
-    await settle(tester);
-    await settle(tester);
+    await until(tester, () => find.byType(TrimPage).evaluate().isEmpty);
     expect(find.text('5,0 km', findRichText: true), findsOneWidget);
     await close(tester);
   });
@@ -356,15 +362,14 @@ void main() {
     await edit('Rozdeliť na dve');
     expect(find.text('Rozdeliť o 8:30'), findsOneWidget);
     await tester.tap(find.text('Rozdeliť na dve trasy'));
-    await settle(tester);
-    await settle(tester);
+    await until(tester, () => app.movement.tracks.length == 2);
     expect(app.movement.tracks.map((t) => t.distanceM), everyElement(closeTo(2520, 30)));
     expect(find.widgetWithText(ChoiceChip, '8:30'), findsOneWidget);
 
     await tester.tap(find.widgetWithText(ChoiceChip, '8:30'));
     await settle(tester);
     await edit('Spojiť rozdelené časti');
-    await settle(tester);
+    await until(tester, () => app.movement.tracks.length == 1);
     expect(app.movement.tracks.single.distanceM, closeTo(5040, 10));
     expect(Directory('${dir.path}/tracks').listSync(), hasLength(1));
     await close(tester);

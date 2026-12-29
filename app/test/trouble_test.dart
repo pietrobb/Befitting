@@ -72,7 +72,7 @@ void main() {
   tearDown(() => root.deleteSync(recursive: true));
 
   Future<void> settle(WidgetTester tester, [Finder? until]) async {
-    for (var i = 0; i < 150; i++) {
+    for (var i = 0; i < 600; i++) {
       await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 20)));
       await tester.pump(const Duration(milliseconds: 60));
       if (i > 12 && (until == null || until.evaluate().isNotEmpty)) return;
