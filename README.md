@@ -6,6 +6,15 @@ Your data stays on your phone. There is no Befitting server and no account.
 
 **Status:** first public version for Android 8.0 and newer. An iPhone version is in progress on the `iphone` branch, not released yet.
 
+## Screenshots
+
+| | | |
+| --- | --- | --- |
+| ![Food: the day against the goal, with the butler](docs/screenshots/1-food.png) | ![Activity: a six-kilometre walk recorded by itself](docs/screenshots/2-activity.png) | ![Map and details of the walk](docs/screenshots/3-map.png) |
+| ![Add meal: search in everything eaten before](docs/screenshots/4-add-meal.png) | ![Statistics: weight trend and real expenditure](docs/screenshots/5-statistics.png) | ![Dark mode](docs/screenshots/6-dark.png) |
+
+The person and all the numbers are made up. The paths are real: the loop is in the Kremnica Mountains in Slovakia.
+
 ## Install
 
 Download an APK from [Releases](https://github.com/pietrobb/Befitting/releases/latest), open it on the phone and allow installing from that source.
@@ -19,9 +28,16 @@ Download an APK from [Releases](https://github.com/pietrobb/Befitting/releases/l
 - **Movement:** records walks by itself in the background, with distance, ascent and energy. Cycling and other sports start with a button.
 - **Body:** weight, waist, and a daily note with sleep and mood.
 - **Statistics:** measured daily expenditure from at least 14 days of records, always with its uncertainty, a weekly review, and a suggested new goal.
-- **Your data:** encrypted backups, CSV and GPX export, 26 languages.
+- **Your data:** encrypted backups, CSV and GPX export.
+- **Languages:** 26, see [below](#languages).
 
 It is not a medical device and gives no diagnoses.
+
+## Languages
+
+Bulgarian, Croatian, Czech, Danish, Dutch, English, Finnish, French, German, Greek, Hungarian, Italian, Japanese, Korean, Norwegian, Polish, Portuguese, Romanian, Russian, Simplified Chinese, Slovak, Slovenian, Spanish, Swedish, Turkish, Ukrainian.
+
+The app follows the language of the phone; you can choose another one in the menu.
 
 ## What leaves the phone
 
@@ -67,7 +83,7 @@ The same tests run on GitHub after every push to `main`.
 
 - `packages/befitting_core`: calculations, database, AI prompts and their checks, in plain Dart.
 - `app`: screens in Flutter, movement tracking in Kotlin.
-- The specification is in Slovak: [Befitting špecifikácia aplikácie na jedlo a pohyb.md](<Befitting špecifikácia aplikácie na jedlo a pohyb.md>).
+- [Specification](docs/specification.md): what the app should do, the formulas and the data model.
 
 ## Data sources
 
@@ -79,6 +95,10 @@ The same tests run on GitHub after every push to `main`.
 
 ## License
 
-Copyright © 2026 Peter Bezemek.
+Copyright © 2026 Peter Bezemek · [roguebard.net](https://roguebard.net)
 
 [GNU General Public License v3.0](LICENSE). You may use, change and share the app; if you distribute a changed version, you must publish its source code under the same license. The data and fonts above keep their own licenses.
+
+## Music for the walk
+
+The author also writes songs as Rogue Bard: blues, rock, jazz, ambient and orchestral. Six kilometres is about the length of a good playlist: [roguebard.net](https://roguebard.net).
