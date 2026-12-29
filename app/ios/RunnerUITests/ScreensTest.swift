@@ -35,4 +35,19 @@ final class ScreensTest: AppCase {
     addEgg()
     shot("33 jedlo zapísané")
   }
+
+  func testPoznamkaKuDnu() {
+    launch()
+    if find("Dnes nie", within: 6) != nil { tap("Dnes nie") }
+    tap("Jedlo")
+    if find("Poznámka ku dňu", within: 2) == nil { app.swipeUp() }
+    tap("Poznámka ku dňu")
+    tap("dobre")
+    type("Dlhá prechádzka po daždi")
+    XCTAssertTrue(app.keyboards.firstMatch.waitForExistence(timeout: 5))
+    shot("34 poznámka s klávesnicou")
+    tap("Uložiť")
+    XCTAssertNotNil(find("Nálada: dobre"))
+    shot("35 poznámka zapísaná")
+  }
 }

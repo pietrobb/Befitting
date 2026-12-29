@@ -163,6 +163,21 @@ final class TrackStoreTests: XCTestCase {
     XCTAssertTrue(try String(contentsOf: open, encoding: .utf8).hasSuffix("\n\n"))
   }
 
+  func test_vysky_terenu_pred_koncom_zaznamu_nevadia() throws {
+    // Appka ich pripisuje tesne pred koniec, pri dlhej trase vyplnia celý čítaný koniec súboru.
+    let walk = ["V;1", "S;0;0;60", "P;1000;10.0;20.0;5.0;;"]
+    let heights = (0..<2_000).map { "Z;\($0 * 1000);\(200 + $0 % 50).5" }
+    XCTAssertGreaterThan(heights.joined(separator: "\n").utf8.count, 2 * TrackStore.tail)
+    let f = try track(walk + heights + ["E;2000000;WALK;still"])
+    let before = try Data(contentsOf: f)
+    XCTAssertNil(resume(store))
+    XCTAssertEqual(try Data(contentsOf: f), before)
+    try track(walk + heights + ["E;2000000;WALK;still", "D;0;900000;\(UUID().uuidString)", "T;1000;800000"])
+    XCTAssertNil(resume(store))
+    try track(walk + ["K;5000;3"] + heights)
+    XCTAssertEqual(resume(store)?.lastMotionMs, 5_000)
+  }
+
   func test_useknuty_riadok_na_zaciatku_citaneho_konca_nie_je_koniec_zaznamu() throws {
     // Pri každej dĺžke výplne sa čítanie začne inde, raz aj uprostred „IDLE;“.
     for pad in 0...40 {
