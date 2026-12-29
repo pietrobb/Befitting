@@ -7,6 +7,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:image_picker/image_picker.dart';
 
+import 'ai_consent.dart';
 import 'app_data.dart';
 import 'ask_number.dart';
 import 'design.dart';
@@ -124,6 +125,7 @@ class _ProductPageState extends State<ProductPage> {
   }
 
   Future<void> _read() async {
+    if (!await askAiConsent(context, _app) || !mounted) return;
     setState(() {
       _reading = true;
       _note = null;

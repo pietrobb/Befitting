@@ -310,6 +310,16 @@ class _AiPageState extends State<AiPage> {
           ],
         ),
       ],
+      if (_app.hasAi)
+        SettingsSwitch(
+          tr('Súhlas s odosielaním'),
+          _app.aiConsent,
+          (on) {
+            setState(() => _app.aiConsent = on);
+            if (on) _app.processWaiting();
+          },
+          note: tr('Bez súhlasu sa AI nepošle nič. Čo sa posiela, je napísané nižšie.'),
+        ),
       const SizedBox(height: 12),
       Text(
         local

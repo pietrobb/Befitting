@@ -6,6 +6,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:image_picker/image_picker.dart';
 
+import 'ai_consent.dart';
 import 'ai_page.dart';
 import 'alcohol.dart';
 import 'app_data.dart';
@@ -191,6 +192,7 @@ class _AddMealPageState extends State<AddMealPage> {
       Navigator.pushReplacement(context, MaterialPageRoute<void>(builder: (_) => MealPage(_app, meal)));
 
   Future<void> _recognize() async {
+    if (!await askAiConsent(context, _app) || !mounted) return;
     setState(() => _working = true);
     try {
       final meal = await _save(status: MealStatus.waiting, dayChosen: !_today);

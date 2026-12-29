@@ -2,6 +2,7 @@ import 'package:befitting_core/befitting_core.dart';
 import 'package:befitting_core/database.dart';
 import 'package:flutter/material.dart';
 
+import 'ai_consent.dart';
 import 'app_data.dart';
 import 'design.dart';
 import 'favorites.dart';
@@ -203,6 +204,7 @@ class _MealPageState extends State<MealPage> {
   }
 
   Future<void> _answer(String question) async {
+    if (!await askAiConsent(context, _app) || !mounted) return;
     final answer = await showDialog<String>(context: context, builder: (_) => _AnswerDialog(question));
     if (answer == null || answer.isEmpty) return;
     await _db.answerQuestion(_entry!.meal, answer);

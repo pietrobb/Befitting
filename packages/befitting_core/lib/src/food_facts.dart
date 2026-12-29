@@ -92,7 +92,7 @@ class FoodFacts {
 
   static const site = 'https://world.openfoodfacts.org';
   static const perMinute = 15;
-  static const _version = '0.1';
+  static const _version = '0.2';
   static const _agent = {'user-agent': 'Befitting/$_version (https://github.com/pietrobb/Befitting)'};
 
   final http.Client _http;
