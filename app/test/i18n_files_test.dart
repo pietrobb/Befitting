@@ -1,6 +1,7 @@
 import 'dart:convert';
 import 'dart:io';
 
+import 'package:befitting/about_page.dart';
 import 'package:befitting_core/befitting_core.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -28,6 +29,10 @@ void main() {
       }
     }
     expect(missing, isEmpty);
+  });
+
+  test('verzia na obrazovke O appke je verzia zostavy', () {
+    expect(File('pubspec.yaml').readAsStringSync(), contains('\nversion: $appVersion+'));
   });
 
   test('každý jazyk z ponuky má svoj súbor', () {

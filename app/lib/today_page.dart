@@ -7,6 +7,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 
+import 'ai_consent.dart';
 import 'app_data.dart';
 import 'app_menu.dart';
 import 'cloche.dart';
@@ -142,7 +143,7 @@ class _TodayPageState extends State<TodayPage> with WidgetsBindingObserver {
   /// Čakajúce jedlo sa ťuknutím skúsi poslať znova, ostatné sa otvoria.
   Future<void> _open(MealEntry e) async {
     if (_app.busy.contains(e.meal.id)) return;
-    if (e.meal.status == MealStatus.waiting && _app.hasAi) {
+    if (e.meal.status == MealStatus.waiting && _app.hasAi && await askAiConsent(context, _app)) {
       final failure = await _app.analyze(e.meal.id);
       if (!mounted) return;
       if (failure != null) {
@@ -155,7 +156,7 @@ class _TodayPageState extends State<TodayPage> with WidgetsBindingObserver {
         return;
       }
     }
-    await _push(MealPage(_app, e.meal.id));
+    if (mounted) await _push(MealPage(_app, e.meal.id));
   }
 
   Future<void> _toggleClosed() async {

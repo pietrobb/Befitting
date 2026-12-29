@@ -78,13 +78,14 @@ void main() {
     return channel.codec.decodeEnvelope((await reply.future)!);
   }
 
-  Future<T> data<T>(Future<T> Function(AppData app) use) async {
+  Future<T> data<T>(Future<T> Function(AppData app) use, {bool consent = true}) async {
     final app = AppData(
       dir,
       BefittingDb.file(File('${dir.path}/${AppData.databaseFile}')),
       Voice(File('assets/voices/komornik.json').readAsStringSync()),
       keys: Keys(),
     );
+    if (consent) app.aiConsent = true;
     try {
       return await use(app);
     } finally {
@@ -116,7 +117,8 @@ void main() {
     root.deleteSync(recursive: true);
   });
 
-  Future<String> meal() => data((app) => app.db.addMeal(DateTime.now(), text: 'vajce 55 g'));
+  Future<String> meal({bool consent = true}) =>
+      data((app) => app.db.addMeal(DateTime.now(), text: 'vajce 55 g'), consent: consent);
   Future<MealStatus> statusOf(String id) => data((app) async => (await app.db.mealById(id))!.meal.status);
 
   test('čakajúce jedlo sa spracuje bez obrazovky a telefón vie, že čaká na potvrdenie', () async {
@@ -127,6 +129,15 @@ void main() {
     expect((told['waiting'], told['unconfirmed']), (0, 1));
     await phone('stop');
     expect(await statusOf(id), MealStatus.toConfirm);
+  });
+
+  test('bez súhlasu sa ani na pozadí nič nepošle', () async {
+    await meal(consent: false);
+    llm.answer = egg;
+    serveHidden(keys: Keys(), llm: llm);
+    expect(await phone('work', 'meals'), isFalse);
+    expect((llm.calls, told['waiting']), (0, 0));
+    await phone('stop');
   });
 
   test('výpadok sa skúsi znova, odmietnutý kľúč nie', () async {

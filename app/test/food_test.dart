@@ -212,6 +212,7 @@ void main() {
     scanned = null;
     app = open();
     await app.loadKey();
+    app.aiConsent = true;
     TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger.setMockMethodCallHandler(
       const MethodChannel('befitting/tracking'),
       (call) async => call.method == 'status'
@@ -348,6 +349,7 @@ void main() {
     setUp(() async {
       keys.key = null;
       await app.setProvider(LlmProvider.chatgpt);
+      app.aiConsent = true;
     });
 
     test('token sa pred vypršaním obnoví raz aj pri dvoch jedlách naraz a do nastavení sa nedostane', () async {
@@ -518,6 +520,62 @@ void main() {
     llm.answer = eggs;
     expect(await app.analyze(meals.first), isNull, reason: 'ťuknutím sa skúsi znova');
     expect((await app.db.mealById(meals.first))!.meal.status, MealStatus.toConfirm);
+  });
+
+  test('bez súhlasu sa AI nepošle nič, ani čakajúce jedlo, a súhlas platí len pre jedného príjemcu', () async {
+    var calls = 0;
+    llm.answer = (String _) {
+      calls++;
+      return eggs;
+    };
+    app.aiConsent = false;
+    final meal = await app.db.addMeal(DateTime.now(), text: 'vajcia');
+    await app.processWaiting();
+    expect((await app.mealsForAi(), calls), (0, 0));
+    await expectLater(app.analyze(meal), throwsStateError);
+    await expectLater(app.readLabel([Uint8List(1)]), throwsStateError);
+    expect(calls, 0);
+    expect(await app.db.waitingMeals(), [meal]);
+
+    app.aiConsent = true;
+    final again = open();
+    expect(again.aiConsent, isTrue, reason: 'prežije reštart');
+    await again.db.close();
+    await app.setProvider(LlmProvider.openai);
+    expect(app.aiConsent, isFalse, reason: 'iný príjemca, nový súhlas');
+    await app.setProvider(LlmProvider.gemini);
+    await app.processWaiting();
+    expect(calls, 1);
+    expect(await app.db.waitingMeals(), isEmpty);
+  });
+
+  testWidgets('pred prvým odoslaním sa appka spýta, „Teraz nie“ nechá jedlo rozpísané', (tester) async {
+    var calls = 0;
+    llm.answer = (String _) {
+      calls++;
+      return eggs;
+    };
+    app.aiConsent = false;
+    await show(tester, () => AddMealPage(app));
+    await tester.enterText(find.byType(TextField), 'dve vajcia');
+    await tester.pump();
+    await tester.tap(find.text('Rozpoznať'));
+    await settle(tester);
+    expect(find.text('Jedlo rozpozná Google Gemini.'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+    await tester.tap(find.text('Teraz nie'));
+    await settle(tester);
+    expect((calls, app.aiConsent), (0, false));
+    expect(find.text('dve vajcia'), findsOneWidget);
+    expect(await tester.runAsync(app.db.waitingMeals), isEmpty);
+
+    await tester.tap(find.text('Rozpoznať'));
+    await settle(tester);
+    await tester.tap(find.text('Súhlasím'));
+    await settle(tester);
+    await settle(tester);
+    expect((calls, app.aiConsent), (1, true));
+    expect(find.text('Sedí to takto?'), findsOneWidget);
   });
 
   testWidgets('pri jedle, ktoré AI nezvládla, je to napísané', (tester) async {

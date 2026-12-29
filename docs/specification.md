@@ -264,7 +264,7 @@ The app has six screens and an Add button available from everywhere. The bottom 
 | Activity | the day: shape of the routes, total, list of routes, weekly goal by day | I'm going out |
 | Map and details | map of the day, switching between routes, elevation profile, time per kilometre, known routes | trim, delete |
 | Statistics | charts for the last 7, 28 or 364 days, real expenditure from at most 6 weeks | change the period |
-| Three-dot menu | my details and goals, foods and recipes, AI and key, activity tracking, data and backups | correct an old measurement, back up, restore, export, delete everything |
+| Three-dot menu | my details and goals, foods and recipes, AI and key, activity tracking, data and backups, about | correct an old measurement, back up, restore, export, delete everything |
 
 ### Charts
 
@@ -539,6 +539,7 @@ The app has no server of its own. Only what the user turns on leaves the phone.
 
 - CSV: days, meals, items, measurements, activities.
 - Full backup: a ZIP with all tables in JSON and the number of the format version, routes, photos and settings. An optional password encrypts it. The AI key is not in it.
+- Before the first request to an AI provider the app says what is sent and asks for consent. Consent holds for that provider only, can be withdrawn under AI and key, and without it nothing is sent, not even in the background.
 - Restoring replaces the content of the app. The previous state is set aside and can be brought back.
 - GPX: routes without heights. A radius of 200 m around the start and end of every route is left out by default.
 - Automatic weekly backup to a chosen folder, encrypted with a password. It runs even without opening the app, the four newest are kept and the Today screen shows a failure. A forgotten password cannot be recovered, and the app says so before it is turned on.

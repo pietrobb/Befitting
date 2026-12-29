@@ -3,6 +3,7 @@ import 'dart:io';
 import 'package:befitting_core/befitting_core.dart';
 import 'package:flutter/material.dart';
 
+import 'about_page.dart';
 import 'ai_page.dart';
 import 'app_data.dart';
 import 'data_page.dart';
@@ -41,6 +42,7 @@ class AppMenu extends StatelessWidget {
       _item(Icons.translate_rounded, tr('Jazyk'), () => LanguagePage(app)),
       _item(Icons.folder_outlined, tr('Dáta a zálohy'), () => DataPage(app)),
       _item(Icons.delete_outline_rounded, tr('Kôš'), () => TrashPage(app)),
+      _item(Icons.info_outline_rounded, tr('O appke'), () => const AboutPage()),
     ],
   );
 

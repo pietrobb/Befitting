@@ -2,7 +2,9 @@ import 'dart:convert';
 import 'dart:io';
 import 'dart:ui' show ImageByteFormat;
 
+import 'package:befitting/about_page.dart';
 import 'package:befitting/add_meal_page.dart';
+import 'package:befitting/ai_consent.dart';
 import 'package:befitting/ai_page.dart';
 import 'package:befitting/alcohol.dart';
 import 'package:befitting/app_data.dart';
@@ -320,6 +322,8 @@ void main() {
         ('Hľadanie jedál', () => MealSearchPage(app)),
         ('Ručný pohyb', () => ManualPage(app)),
         ('AI', () => AiPage(app)),
+        ('Súhlas s AI', () => _Opened((context) => askAiConsent(context, app))),
+        ('O appke', () => const AboutPage()),
         ('Zálohy', () => DataPage(app)),
         ('Poškodené dáta', () => TroublePage(dir, 'SqliteException(26)', onRetry: () async {})),
         ('Pripomienky', () => RemindersPage(app)),

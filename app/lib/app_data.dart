@@ -342,6 +342,15 @@ class AppData extends ChangeNotifier {
   /// Vlastný server väčšinou kľúč nechce, stačí mu adresa.
   bool get hasAi => provider == LlmProvider.local ? server != null : _key != null;
 
+  /// Komu by údaje išli. Pri vlastnom serveri rozhoduje aj adresa.
+  String get _recipient => provider == LlmProvider.local ? 'local $server' : provider.name;
+
+  /// Súhlas platí len pre príjemcu, pri ktorom bol daný. Bez neho sa AI nepošle nič, ani na pozadí.
+  bool get aiConsent => _settings['aiConsent'] == _recipient;
+  set aiConsent(bool on) => _set('aiConsent', on ? _recipient : null);
+
+  bool get _maySend => hasAi && aiConsent;
+
   Future<void> loadKey() async {
     final saved = await keys.read(provider);
     if (provider == LlmProvider.chatgpt) {
@@ -487,6 +496,7 @@ class AppData extends ChangeNotifier {
   }
 
   Future<String> _ask(String system, String prompt, List<Uint8List> jpegs) async {
+    if (!aiConsent) throw StateError('AI bez súhlasu');
     final r = await llm.ask(provider, await _freshKey(), prompt, system: system, model: model, jpegs: jpegs);
     final u = usage;
     _settings['usage'] = {
@@ -565,15 +575,16 @@ class AppData extends ChangeNotifier {
 
   /// Front jedál uložených bez internetu (J10). Chyba siete, kľúča alebo modelu by čakala aj ostatné.
   Future<void> processWaiting() async {
-    if (!hasAi) return;
+    if (!_maySend) return;
     for (final id in await db.waitingMeals()) {
+      if (!_maySend) return; // Súhlas sa dá odvolať aj počas odosielania.
       final e = await analyze(id);
       if (e != null && !e.aboutMeal) return;
     }
   }
 
   /// Koľko jedál má zmysel poslať AI bez zásahu používateľa.
-  Future<int> mealsForAi() async => !hasAi || _refused == _ai ? 0 : (await db.waitingMeals()).length;
+  Future<int> mealsForAi() async => !_maySend || _refused == _ai ? 0 : (await db.waitingMeals()).length;
 
   /// Práca bez obrazovky sa má zahodiť. Jedlá zostanú čakať, nehotová záloha zmizne.
   bool stopped = false;
