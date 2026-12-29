@@ -124,14 +124,13 @@ extension StatsDb on BefittingDb {
 
   /// Bežná denná spotreba platná v dni [day]: zmeraná z denníka, a kým na to nie je dosť údajov, odhadnutá.
   ///
-  /// Pre deň spred meraného obdobia sa meria k tomu dňu, vtedy bola iná váha aj pohyb.
+  /// Deň mimo dnešného merania má vlastné z obdobia, do ktorého patrí. Vtedy bola iná váha aj pohyb a zmeraný deň
+  /// má zostať zmeraný, aj keď sa potom prestalo zapisovať.
   Future<UsualDay?> usualOn(DateTime day, {required DateTime today}) async {
     final resting = await restingAt(DateTime(day.year, day.month, day.day + 1, 4));
     var measured = await expenditureOn(today);
-    if (measured != null && day.isBefore(measured.to.subtract(Duration(days: measured.days - 1)))) {
-      measured = await expenditureOn(day);
-    }
-    if (measured != null && measured.usable) {
+    if (!_measures(measured, day)) measured = await _expenditureAround(day, today);
+    if (measured != null) {
       final from = measured.to.subtract(Duration(days: measured.days - 1));
       return UsualDay.measured(
         measured,
@@ -141,6 +140,27 @@ extension StatsDb on BefittingDb {
     }
     if (resting == null) return null;
     return UsualDay.estimated(resting: resting, activityFactor: (await profile()).activityFactor);
+  }
+
+  static bool _measures(Expenditure? e, DateTime day) =>
+      e != null && e.usable && !day.isBefore(e.to.subtract(Duration(days: e.days - 1)));
+
+  /// Použiteľné meranie z obdobia, do ktorého patrí skončený deň [day] a ktoré sa končí čo najskôr po ňom.
+  Future<Expenditure?> _expenditureAround(DateTime day, DateTime today) async {
+    if (!day.isBefore(today)) return null;
+    final from = day.subtract(const Duration(days: 45));
+    final last = day.add(const Duration(days: 42));
+    final until = last.isBefore(today) ? last : today;
+    final eaten = {
+      for (final MapEntry(:key, :value) in (await intakeByDay(from, until)).entries)
+        if (value.closed) key: value.kcal,
+    };
+    final weights = await measuresByDay(MeasureKind.weight, from, until);
+    for (var to = day; to.isBefore(until); to = to.add(const Duration(days: 1))) {
+      final e = recentExpenditure(to: to, intake: eaten, weights: weights);
+      if (_measures(e, day)) return e;
+    }
+    return null;
   }
 
   /// Energia uložených prechádzok od [from] po [to] vrátane.
