@@ -37,7 +37,7 @@ final class Bridge {
     case "forgetSteps":
       Tracker.shared.forgetSteps()
       Diag.forget()
-      _ = Exports.fresh()
+      Exports.forget()
       result(nil)
     case "language":
       Language.save(call.arguments as! String)

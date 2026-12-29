@@ -171,6 +171,25 @@ final class TrackStoreTests: XCTestCase {
     XCTAssertTrue(try all().isEmpty)
   }
 
+  func test_trasu_v_kosi_nevidi() throws {
+    let id = UUID().uuidString.lowercased()
+    let trash = dir.appendingPathComponent("\(id).1766900000000.trash")
+    let text = "V;1\nS;1000;1;60\nP;2000;10.0;20.0;5.0;;\n"
+    try Data(text.utf8).write(to: trash)
+    XCTAssertNil(store.resume())
+    store.decide(id, keep: false)
+    store.delete(id)
+    XCTAssertEqual(try String(contentsOf: trash, encoding: .utf8), text)
+  }
+
+  func test_zaznam_si_zmazany_priecinok_vytvori() throws {
+    try fm.removeItem(at: dir)
+    XCTAssertNil(store.resume())
+    begin()
+    end(.walk)
+    XCTAssertEqual(try tags(), "VSE")
+  }
+
   func test_rozbehnuty_zaznam_sa_zmazat_neda() throws {
     begin()
     store.delete(try file().deletingPathExtension().lastPathComponent)

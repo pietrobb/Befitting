@@ -2,13 +2,27 @@ import UIKit
 
 /// Súbory, ktoré z appky odchádzajú alebo do nej prichádzajú.
 enum Exports {
+  private static let caches = FileManager.default.urls(for: .cachesDirectory, in: .userDomainMask)[0]
+
   /// Prázdny priečinok na jeden export. Súkromné súbory v ňom nezostávajú dlhšie než do ďalšieho.
   static func fresh() -> URL {
-    let caches = FileManager.default.urls(for: .cachesDirectory, in: .userDomainMask)[0]
     let dir = caches.appendingPathComponent("export", isDirectory: true)
     try? FileManager.default.removeItem(at: dir)
     try? FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
     return dir
+  }
+
+  /// Zmaže všetky dočasné súbory: exporty, vybrané zálohy aj kópie fotiek z fotoaparátu.
+  static func forget(in dirs: [URL] = [caches, FileManager.default.temporaryDirectory]) {
+    let fm = FileManager.default
+    // Pamäť grafiky patrí systému a bežiaca appka ju má otvorenú, údaje používateľa v nej nie sú.
+    let system = Bundle.main.bundleIdentifier!
+    for dir in dirs {
+      for f in (try? fm.contentsOfDirectory(at: dir, includingPropertiesForKeys: nil)) ?? []
+      where f.lastPathComponent != system && !f.lastPathComponent.hasPrefix("com.apple.") {
+        try? fm.removeItem(at: f)
+      }
+    }
   }
 
   /// ZIP spraví sám systém: priečinok pripravený na odoslanie zabalí. Chýbajúce súbory vynechá.

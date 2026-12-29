@@ -62,6 +62,18 @@ final class FilesTests: XCTestCase {
     XCTAssertEqual(try fm.contentsOfDirectory(atPath: Exports.fresh().path), [])
   }
 
+  func test_po_vymazani_nezostanu_docasne_subory_len_systemove() throws {
+    let system = [Bundle.main.bundleIdentifier!, "com.apple.metal"]
+    for name in system + ["export", "io.github.pietrobb.befitting-Inbox"] {
+      let folder = dir.appendingPathComponent(name, isDirectory: true)
+      try fm.createDirectory(at: folder, withIntermediateDirectories: true)
+      try Data().write(to: folder.appendingPathComponent("subor"))
+    }
+    try Data().write(to: dir.appendingPathComponent("image_picker_1.jpg"))
+    Exports.forget(in: [dir, dir.appendingPathComponent("chyba")])
+    XCTAssertEqual(try names(), system.sorted())
+  }
+
   func test_zabali_vybrane_subory() throws {
     let a = dir.appendingPathComponent("a.track")
     try Data("V;1".utf8).write(to: a)

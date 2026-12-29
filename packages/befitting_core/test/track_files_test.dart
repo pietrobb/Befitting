@@ -49,7 +49,10 @@ void main() {
   }
 
   test('nezmenená trasa sa po spustení nečíta a výsledky sú tie isté', () async {
-    file('a').writeAsStringSync(walk());
+    // Čas na celé sekundy, presnejší by [spoil] na Macu a Linuxe nevrátil.
+    file('a')
+      ..writeAsStringSync(walk())
+      ..setLastModifiedSync(DateTime(2026));
     final first = (await open().load()).single;
     same(first, Track.parse('a', walk()));
     expect(first.climbing!.ascentM, closeTo(20, 2));
