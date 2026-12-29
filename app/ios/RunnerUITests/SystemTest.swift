@@ -18,12 +18,10 @@ final class SystemTest: AppCase {
   /// S nepotvrdeným jedlom príde v čase uzavretia dňa pripomienka naň.
   func testPripomienkaNepotvrdenehoJedla() {
     addEgg(confirmed: false)
+    allow("Povoliť")
     remindToClose(expecting: "Do súčtu sa rátajú až po potvrdení")
     shot("69 nepotvrdené po ťuknutí")
-    // V dni môžu byť aj potvrdené vajcia z iných testov a toto pod nimi.
-    app.swipeUp()
-    app.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS %@", "treba potvrdiť"))
-      .allElementsBoundByIndex.last?.tap()
+    openUnconfirmed()
     tap("Potvrdiť jedlo")
   }
 
@@ -41,6 +39,7 @@ final class SystemTest: AppCase {
     type("\(at.minute!)", into: 1, replacing: true)
     tap("Vybrať")
     shot("61 pripomienky")
+    XCTAssertNil(find("Telefón má upozornenia z appky vypnuté", within: 1))
     tap("Späť")
     XCUIDevice.shared.press(.home)
     let banner = springboard.descendants(matching: .any)
@@ -93,5 +92,44 @@ final class SystemTest: AppCase {
     sleep(3)
     shot("68 zdieľanie")
     XCTAssertTrue(app.otherElements["ActivityListView"].waitForExistence(timeout: 5))
+  }
+}
+
+/// Odmietnutie upozornení. V simulátore sa už nedá vziať späť, Nastavenia tam Hlásenia nemajú, a pripomienky by potom
+/// ostatným testom neprišli. Púšťa sa preto zvlášť na čerstvo nainštalovanej appke, s TEST_RUNNER_ASK=1.
+final class AskTest: AppCase {
+  func testOtazkaNaUpozornenia() throws {
+    try XCTSkipUnless(ProcessInfo.processInfo.environment["ASK"] == "1", "púšťa sa zvlášť")
+    launch()
+    if find("Dnes nie", within: 6) != nil { tap("Dnes nie") }
+    XCTAssertFalse(springboard.alerts.firstMatch.exists)
+    addEgg(confirmed: false)
+    let no = springboard.buttons["Nepovoliť"]
+    XCTAssertTrue(no.waitForExistence(timeout: 8), "Otázka neprišla, test potrebuje čistú inštaláciu")
+    shot("70 otázka na upozornenia")
+    no.tap()
+
+    for _ in 1...2 {
+      openUnconfirmed()
+      tap("Späť")
+      XCTAssertFalse(springboard.alerts.firstMatch.waitForExistence(timeout: 3))
+      XCTAssertEqual(app.state, .runningForeground)
+    }
+
+    let off = "Telefón má upozornenia z appky vypnuté"
+    menu("Pripomienky")
+    XCTAssertNotNil(find(off))
+    shot("71 upozornenia vypnuté")
+    let settings = XCUIApplication(bundleIdentifier: "com.apple.Preferences")
+    settings.terminate()
+    tap("Opraviť")
+    XCTAssertTrue(settings.wait(for: .runningForeground, timeout: 10))
+    shot("72 nastavenia")
+    app.activate()
+    sleep(2)  // Ťuknutie počas prechodu medzi appkami sa stratí.
+    XCTAssertNotNil(find(off))
+    tap("Späť")
+    openUnconfirmed()
+    tap("Potvrdiť jedlo")
   }
 }

@@ -126,6 +126,7 @@
  "Do priečinka sa nepodarilo zapísať.": "Não foi possível gravar na pasta.",
  "Zašifrovaná, do priečinka, ktorý vyberiete. Uchovajú sa štyri posledné.": "Criptografado, em uma pasta que você escolher. Os quatro últimos são mantidos.",
  "{0}Priečinok „{1}“, {2}. Spraví sa aj bez otvorenia appky.": "{0}Pasta “{1}”, {2}. É feito mesmo sem abrir o app.",
+ "{0}Priečinok „{1}“, {2}. Spraví sa pri otvorení appky.": "{0}Pasta “{1}”, {2}. É feito quando o app é aberto.",
  "Posledný pokus sa nepodaril. Vypnite ju a vyberte priečinok znova. ": "A última tentativa falhou. Desative e escolha a pasta de novo. ",
  "zatiaľ žiadna záloha": "ainda sem backup",
  "naposledy {0}": "último: {0}",

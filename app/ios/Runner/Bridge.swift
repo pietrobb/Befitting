@@ -19,6 +19,9 @@ final class Bridge {
     case "fix":
       permissions.fix(call.arguments as! String)
       result(nil)
+    case "askNotifications":
+      permissions.askNotifications()
+      result(nil)
     case "setEnabled":
       Tracker.shared.setEnabled(call.arguments as! Bool)
       result(nil)

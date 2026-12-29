@@ -83,4 +83,12 @@ class AppCase: XCTestCase {
     shot("32 potvrdenie")
     tap(confirmed ? "Potvrdiť jedlo" : "Späť")
   }
+
+  /// V dni môžu byť aj potvrdené vajcia z iných testov a nepotvrdené pod nimi.
+  func openUnconfirmed() {
+    app.swipeUp()
+    let all = app.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS %@", "treba potvrdiť"))
+    XCTAssertTrue(all.firstMatch.waitForExistence(timeout: 5))
+    all.allElementsBoundByIndex.last?.tap()
+  }
 }

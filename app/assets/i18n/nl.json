@@ -126,6 +126,7 @@
  "Do priečinka sa nepodarilo zapísať.": "Er kon niet in de map worden geschreven.",
  "Zašifrovaná, do priečinka, ktorý vyberiete. Uchovajú sa štyri posledné.": "Versleuteld, in een map die u kiest. De laatste vier blijven bewaard.",
  "{0}Priečinok „{1}“, {2}. Spraví sa aj bez otvorenia appky.": "{0}Map ‘{1}’, {2}. Wordt ook gemaakt zonder de app te openen.",
+ "{0}Priečinok „{1}“, {2}. Spraví sa pri otvorení appky.": "{0}Map ‘{1}’, {2}. Wordt gemaakt bij het openen van de app.",
  "Posledný pokus sa nepodaril. Vypnite ju a vyberte priečinok znova. ": "De laatste poging is mislukt. Zet hem uit en kies de map opnieuw. ",
  "zatiaľ žiadna záloha": "nog geen back-up",
  "naposledy {0}": "laatst op {0}",

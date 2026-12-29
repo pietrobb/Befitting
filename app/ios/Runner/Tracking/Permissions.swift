@@ -29,13 +29,14 @@ final class Permissions: NSObject {
     case "activity" where Pedometer.status == .notDetermined:
       pedometer.count(from: Date(timeIntervalSinceNow: -60), to: Date()) { _ in }
     case "notifications":
-      askNotifications()
+      askNotifications(alreadyAsked: openNotificationSettings)
     default:
       openSettings()
     }
   }
 
-  private func askNotifications() {
+  /// Systém sa spýta len raz. Dart to volá pri každom načítaní Jedla, Nastavenia preto otvára len [fix].
+  func askNotifications(alreadyAsked: @escaping () -> Void = {}) {
     let center = UNUserNotificationCenter.current()
     center.getNotificationSettings { s in
       if s.authorizationStatus == .notDetermined {
@@ -43,9 +44,14 @@ final class Permissions: NSObject {
           if granted { DispatchQueue.main.async { Reminders.refresh() } }
         }
       } else {
-        DispatchQueue.main.async { self.openSettings() }
+        DispatchQueue.main.async(execute: alreadyAsked)
       }
     }
+  }
+
+  private func openNotificationSettings() {
+    guard #available(iOS 16, *) else { return openSettings() }
+    UIApplication.shared.open(URL(string: UIApplication.openNotificationSettingsURLString)!)
   }
 
   private func openSettings() {
