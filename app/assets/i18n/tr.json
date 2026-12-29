@@ -1109,5 +1109,18 @@
  "Vzhľad": "Görünüm",
  "Svetlý": "Açık",
  "Tmavý": "Koyu",
- "Stúpanie je odhad z výšok terénu (Mapzen, EU-DEM, SRTM), menej presný než barometer.": "Tırmanış, arazi yüksekliklerinden bir tahmindir (Mapzen, EU-DEM, SRTM) ve barometreden daha az doğrudur."
+ "Stúpanie je odhad z výšok terénu (Mapzen, EU-DEM, SRTM), menej presný než barometer.": "Tırmanış, arazi yüksekliklerinden bir tahmindir (Mapzen, EU-DEM, SRTM) ve barometreden daha az doğrudur.",
+ "Poznámka ku dňu": "Güne ait not",
+ "Spánok, nálada a pár slov, nepovinné": "Uyku, ruh hali ve birkaç söz, isteğe bağlı",
+ "Spánok: {0}": "Uyku: {0}",
+ "Nálada: {0}": "Ruh hali: {0}",
+ "Nálada": "Ruh hali",
+ "Poznámka": "Not",
+ "Zostane v telefóne a v zálohách, AI ju nedostane.": "Telefonda ve yedeklerde kalır, yapay zekâya gönderilmez.",
+ "dobre": "iyi",
+ "tak-tak": "şöyle böyle",
+ "zle": "kötü",
+ "ako sa spalo": "uyku nasıldı",
+ "nálada": "ruh hali",
+ "poznámka": "not"
 }

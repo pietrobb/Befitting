@@ -1121,5 +1121,18 @@
  "Vzhľad": "Izgled",
  "Svetlý": "Svijetli",
  "Tmavý": "Tamni",
- "Stúpanie je odhad z výšok terénu (Mapzen, EU-DEM, SRTM), menej presný než barometer.": "Uspon je procjena prema visinama terena (Mapzen, EU-DEM, SRTM), manje točna od barometra."
+ "Stúpanie je odhad z výšok terénu (Mapzen, EU-DEM, SRTM), menej presný než barometer.": "Uspon je procjena prema visinama terena (Mapzen, EU-DEM, SRTM), manje točna od barometra.",
+ "Poznámka ku dňu": "Bilješka uz dan",
+ "Spánok, nálada a pár slov, nepovinné": "San, raspoloženje i nekoliko riječi, neobavezno",
+ "Spánok: {0}": "San: {0}",
+ "Nálada: {0}": "Raspoloženje: {0}",
+ "Nálada": "Raspoloženje",
+ "Poznámka": "Bilješka",
+ "Zostane v telefóne a v zálohách, AI ju nedostane.": "Ostaje u telefonu i u sigurnosnim kopijama, AI je ne dobiva.",
+ "dobre": "dobro",
+ "tak-tak": "osrednje",
+ "zle": "loše",
+ "ako sa spalo": "kako se spavalo",
+ "nálada": "raspoloženje",
+ "poznámka": "bilješka"
 }

@@ -1121,5 +1121,18 @@
  "Vzhľad": "Vzhled",
  "Svetlý": "Světlý",
  "Tmavý": "Tmavý",
- "Stúpanie je odhad z výšok terénu (Mapzen, EU-DEM, SRTM), menej presný než barometer.": "Stoupání je odhad z výšek terénu (Mapzen, EU-DEM, SRTM), méně přesný než barometr."
+ "Stúpanie je odhad z výšok terénu (Mapzen, EU-DEM, SRTM), menej presný než barometer.": "Stoupání je odhad z výšek terénu (Mapzen, EU-DEM, SRTM), méně přesný než barometr.",
+ "Poznámka ku dňu": "Poznámka ke dni",
+ "Spánok, nálada a pár slov, nepovinné": "Spánek, nálada a pár slov, nepovinné",
+ "Spánok: {0}": "Spánek: {0}",
+ "Nálada: {0}": "Nálada: {0}",
+ "Nálada": "Nálada",
+ "Poznámka": "Poznámka",
+ "Zostane v telefóne a v zálohách, AI ju nedostane.": "Zůstane v telefonu a v zálohách, AI ji nedostane.",
+ "dobre": "dobře",
+ "tak-tak": "tak napůl",
+ "zle": "špatně",
+ "ako sa spalo": "jak se spalo",
+ "nálada": "nálada",
+ "poznámka": "poznámka"
 }

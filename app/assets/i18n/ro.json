@@ -1121,5 +1121,18 @@
  "Vzhľad": "Aspect",
  "Svetlý": "Luminos",
  "Tmavý": "Întunecat",
- "Stúpanie je odhad z výšok terénu (Mapzen, EU-DEM, SRTM), menej presný než barometer.": "Urcarea este o estimare din altitudinile terenului (Mapzen, EU-DEM, SRTM), mai puțin precisă decât un barometru."
+ "Stúpanie je odhad z výšok terénu (Mapzen, EU-DEM, SRTM), menej presný než barometer.": "Urcarea este o estimare din altitudinile terenului (Mapzen, EU-DEM, SRTM), mai puțin precisă decât un barometru.",
+ "Poznámka ku dňu": "Notă despre zi",
+ "Spánok, nálada a pár slov, nepovinné": "Somn, dispoziție și câteva cuvinte, opțional",
+ "Spánok: {0}": "Somn: {0}",
+ "Nálada: {0}": "Dispoziție: {0}",
+ "Nálada": "Dispoziție",
+ "Poznámka": "Notă",
+ "Zostane v telefóne a v zálohách, AI ju nedostane.": "Rămâne în telefon și în copiile de rezervă, AI nu o primește.",
+ "dobre": "bine",
+ "tak-tak": "așa și așa",
+ "zle": "rău",
+ "ako sa spalo": "cum s-a dormit",
+ "nálada": "dispoziție",
+ "poznámka": "notă"
 }

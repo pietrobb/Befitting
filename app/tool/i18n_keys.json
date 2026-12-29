@@ -1097,5 +1097,18 @@
 "Vzhľad",
 "Svetlý",
 "Tmavý",
-"Stúpanie je odhad z výšok terénu (Mapzen, EU-DEM, SRTM), menej presný než barometer."
+"Stúpanie je odhad z výšok terénu (Mapzen, EU-DEM, SRTM), menej presný než barometer.",
+ "Poznámka ku dňu",
+ "Spánok, nálada a pár slov, nepovinné",
+ "Spánok: {0}",
+ "Nálada: {0}",
+ "Nálada",
+ "Poznámka",
+ "Zostane v telefóne a v zálohách, AI ju nedostane.",
+ "dobre",
+ "tak-tak",
+ "zle",
+ "ako sa spalo",
+ "nálada",
+ "poznámka"
 ]

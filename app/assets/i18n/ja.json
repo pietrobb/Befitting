@@ -1109,5 +1109,18 @@
  "Vzhľad": "外観",
  "Svetlý": "ライト",
  "Tmavý": "ダーク",
- "Stúpanie je odhad z výšok terénu (Mapzen, EU-DEM, SRTM), menej presný než barometer.": "上りは地形の標高からの推定値 (Mapzen, EU-DEM, SRTM) で、気圧計より精度が低くなります。"
+ "Stúpanie je odhad z výšok terénu (Mapzen, EU-DEM, SRTM), menej presný než barometer.": "上りは地形の標高からの推定値 (Mapzen, EU-DEM, SRTM) で、気圧計より精度が低くなります。",
+ "Poznámka ku dňu": "この日のメモ",
+ "Spánok, nálada a pár slov, nepovinné": "睡眠、気分、ひとこと(任意)",
+ "Spánok: {0}": "睡眠:{0}",
+ "Nálada: {0}": "気分:{0}",
+ "Nálada": "気分",
+ "Poznámka": "メモ",
+ "Zostane v telefóne a v zálohách, AI ju nedostane.": "スマホとバックアップにだけ残り、AIには送られません。",
+ "dobre": "良い",
+ "tak-tak": "まあまあ",
+ "zle": "悪い",
+ "ako sa spalo": "睡眠の質",
+ "nálada": "気分",
+ "poznámka": "メモ"
 }

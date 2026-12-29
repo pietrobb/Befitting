@@ -1115,5 +1115,18 @@
  "Vzhľad": "Εμφάνιση",
  "Svetlý": "Φωτεινή",
  "Tmavý": "Σκούρα",
- "Stúpanie je odhad z výšok terénu (Mapzen, EU-DEM, SRTM), menej presný než barometer.": "Η ανάβαση είναι εκτίμηση από τα υψόμετρα του εδάφους (Mapzen, EU-DEM, SRTM), λιγότερο ακριβής από βαρόμετρο."
+ "Stúpanie je odhad z výšok terénu (Mapzen, EU-DEM, SRTM), menej presný než barometer.": "Η ανάβαση είναι εκτίμηση από τα υψόμετρα του εδάφους (Mapzen, EU-DEM, SRTM), λιγότερο ακριβής από βαρόμετρο.",
+ "Poznámka ku dňu": "Σημείωση ημέρας",
+ "Spánok, nálada a pár slov, nepovinné": "Ύπνος, διάθεση και λίγα λόγια, προαιρετικά",
+ "Spánok: {0}": "Ύπνος: {0}",
+ "Nálada: {0}": "Διάθεση: {0}",
+ "Nálada": "Διάθεση",
+ "Poznámka": "Σημείωση",
+ "Zostane v telefóne a v zálohách, AI ju nedostane.": "Μένει στο τηλέφωνο και στα αντίγραφα ασφαλείας, η AI δεν τη λαμβάνει.",
+ "dobre": "καλά",
+ "tak-tak": "μέτρια",
+ "zle": "άσχημα",
+ "ako sa spalo": "πώς ήταν ο ύπνος",
+ "nálada": "διάθεση",
+ "poznámka": "σημείωση"
 }

@@ -33,6 +33,7 @@ void main() {
         VALUES ('i1', 'm1', 'chlieb', 60, 150, 5, 29, 1, 'packaging');
         INSERT INTO body_measures (id, at, utc_offset_min, day, kind, value, source)
         VALUES ('b1', 1777604400000, 120, '2026-05-01', 'weight', 98.4, 'manual');
+        INSERT INTO days (day, closed) VALUES ('2026-05-01', 1), ('2026-05-02', 0);
       ''');
       final db = BefittingDb(old.newConnection());
       await verifier.migrateAndValidate(db, db.schemaVersion);
@@ -56,6 +57,12 @@ void main() {
         await db.saveHealthDays(const [HealthDay(day: '2026-05-01', steps: 8000)]);
         expect((await db.healthByDay()).values.single.steps, 8000);
       }
+      expect(
+        {for (final d in await db.select(db.days).get()) d.day: d.closed},
+        {'2026-05-01': true, '2026-05-02': false},
+      );
+      await db.saveDayNote('2026-05-03', mood: Feeling.good);
+      expect((await db.dayNote('2026-05-03'))!.closed, t.isNull);
       expect(item.salt, t.isNull, reason: 'pri starých jedlách sa soľ nevie, nie je nulová');
       expect((await db.mealById('m1'))!.meal.part, DayPart.lunch);
       expect(await db.weightAt(1777604400000), 98.4);

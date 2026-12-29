@@ -1121,5 +1121,18 @@
  "Vzhľad": "Оформлення",
  "Svetlý": "Світле",
  "Tmavý": "Темне",
- "Stúpanie je odhad z výšok terénu (Mapzen, EU-DEM, SRTM), menej presný než barometer.": "Підйом — оцінка за висотами місцевості (Mapzen, EU-DEM, SRTM), менш точна, ніж із барометром."
+ "Stúpanie je odhad z výšok terénu (Mapzen, EU-DEM, SRTM), menej presný než barometer.": "Підйом — оцінка за висотами місцевості (Mapzen, EU-DEM, SRTM), менш точна, ніж із барометром.",
+ "Poznámka ku dňu": "Нотатка про день",
+ "Spánok, nálada a pár slov, nepovinné": "Сон, настрій і кілька слів, необов’язково",
+ "Spánok: {0}": "Сон: {0}",
+ "Nálada: {0}": "Настрій: {0}",
+ "Nálada": "Настрій",
+ "Poznámka": "Нотатка",
+ "Zostane v telefóne a v zálohách, AI ju nedostane.": "Залишається в телефоні та в резервних копіях, ШІ її не отримує.",
+ "dobre": "добре",
+ "tak-tak": "так собі",
+ "zle": "погано",
+ "ako sa spalo": "як спалося",
+ "nálada": "настрій",
+ "poznámka": "нотатка"
 }

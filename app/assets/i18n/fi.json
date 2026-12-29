@@ -1115,5 +1115,18 @@
  "Vzhľad": "Ulkoasu",
  "Svetlý": "Vaalea",
  "Tmavý": "Tumma",
- "Stúpanie je odhad z výšok terénu (Mapzen, EU-DEM, SRTM), menej presný než barometer.": "Nousu on arvio maaston korkeuksista (Mapzen, EU-DEM, SRTM), epätarkempi kuin ilmanpainemittarilla."
+ "Stúpanie je odhad z výšok terénu (Mapzen, EU-DEM, SRTM), menej presný než barometer.": "Nousu on arvio maaston korkeuksista (Mapzen, EU-DEM, SRTM), epätarkempi kuin ilmanpainemittarilla.",
+ "Poznámka ku dňu": "Päivän muistiinpano",
+ "Spánok, nálada a pár slov, nepovinné": "Uni, mieliala ja muutama sana, vapaaehtoinen",
+ "Spánok: {0}": "Uni: {0}",
+ "Nálada: {0}": "Mieliala: {0}",
+ "Nálada": "Mieliala",
+ "Poznámka": "Muistiinpano",
+ "Zostane v telefóne a v zálohách, AI ju nedostane.": "Se pysyy puhelimessa ja varmuuskopioissa, tekoäly ei saa sitä.",
+ "dobre": "hyvä",
+ "tak-tak": "kohtalainen",
+ "zle": "huono",
+ "ako sa spalo": "unen laatu",
+ "nálada": "mieliala",
+ "poznámka": "muistiinpano"
 }

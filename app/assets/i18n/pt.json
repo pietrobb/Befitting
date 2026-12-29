@@ -1115,5 +1115,18 @@
  "Vzhľad": "Aparência",
  "Svetlý": "Claro",
  "Tmavý": "Escuro",
- "Stúpanie je odhad z výšok terénu (Mapzen, EU-DEM, SRTM), menej presný než barometer.": "A subida é uma estimativa pelas altitudes do terreno (Mapzen, EU-DEM, SRTM), menos precisa que um barômetro."
+ "Stúpanie je odhad z výšok terénu (Mapzen, EU-DEM, SRTM), menej presný než barometer.": "A subida é uma estimativa pelas altitudes do terreno (Mapzen, EU-DEM, SRTM), menos precisa que um barômetro.",
+ "Poznámka ku dňu": "Nota do dia",
+ "Spánok, nálada a pár slov, nepovinné": "Sono, humor e algumas palavras, opcional",
+ "Spánok: {0}": "Sono: {0}",
+ "Nálada: {0}": "Humor: {0}",
+ "Nálada": "Humor",
+ "Poznámka": "Nota",
+ "Zostane v telefóne a v zálohách, AI ju nedostane.": "Fica no telefone e nos backups; a IA não a recebe.",
+ "dobre": "bem",
+ "tak-tak": "mais ou menos",
+ "zle": "mal",
+ "ako sa spalo": "como se dormiu",
+ "nálada": "humor",
+ "poznámka": "nota"
 }

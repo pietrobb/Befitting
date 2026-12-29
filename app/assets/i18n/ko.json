@@ -1109,5 +1109,18 @@
  "Vzhľad": "화면 모드",
  "Svetlý": "라이트",
  "Tmavý": "다크",
- "Stúpanie je odhad z výšok terénu (Mapzen, EU-DEM, SRTM), menej presný než barometer.": "오르막은 지형 고도로 추정한 값 (Mapzen, EU-DEM, SRTM)이며 기압계보다 덜 정확합니다."
+ "Stúpanie je odhad z výšok terénu (Mapzen, EU-DEM, SRTM), menej presný než barometer.": "오르막은 지형 고도로 추정한 값 (Mapzen, EU-DEM, SRTM)이며 기압계보다 덜 정확합니다.",
+ "Poznámka ku dňu": "하루 메모",
+ "Spánok, nálada a pár slov, nepovinné": "수면, 기분, 짧은 글(선택 사항)",
+ "Spánok: {0}": "수면: {0}",
+ "Nálada: {0}": "기분: {0}",
+ "Nálada": "기분",
+ "Poznámka": "메모",
+ "Zostane v telefóne a v zálohách, AI ju nedostane.": "휴대전화와 백업에만 남으며 AI에는 전달되지 않습니다.",
+ "dobre": "좋음",
+ "tak-tak": "보통",
+ "zle": "나쁨",
+ "ako sa spalo": "수면 상태",
+ "nálada": "기분",
+ "poznámka": "메모"
 }

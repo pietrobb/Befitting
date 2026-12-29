@@ -5439,30 +5439,27 @@ class $DaysTable extends Days with TableInfo<$DaysTable, Day> {
   late final GeneratedColumn<bool> closed = GeneratedColumn<bool>(
     'closed',
     aliasedName,
-    false,
+    true,
     type: DriftSqlType.bool,
     requiredDuringInsert: false,
     defaultConstraints: GeneratedColumn.constraintIsAlways('CHECK ("closed" IN (0, 1))'),
-    defaultValue: const Constant(false),
   );
-  static const VerificationMeta _sleepMeta = const VerificationMeta('sleep');
   @override
-  late final GeneratedColumn<String> sleep = GeneratedColumn<String>(
+  late final GeneratedColumnWithTypeConverter<Feeling?, String> sleep = GeneratedColumn<String>(
     'sleep',
     aliasedName,
     true,
     type: DriftSqlType.string,
     requiredDuringInsert: false,
-  );
-  static const VerificationMeta _moodMeta = const VerificationMeta('mood');
+  ).withConverter<Feeling?>($DaysTable.$convertersleepn);
   @override
-  late final GeneratedColumn<String> mood = GeneratedColumn<String>(
+  late final GeneratedColumnWithTypeConverter<Feeling?, String> mood = GeneratedColumn<String>(
     'mood',
     aliasedName,
     true,
     type: DriftSqlType.string,
     requiredDuringInsert: false,
-  );
+  ).withConverter<Feeling?>($DaysTable.$convertermoodn);
   static const VerificationMeta _noteMeta = const VerificationMeta('note');
   @override
   late final GeneratedColumn<String> note = GeneratedColumn<String>(
@@ -5491,12 +5488,6 @@ class $DaysTable extends Days with TableInfo<$DaysTable, Day> {
     if (data.containsKey('closed')) {
       context.handle(_closedMeta, closed.isAcceptableOrUnknown(data['closed']!, _closedMeta));
     }
-    if (data.containsKey('sleep')) {
-      context.handle(_sleepMeta, sleep.isAcceptableOrUnknown(data['sleep']!, _sleepMeta));
-    }
-    if (data.containsKey('mood')) {
-      context.handle(_moodMeta, mood.isAcceptableOrUnknown(data['mood']!, _moodMeta));
-    }
     if (data.containsKey('note')) {
       context.handle(_noteMeta, note.isAcceptableOrUnknown(data['note']!, _noteMeta));
     }
@@ -5510,9 +5501,13 @@ class $DaysTable extends Days with TableInfo<$DaysTable, Day> {
     final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
     return Day(
       day: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}day'])!,
-      closed: attachedDatabase.typeMapping.read(DriftSqlType.bool, data['${effectivePrefix}closed'])!,
-      sleep: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}sleep']),
-      mood: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}mood']),
+      closed: attachedDatabase.typeMapping.read(DriftSqlType.bool, data['${effectivePrefix}closed']),
+      sleep: $DaysTable.$convertersleepn.fromSql(
+        attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}sleep']),
+      ),
+      mood: $DaysTable.$convertermoodn.fromSql(
+        attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}mood']),
+      ),
       note: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}note']),
     );
   }
@@ -5521,25 +5516,36 @@ class $DaysTable extends Days with TableInfo<$DaysTable, Day> {
   $DaysTable createAlias(String alias) {
     return $DaysTable(attachedDatabase, alias);
   }
+
+  static JsonTypeConverter2<Feeling, String, String> $convertersleep = const EnumNameConverter<Feeling>(Feeling.values);
+  static JsonTypeConverter2<Feeling?, String?, String?> $convertersleepn = JsonTypeConverter2.asNullable(
+    $convertersleep,
+  );
+  static JsonTypeConverter2<Feeling, String, String> $convertermood = const EnumNameConverter<Feeling>(Feeling.values);
+  static JsonTypeConverter2<Feeling?, String?, String?> $convertermoodn = JsonTypeConverter2.asNullable($convertermood);
 }
 
 class Day extends DataClass implements Insertable<Day> {
   final String day;
-  final bool closed;
-  final String? sleep;
-  final String? mood;
+
+  /// `null` = používateľ o uzavretí nerozhodol, deň má len poznámku.
+  final bool? closed;
+  final Feeling? sleep;
+  final Feeling? mood;
   final String? note;
-  const Day({required this.day, required this.closed, this.sleep, this.mood, this.note});
+  const Day({required this.day, this.closed, this.sleep, this.mood, this.note});
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
     final map = <String, Expression>{};
     map['day'] = Variable<String>(day);
-    map['closed'] = Variable<bool>(closed);
+    if (!nullToAbsent || closed != null) {
+      map['closed'] = Variable<bool>(closed);
+    }
     if (!nullToAbsent || sleep != null) {
-      map['sleep'] = Variable<String>(sleep);
+      map['sleep'] = Variable<String>($DaysTable.$convertersleepn.toSql(sleep));
     }
     if (!nullToAbsent || mood != null) {
-      map['mood'] = Variable<String>(mood);
+      map['mood'] = Variable<String>($DaysTable.$convertermoodn.toSql(mood));
     }
     if (!nullToAbsent || note != null) {
       map['note'] = Variable<String>(note);
@@ -5550,7 +5556,7 @@ class Day extends DataClass implements Insertable<Day> {
   DaysCompanion toCompanion(bool nullToAbsent) {
     return DaysCompanion(
       day: Value(day),
-      closed: Value(closed),
+      closed: closed == null && nullToAbsent ? const Value.absent() : Value(closed),
       sleep: sleep == null && nullToAbsent ? const Value.absent() : Value(sleep),
       mood: mood == null && nullToAbsent ? const Value.absent() : Value(mood),
       note: note == null && nullToAbsent ? const Value.absent() : Value(note),
@@ -5561,9 +5567,9 @@ class Day extends DataClass implements Insertable<Day> {
     serializer ??= driftRuntimeOptions.defaultSerializer;
     return Day(
       day: serializer.fromJson<String>(json['day']),
-      closed: serializer.fromJson<bool>(json['closed']),
-      sleep: serializer.fromJson<String?>(json['sleep']),
-      mood: serializer.fromJson<String?>(json['mood']),
+      closed: serializer.fromJson<bool?>(json['closed']),
+      sleep: $DaysTable.$convertersleepn.fromJson(serializer.fromJson<String?>(json['sleep'])),
+      mood: $DaysTable.$convertermoodn.fromJson(serializer.fromJson<String?>(json['mood'])),
       note: serializer.fromJson<String?>(json['note']),
     );
   }
@@ -5572,22 +5578,22 @@ class Day extends DataClass implements Insertable<Day> {
     serializer ??= driftRuntimeOptions.defaultSerializer;
     return <String, dynamic>{
       'day': serializer.toJson<String>(day),
-      'closed': serializer.toJson<bool>(closed),
-      'sleep': serializer.toJson<String?>(sleep),
-      'mood': serializer.toJson<String?>(mood),
+      'closed': serializer.toJson<bool?>(closed),
+      'sleep': serializer.toJson<String?>($DaysTable.$convertersleepn.toJson(sleep)),
+      'mood': serializer.toJson<String?>($DaysTable.$convertermoodn.toJson(mood)),
       'note': serializer.toJson<String?>(note),
     };
   }
 
   Day copyWith({
     String? day,
-    bool? closed,
-    Value<String?> sleep = const Value.absent(),
-    Value<String?> mood = const Value.absent(),
+    Value<bool?> closed = const Value.absent(),
+    Value<Feeling?> sleep = const Value.absent(),
+    Value<Feeling?> mood = const Value.absent(),
     Value<String?> note = const Value.absent(),
   }) => Day(
     day: day ?? this.day,
-    closed: closed ?? this.closed,
+    closed: closed.present ? closed.value : this.closed,
     sleep: sleep.present ? sleep.value : this.sleep,
     mood: mood.present ? mood.value : this.mood,
     note: note.present ? note.value : this.note,
@@ -5629,9 +5635,9 @@ class Day extends DataClass implements Insertable<Day> {
 
 class DaysCompanion extends UpdateCompanion<Day> {
   final Value<String> day;
-  final Value<bool> closed;
-  final Value<String?> sleep;
-  final Value<String?> mood;
+  final Value<bool?> closed;
+  final Value<Feeling?> sleep;
+  final Value<Feeling?> mood;
   final Value<String?> note;
   final Value<int> rowid;
   const DaysCompanion({
@@ -5670,9 +5676,9 @@ class DaysCompanion extends UpdateCompanion<Day> {
 
   DaysCompanion copyWith({
     Value<String>? day,
-    Value<bool>? closed,
-    Value<String?>? sleep,
-    Value<String?>? mood,
+    Value<bool?>? closed,
+    Value<Feeling?>? sleep,
+    Value<Feeling?>? mood,
     Value<String?>? note,
     Value<int>? rowid,
   }) {
@@ -5696,10 +5702,10 @@ class DaysCompanion extends UpdateCompanion<Day> {
       map['closed'] = Variable<bool>(closed.value);
     }
     if (sleep.present) {
-      map['sleep'] = Variable<String>(sleep.value);
+      map['sleep'] = Variable<String>($DaysTable.$convertersleepn.toSql(sleep.value));
     }
     if (mood.present) {
-      map['mood'] = Variable<String>(mood.value);
+      map['mood'] = Variable<String>($DaysTable.$convertermoodn.toSql(mood.value));
     }
     if (note.present) {
       map['note'] = Variable<String>(note.value);
@@ -11323,18 +11329,18 @@ typedef $$BodyMeasuresTableProcessedTableManager =
 typedef $$DaysTableCreateCompanionBuilder =
     DaysCompanion Function({
       required String day,
-      Value<bool> closed,
-      Value<String?> sleep,
-      Value<String?> mood,
+      Value<bool?> closed,
+      Value<Feeling?> sleep,
+      Value<Feeling?> mood,
       Value<String?> note,
       Value<int> rowid,
     });
 typedef $$DaysTableUpdateCompanionBuilder =
     DaysCompanion Function({
       Value<String> day,
-      Value<bool> closed,
-      Value<String?> sleep,
-      Value<String?> mood,
+      Value<bool?> closed,
+      Value<Feeling?> sleep,
+      Value<Feeling?> mood,
       Value<String?> note,
       Value<int> rowid,
     });
@@ -11352,10 +11358,11 @@ class $$DaysTableFilterComposer extends Composer<_$BefittingDb, $DaysTable> {
   ColumnFilters<bool> get closed =>
       $composableBuilder(column: $table.closed, builder: (column) => ColumnFilters(column));
 
-  ColumnFilters<String> get sleep =>
-      $composableBuilder(column: $table.sleep, builder: (column) => ColumnFilters(column));
+  ColumnWithTypeConverterFilters<Feeling?, Feeling, String> get sleep =>
+      $composableBuilder(column: $table.sleep, builder: (column) => ColumnWithTypeConverterFilters(column));
 
-  ColumnFilters<String> get mood => $composableBuilder(column: $table.mood, builder: (column) => ColumnFilters(column));
+  ColumnWithTypeConverterFilters<Feeling?, Feeling, String> get mood =>
+      $composableBuilder(column: $table.mood, builder: (column) => ColumnWithTypeConverterFilters(column));
 
   ColumnFilters<String> get note => $composableBuilder(column: $table.note, builder: (column) => ColumnFilters(column));
 }
@@ -11396,9 +11403,11 @@ class $$DaysTableAnnotationComposer extends Composer<_$BefittingDb, $DaysTable> 
 
   GeneratedColumn<bool> get closed => $composableBuilder(column: $table.closed, builder: (column) => column);
 
-  GeneratedColumn<String> get sleep => $composableBuilder(column: $table.sleep, builder: (column) => column);
+  GeneratedColumnWithTypeConverter<Feeling?, String> get sleep =>
+      $composableBuilder(column: $table.sleep, builder: (column) => column);
 
-  GeneratedColumn<String> get mood => $composableBuilder(column: $table.mood, builder: (column) => column);
+  GeneratedColumnWithTypeConverter<Feeling?, String> get mood =>
+      $composableBuilder(column: $table.mood, builder: (column) => column);
 
   GeneratedColumn<String> get note => $composableBuilder(column: $table.note, builder: (column) => column);
 }
@@ -11429,18 +11438,18 @@ class $$DaysTableTableManager
           updateCompanionCallback:
               ({
                 Value<String> day = const Value.absent(),
-                Value<bool> closed = const Value.absent(),
-                Value<String?> sleep = const Value.absent(),
-                Value<String?> mood = const Value.absent(),
+                Value<bool?> closed = const Value.absent(),
+                Value<Feeling?> sleep = const Value.absent(),
+                Value<Feeling?> mood = const Value.absent(),
                 Value<String?> note = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => DaysCompanion(day: day, closed: closed, sleep: sleep, mood: mood, note: note, rowid: rowid),
           createCompanionCallback:
               ({
                 required String day,
-                Value<bool> closed = const Value.absent(),
-                Value<String?> sleep = const Value.absent(),
-                Value<String?> mood = const Value.absent(),
+                Value<bool?> closed = const Value.absent(),
+                Value<Feeling?> sleep = const Value.absent(),
+                Value<Feeling?> mood = const Value.absent(),
                 Value<String?> note = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => DaysCompanion.insert(day: day, closed: closed, sleep: sleep, mood: mood, note: note, rowid: rowid),

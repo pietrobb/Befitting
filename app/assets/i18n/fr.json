@@ -1115,5 +1115,18 @@
  "Vzhľad": "Apparence",
  "Svetlý": "Clair",
  "Tmavý": "Sombre",
- "Stúpanie je odhad z výšok terénu (Mapzen, EU-DEM, SRTM), menej presný než barometer.": "Le dénivelé est estimé d'après les altitudes du terrain (Mapzen, EU-DEM, SRTM), moins précis qu'un baromètre."
+ "Stúpanie je odhad z výšok terénu (Mapzen, EU-DEM, SRTM), menej presný než barometer.": "Le dénivelé est estimé d'après les altitudes du terrain (Mapzen, EU-DEM, SRTM), moins précis qu'un baromètre.",
+ "Poznámka ku dňu": "Note du jour",
+ "Spánok, nálada a pár slov, nepovinné": "Sommeil, humeur et quelques mots, facultatif",
+ "Spánok: {0}": "Sommeil : {0}",
+ "Nálada: {0}": "Humeur : {0}",
+ "Nálada": "Humeur",
+ "Poznámka": "Note",
+ "Zostane v telefóne a v zálohách, AI ju nedostane.": "Elle reste sur le téléphone et dans les sauvegardes, l'IA ne la reçoit pas.",
+ "dobre": "bien",
+ "tak-tak": "moyen",
+ "zle": "mal",
+ "ako sa spalo": "qualité du sommeil",
+ "nálada": "humeur",
+ "poznámka": "note"
 }

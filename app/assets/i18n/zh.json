@@ -1109,5 +1109,18 @@
  "Vzhľad": "外观",
  "Svetlý": "浅色",
  "Tmavý": "深色",
- "Stúpanie je odhad z výšok terénu (Mapzen, EU-DEM, SRTM), menej presný než barometer.": "爬升是根据地形高度得出的估算值 (Mapzen, EU-DEM, SRTM)，不如气压计准确。"
+ "Stúpanie je odhad z výšok terénu (Mapzen, EU-DEM, SRTM), menej presný než barometer.": "爬升是根据地形高度得出的估算值 (Mapzen, EU-DEM, SRTM)，不如气压计准确。",
+ "Poznámka ku dňu": "当日备注",
+ "Spánok, nálada a pár slov, nepovinné": "睡眠、心情和几句话，可不填",
+ "Spánok: {0}": "睡眠：{0}",
+ "Nálada: {0}": "心情：{0}",
+ "Nálada": "心情",
+ "Poznámka": "备注",
+ "Zostane v telefóne a v zálohách, AI ju nedostane.": "只保存在手机和备份中，不会发送给 AI。",
+ "dobre": "好",
+ "tak-tak": "一般",
+ "zle": "差",
+ "ako sa spalo": "睡得如何",
+ "nálada": "心情",
+ "poznámka": "备注"
 }

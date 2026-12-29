@@ -1115,5 +1115,18 @@
  "Vzhľad": "Aspetto",
  "Svetlý": "Chiaro",
  "Tmavý": "Scuro",
- "Stúpanie je odhad z výšok terénu (Mapzen, EU-DEM, SRTM), menej presný než barometer.": "Il dislivello è una stima dalle quote del terreno (Mapzen, EU-DEM, SRTM), meno precisa di un barometro."
+ "Stúpanie je odhad z výšok terénu (Mapzen, EU-DEM, SRTM), menej presný než barometer.": "Il dislivello è una stima dalle quote del terreno (Mapzen, EU-DEM, SRTM), meno precisa di un barometro.",
+ "Poznámka ku dňu": "Nota del giorno",
+ "Spánok, nálada a pár slov, nepovinné": "Sonno, umore e due parole, facoltativo",
+ "Spánok: {0}": "Sonno: {0}",
+ "Nálada: {0}": "Umore: {0}",
+ "Nálada": "Umore",
+ "Poznámka": "Nota",
+ "Zostane v telefóne a v zálohách, AI ju nedostane.": "Resta sul telefono e nei backup, l'IA non la riceve.",
+ "dobre": "bene",
+ "tak-tak": "così così",
+ "zle": "male",
+ "ako sa spalo": "come si è dormito",
+ "nálada": "umore",
+ "poznámka": "nota"
 }

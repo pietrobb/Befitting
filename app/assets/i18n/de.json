@@ -1115,5 +1115,18 @@
  "Vzhľad": "Darstellung",
  "Svetlý": "Hell",
  "Tmavý": "Dunkel",
- "Stúpanie je odhad z výšok terénu (Mapzen, EU-DEM, SRTM), menej presný než barometer.": "Der Anstieg ist aus Geländehöhen geschätzt (Mapzen, EU-DEM, SRTM) und weniger genau als mit Barometer."
+ "Stúpanie je odhad z výšok terénu (Mapzen, EU-DEM, SRTM), menej presný než barometer.": "Der Anstieg ist aus Geländehöhen geschätzt (Mapzen, EU-DEM, SRTM) und weniger genau als mit Barometer.",
+ "Poznámka ku dňu": "Notiz zum Tag",
+ "Spánok, nálada a pár slov, nepovinné": "Schlaf, Stimmung und ein paar Worte, freiwillig",
+ "Spánok: {0}": "Schlaf: {0}",
+ "Nálada: {0}": "Stimmung: {0}",
+ "Nálada": "Stimmung",
+ "Poznámka": "Notiz",
+ "Zostane v telefóne a v zálohách, AI ju nedostane.": "Sie bleibt auf dem Telefon und in den Backups, die KI bekommt sie nicht.",
+ "dobre": "gut",
+ "tak-tak": "mittel",
+ "zle": "schlecht",
+ "ako sa spalo": "wie geschlafen",
+ "nálada": "Stimmung",
+ "poznámka": "Notiz"
 }

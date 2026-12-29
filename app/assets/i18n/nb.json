@@ -1115,5 +1115,18 @@
  "Vzhľad": "Utseende",
  "Svetlý": "Lyst",
  "Tmavý": "Mørkt",
- "Stúpanie je odhad z výšok terénu (Mapzen, EU-DEM, SRTM), menej presný než barometer.": "Stigningen er anslått ut fra terrenghøyder (Mapzen, EU-DEM, SRTM) og er mindre nøyaktig enn et barometer."
+ "Stúpanie je odhad z výšok terénu (Mapzen, EU-DEM, SRTM), menej presný než barometer.": "Stigningen er anslått ut fra terrenghøyder (Mapzen, EU-DEM, SRTM) og er mindre nøyaktig enn et barometer.",
+ "Poznámka ku dňu": "Notat for dagen",
+ "Spánok, nálada a pár slov, nepovinné": "Søvn, humør og noen ord, valgfritt",
+ "Spánok: {0}": "Søvn: {0}",
+ "Nálada: {0}": "Humør: {0}",
+ "Nálada": "Humør",
+ "Poznámka": "Notat",
+ "Zostane v telefóne a v zálohách, AI ju nedostane.": "Det blir på telefonen og i sikkerhetskopiene, AI får det ikke.",
+ "dobre": "bra",
+ "tak-tak": "middels",
+ "zle": "dårlig",
+ "ako sa spalo": "hvordan søvnen var",
+ "nálada": "humør",
+ "poznámka": "notat"
 }

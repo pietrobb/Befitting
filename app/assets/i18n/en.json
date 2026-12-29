@@ -1115,5 +1115,18 @@
  "Vzhľad": "Appearance",
  "Svetlý": "Light",
  "Tmavý": "Dark",
- "Stúpanie je odhad z výšok terénu (Mapzen, EU-DEM, SRTM), menej presný než barometer.": "Ascent is an estimate from terrain heights (Mapzen, EU-DEM, SRTM), less accurate than a barometer."
+ "Stúpanie je odhad z výšok terénu (Mapzen, EU-DEM, SRTM), menej presný než barometer.": "Ascent is an estimate from terrain heights (Mapzen, EU-DEM, SRTM), less accurate than a barometer.",
+ "Poznámka ku dňu": "Note for the day",
+ "Spánok, nálada a pár slov, nepovinné": "Sleep, mood and a few words, optional",
+ "Spánok: {0}": "Sleep: {0}",
+ "Nálada: {0}": "Mood: {0}",
+ "Nálada": "Mood",
+ "Poznámka": "Note",
+ "Zostane v telefóne a v zálohách, AI ju nedostane.": "It stays on the phone and in backups; the AI never gets it.",
+ "dobre": "good",
+ "tak-tak": "so-so",
+ "zle": "bad",
+ "ako sa spalo": "how you slept",
+ "nálada": "mood",
+ "poznámka": "note"
 }

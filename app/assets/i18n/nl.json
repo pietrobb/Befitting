@@ -1115,5 +1115,18 @@
  "Vzhľad": "Weergave",
  "Svetlý": "Licht",
  "Tmavý": "Donker",
- "Stúpanie je odhad z výšok terénu (Mapzen, EU-DEM, SRTM), menej presný než barometer.": "De stijging is geschat op basis van terreinhoogtes (Mapzen, EU-DEM, SRTM) en minder nauwkeurig dan een barometer."
+ "Stúpanie je odhad z výšok terénu (Mapzen, EU-DEM, SRTM), menej presný než barometer.": "De stijging is geschat op basis van terreinhoogtes (Mapzen, EU-DEM, SRTM) en minder nauwkeurig dan een barometer.",
+ "Poznámka ku dňu": "Notitie bij de dag",
+ "Spánok, nálada a pár slov, nepovinné": "Slaap, stemming en een paar woorden, optioneel",
+ "Spánok: {0}": "Slaap: {0}",
+ "Nálada: {0}": "Stemming: {0}",
+ "Nálada": "Stemming",
+ "Poznámka": "Notitie",
+ "Zostane v telefóne a v zálohách, AI ju nedostane.": "Blijft op de telefoon en in back-ups; de AI krijgt ze niet.",
+ "dobre": "goed",
+ "tak-tak": "matig",
+ "zle": "slecht",
+ "ako sa spalo": "hoe geslapen",
+ "nálada": "stemming",
+ "poznámka": "notitie"
 }

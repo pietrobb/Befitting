@@ -1109,5 +1109,18 @@
  "Vzhľad": "Megjelenés",
  "Svetlý": "Világos",
  "Tmavý": "Sötét",
- "Stúpanie je odhad z výšok terénu (Mapzen, EU-DEM, SRTM), menej presný než barometer.": "Az emelkedés a terep magasságaiból becsült érték (Mapzen, EU-DEM, SRTM), pontatlanabb, mint a barométer."
+ "Stúpanie je odhad z výšok terénu (Mapzen, EU-DEM, SRTM), menej presný než barometer.": "Az emelkedés a terep magasságaiból becsült érték (Mapzen, EU-DEM, SRTM), pontatlanabb, mint a barométer.",
+ "Poznámka ku dňu": "Jegyzet a naphoz",
+ "Spánok, nálada a pár slov, nepovinné": "Alvás, hangulat és pár szó, nem kötelező",
+ "Spánok: {0}": "Alvás: {0}",
+ "Nálada: {0}": "Hangulat: {0}",
+ "Nálada": "Hangulat",
+ "Poznámka": "Jegyzet",
+ "Zostane v telefóne a v zálohách, AI ju nedostane.": "A telefonon és a mentésekben marad, az AI nem kapja meg.",
+ "dobre": "jó",
+ "tak-tak": "közepes",
+ "zle": "rossz",
+ "ako sa spalo": "alvás minősége",
+ "nálada": "hangulat",
+ "poznámka": "jegyzet"
 }

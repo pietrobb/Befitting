@@ -1652,6 +1652,51 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
+  testWidgets('poznámka ku dňu: zápis, zrušená úprava, iný deň a zmazanie', (tester) async {
+    await show(
+      tester,
+      () => Scaffold(body: TodayPage(app, onMovement: () {})),
+      size: const Size(320, 900),
+    );
+    Future<void> tap(String text) async {
+      await tester.ensureVisible(find.text(text));
+      await tester.tap(find.text(text));
+      await settle(tester);
+    }
+
+    final chips = find.byType(ChoiceChip);
+    await tap('Poznámka ku dňu');
+    await tester.tap(chips.at(0)); // spánok dobre
+    await tester.tap(chips.at(5)); // nálada zle
+    await tester.enterText(find.byType(TextField), 'Dlhá cesta');
+    await tester.tapAt(const Offset(5, 5));
+    await settle(tester);
+    expect(find.text('Dlhá cesta'), findsOneWidget, reason: 'ťuknutie vedľa rozpísané nezahodí');
+    await tap('Uložiť');
+    expect(find.text('Spánok: dobre · Nálada: zle'), findsOneWidget);
+    expect(find.text('Dlhá cesta'), findsOneWidget);
+
+    await tap('Dlhá cesta');
+    await tester.enterText(find.byType(TextField), 'omyl');
+    await tap('Zrušiť');
+    expect(find.text('Dlhá cesta'), findsOneWidget);
+
+    app.showDay(app.today.subtract(const Duration(days: 1)));
+    await settle(tester);
+    expect(find.text('Dlhá cesta'), findsNothing);
+    app.showDay(null);
+    await settle(tester);
+
+    await tap('Dlhá cesta');
+    await tester.tap(chips.at(0));
+    await tester.tap(chips.at(5));
+    await tester.enterText(find.byType(TextField), '');
+    await tap('Uložiť');
+    expect(find.text('Poznámka ku dňu'), findsOneWidget);
+    expect(await tester.runAsync(() => app.db.select(app.db.days).get()), isEmpty);
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('skončený deň s jedlom je uzavretý sám a dá sa znova otvoriť', (tester) async {
     final y = app.today.subtract(const Duration(days: 1));
     await tester.runAsync(() async {
