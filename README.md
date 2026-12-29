@@ -4,7 +4,14 @@ A personal food and movement diary. From what you eat and how your weight change
 
 Your data stays on your phone. There is no Befitting server and no account.
 
-**Status:** in development, not released yet. Android comes first, an iPhone version is in progress on the `iphone` branch.
+**Status:** first public version for Android 8.0 and newer. An iPhone version is in progress on the `iphone` branch, not released yet.
+
+## Install
+
+Download an APK from [Releases](https://github.com/pietrobb/Befitting/releases/latest), open it on the phone and allow installing from that source.
+
+- `befitting-…-play.apk` for phones with Google Play services. If you are not sure, take this one.
+- `befitting-…-foss.apk` for phones without Google services.
 
 ## What it does
 
