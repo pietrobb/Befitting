@@ -1,9 +1,15 @@
+import java.util.Properties
+
 plugins {
     id("com.android.application")
     id("kotlin-android")
     // The Flutter Gradle Plugin must be applied after the Android and Kotlin Gradle plugins.
     id("dev.flutter.flutter-gradle-plugin")
 }
+
+// Kľúč na vydanie je mimo gitu: -P releaseKey=cesta ku key.properties. Bez neho sa podpisuje ladiacim kľúčom, zostava
+// s iným podpisom sa cez appku, ktorá už v telefóne je, nedá nainštalovať.
+val releaseKey = (findProperty("releaseKey") as String?)?.let { file(it) }
 
 android {
     namespace = "io.github.pietrobb.befitting"
@@ -47,10 +53,19 @@ android {
         }
     }
 
+    if (releaseKey != null) {
+        val key = Properties().apply { releaseKey.reader().use { load(it) } }
+        signingConfigs.create("release") {
+            storeFile = releaseKey.resolveSibling(key.getProperty("storeFile"))
+            storePassword = key.getProperty("storePassword")
+            keyAlias = key.getProperty("keyAlias")
+            keyPassword = key.getProperty("keyPassword")
+        }
+    }
+
     buildTypes {
         release {
-            // Prototyp sa podpisuje ladiacim kľúčom; vlastný kľúč príde s vydaním (etapa 7).
-            signingConfig = signingConfigs.getByName("debug")
+            signingConfig = signingConfigs.getByName(if (releaseKey == null) "debug" else "release")
         }
     }
 }

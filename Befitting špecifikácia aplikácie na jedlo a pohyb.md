@@ -501,7 +501,7 @@ Appka nemá vlastný server. Von ide len to, čo používateľ zapne.
 
 | Kam | Čo sa posiela | Kedy |
 | --- | --- | --- |
-| AI poskytovateľ | text a fotky jedla | len so zapnutou cloudovou AI |
+| AI poskytovateľ | text a fotky jedla bez polohy, čas jedla, názvy vlastných potravín a receptov, bežné porcie potravín zo správy, položky jedla, ktoré používateľ zadal alebo odobral; fotky obalu, ktorý má prečítať | len so zapnutou AI, pri vlastnom serveri ide všetko len naň |
 | Open Food Facts | čiarový kód | pri skenovaní |
 | Open Food Facts | údaje a fotky obalu, meno a heslo účtu, náhodné označenie inštalácie | len pri výrobku, ktorý používateľ uloží s voľbou „Pridať aj do verejnej databázy“ |
 | Zdroj máp a výšok | číslo mapovej dlaždice, teda približná oblasť | pri prezeraní mapy a po trase bez barometra, dá sa vypnúť |
