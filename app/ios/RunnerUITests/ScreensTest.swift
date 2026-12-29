@@ -36,6 +36,31 @@ final class ScreensTest: AppCase {
     shot("33 jedlo zapísané")
   }
 
+  /// Na malom displeji musí nad klávesnicou ostať vidno nájdenú potravinu aj tlačidlo na zapísanie.
+  func testHladanieZjedeneho() {
+    launch()
+    if find("Dnes nie", within: 6) != nil { tap("Dnes nie") }
+    addEgg()
+    tap("Pridať jedlo")
+    shot("36 pridať jedlo s históriou")
+    type("vaj")
+    let keyboard = app.keyboards.firstMatch
+    XCTAssertTrue(keyboard.waitForExistence(timeout: 5))
+    shot("37 hľadanie s klávesnicou")
+    guard let egg = find("Vajce") else { return XCTFail("Vajce sa nenašlo") }
+    XCTAssertTrue(egg.label.contains("Naposledy 110"), egg.label)
+    XCTAssertLessThanOrEqual(egg.frame.maxY, keyboard.frame.minY)
+    egg.tap()
+    guard let add = find("Pridať ·") else { return XCTFail("Chýba tlačidlo Pridať") }
+    shot("38 vybraté s klávesnicou")
+    XCTAssertLessThanOrEqual(add.frame.maxY, keyboard.frame.minY)
+    XCTAssertLessThanOrEqual(egg.frame.maxY, add.frame.minY)
+    add.tap()
+    XCTAssertNotNil(find("Potvrdiť jedlo"))
+    shot("39 zapísané z histórie")
+    tap("Potvrdiť jedlo")
+  }
+
   func testPoznamkaKuDnu() {
     launch()
     if find("Dnes nie", within: 6) != nil { tap("Dnes nie") }
