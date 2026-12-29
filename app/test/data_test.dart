@@ -19,6 +19,7 @@ import 'package:befitting_core/befitting_core.dart';
 import 'package:befitting_core/database.dart';
 import 'package:drift/drift.dart' show driftRuntimeOptions;
 import 'package:drift/native.dart';
+import 'package:flutter/foundation.dart' show debugDefaultTargetPlatformOverride;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -41,6 +42,9 @@ class MemoryKeys extends KeyStore {
   @override
   Future<void> writeFacts(String? account) async => facts = account;
   String? facts;
+
+  @override
+  Future<void> clear() async => keys.clear();
 }
 
 /// Súbor, pri ktorého zápise appka spadne na polceste.
@@ -267,6 +271,28 @@ void main() {
         await opened.db.close();
       }
     });
+  });
+
+  test('na iPhone sa kľúče po novej inštalácii zmažú, po poškodenej databáze nie', () async {
+    for (final (platform, file, left) in [
+      (TargetPlatform.iOS, null, 0),
+      (TargetPlatform.iOS, 'befitting-poskodena-1.db', 2),
+      (TargetPlatform.android, null, 2),
+    ]) {
+      final dir = Directory('${root.path}/kluce-${platform.name}-$file');
+      final tracks = Directory('${dir.path}/tracks')..createSync(recursive: true);
+      if (file != null) File('${dir.path}/$file').writeAsStringSync('x');
+      final keys = MemoryKeys();
+      debugDefaultTargetPlatformOverride = platform;
+      addTearDown(() => debugDefaultTargetPlatformOverride = null);
+      Future<void> start() async =>
+          (await AppData.open(TrackingStatus({...status, 'tracksDir': tracks.path}), keys: keys)).db.close();
+      await start();
+      expect(keys.keys, hasLength(left), reason: '${platform.name}, $file');
+      await keys.write(LlmProvider.anthropic, 'novy');
+      await start();
+      expect(keys.keys, hasLength(left + 1), reason: 'ďalší štart kľúče nechá');
+    }
   });
 
   test('obnova sa dá vrátiť', () async {
