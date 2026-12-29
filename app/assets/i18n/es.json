@@ -275,7 +275,6 @@
  "Dĺžka, ak ju poznáte": "Distancia, si la conoce",
  "Stúpanie, ak ho poznáte": "Desnivel positivo, si lo conoce",
  "Body aj energia sa odhadnú z dĺžky a trvania. Bez dĺžky sa ráta len čas ako svižná chôdza.": "Los puntos y la energía se estiman a partir de la distancia y la duración. Sin distancia solo cuenta el tiempo, como caminata a paso ligero.",
- "Každá minúta je jeden bod. Energia sa pri tomto pohybe zatiaľ neráta.": "Cada minuto es un punto. En esta actividad la energía todavía no se calcula.",
  "Uložiť pohyb": "Guardar actividad",
  "Raňajky": "Desayuno",
  "Obed": "Almuerzo",
@@ -513,7 +512,6 @@
  "Body": "Puntos",
  "Energia": "Energía",
  "zadať váhu": "introducir el peso",
- "zatiaľ nerátam": "aún sin calcular",
  "Kroky": "Pasos",
  "Klesanie": "Bajada",
  "Priemer": "Media",
@@ -1109,5 +1107,8 @@
  "Tep od {0} do {1}": "Pulso de {0} a {1}",
  "tepov/min": "lat./min",
  "spánok h": "sueño h",
- "pokojový tep": "pulso en reposo"
+ "pokojový tep": "pulso en reposo",
+ "Energia je hrubý odhad podľa času, ako pri miernom pohybe.": "La energía es una estimación aproximada según el tiempo, como en una actividad moderada.",
+ "Energia je odhad z rýchlosti a stúpania pre jazdu bez motora.": "La energía es una estimación según la velocidad y el ascenso, sin motor.",
+ "Každá minúta je jeden bod. Energia sa odhadne, len ak zadáte dĺžku.": "Cada minuto es un punto. La energía solo se estima si introduce la distancia."
 }

@@ -18,7 +18,7 @@ class Movement extends ChangeNotifier {
   BatteryReport battery = (activePercentPerHour: null, idlePercentPerDay: null);
   double? weight;
 
-  /// Energia trás, `null` bez váhy alebo pri inom pohybe než chôdza.
+  /// Energia trás, `null` bez váhy.
   Map<Track, double?> energy = const {};
   Map<String, int> _steps = const {};
 

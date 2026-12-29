@@ -272,7 +272,6 @@
  "Dĺžka, ak ju poznáte": "Mesafe, biliyorsanız",
  "Stúpanie, ak ho poznáte": "Tırmanış, biliyorsanız",
  "Body aj energia sa odhadnú z dĺžky a trvania. Bez dĺžky sa ráta len čas ako svižná chôdza.": "Puanlar ve enerji, mesafe ile süreden tahmin edilir. Mesafe yoksa yalnızca süre, tempolu yürüyüş olarak sayılır.",
- "Každá minúta je jeden bod. Energia sa pri tomto pohybe zatiaľ neráta.": "Her dakika bir puandır. Bu hareket için enerji henüz hesaplanmıyor.",
  "Uložiť pohyb": "Hareketi kaydet",
  "Raňajky": "Kahvaltı",
  "Obed": "Öğle yemeği",
@@ -508,7 +507,6 @@
  "Body": "Puan",
  "Energia": "Enerji",
  "zadať váhu": "kilo gir",
- "zatiaľ nerátam": "henüz hesaplanmıyor",
  "Kroky": "Adım",
  "Klesanie": "İniş",
  "Priemer": "Ortalama",
@@ -1103,5 +1101,8 @@
  "Tep od {0} do {1}": "Nabız: {0} – {1}",
  "tepov/min": "atım/dk",
  "spánok h": "uyku sa",
- "pokojový tep": "dinlenme nabzı"
+ "pokojový tep": "dinlenme nabzı",
+ "Energia je hrubý odhad podľa času, ako pri miernom pohybe.": "Enerji, orta düzeyde harekette olduğu gibi süreye göre kaba bir tahmindir.",
+ "Energia je odhad z rýchlosti a stúpania pre jazdu bez motora.": "Enerji, motorsuz sürüş için hız ve tırmanıştan tahmin edilir.",
+ "Každá minúta je jeden bod. Energia sa odhadne, len ak zadáte dĺžku.": "Her dakika bir puandır. Enerji yalnızca mesafeyi girerseniz tahmin edilir."
 }

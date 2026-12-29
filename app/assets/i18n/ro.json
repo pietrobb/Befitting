@@ -278,7 +278,6 @@
  "Dĺžka, ak ju poznáte": "Distanța, dacă o știți",
  "Stúpanie, ak ho poznáte": "Urcarea, dacă o știți",
  "Body aj energia sa odhadnú z dĺžky a trvania. Bez dĺžky sa ráta len čas ako svižná chôdza.": "Punctele și energia se estimează din distanță și durată. Fără distanță se ia în calcul numai timpul, ca mers alert.",
- "Každá minúta je jeden bod. Energia sa pri tomto pohybe zatiaľ neráta.": "Fiecare minut este un punct. Energia nu se calculează deocamdată pentru această mișcare.",
  "Uložiť pohyb": "Salvați mișcarea",
  "Raňajky": "Mic dejun",
  "Obed": "Prânz",
@@ -518,7 +517,6 @@
  "Body": "Puncte",
  "Energia": "Energie",
  "zadať váhu": "introduceți greutatea",
- "zatiaľ nerátam": "încă nu calculez",
  "Kroky": "Pași",
  "Klesanie": "Coborâre",
  "Priemer": "Medie",
@@ -1115,5 +1113,8 @@
  "Tep od {0} do {1}": "Puls de la {0} la {1}",
  "tepov/min": "bătăi/min",
  "spánok h": "somn h",
- "pokojový tep": "puls în repaus"
+ "pokojový tep": "puls în repaus",
+ "Energia je hrubý odhad podľa času, ako pri miernom pohybe.": "Energia este o estimare aproximativă după timp, ca la mișcarea moderată.",
+ "Energia je odhad z rýchlosti a stúpania pre jazdu bez motora.": "Energia este estimată din viteză și urcare, pentru deplasare fără motor.",
+ "Každá minúta je jeden bod. Energia sa odhadne, len ak zadáte dĺžku.": "Fiecare minut este un punct. Energia se estimează doar dacă introduceți distanța."
 }

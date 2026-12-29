@@ -275,7 +275,6 @@
  "Dĺžka, ak ju poznáte": "Sträcka, om du vet den",
  "Stúpanie, ak ho poznáte": "Stigning, om du vet den",
  "Body aj energia sa odhadnú z dĺžky a trvania. Bez dĺžky sa ráta len čas ako svižná chôdza.": "Poäng och energi uppskattas från sträcka och tid. Utan sträcka räknas bara tiden, som rask promenad.",
- "Každá minúta je jeden bod. Energia sa pri tomto pohybe zatiaľ neráta.": "Varje minut är en poäng. Energin räknas inte för den här rörelsen än.",
  "Uložiť pohyb": "Spara rörelse",
  "Raňajky": "Frukost",
  "Obed": "Lunch",
@@ -513,7 +512,6 @@
  "Body": "Poäng",
  "Energia": "Energi",
  "zadať váhu": "ange vikt",
- "zatiaľ nerátam": "räknas inte än",
  "Kroky": "Steg",
  "Klesanie": "Nedstigning",
  "Priemer": "Genomsnitt",
@@ -1109,5 +1107,8 @@
  "Tep od {0} do {1}": "Puls från {0} till {1}",
  "tepov/min": "slag/min",
  "spánok h": "sömn h",
- "pokojový tep": "vilopuls"
+ "pokojový tep": "vilopuls",
+ "Energia je hrubý odhad podľa času, ako pri miernom pohybe.": "Energin är en grov uppskattning utifrån tiden, som vid måttlig rörelse.",
+ "Energia je odhad z rýchlosti a stúpania pre jazdu bez motora.": "Energin är uppskattad utifrån fart och stigning, för färd utan motor.",
+ "Každá minúta je jeden bod. Energia sa odhadne, len ak zadáte dĺžku.": "Varje minut är en poäng. Energin uppskattas bara om du anger distansen."
 }

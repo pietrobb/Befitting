@@ -278,7 +278,6 @@
  "Dĺžka, ak ju poznáte": "Расстояние, если знаете",
  "Stúpanie, ak ho poznáte": "Подъём, если знаете",
  "Body aj energia sa odhadnú z dĺžky a trvania. Bez dĺžky sa ráta len čas ako svižná chôdza.": "Баллы и энергия оцениваются по расстоянию и длительности. Без расстояния учитывается только время, как быстрая ходьба.",
- "Každá minúta je jeden bod. Energia sa pri tomto pohybe zatiaľ neráta.": "Каждая минута — один балл. Энергия для этого движения пока не считается.",
  "Uložiť pohyb": "Сохранить движение",
  "Raňajky": "Завтрак",
  "Obed": "Обед",
@@ -518,7 +517,6 @@
  "Body": "Баллы",
  "Energia": "Энергия",
  "zadať váhu": "ввести вес",
- "zatiaľ nerátam": "пока не считается",
  "Kroky": "Шаги",
  "Klesanie": "Спуск",
  "Priemer": "Средняя",
@@ -1115,5 +1113,8 @@
  "Tep od {0} do {1}": "Пульс от {0} до {1}",
  "tepov/min": "уд./мин",
  "spánok h": "сон ч",
- "pokojový tep": "пульс в покое"
+ "pokojový tep": "пульс в покое",
+ "Energia je hrubý odhad podľa času, ako pri miernom pohybe.": "Энергия — грубая оценка по времени, как при умеренной нагрузке.",
+ "Energia je odhad z rýchlosti a stúpania pre jazdu bez motora.": "Энергия оценена по скорости и подъёму, для езды без мотора.",
+ "Každá minúta je jeden bod. Energia sa odhadne, len ak zadáte dĺžku.": "Каждая минута — один балл. Энергия оценивается, только если вы введёте расстояние."
 }

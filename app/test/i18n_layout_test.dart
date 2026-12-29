@@ -321,6 +321,18 @@ void main() {
             child: TrackDetail(track(), energyKcal: 250, onDelete: () {}, onDecide: (_) {}, onWeight: (_) {}),
           ),
         ),
+        for (final sport in ['BIKE', 'OTHER'])
+          (
+            'Jazda $sport',
+            () => SingleChildScrollView(
+              child: TrackDetail(
+                Track.parse('x', 'S;0;1;60\nA;$sport\nP;0;10.0;20.0;5;;\nP;600000;10.009;20.0;5;;\nE;600000;WALK;x\n'),
+                onDelete: () {},
+                onDecide: (_) {},
+                onWeight: (_) {},
+              ),
+            ),
+          ),
         ('Rozdelenie', () => SplitPage(app, track())),
         ('Orezanie', () => TrimPage(app, track())),
         ('Vlastné hodnoty', () => const FoodValuesDialog(drink: true)),

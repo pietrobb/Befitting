@@ -53,7 +53,7 @@ class TrackDetail extends StatelessWidget {
   /// Ďalšie úpravy okrem zmazania.
   final List<(IconData, String, VoidCallback)> edits;
 
-  /// `null`, kým nie je známa váha, a pri inom pohybe než chôdza.
+  /// `null`, kým nie je známa váha.
   final double? energyKcal;
   final VoidCallback onDelete;
   final void Function(bool keep) onDecide;
@@ -114,8 +114,8 @@ class TrackDetail extends StatelessWidget {
                 energyKcal == null ? null : grouped(energyKcal!.round()),
                 'kcal',
                 Palette.tomatoTint,
-                missing: walk ? tr('zadať váhu') : tr('zatiaľ nerátam'),
-                onTap: walk && energyKcal == null ? () => _askWeight(context) : null,
+                missing: tr('zadať váhu'),
+                onTap: energyKcal == null ? () => _askWeight(context) : null,
               ),
             if (bare && t.byHand == null) _Tile(tr('Kroky'), grouped(t.steps), '', Palette.skyTint),
           ],
@@ -149,8 +149,15 @@ class TrackDetail extends StatelessWidget {
             bare ? tr('Zapísané ručne. Bez kilometrov sa energia neráta.') : tr('Zapísané ručne, energia je odhad.'),
             style: body(13),
           )
-        else if (!bare && climb == null && energyKcal != null)
+        else if (!bare && climb == null && energyKcal != null && t.sport != Sport.other)
           Text(tr('Bez barometra sa energia ráta ako po rovine.'), style: body(13)),
+        if (!bare && !walk)
+          Text(
+            t.sport == Sport.other
+                ? tr('Energia je hrubý odhad podľa času, ako pri miernom pohybe.')
+                : tr('Energia je odhad z rýchlosti a stúpania pre jazdu bez motora.'),
+            style: body(13),
+          ),
         if (t.kind == TrackKind.ask) ...[
           Text(tr('Nevzdialili ste sa ani 50 m od začiatku.'), style: body(15)),
           Row(
@@ -285,9 +292,9 @@ class DaySummary extends StatelessWidget {
   Widget build(BuildContext context) {
     final sum = sumOf(tracks);
     final outside = sum.footM + sum.otherM > 0;
-    final walks = tracks.where((t) => t.hasDistance && t.sport == Sport.walk);
-    final noWeight = walks.any((t) => energy[t] == null);
-    final kcal = walks.fold(0.0, (s, t) => s + (energy[t] ?? 0));
+    final measured = tracks.where((t) => t.hasDistance);
+    final noWeight = measured.any((t) => energy[t] == null);
+    final kcal = measured.fold(0.0, (s, t) => s + (energy[t] ?? 0));
     final stepsTile = _Tile(tr('Kroky za deň'), steps == null ? null : grouped(steps!), '', Palette.skyTint);
     if (tracks.isEmpty) return Row(children: [stepsTile]);
     return Column(
@@ -319,7 +326,7 @@ class DaySummary extends StatelessWidget {
           spacing: 8,
           children: [
             _Tile(tr('Body'), '${sum.effort.round()}', '', Palette.mustardTint, onTap: () => showGoalInfo(context)),
-            if (walks.isNotEmpty)
+            if (measured.isNotEmpty)
               _Tile(
                 tr('Energia'),
                 noWeight ? null : grouped(kcal.round()),

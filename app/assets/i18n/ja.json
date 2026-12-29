@@ -272,7 +272,6 @@
  "Dĺžka, ak ju poznáte": "距離（わかれば）",
  "Stúpanie, ak ho poznáte": "上り（わかれば）",
  "Body aj energia sa odhadnú z dĺžky a trvania. Bez dĺžky sa ráta len čas ako svižná chôdza.": "ポイントとエネルギーは距離と時間から推定します。距離がなければ、時間だけを早歩きとして数えます。",
- "Každá minúta je jeden bod. Energia sa pri tomto pohybe zatiaľ neráta.": "1 分につき 1 ポイントです。この運動のエネルギーはまだ計算されません。",
  "Uložiť pohyb": "運動を保存",
  "Raňajky": "朝食",
  "Obed": "昼食",
@@ -508,7 +507,6 @@
  "Body": "ポイント",
  "Energia": "エネルギー",
  "zadať váhu": "体重を入力",
- "zatiaľ nerátam": "まだ計算しません",
  "Kroky": "歩数",
  "Klesanie": "下り",
  "Priemer": "平均",
@@ -1103,5 +1101,8 @@
  "Tep od {0} do {1}": "心拍数 {0}～{1}",
  "tepov/min": "拍/分",
  "spánok h": "睡眠 時間",
- "pokojový tep": "安静時心拍数"
+ "pokojový tep": "安静時心拍数",
+ "Energia je hrubý odhad podľa času, ako pri miernom pohybe.": "エネルギーは、中程度の運動として時間から出した大まかな推定です。",
+ "Energia je odhad z rýchlosti a stúpania pre jazdu bez motora.": "エネルギーは、モーターなしの走行として速さと上りから推定しています。",
+ "Každá minúta je jeden bod. Energia sa odhadne, len ak zadáte dĺžku.": "1 分につき 1 ポイントです。エネルギーは距離を入力した場合だけ推定します。"
 }

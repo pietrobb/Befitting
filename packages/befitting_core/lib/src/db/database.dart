@@ -233,8 +233,7 @@ class BefittingDb extends _$BefittingDb {
 
   static String trackOrigin(String trackId) => 'track:$trackId';
 
-  /// Uloží ukončenú trasu a vráti jej energiu, `null` pri pohybe bez trasy, inom než chôdza
-  /// alebo bez známej váhy.
+  /// Uloží ukončenú trasu a vráti jej energiu, `null` pri pohybe bez trasy alebo bez známej váhy.
   ///
   /// Opakované volanie nič nezdvojí, len prepočíta dĺžku, energiu a výšky, ak sa zmenila váha alebo výpočet. Bežiaci záznam
   /// a trasu, o ktorej má rozhodnúť používateľ, neukladá.
@@ -254,7 +253,7 @@ class BefittingDb extends _$BefittingDb {
   }
 
   Future<double?> _saveTrack(Track t, double? weight, Activity? old) async {
-    final energy = weight == null || !t.hasRoute || t.sport != Sport.walk ? null : t.energyKcal(weight);
+    final energy = weight == null || !t.hasRoute ? null : t.energyKcal(weight);
     if (t.kind == null || t.kind == TrackKind.ask) return energy;
     final route = t.kind == TrackKind.walk && t.hasRoute;
     final kind = switch (t.kind!) {

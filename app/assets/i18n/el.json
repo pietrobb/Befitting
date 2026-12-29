@@ -275,7 +275,6 @@
  "Dĺžka, ak ju poznáte": "Απόσταση, αν την ξέρετε",
  "Stúpanie, ak ho poznáte": "Ανάβαση, αν την ξέρετε",
  "Body aj energia sa odhadnú z dĺžky a trvania. Bez dĺžky sa ráta len čas ako svižná chôdza.": "Οι πόντοι και η ενέργεια εκτιμώνται από την απόσταση και τη διάρκεια. Χωρίς απόσταση μετρά μόνο ο χρόνος, ως γρήγορο περπάτημα.",
- "Každá minúta je jeden bod. Energia sa pri tomto pohybe zatiaľ neráta.": "Κάθε λεπτό είναι ένας πόντος. Η ενέργεια δεν υπολογίζεται ακόμη για αυτή την κίνηση.",
  "Uložiť pohyb": "Αποθήκευση κίνησης",
  "Raňajky": "Πρωινό",
  "Obed": "Μεσημεριανό",
@@ -513,7 +512,6 @@
  "Body": "Πόντοι",
  "Energia": "Ενέργεια",
  "zadať váhu": "εισαγωγή βάρους",
- "zatiaľ nerátam": "δεν υπολογίζεται ακόμη",
  "Kroky": "Βήματα",
  "Klesanie": "Κατάβαση",
  "Priemer": "Μέσος όρος",
@@ -1109,5 +1107,8 @@
  "Tep od {0} do {1}": "Παλμοί από {0} έως {1}",
  "tepov/min": "παλμοί/λ.",
  "spánok h": "ύπνος ώ.",
- "pokojový tep": "παλμοί ηρεμίας"
+ "pokojový tep": "παλμοί ηρεμίας",
+ "Energia je hrubý odhad podľa času, ako pri miernom pohybe.": "Η ενέργεια είναι πρόχειρη εκτίμηση από τον χρόνο, όπως σε μέτρια δραστηριότητα.",
+ "Energia je odhad z rýchlosti a stúpania pre jazdu bez motora.": "Η ενέργεια εκτιμάται από την ταχύτητα και την ανάβαση, για κίνηση χωρίς κινητήρα.",
+ "Každá minúta je jeden bod. Energia sa odhadne, len ak zadáte dĺžku.": "Κάθε λεπτό είναι ένας πόντος. Η ενέργεια εκτιμάται μόνο αν δώσετε την απόσταση."
 }

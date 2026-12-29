@@ -272,7 +272,6 @@
  "Dĺžka, ak ju poznáte": "距离（如果知道）",
  "Stúpanie, ak ho poznáte": "爬升（如果知道）",
  "Body aj energia sa odhadnú z dĺžky a trvania. Bez dĺžky sa ráta len čas ako svižná chôdza.": "分数和能量根据距离和时长估算。没有距离时，只按快走计算时间。",
- "Každá minúta je jeden bod. Energia sa pri tomto pohybe zatiaľ neráta.": "每分钟一分。这项运动暂不计算能量。",
  "Uložiť pohyb": "保存运动",
  "Raňajky": "早餐",
  "Obed": "午餐",
@@ -508,7 +507,6 @@
  "Body": "分数",
  "Energia": "能量",
  "zadať váhu": "输入体重",
- "zatiaľ nerátam": "暂不计算",
  "Kroky": "步数",
  "Klesanie": "下降",
  "Priemer": "平均",
@@ -1103,5 +1101,8 @@
  "Tep od {0} do {1}": "心率从 {0} 到 {1}",
  "tepov/min": "次/分",
  "spánok h": "睡眠 小时",
- "pokojový tep": "静息心率"
+ "pokojový tep": "静息心率",
+ "Energia je hrubý odhad podľa času, ako pri miernom pohybe.": "能量按中等强度运动根据时间粗略估算。",
+ "Energia je odhad z rýchlosti a stúpania pre jazdu bez motora.": "能量根据速度和爬升估算，适用于无电机骑行或滑行。",
+ "Každá minúta je jeden bod. Energia sa odhadne, len ak zadáte dĺžku.": "每分钟一分。只有输入距离才会估算能量。"
 }

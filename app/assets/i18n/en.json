@@ -275,7 +275,6 @@
  "Dĺžka, ak ju poznáte": "Distance, if you know it",
  "Stúpanie, ak ho poznáte": "Ascent, if you know it",
  "Body aj energia sa odhadnú z dĺžky a trvania. Bez dĺžky sa ráta len čas ako svižná chôdza.": "Points and energy are estimated from distance and duration. Without a distance, only the time counts, as brisk walking.",
- "Každá minúta je jeden bod. Energia sa pri tomto pohybe zatiaľ neráta.": "Every minute is one point. Energy is not counted for this activity yet.",
  "Uložiť pohyb": "Save activity",
  "Raňajky": "Breakfast",
  "Obed": "Lunch",
@@ -513,7 +512,6 @@
  "Body": "Points",
  "Energia": "Energy",
  "zadať váhu": "enter weight",
- "zatiaľ nerátam": "not counted yet",
  "Kroky": "Steps",
  "Klesanie": "Descent",
  "Priemer": "Average",
@@ -1109,5 +1107,8 @@
  "Tep od {0} do {1}": "Heart rate from {0} to {1}",
  "tepov/min": "bpm",
  "spánok h": "sleep h",
- "pokojový tep": "resting heart rate"
+ "pokojový tep": "resting heart rate",
+ "Energia je hrubý odhad podľa času, ako pri miernom pohybe.": "Energy is a rough estimate from the time, as for moderate activity.",
+ "Energia je odhad z rýchlosti a stúpania pre jazdu bez motora.": "Energy is an estimate from speed and ascent, for riding without a motor.",
+ "Každá minúta je jeden bod. Energia sa odhadne, len ak zadáte dĺžku.": "Every minute is one point. Energy is estimated only if you enter the distance."
 }

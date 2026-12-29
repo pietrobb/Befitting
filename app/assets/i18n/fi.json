@@ -275,7 +275,6 @@
  "Dĺžka, ak ju poznáte": "Matka, jos tiedät sen",
  "Stúpanie, ak ho poznáte": "Nousu, jos tiedät sen",
  "Body aj energia sa odhadnú z dĺžky a trvania. Bez dĺžky sa ráta len čas ako svižná chôdza.": "Pisteet ja energia arvioidaan matkasta ja kestosta. Ilman matkaa lasketaan vain aika, reippaana kävelynä.",
- "Každá minúta je jeden bod. Energia sa pri tomto pohybe zatiaľ neráta.": "Jokainen minuutti on yksi piste. Tästä liikkumisesta ei vielä lasketa energiaa.",
  "Uložiť pohyb": "Tallenna liikkuminen",
  "Raňajky": "Aamiainen",
  "Obed": "Lounas",
@@ -513,7 +512,6 @@
  "Body": "Pisteet",
  "Energia": "Energia",
  "zadať váhu": "anna paino",
- "zatiaľ nerátam": "ei vielä lasketa",
  "Kroky": "Askeleet",
  "Klesanie": "Lasku",
  "Priemer": "Keskiarvo",
@@ -1109,5 +1107,8 @@
  "Tep od {0} do {1}": "Syke {0}–{1}",
  "tepov/min": "lyöntiä/min",
  "spánok h": "uni h",
- "pokojový tep": "leposyke"
+ "pokojový tep": "leposyke",
+ "Energia je hrubý odhad podľa času, ako pri miernom pohybe.": "Energia on karkea arvio ajan perusteella, kuten kohtalaisessa liikunnassa.",
+ "Energia je odhad z rýchlosti a stúpania pre jazdu bez motora.": "Energia on arvioitu nopeudesta ja noususta, ilman moottoria.",
+ "Každá minúta je jeden bod. Energia sa odhadne, len ak zadáte dĺžku.": "Jokainen minuutti on yksi piste. Energia arvioidaan vain, jos annat matkan."
 }

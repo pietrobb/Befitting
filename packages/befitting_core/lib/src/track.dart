@@ -44,7 +44,7 @@ typedef _Results = ({
   double effort,
   Duration moving,
   Climb? climbing,
-  double joulesPerKg,
+  RideCost joules,
   String? shape,
 });
 
@@ -172,7 +172,7 @@ class Track {
           (final up?, final down?) => Climb(ascentM: up, descentM: down),
           _ => null,
         },
-        joulesPerKg: number('joules')!,
+        joules: (perKg: number('joules')!, fixed: number('fixed')!),
         shape: json['shape'] as String?,
       ),
     );
@@ -196,6 +196,7 @@ class Track {
     'moving': moving.inMilliseconds,
     if (climbing case final c?) ...{'up': c.ascentM, 'down': c.descentM},
     'joules': joulesPerKg,
+    'fixed': _joules.fixed,
     'shape': ?RouteShape.of(this)?.encode(),
   };
 
@@ -364,7 +365,7 @@ class Track {
           _ => heights == null ? null : climb(heights!),
         };
 
-  /// Úseky na výpočet energie, dlhé aspoň 25 m. Bez barometra majú sklon nula.
+  /// Úseky na výpočet energie chôdze, dlhé aspoň 25 m. Bez barometra majú sklon nula.
   late final List<Segment> segments = byHand == null ? [for (final s in timedSegments) s.segment] : _guessed;
 
   /// Zapísaný pohyb: polovica cesty hore, polovica dolu. Od 7,5 km/h je to beh.
@@ -404,11 +405,35 @@ class Track {
     return out;
   }();
 
-  /// Energia chôdze a behu navyše oproti pokoju. Pre iný [sport] neplatí.
-  double energyKcal(double weightKg) => weightKg / 4184 * joulesPerKg;
+  /// Úseky jazdy na kolesách dlhé aspoň 100 m, na kratších by rýchlosť a sklon určoval šum GPS a barometra.
+  List<Ride> get _rides {
+    if (byHand != null) {
+      return [
+        for (final s in segments) (meters: s.meters, slope: s.slope, seconds: moving.inSeconds / segments.length),
+      ];
+    }
+    final out = <Ride>[];
+    var (flat, rise, ms) = (0.0, 0.0, 0);
+    for (final s in timedSegments) {
+      final m = s.segment.meters / sqrt(1 + s.segment.slope * s.segment.slope);
+      flat += m;
+      rise += m * s.segment.slope;
+      ms += s.toMs - s.fromMs - pace.stoppedMs(s.fromMs, s.toMs);
+      if (flat < 100 && s != timedSegments.last) continue;
+      out.add((meters: sqrt(flat * flat + rise * rise), slope: rise / flat, seconds: ms / 1000));
+      (flat, rise, ms) = (0.0, 0.0, 0);
+    }
+    return out;
+  }
 
-  /// Tá istá energia na kilogram váhy, v J.
-  late final double joulesPerKg = _results?.joulesPerKg ?? jouleCost(segments);
+  /// Energia pohybu navyše oproti pokoju.
+  double energyKcal(double weightKg) => (weightKg * _joules.perKg + _joules.fixed) / 4184;
+
+  late final RideCost _joules =
+      _results?.joules ?? (sport == Sport.walk ? (perKg: jouleCost(segments), fixed: 0) : rideCost(sport, _rides));
+
+  /// Časť energie, ktorá pripadá na kilogram váhy, v J. Pešo je to celá.
+  double get joulesPerKg => _joules.perKg;
 
   /// Tlak vo chvíli [timeMs], `null` bez barometra.
   double? pressureAt(int timeMs) => pressures.isEmpty ? null : pressures[_sampleAt(timeMs)].hPa;

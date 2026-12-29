@@ -275,7 +275,6 @@
  "Dĺžka, ak ju poznáte": "Afstand, als u die weet",
  "Stúpanie, ak ho poznáte": "Stijging, als u die weet",
  "Body aj energia sa odhadnú z dĺžky a trvania. Bez dĺžky sa ráta len čas ako svižná chôdza.": "Punten en energie worden geschat uit afstand en duur. Zonder afstand telt alleen de tijd, als stevig wandelen.",
- "Každá minúta je jeden bod. Energia sa pri tomto pohybe zatiaľ neráta.": "Elke minuut is één punt. Voor deze beweging wordt nog geen energie berekend.",
  "Uložiť pohyb": "Beweging opslaan",
  "Raňajky": "Ontbijt",
  "Obed": "Lunch",
@@ -513,7 +512,6 @@
  "Body": "Punten",
  "Energia": "Energie",
  "zadať váhu": "gewicht invoeren",
- "zatiaľ nerátam": "nog niet berekend",
  "Kroky": "Stappen",
  "Klesanie": "Daling",
  "Priemer": "Gemiddeld",
@@ -1109,5 +1107,8 @@
  "Tep od {0} do {1}": "Hartslag van {0} tot {1}",
  "tepov/min": "slagen/min",
  "spánok h": "slaap uur",
- "pokojový tep": "rusthartslag"
+ "pokojový tep": "rusthartslag",
+ "Energia je hrubý odhad podľa času, ako pri miernom pohybe.": "De energie is een ruwe schatting op basis van de tijd, zoals bij matige beweging.",
+ "Energia je odhad z rýchlosti a stúpania pre jazdu bez motora.": "De energie is geschat op basis van snelheid en stijging, voor rijden zonder motor.",
+ "Každá minúta je jeden bod. Energia sa odhadne, len ak zadáte dĺžku.": "Elke minuut is één punt. De energie wordt alleen geschat als u de afstand invoert."
 }

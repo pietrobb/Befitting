@@ -272,7 +272,6 @@
  "Dĺžka, ak ju poznáte": "Távolság, ha tudja",
  "Stúpanie, ak ho poznáte": "Emelkedés, ha tudja",
  "Body aj energia sa odhadnú z dĺžky a trvania. Bez dĺžky sa ráta len čas ako svižná chôdza.": "A pontokat és az energiát a távolságból és az időtartamból becsüljük. Távolság nélkül csak az idő számít, tempós sétaként.",
- "Každá minúta je jeden bod. Energia sa pri tomto pohybe zatiaľ neráta.": "Minden perc egy pont. Az energiát ennél a mozgásnál még nem számoljuk.",
  "Uložiť pohyb": "Mozgás mentése",
  "Raňajky": "Reggeli",
  "Obed": "Ebéd",
@@ -508,7 +507,6 @@
  "Body": "Pontok",
  "Energia": "Energia",
  "zadať váhu": "súly megadása",
- "zatiaľ nerátam": "még nem számoljuk",
  "Kroky": "Lépések",
  "Klesanie": "Lejtés",
  "Priemer": "Átlag",
@@ -1103,5 +1101,8 @@
  "Tep od {0} do {1}": "Pulzus {0} és {1} között",
  "tepov/min": "ütés/p",
  "spánok h": "alvás ó",
- "pokojový tep": "nyugalmi pulzus"
+ "pokojový tep": "nyugalmi pulzus",
+ "Energia je hrubý odhad podľa času, ako pri miernom pohybe.": "Az energia durva becslés az idő alapján, mérsékelt mozgásként.",
+ "Energia je odhad z rýchlosti a stúpania pre jazdu bez motora.": "Az energia becslés a sebességből és az emelkedésből, motor nélküli haladásra.",
+ "Každá minúta je jeden bod. Energia sa odhadne, len ak zadáte dĺžku.": "Minden perc egy pont. Az energiát csak akkor becsüljük meg, ha megadja a távolságot."
 }

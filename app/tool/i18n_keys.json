@@ -266,7 +266,6 @@
 "Dĺžka, ak ju poznáte",
 "Stúpanie, ak ho poznáte",
 "Body aj energia sa odhadnú z dĺžky a trvania. Bez dĺžky sa ráta len čas ako svižná chôdza.",
-"Každá minúta je jeden bod. Energia sa pri tomto pohybe zatiaľ neráta.",
 "Uložiť pohyb",
 "Raňajky",
 "Obed",
@@ -498,7 +497,6 @@
 "Body",
 "Energia",
 "zadať váhu",
-"zatiaľ nerátam",
 "Kroky",
 "Klesanie",
 "Priemer",
@@ -1091,5 +1089,8 @@
 "Tep od {0} do {1}",
 "tepov/min",
 "spánok h",
-"pokojový tep"
+"pokojový tep",
+"Energia je hrubý odhad podľa času, ako pri miernom pohybe.",
+"Energia je odhad z rýchlosti a stúpania pre jazdu bez motora.",
+"Každá minúta je jeden bod. Energia sa odhadne, len ak zadáte dĺžku."
 ]

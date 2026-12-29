@@ -281,7 +281,6 @@
  "Dĺžka, ak ju poznáte": "Dolžina, če jo poznate",
  "Stúpanie, ak ho poznáte": "Vzpon, če ga poznate",
  "Body aj energia sa odhadnú z dĺžky a trvania. Bez dĺžky sa ráta len čas ako svižná chôdza.": "Točke in energija se ocenijo iz dolžine in trajanja. Brez dolžine šteje samo čas, kot hitra hoja.",
- "Každá minúta je jeden bod. Energia sa pri tomto pohybe zatiaľ neráta.": "Vsaka minuta je ena točka. Energija se pri tem gibanju za zdaj ne računa.",
  "Uložiť pohyb": "Shrani gibanje",
  "Raňajky": "Zajtrk",
  "Obed": "Kosilo",
@@ -523,7 +522,6 @@
  "Body": "Točke",
  "Energia": "Energija",
  "zadať váhu": "vnesi težo",
- "zatiaľ nerátam": "za zdaj ne računam",
  "Kroky": "Koraki",
  "Klesanie": "Spust",
  "Priemer": "Povprečje",
@@ -1121,5 +1119,8 @@
  "Tep od {0} do {1}": "Srčni utrip od {0} do {1}",
  "tepov/min": "utripov/min",
  "spánok h": "spanje h",
- "pokojový tep": "srčni utrip v mirovanju"
+ "pokojový tep": "srčni utrip v mirovanju",
+ "Energia je hrubý odhad podľa času, ako pri miernom pohybe.": "Energija je groba ocena glede na čas, kot pri zmernem gibanju.",
+ "Energia je odhad z rýchlosti a stúpania pre jazdu bez motora.": "Energija je ocenjena iz hitrosti in vzpona, za vožnjo brez motorja.",
+ "Každá minúta je jeden bod. Energia sa odhadne, len ak zadáte dĺžku.": "Vsaka minuta je ena točka. Energija se oceni samo, če vnesete dolžino."
 }

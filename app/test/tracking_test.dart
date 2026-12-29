@@ -154,12 +154,12 @@ void main() {
     expect(saved, 98.4);
   });
 
-  testWidgets('bicykel nepýta váhu a neukazuje kroky ani energiu', (tester) async {
+  testWidgets('bicykel má energiu ako chôdza, kroky neukazuje', (tester) async {
     const text = 'S;0;1;60\nA;BIKE\nP;0;10.0;20.0;5;;\nP;600000;10.009;20.0;5;;\nE;600000;WALK;still\n';
     expect(trackTitle(Track.parse('x', text)), 'Bicykel');
     await tester.pumpWidget(tile(text));
-    expect(find.text('zatiaľ nerátam'), findsOneWidget);
-    expect(find.text('zadať váhu'), findsNothing);
+    expect(find.text('zadať váhu'), findsOneWidget);
+    expect(find.textContaining('jazdu bez motora'), findsOneWidget);
     expect(find.text('Kroky'), findsNothing);
   });
 

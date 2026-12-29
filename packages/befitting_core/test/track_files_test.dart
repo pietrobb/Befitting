@@ -156,8 +156,8 @@ void main() {
         n(t.energyKcal(90)),
         n(t.climbing?.ascentM),
         t.moving.inSeconds,
-      ].followedBy([n(bike.distanceM), n(bike.effort), bike.moving.inSeconds]).join(' '),
-      '1 840.901 10.000 47.230 18.266 600 840.901 10.000 600',
+      ].followedBy([n(bike.distanceM), n(bike.effort), n(bike.energyKcal(90)), bike.moving.inSeconds]).join(' '),
+      '2 840.901 10.000 47.230 18.266 600 840.901 10.000 28.347 600',
     );
   });
 }

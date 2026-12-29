@@ -272,7 +272,6 @@
  "Dĺžka, ak ju poznáte": "거리(아는 경우)",
  "Stúpanie, ak ho poznáte": "오르막(아는 경우)",
  "Body aj energia sa odhadnú z dĺžky a trvania. Bez dĺžky sa ráta len čas ako svižná chôdza.": "점수와 에너지는 거리와 시간으로 추정합니다. 거리가 없으면 시간만 빠른 걷기로 계산합니다.",
- "Každá minúta je jeden bod. Energia sa pri tomto pohybe zatiaľ neráta.": "1분이 1점입니다. 이 움직임의 에너지는 아직 계산하지 않습니다.",
  "Uložiť pohyb": "움직임 저장",
  "Raňajky": "아침",
  "Obed": "점심",
@@ -508,7 +507,6 @@
  "Body": "점수",
  "Energia": "에너지",
  "zadať váhu": "체중 입력",
- "zatiaľ nerátam": "아직 계산 안 함",
  "Kroky": "걸음",
  "Klesanie": "내리막",
  "Priemer": "평균",
@@ -1103,5 +1101,8 @@
  "Tep od {0} do {1}": "심박수 {0}~{1}",
  "tepov/min": "회/분",
  "spánok h": "수면 시간",
- "pokojový tep": "안정 시 심박수"
+ "pokojový tep": "안정 시 심박수",
+ "Energia je hrubý odhad podľa času, ako pri miernom pohybe.": "에너지는 중간 강도 운동으로 보고 시간으로 계산한 대략적인 추정치입니다.",
+ "Energia je odhad z rýchlosti a stúpania pre jazdu bez motora.": "에너지는 모터 없는 주행을 기준으로 속도와 오르막으로 추정합니다.",
+ "Každá minúta je jeden bod. Energia sa odhadne, len ak zadáte dĺžku.": "1분이 1점입니다. 에너지는 거리를 입력해야만 추정합니다."
 }
