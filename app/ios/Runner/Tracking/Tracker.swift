@@ -7,7 +7,8 @@ import UIKit
 /// iPhone nemá službu, ktorá by bežala stále. Počas záznamu drží appku hore poloha. V pokoji appka spí a
 /// systém ju zobudí, keď telefón opustí okolie, kde naposledy stál, alebo sa posunie asi o 500 m. Začiatok
 /// chôdze sa vtedy dopočíta z krokov, ktoré si telefón pamätá.
-/// Všetko beží na hlavnom vlákne, automat ani súbor preto nepotrebujú zámky.
+/// Všetko beží na hlavnom vlákne, automat ani súbor preto nepotrebujú zámky. Len nedokončenú trasu hľadá
+/// pri štarte TrackStore mimo neho.
 final class Tracker: NSObject, CLLocationManagerDelegate {
   static let shared = Tracker()
 
@@ -36,6 +37,10 @@ final class Tracker: NSObject, CLLocationManagerDelegate {
   private var sensorsOn = false
   private var holding = false
   private var checking = false
+
+  /// Od štartu, kým nie je jasné, či pokračuje prerušený záznam. Dovtedy sa nový začať nesmie.
+  private var resuming = false
+  private var afterResume: [() -> Void] = []
   private var starting: ((Bool) -> Void)?
   private var startingSport = Sport.walk
   private var countedSteps = 0
@@ -78,11 +83,25 @@ final class Tracker: NSObject, CLLocationManagerDelegate {
     route.activityType = .fitness
     route.pausesLocationUpdatesAutomatically = false
     Diag.log("launch", byLocation ? "location" : "user")
-    if let s = store.resume() { restore(s) } else { arm() }
+    resuming = true
+    let job = UIApplication.shared.beginBackgroundTask()
+    store.resume { [self] s in
+      if let s { restore(s) } else { resumed() }
+      UIApplication.shared.endBackgroundTask(job)
+    }
+  }
+
+  private func resumed() {
+    resuming = false
+    arm()
+    let waiting = afterResume
+    afterResume = []
+    waiting.forEach { $0() }
   }
 
   /// Zapne rozpoznávanie. Bezpečné volať opakovane.
   func arm() {
+    if resuming { return }  // Zavolá ju resumed().
     if enabled || state != .idle {
       // Aj počas záznamu: po páde appky ju systém pri ďalšom posune spustí znova.
       if CLLocationManager.significantLocationChangeMonitoringAvailable() {
@@ -106,6 +125,7 @@ final class Tracker: NSObject, CLLocationManagerDelegate {
   // MARK: Idem von
 
   func goOut(_ sport: Sport, _ done: @escaping (Bool) -> Void) {
+    if resuming { return afterResume.append { self.goOut(sport, done) } }
     if route.authorizationStatus == .notDetermined {
       starting?(false)
       starting = done
@@ -129,7 +149,10 @@ final class Tracker: NSObject, CLLocationManagerDelegate {
     done(true)
   }
 
-  func stop() { handle(machine.onManualStop(now())) }
+  func stop() {
+    if resuming { return afterResume.append { self.stop() } }
+    handle(machine.onManualStop(now()))
+  }
 
   // MARK: Automat
 
@@ -299,7 +322,7 @@ final class Tracker: NSObject, CLLocationManagerDelegate {
 
   /// Zistí, či sa práve kráča, a ak áno, začne záznam od začiatku chôdze.
   private func check(_ why: String) {
-    guard enabled, state == .idle, !checking else { return }
+    guard enabled, state == .idle, !checking, !resuming else { return }
     checking = true
     // Po zobudení na pozadí dá systém appke len pár sekúnd, otázka na kroky sa do nich musí zmestiť.
     let job = UIApplication.shared.beginBackgroundTask()
@@ -322,7 +345,7 @@ final class Tracker: NSObject, CLLocationManagerDelegate {
     recall(from: min(s.lastMotionMs, now())) { [self] h in
       machine = MotionMachine(hasSteps: Self.hasSteps)
       handle(machine.restore(s, history: h, now: now()))
-      arm()
+      resumed()
       UIApplication.shared.endBackgroundTask(job)
     }
   }

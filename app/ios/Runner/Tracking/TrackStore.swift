@@ -5,6 +5,7 @@ import Foundation
 ///
 /// Do súboru sa len pripisuje, takže pád poškodí nanajvýš posledný riadok.
 final class TrackStore {
+  static let tail = 4096
   private static let syncMs: Int64 = 15_000
   private static let routeLines: Set<Substring> = ["P;", "N;", "B;"]
 
@@ -71,8 +72,23 @@ final class TrackStore {
     }
   }
 
-  /// Nájde neuzavretú trasu a otvorí ju na pokračovanie.
-  func resume() -> Snapshot? {
+  /// Nájde neuzavretú trasu a otvorí ju na pokračovanie. Hľadá mimo hlavného vlákna, výsledok doručí naň.
+  /// Kým nepríde, nesmie sa začať nová trasa.
+  func resume(_ done: @escaping (Snapshot?) -> Void) {
+    DispatchQueue.global(qos: .userInitiated).async { [self] in
+      let found = findOpen()
+      DispatchQueue.main.async { [self] in
+        if let found {
+          open(found.file)
+          buffer = "\n"  // Oddelí prípadný useknutý riadok.
+          flush()
+        }
+        done(found?.snapshot)
+      }
+    }
+  }
+
+  private func findOpen() -> (file: URL, snapshot: Snapshot)? {
     let changed = { (f: URL) in
       (try? f.resourceValues(forKeys: [.contentModificationDateKey]).contentModificationDate) ?? .distantPast
     }
@@ -81,10 +97,7 @@ final class TrackStore {
       try? fm.removeItem(at: f)  // Bez hlavičky niet čo obnoviť.
       return nil
     }
-    open(f)
-    buffer = "\n"  // Oddelí prípadný useknutý riadok.
-    flush()
-    return s
+    return (f, s)
   }
 
   func decide(_ id: String, keep: Bool) {
@@ -107,7 +120,21 @@ final class TrackStore {
 
   private func unfinished() -> [URL] {
     ((try? fm.contentsOfDirectory(at: dir, includingPropertiesForKeys: nil)) ?? [])
-      .filter { f in f.pathExtension == "track" && !lines(f).contains { $0.hasPrefix("E;") } }
+      .filter { $0.pathExtension == "track" && !ended($0) }
+  }
+
+  /// Za koncom záznamu môže byť už len orezanie a rozdelenie, preto stačí koniec súboru.
+  /// Súbor, ktorý sa nedá prečítať, sa necháva na pokoji: po reštarte telefónu sú do prvého odomknutia zašifrované.
+  private func ended(_ f: URL) -> Bool {
+    guard let h = try? FileHandle(forReadingFrom: f) else { return true }
+    defer { try? h.close() }
+    guard let size = try? h.seekToEnd() else { return true }
+    let from = size > UInt64(Self.tail) ? size - UInt64(Self.tail) : 0
+    guard (try? h.seek(toOffset: from)) != nil else { return true }
+    guard let data = try? h.readToEnd() else { return size > 0 }  // Prázdny súbor nevráti nič.
+    // Prvý riadok je useknutý, ak sa nečíta od začiatku súboru.
+    return String(decoding: data, as: UTF8.self).split(separator: "\n", omittingEmptySubsequences: false)
+      .dropFirst(from > 0 ? 1 : 0).contains { $0.hasPrefix("E;") }
   }
 
   private func lines(_ f: URL) -> [String] {

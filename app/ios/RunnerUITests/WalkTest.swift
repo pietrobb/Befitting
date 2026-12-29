@@ -57,4 +57,23 @@ final class WalkTest: AppCase {
     Thread.sleep(forTimeInterval: 8)
     shot("55 mapa")
   }
+
+  func testZaznamPokracujePoUkonceniAppky() {
+    launch()
+    if find("Dnes nie", within: 6) != nil { tap("Dnes nie") }
+    if find("Ukončiť zaznamenávanie", within: 2) != nil { tap("Ukončiť zaznamenávanie") }
+    walk(2)
+    tap("Idem von")
+    tap("Pešo")
+    allow("Povoliť len pri používaní apky")
+    XCTAssertNotNil(find("Zaznamenávam trasu"))
+    walk(20)
+    app.terminate()
+    launch()
+    XCTAssertNotNil(find("Zaznamenávam trasu"))
+    walk(10)
+    shot("56 záznam po ukončení appky")
+    tap("Ukončiť")
+    XCTAssertNil(find("Zaznamenávam trasu", within: 2))
+  }
 }

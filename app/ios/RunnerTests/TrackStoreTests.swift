@@ -29,6 +29,23 @@ final class TrackStoreTests: XCTestCase {
   private func lines() throws -> [String] { try text().split(separator: "\n").map(String.init) }
   private func tags() throws -> String { try lines().map { String($0.first!) }.joined() }
 
+  private func resume(_ store: TrackStore) -> Snapshot? {
+    let done = expectation(description: "obnova")
+    var found: Snapshot?
+    store.resume {
+      XCTAssertTrue(Thread.isMainThread)
+      found = $0
+      done.fulfill()
+    }
+    wait(for: [done], timeout: 5)
+    return found
+  }
+  @discardableResult private func track(_ lines: [String]) throws -> URL {
+    let f = dir.appendingPathComponent("\(UUID().uuidString.lowercased()).track")
+    try Data((lines.joined(separator: "\n") + "\n").utf8).write(to: f)
+    return f
+  }
+
   func test_zapise_riadky_v_poradi() throws {
     begin()
     store.apply(.trackPoint(fix(2_000)))
@@ -78,7 +95,7 @@ final class TrackStoreTests: XCTestCase {
     store.apply(.trackSteps(timeMs: 20_000, count: 15))
     for i in 1...3 { store.apply(.trackPoint(fix(20_000 + Int64(i) * 5_000, lat: 10.001))) }
     store.flush()
-    let s = try XCTUnwrap(TrackStore(dir).resume())
+    let s = try XCTUnwrap(resume(TrackStore(dir)))
     XCTAssertEqual(s.startMs, 1_000)
     XCTAssertTrue(s.manual)
     XCTAssertEqual(s.home.start?.timeMs, 2_000)
@@ -91,7 +108,7 @@ final class TrackStoreTests: XCTestCase {
     for i in 0...4 { store.apply(.trackPoint(fix(10_000 + Int64(i) * 10_000, lat: 10 + Double(min(i, 3)) * 0.001))) }
     store.flush()
     XCTAssertEqual(try lines()[2], "A;BIKE")
-    let s = try XCTUnwrap(TrackStore(dir).resume())
+    let s = try XCTUnwrap(resume(TrackStore(dir)))
     XCTAssertEqual(s.sport, .bike)
     XCTAssertEqual(s.lastMotionMs, 40_000)
   }
@@ -101,7 +118,7 @@ final class TrackStoreTests: XCTestCase {
     store.apply(.trackRough(fix(2_000, acc: 20)))
     store.flush()
     XCTAssertTrue(try lines().contains("N;2000;10.0;20.0;20.0"))
-    let home = try XCTUnwrap(TrackStore(dir).resume()).home
+    let home = try XCTUnwrap(resume(TrackStore(dir))).home
     XCTAssertEqual(home.start?.timeMs, 2_000)
     XCTAssertNil(home.firstGpsMs)
   }
@@ -124,17 +141,69 @@ final class TrackStoreTests: XCTestCase {
     h.write(Data("P;25000;10.0;2".utf8))
     try h.close()
     let again = TrackStore(dir)
-    XCTAssertNotNil(again.resume())
+    XCTAssertNotNil(resume(again))
     again.apply(.trackPoint(fix(30_000)))
     again.apply(.trackEnd(endMs: 31_000, kind: .walk, reason: "still"))
     XCTAssertTrue(try lines().contains("P;30000;10.0;20.0;5.0;210.5;1.4"))
-    XCTAssertNil(TrackStore(dir).resume())
+    XCTAssertNil(resume(TrackStore(dir)))
   }
 
   func test_uzavreta_trasa_sa_neobnovuje() {
     begin()
     end(.walk)
-    XCTAssertNil(TrackStore(dir).resume())
+    XCTAssertNil(resume(TrackStore(dir)))
+  }
+
+  func test_ukonceny_zaznam_spozna_z_konca_dlheho_suboru_aj_po_orezani_a_rozdeleni() throws {
+    let long = ["V;1", "S;0;0;60"] + (0..<20_000).map { "K;\($0 * 1000);2" }
+    try track(long + ["E;20000000;WALK;still", "D;0;9000000;\(UUID().uuidString)", "T;1000;8000000"])
+    XCTAssertNil(resume(store))
+    let open = try track(long)
+    XCTAssertEqual(resume(store)?.lastMotionMs, 19_999_000)
+    XCTAssertTrue(try String(contentsOf: open, encoding: .utf8).hasSuffix("\n\n"))
+  }
+
+  func test_useknuty_riadok_na_zaciatku_citaneho_konca_nie_je_koniec_zaznamu() throws {
+    // Pri každej dĺžke výplne sa čítanie začne inde, raz aj uprostred „IDLE;“.
+    for pad in 0...40 {
+      let f = try track(["V;1", "S;0;0;60", "M;1;IDLE;" + String(repeating: "x", count: TrackStore.tail - 40 + pad)])
+      XCTAssertNotNil(resume(TrackStore(dir)), "\(pad)")
+      try fm.removeItem(at: f)
+    }
+  }
+
+  func test_zaznam_preruseny_padom_najde_medzi_ukoncenymi_a_pokracuje_v_nom() throws {
+    for i in 0..<50 { try track(["V;1", "S;\(i);0;60", "E;\(i + 1);WALK;still"]) }
+    let before = Set(try all())
+    begin(manual: true)
+    store.apply(.trackSteps(timeMs: 20_000, count: 15))
+    store.flush()
+    let broken = try XCTUnwrap(all().first { !before.contains($0) })
+    let again = TrackStore(dir)
+    let s = try XCTUnwrap(resume(again))
+    XCTAssertEqual(s.startMs, 1_000)
+    XCTAssertTrue(s.manual)
+    again.apply(.trackPoint(fix(30_000)))
+    again.apply(.trackEnd(endMs: 31_000, kind: .walk, reason: "still"))
+    XCTAssertEqual(try all().count, 51)
+    let l = try String(contentsOf: broken, encoding: .utf8).split(separator: "\n")
+    XCTAssertEqual(l.suffix(3), ["K;20000;15", "P;30000;10.0;20.0;5.0;210.5;1.4", "E;31000;WALK;still"])
+  }
+
+  func test_subor_ktory_sa_neda_precitat_nezmaze() throws {
+    let f = try track(["V;1", "S;0;0;60", "K;1000;2"])
+    try fm.setAttributes([.posixPermissions: 0], ofItemAtPath: f.path)
+    XCTAssertNil(resume(store))
+    XCTAssertTrue(fm.fileExists(atPath: f.path))
+    try fm.setAttributes([.posixPermissions: 0o644], ofItemAtPath: f.path)
+    XCTAssertNotNil(resume(store))
+  }
+
+  func test_prazdny_subor_po_pade_zmaze() throws {
+    let f = dir.appendingPathComponent("\(UUID().uuidString.lowercased()).track")
+    try Data().write(to: f)
+    XCTAssertNil(resume(store))
+    XCTAssertFalse(fm.fileExists(atPath: f.path))
   }
 
   func test_pohyb_doma_nema_v_subore_polohu_ani_tlak() throws {
@@ -176,7 +245,7 @@ final class TrackStoreTests: XCTestCase {
     let trash = dir.appendingPathComponent("\(id).1766900000000.trash")
     let text = "V;1\nS;1000;1;60\nP;2000;10.0;20.0;5.0;;\n"
     try Data(text.utf8).write(to: trash)
-    XCTAssertNil(store.resume())
+    XCTAssertNil(resume(store))
     store.decide(id, keep: false)
     store.delete(id)
     XCTAssertEqual(try String(contentsOf: trash, encoding: .utf8), text)
@@ -184,7 +253,7 @@ final class TrackStoreTests: XCTestCase {
 
   func test_zaznam_si_zmazany_priecinok_vytvori() throws {
     try fm.removeItem(at: dir)
-    XCTAssertNil(store.resume())
+    XCTAssertNil(resume(store))
     begin()
     end(.walk)
     XCTAssertEqual(try tags(), "VSE")
