@@ -56,6 +56,9 @@ class TodayWidget : AppWidgetProvider() {
     companion object {
         /** Otvorí obrazovku Jedlo, používa ho aj pripomienka uzavretia dňa. */
         const val FOOD = "befitting.FOOD"
+
+        /** Otvorí deň s najstarším nepotvrdeným jedlom. */
+        const val CONFIRM = "befitting.CONFIRM"
         const val ADD_MEAL = "befitting.ADD_MEAL"
         const val GO_OUT = "befitting.GO_OUT"
 

@@ -508,6 +508,16 @@ void main() {
       });
     });
 
+    test('nepotvrdené jedlá: počet a najstarší deň, zmazané sa nerátajú', () async {
+      expect(await db.unconfirmed(), (count: 0, oldest: null));
+      final old = await db.addMeal(noon, text: 'x');
+      await db.addMeal(noon.add(const Duration(days: 2)), status: MealStatus.toConfirm);
+      await db.addMeal(noon.subtract(const Duration(days: 1)), status: MealStatus.confirmed);
+      expect(await db.unconfirmed(), (count: 2, oldest: DateTime.utc(2026, 5, 2)));
+      await db.trash(db.meals, old, noon);
+      expect(await db.unconfirmed(), (count: 1, oldest: DateTime.utc(2026, 5, 4)));
+    });
+
     test('opravené živiny položky: množstvo zostane, zapamätajú sa a AI ich neprepíše', () async {
       final id = await db.addMeal(noon, text: 'tvaroh');
       await analyze(id, [

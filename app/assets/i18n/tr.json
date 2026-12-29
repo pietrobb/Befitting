@@ -1020,5 +1020,10 @@
  "Zmazané záznamy tu na vás počkajú 30 dní, potom z telefónu zmiznú natrvalo.": "Silinen kayıtlar burada 30 gün bekler, sonra telefondan kalıcı olarak silinir.",
  "zmizne {0}": "{0} tarihinde silinir",
  "Obnoviť {0}": "Geri yükle: {0}",
- "Obnovené: {0}": "Geri yüklendi: {0}"
+ "Obnovené: {0}": "Geri yüklendi: {0}",
+ "Nepotvrdené jedlá": "Onaylanmamış öğünler",
+ "Keď niektoré jedlo ešte čaká na potvrdenie. Dovtedy sa do súčtu neráta.": "Bir öğün hâlâ onay bekliyorsa. O zamana kadar toplama katılmaz.",
+ "Príde spolu s uzavretím dňa v jeho čase.": "Günün kapatılmasıyla birlikte, onun saatinde gelir.",
+ "Nepotvrdené jedlá: {0}": "Onaylanmamış öğünler: {0}",
+ "Do súčtu sa zatiaľ nerátajú. Najstaršie je z {0}.": "Henüz toplama katılmıyorlar. En eskisi: {0}"
 }

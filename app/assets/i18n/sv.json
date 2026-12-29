@@ -1026,5 +1026,10 @@
  "Zmazané záznamy tu na vás počkajú 30 dní, potom z telefónu zmiznú natrvalo.": "Borttagna poster väntar på dig här i 30 dagar, sedan försvinner de från telefonen för gott.",
  "zmizne {0}": "försvinner {0}",
  "Obnoviť {0}": "Återställ {0}",
- "Obnovené: {0}": "Återställt: {0}"
+ "Obnovené: {0}": "Återställt: {0}",
+ "Nepotvrdené jedlá": "Obekräftade måltider",
+ "Keď niektoré jedlo ešte čaká na potvrdenie. Dovtedy sa do súčtu neráta.": "När en måltid fortfarande väntar på bekräftelse. Tills dess räknas den inte med.",
+ "Príde spolu s uzavretím dňa v jeho čase.": "Kommer tillsammans med stängningen av dagen, vid dess tid.",
+ "Nepotvrdené jedlá: {0}": "Obekräftade måltider: {0}",
+ "Do súčtu sa zatiaľ nerátajú. Najstaršie je z {0}.": "De räknas inte med än. Den äldsta är från {0}."
 }

@@ -13,6 +13,8 @@
     <string name="remind_weigh_text">まだ体重を記録していません。タップするだけです。</string>
     <string name="remind_close">一日を締める</string>
     <string name="remind_close_text">今日食べたものはすべて記録しましたか？</string>
+    <string name="remind_confirm">未確認の食事</string>
+    <string name="remind_confirm_text">確認すると合計に入ります。タップするだけです。</string>
     <string name="widget_about">今日の摂取量とすばやい記録</string>
     <string name="widget_goal">今日、目標 %1$s</string>
     <string name="widget_today">今日</string>

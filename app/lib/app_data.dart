@@ -175,6 +175,15 @@ class AppData extends ChangeNotifier {
   int? get closeReminder => _settings['closeReminder'] as int?;
   set closeReminder(int? minutes) => _set('closeReminder', minutes);
 
+  /// Nepotvrdené jedlá sa do súčtu nerátajú, preto je táto pripomienka na začiatku zapnutá.
+  int? get confirmReminder => switch (_settings['confirmReminder']) {
+    false => null,
+    final int minutes => minutes,
+    _ => usualConfirmReminder,
+  };
+  set confirmReminder(int? minutes) => _set('confirmReminder', minutes ?? false);
+  static const usualConfirmReminder = 20 * 60;
+
   /// Deň sa uzatvára večer od 18:00, alebo skôr, ak je na skôr nastavená pripomienka. Starší deň kedykoľvek.
   bool canClose(DateTime day, DateTime now) {
     const dayStart = 4 * 60, evening = 18 * 60;
@@ -202,11 +211,12 @@ class AppData extends ChangeNotifier {
       goal: goal == null ? null : goal + bonus,
       weighed: weighed || _settings['weightSkipped'] == day,
       closed: eaten?.closed ?? false,
+      unconfirmed: (await db.unconfirmed()).count,
       favorites: [
         for (final f in (await db.favoriteMeals()).take(widgetFavorites)) (id: f.favorite.id, name: f.favorite.name),
       ],
     );
-    await Tracking.reminders(weigh: weighReminder, close: closeReminder);
+    await Tracking.reminders(weigh: weighReminder, close: closeReminder, confirm: confirmReminder);
   }
 
   // Týždenná záloha

@@ -13,6 +13,8 @@
     <string name="remind_weigh_text">Niste je še vnesli. Dovolj je dotik.</string>
     <string name="remind_close">Zaključi dan</string>
     <string name="remind_close_text">Je vneseno vse, kar ste danes jedli?</string>
+    <string name="remind_confirm">Nepotrjeni obroki</string>
+    <string name="remind_confirm_text">V vsoto se štejejo šele po potrditvi. Samo tapnite.</string>
     <string name="widget_about">Današnji vnos in hiter zapis</string>
     <string name="widget_goal">danes od %1$s</string>
     <string name="widget_today">danes</string>

@@ -13,6 +13,8 @@
     <string name="remind_weigh_text">Δεν το έχετε καταχωρίσει ακόμη. Αρκεί ένα πάτημα.</string>
     <string name="remind_close">Κλείσιμο ημέρας</string>
     <string name="remind_close_text">Έχουν καταχωριστεί όλα όσα φάγατε σήμερα;</string>
+    <string name="remind_confirm">Ανεπιβεβαίωτα γεύματα</string>
+    <string name="remind_confirm_text">Μετρούν στο σύνολο μόνο μετά την επιβεβαίωση. Απλώς πατήστε.</string>
     <string name="widget_about">Σημερινή πρόσληψη και γρήγορη καταχώριση</string>
     <string name="widget_goal">σήμερα από %1$s</string>
     <string name="widget_today">σήμερα</string>

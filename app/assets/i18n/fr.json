@@ -1026,5 +1026,10 @@
  "Zmazané záznamy tu na vás počkajú 30 dní, potom z telefónu zmiznú natrvalo.": "Les éléments supprimés vous attendent ici 30 jours, puis disparaissent définitivement du téléphone.",
  "zmizne {0}": "disparaît le {0}",
  "Obnoviť {0}": "Restaurer {0}",
- "Obnovené: {0}": "Restauré : {0}"
+ "Obnovené: {0}": "Restauré : {0}",
+ "Nepotvrdené jedlá": "Repas non confirmés",
+ "Keď niektoré jedlo ešte čaká na potvrdenie. Dovtedy sa do súčtu neráta.": "Quand un repas attend encore d’être confirmé. D’ici là, il ne compte pas dans le total.",
+ "Príde spolu s uzavretím dňa v jeho čase.": "Arrive avec la clôture de la journée, à son heure.",
+ "Nepotvrdené jedlá: {0}": "Repas non confirmés : {0}",
+ "Do súčtu sa zatiaľ nerátajú. Najstaršie je z {0}.": "Ils ne comptent pas encore dans le total. Le plus ancien date du {0}."
 }

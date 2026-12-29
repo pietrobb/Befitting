@@ -1020,5 +1020,10 @@
  "Zmazané záznamy tu na vás počkajú 30 dní, potom z telefónu zmiznú natrvalo.": "삭제한 기록은 30일 동안 여기에 남아 있다가 휴대전화에서 완전히 사라집니다.",
  "zmizne {0}": "{0} 삭제 예정",
  "Obnoviť {0}": "{0} 복원",
- "Obnovené: {0}": "복원됨: {0}"
+ "Obnovené: {0}": "복원됨: {0}",
+ "Nepotvrdené jedlá": "확인하지 않은 식사",
+ "Keď niektoré jedlo ešte čaká na potvrdenie. Dovtedy sa do súčtu neráta.": "아직 확인을 기다리는 식사가 있을 때. 그때까지는 합계에 들어가지 않습니다.",
+ "Príde spolu s uzavretím dňa v jeho čase.": "하루 마감 알림과 함께 같은 시각에 옵니다.",
+ "Nepotvrdené jedlá: {0}": "확인하지 않은 식사: {0}",
+ "Do súčtu sa zatiaľ nerátajú. Najstaršie je z {0}.": "아직 합계에 들어가지 않습니다. 가장 오래된 것은 {0} 식사입니다."
 }

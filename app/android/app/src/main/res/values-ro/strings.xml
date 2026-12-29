@@ -13,6 +13,8 @@
     <string name="remind_weigh_text">Încă nu ați introdus-o. Este de ajuns o atingere.</string>
     <string name="remind_close">Închideți ziua</string>
     <string name="remind_close_text">Este introdus tot ce ați mâncat astăzi?</string>
+    <string name="remind_confirm">Mese neconfirmate</string>
+    <string name="remind_confirm_text">Intră în total abia după confirmare. Este suficient să atingeți.</string>
     <string name="widget_about">Aportul de azi și introducere rapidă</string>
     <string name="widget_goal">astăzi din %1$s</string>
     <string name="widget_today">astăzi</string>

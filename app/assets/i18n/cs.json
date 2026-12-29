@@ -1032,5 +1032,10 @@
  "Zmazané záznamy tu na vás počkajú 30 dní, potom z telefónu zmiznú natrvalo.": "Smazané záznamy tu na vás počkají 30 dní, potom z telefonu zmizí natrvalo.",
  "zmizne {0}": "zmizí {0}",
  "Obnoviť {0}": "Obnovit {0}",
- "Obnovené: {0}": "Obnoveno: {0}"
+ "Obnovené: {0}": "Obnoveno: {0}",
+ "Nepotvrdené jedlá": "Nepotvrzená jídla",
+ "Keď niektoré jedlo ešte čaká na potvrdenie. Dovtedy sa do súčtu neráta.": "Když některé jídlo ještě čeká na potvrzení. Do té doby se do součtu nepočítá.",
+ "Príde spolu s uzavretím dňa v jeho čase.": "Přijde spolu s uzavřením dne v jeho čase.",
+ "Nepotvrdené jedlá: {0}": "Nepotvrzená jídla: {0}",
+ "Do súčtu sa zatiaľ nerátajú. Najstaršie je z {0}.": "Do součtu se zatím nepočítají. Nejstarší je z {0}."
 }

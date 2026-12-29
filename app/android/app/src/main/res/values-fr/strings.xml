@@ -13,6 +13,8 @@
     <string name="remind_weigh_text">Vous ne l\'avez pas encore saisi. Il suffit de toucher.</string>
     <string name="remind_close">Clôturer la journée</string>
     <string name="remind_close_text">Avez-vous saisi tout ce que vous avez mangé aujourd\'hui ?</string>
+    <string name="remind_confirm">Repas non confirmés</string>
+    <string name="remind_confirm_text">Ils ne comptent dans le total qu’une fois confirmés. Touchez simplement.</string>
     <string name="widget_about">Apports du jour et saisie rapide</string>
     <string name="widget_goal">aujourd\'hui, sur %1$s</string>
     <string name="widget_today">aujourd\'hui</string>

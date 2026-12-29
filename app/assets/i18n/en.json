@@ -1026,5 +1026,10 @@
  "Zmazané záznamy tu na vás počkajú 30 dní, potom z telefónu zmiznú natrvalo.": "Deleted entries wait here for 30 days, then they disappear from the phone for good.",
  "zmizne {0}": "disappears {0}",
  "Obnoviť {0}": "Restore {0}",
- "Obnovené: {0}": "Restored: {0}"
+ "Obnovené: {0}": "Restored: {0}",
+ "Nepotvrdené jedlá": "Unconfirmed meals",
+ "Keď niektoré jedlo ešte čaká na potvrdenie. Dovtedy sa do súčtu neráta.": "When a meal is still waiting to be confirmed. Until then it does not count towards the total.",
+ "Príde spolu s uzavretím dňa v jeho čase.": "Comes together with closing the day, at its time.",
+ "Nepotvrdené jedlá: {0}": "Unconfirmed meals: {0}",
+ "Do súčtu sa zatiaľ nerátajú. Najstaršie je z {0}.": "They do not count towards the total yet. The oldest is from {0}."
 }

@@ -1026,5 +1026,10 @@
  "Zmazané záznamy tu na vás počkajú 30 dní, potom z telefónu zmiznú natrvalo.": "Gli elementi eliminati La aspettano qui per 30 giorni, poi spariscono dal telefono per sempre.",
  "zmizne {0}": "sparisce il {0}",
  "Obnoviť {0}": "Ripristina {0}",
- "Obnovené: {0}": "Ripristinato: {0}"
+ "Obnovené: {0}": "Ripristinato: {0}",
+ "Nepotvrdené jedlá": "Pasti non confermati",
+ "Keď niektoré jedlo ešte čaká na potvrdenie. Dovtedy sa do súčtu neráta.": "Quando un pasto aspetta ancora la conferma. Fino ad allora non conta nel totale.",
+ "Príde spolu s uzavretím dňa v jeho čase.": "Arriva insieme alla chiusura della giornata, alla sua ora.",
+ "Nepotvrdené jedlá: {0}": "Pasti non confermati: {0}",
+ "Do súčtu sa zatiaľ nerátajú. Najstaršie je z {0}.": "Per ora non contano nel totale. Il più vecchio è del {0}."
 }

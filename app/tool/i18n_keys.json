@@ -1008,5 +1008,10 @@
 "Zmazané záznamy tu na vás počkajú 30 dní, potom z telefónu zmiznú natrvalo.",
 "zmizne {0}",
 "Obnoviť {0}",
-"Obnovené: {0}"
+"Obnovené: {0}",
+"Nepotvrdené jedlá",
+"Keď niektoré jedlo ešte čaká na potvrdenie. Dovtedy sa do súčtu neráta.",
+"Príde spolu s uzavretím dňa v jeho čase.",
+"Nepotvrdené jedlá: {0}",
+"Do súčtu sa zatiaľ nerátajú. Najstaršie je z {0}."
 ]

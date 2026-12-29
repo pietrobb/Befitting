@@ -13,6 +13,8 @@
     <string name="remind_weigh_text">Još je niste unijeli. Dovoljan je dodir.</string>
     <string name="remind_close">Zatvori dan</string>
     <string name="remind_close_text">Je li uneseno sve što ste danas jeli?</string>
+    <string name="remind_confirm">Nepotvrđeni obroci</string>
+    <string name="remind_confirm_text">U zbroj ulaze tek nakon potvrde. Samo dodirnite.</string>
     <string name="widget_about">Današnji unos i brzi zapis</string>
     <string name="widget_goal">danas od %1$s</string>
     <string name="widget_today">danas</string>

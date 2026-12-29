@@ -53,9 +53,10 @@ void main() {
       'goal': null,
       'weighed': false,
       'closed': false,
+      'unconfirmed': 0,
       'favorites': <Object>[],
     });
-    expect(sent['reminders'], {'weigh': null, 'close': null});
+    expect(sent['reminders'], {'weigh': null, 'close': null, 'confirm': 1200});
     app.skipWeight(DateTime.now());
     await app.db.setClosed(day, closed: true);
     await app.tellPhone();
@@ -102,18 +103,44 @@ void main() {
     expect(sent['today'], containsPair('goal', 2000 + 700 - 329));
   });
 
+  testWidgets('nepotvrdené jedlá: pripomienka je zapnutá, dá sa vypnúť a pri uzavretí dňa nemá vlastný čas', (
+    tester,
+  ) async {
+    Future<void> tap(String text) async {
+      await tester.tap(find.text(text));
+      await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 300)));
+      await tester.pumpAndSettle();
+    }
+
+    await tester.runAsync(() async {
+      await app.db.addMeal(DateTime.now(), status: MealStatus.toConfirm);
+      await app.tellPhone();
+    });
+    expect(sent['today'], containsPair('unconfirmed', 1));
+    await tester.pumpWidget(MaterialApp(theme: befittingTheme(), home: RemindersPage(app)));
+    expect(find.text('20:00'), findsOneWidget);
+    await tap('Uzavretie dňa');
+    expect(find.text('20:00'), findsNothing);
+    await tap('Uzavretie dňa');
+    await tap('Nepotvrdené jedlá');
+    expect(sent['reminders'], {'weigh': null, 'close': null, 'confirm': null});
+    final again = AppData(dir, app.db, app.voice, keys: NoKeys());
+    expect(again.confirmReminder, isNull, reason: 'vypnutie prežije reštart');
+  });
+
   testWidgets('pripomienka sa zapne s časom a vypýta si povolenie', (tester) async {
+    app.confirmReminder = null;
     await tester.pumpWidget(MaterialApp(theme: befittingTheme(), home: RemindersPage(app)));
     expect(find.text('Čas'), findsNothing);
     await tester.tap(find.text('Uzavretie dňa'));
     await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 300)));
     await tester.pumpAndSettle();
     expect(find.text('21:00'), findsOneWidget);
-    expect(sent['reminders'], {'weigh': null, 'close': 1260});
+    expect(sent['reminders'], {'weigh': null, 'close': 1260, 'confirm': null});
     expect(sent['fix'], 'notifications');
     await tester.tap(find.text('Uzavretie dňa'));
     await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 300)));
     await tester.pumpAndSettle();
-    expect(sent['reminders'], {'weigh': null, 'close': null});
+    expect(sent['reminders'], {'weigh': null, 'close': null, 'confirm': null});
   });
 }

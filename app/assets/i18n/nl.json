@@ -1026,5 +1026,10 @@
  "Zmazané záznamy tu na vás počkajú 30 dní, potom z telefónu zmiznú natrvalo.": "Verwijderde items wachten hier 30 dagen op u, daarna verdwijnen ze voorgoed van de telefoon.",
  "zmizne {0}": "verdwijnt {0}",
  "Obnoviť {0}": "{0} terugzetten",
- "Obnovené: {0}": "Teruggezet: {0}"
+ "Obnovené: {0}": "Teruggezet: {0}",
+ "Nepotvrdené jedlá": "Niet-bevestigde maaltijden",
+ "Keď niektoré jedlo ešte čaká na potvrdenie. Dovtedy sa do súčtu neráta.": "Als een maaltijd nog op bevestiging wacht. Tot die tijd telt die niet mee.",
+ "Príde spolu s uzavretím dňa v jeho čase.": "Komt samen met het afsluiten van de dag, op dat tijdstip.",
+ "Nepotvrdené jedlá: {0}": "Niet-bevestigde maaltijden: {0}",
+ "Do súčtu sa zatiaľ nerátajú. Najstaršie je z {0}.": "Ze tellen nog niet mee. De oudste is van {0}."
 }

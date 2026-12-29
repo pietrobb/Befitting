@@ -126,6 +126,14 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
       await _addMeal(app);
       return true;
     }
+    if (by == 'confirm') {
+      final oldest = (await app.db.unconfirmed()).oldest;
+      if (!mounted) return true;
+      Navigator.popUntil(context, (r) => r.isFirst);
+      app.showDay(oldest);
+      setState(() => _tab = _Tab.food);
+      return true;
+    }
     if (by == 'food') {
       setState(() => _tab = _Tab.food);
       return true;

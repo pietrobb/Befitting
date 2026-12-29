@@ -1032,5 +1032,10 @@
  "Zmazané záznamy tu na vás počkajú 30 dní, potom z telefónu zmiznú natrvalo.": "Înregistrările șterse vă așteaptă aici 30 de zile, apoi dispar definitiv de pe telefon.",
  "zmizne {0}": "dispare pe {0}",
  "Obnoviť {0}": "Restabiliți {0}",
- "Obnovené: {0}": "Restabilit: {0}"
+ "Obnovené: {0}": "Restabilit: {0}",
+ "Nepotvrdené jedlá": "Mese neconfirmate",
+ "Keď niektoré jedlo ešte čaká na potvrdenie. Dovtedy sa do súčtu neráta.": "Când o masă încă așteaptă confirmarea. Până atunci nu intră în total.",
+ "Príde spolu s uzavretím dňa v jeho čase.": "Vine împreună cu închiderea zilei, la ora acesteia.",
+ "Nepotvrdené jedlá: {0}": "Mese neconfirmate: {0}",
+ "Do súčtu sa zatiaľ nerátajú. Najstaršie je z {0}.": "Deocamdată nu intră în total. Cea mai veche este din {0}."
 }

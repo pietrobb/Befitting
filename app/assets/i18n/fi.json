@@ -1026,5 +1026,10 @@
  "Zmazané záznamy tu na vás počkajú 30 dní, potom z telefónu zmiznú natrvalo.": "Poistetut merkinnät odottavat täällä 30 päivää, minkä jälkeen ne katoavat puhelimesta pysyvästi.",
  "zmizne {0}": "katoaa {0}",
  "Obnoviť {0}": "Palauta {0}",
- "Obnovené: {0}": "Palautettu: {0}"
+ "Obnovené: {0}": "Palautettu: {0}",
+ "Nepotvrdené jedlá": "Vahvistamattomat ateriat",
+ "Keď niektoré jedlo ešte čaká na potvrdenie. Dovtedy sa do súčtu neráta.": "Kun jokin ateria odottaa vielä vahvistusta. Siihen asti sitä ei lasketa summaan.",
+ "Príde spolu s uzavretím dňa v jeho čase.": "Tulee yhdessä päivän sulkemisen kanssa sen kellonaikaan.",
+ "Nepotvrdené jedlá: {0}": "Vahvistamattomia aterioita: {0}",
+ "Do súčtu sa zatiaľ nerátajú. Najstaršie je z {0}.": "Niitä ei vielä lasketa summaan. Vanhin on päivältä {0}."
 }

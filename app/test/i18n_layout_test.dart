@@ -154,6 +154,8 @@ void main() {
     }
     final oats = (await app.db.mealById(last))!;
     await app.db.saveFavorite(MealEntry(oats.meal, [oats.items.first]), 'Ovsené vločky', DateTime.now());
+    final before = DateTime.now().subtract(const Duration(days: 5));
+    await app.db.addMeal(before, text: '1', status: MealStatus.toConfirm);
     // Aby mal aj kôš čo ukázať.
     await app.db.trash(
       app.db.meals,

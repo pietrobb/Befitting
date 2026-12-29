@@ -1032,5 +1032,10 @@
  "Zmazané záznamy tu na vás počkajú 30 dní, potom z telefónu zmiznú natrvalo.": "Удалённые записи ждут вас здесь 30 дней, потом исчезают с телефона навсегда.",
  "zmizne {0}": "исчезнет {0}",
  "Obnoviť {0}": "Восстановить {0}",
- "Obnovené: {0}": "Восстановлено: {0}"
+ "Obnovené: {0}": "Восстановлено: {0}",
+ "Nepotvrdené jedlá": "Неподтверждённая еда",
+ "Keď niektoré jedlo ešte čaká na potvrdenie. Dovtedy sa do súčtu neráta.": "Когда какая-то запись ещё ждёт подтверждения. До этого она не входит в сумму.",
+ "Príde spolu s uzavretím dňa v jeho čase.": "Приходит вместе с закрытием дня, в его время.",
+ "Nepotvrdené jedlá: {0}": "Неподтверждённых записей: {0}",
+ "Do súčtu sa zatiaľ nerátajú. Najstaršie je z {0}.": "Пока они не входят в сумму. Самая старая — от {0}."
 }

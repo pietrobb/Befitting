@@ -805,6 +805,21 @@ void main() {
     expect((await tester.runAsync(() => app.db.mealById(id)))!.total.kcal, 185.5);
   });
 
+  testWidgets('na nepotvrdené jedlo zo staršieho dňa Jedlo upozorní a otvorí ten deň', (tester) async {
+    final day = app.today.subtract(const Duration(days: 3));
+    await tester.runAsync(() => app.db.addMeal(app.timeOn(day), text: 'guláš', status: MealStatus.toConfirm));
+    await show(
+      tester,
+      () => Scaffold(body: TodayPage(app, onMovement: () {})),
+      size: const Size(320, 1400),
+    );
+    await tester.tap(find.text('Nepotvrdené jedlá: 1'));
+    await settle(tester);
+    expect(app.day, day);
+    expect(find.text('Nepotvrdené jedlá: 1'), findsNothing);
+    expect(find.text('guláš'), findsOneWidget);
+  });
+
   testWidgets('kôš vráti zmazané jedlo a staršie než 30 dní neukáže', (tester) async {
     await tester.runAsync(() async {
       for (final (name, days) in [('Guláš', 2), ('Starý guláš', 31)]) {

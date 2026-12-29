@@ -13,6 +13,8 @@
     <string name="remind_weigh_text">Ještě jste ji nezapsali. Stačí ťuknout.</string>
     <string name="remind_close">Uzavřít den</string>
     <string name="remind_close_text">Je zapsané všechno, co jste dnes jedli?</string>
+    <string name="remind_confirm">Nepotvrzená jídla</string>
+    <string name="remind_confirm_text">Do součtu se počítají až po potvrzení. Stačí ťuknout.</string>
     <string name="widget_about">Dnešní příjem a rychlý zápis</string>
     <string name="widget_goal">dnes z %1$s</string>
     <string name="widget_today">dnes</string>

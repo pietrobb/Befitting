@@ -43,6 +43,9 @@ class _TodayPageState extends State<TodayPage> with WidgetsBindingObserver {
   Profile? _profile;
   double? _weight;
   bool _closed = false;
+
+  /// Nepotvrdené jedlá vo všetkých dňoch.
+  ({int count, DateTime? oldest}) _unconfirmed = (count: 0, oldest: null);
   int _allMeals = 0;
 
   /// Gramy čistého alkoholu od pondelka po prezeraný deň.
@@ -88,6 +91,7 @@ class _TodayPageState extends State<TodayPage> with WidgetsBindingObserver {
     final profile = await _app.db.profile();
     final weight = (await _app.db.measures(MeasureKind.weight, limit: 1)).firstOrNull?.value;
     final all = await _app.db.confirmedMeals();
+    final unconfirmed = await _app.db.unconfirmed();
     final monday = DateTime(_day.year, _day.month, _day.day - _day.weekday + 1);
     final weekAlcohol = await _app.db.alcoholBetween(dayKey(monday), day);
     final before = [
@@ -105,6 +109,7 @@ class _TodayPageState extends State<TodayPage> with WidgetsBindingObserver {
       _profile = profile;
       _weight = weight;
       _allMeals = all;
+      _unconfirmed = unconfirmed;
       _weekAlcohol = weekAlcohol;
       _before = before;
       _status = movement.status;
@@ -253,6 +258,17 @@ class _TodayPageState extends State<TodayPage> with WidgetsBindingObserver {
                                     title: s.stoppedBySystem ? s.headline : tr('Sledovanie pohybu treba nastaviť'),
                                     subtitle: tr('Ťuknutím sa otvorí oprava'),
                                     onTap: widget.onMovement,
+                                  ),
+                                if (_unconfirmed.oldest case final day? when day.isBefore(_day))
+                                  _Row(
+                                    color: Palette.mustardTint,
+                                    icon: Icons.question_mark_rounded,
+                                    iconColor: Palette.mustard,
+                                    title: tr('Nepotvrdené jedlá: {0}', [_unconfirmed.count]),
+                                    subtitle: tr('Do súčtu sa zatiaľ nerátajú. Najstaršie je z {0}.', [
+                                      shortDate(day, _app.today),
+                                    ]),
+                                    onTap: () => _app.showDay(day),
                                   ),
                                 if (_app.weekly?.failed ?? false)
                                   _Row(

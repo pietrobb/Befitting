@@ -13,6 +13,8 @@
     <string name="remind_weigh_text">아직 입력하지 않았습니다. 한 번만 누르면 됩니다.</string>
     <string name="remind_close">하루 마감하기</string>
     <string name="remind_close_text">오늘 드신 것을 모두 입력하셨나요?</string>
+    <string name="remind_confirm">확인하지 않은 식사</string>
+    <string name="remind_confirm_text">확인해야 합계에 들어갑니다. 누르기만 하세요.</string>
     <string name="widget_about">오늘의 섭취량과 빠른 입력</string>
     <string name="widget_goal">오늘, 목표 %1$s</string>
     <string name="widget_today">오늘</string>
