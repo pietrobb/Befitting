@@ -11,6 +11,7 @@ import 'profile_page.dart';
 import 'recipes_page.dart';
 import 'reminders_page.dart';
 import 'tracking_settings_page.dart';
+import 'trash_page.dart';
 
 /// Menu s tromi bodkami, rovnaké na všetkých hlavných obrazovkách.
 class AppMenu extends StatelessWidget {
@@ -33,6 +34,7 @@ class AppMenu extends StatelessWidget {
       _item(Icons.notifications_none_rounded, tr('Pripomienky'), () => RemindersPage(app)),
       _item(Icons.translate_rounded, tr('Jazyk'), () => LanguagePage(app)),
       _item(Icons.folder_outlined, tr('Dáta a zálohy'), () => DataPage(app)),
+      _item(Icons.delete_outline_rounded, tr('Kôš'), () => TrashPage(app)),
     ],
   );
 

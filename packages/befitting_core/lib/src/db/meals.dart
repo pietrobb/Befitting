@@ -102,6 +102,15 @@ extension MealsDb on BefittingDb {
   Future<MealEntry?> mealById(String id) async =>
       (await _entries(select(meals)..where((m) => m.id.equals(id) & m.deletedAt.isNull()))).firstOrNull;
 
+  /// Zmazané jedlá. Prázdne, ktoré appka zahodila sama, medzi ne nepatria.
+  Future<List<MealEntry>> trashedMeals() async {
+    final withPhoto = {for (final p in await select(photos).get()) p.meal};
+    return [
+      for (final e in await _entries(select(meals)..where((m) => m.deletedAt.isNotNull())))
+        if (e.items.isNotEmpty || e.meal.originalText != null || withPhoto.contains(e.meal.id)) e,
+    ];
+  }
+
   /// Jedlá v poradí [ids].
   Future<List<MealEntry>> mealsByIds(List<String> ids) async {
     final found = {

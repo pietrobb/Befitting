@@ -1014,5 +1014,11 @@
  "z uzavretých dní, percentá sú podiel na energii": "来自已结束的日子，百分比为能量占比",
  "Upraviť hodnoty": "修改数值",
  "Zo živín vychádza {0} kcal, zadané je {1}. Nie je v niektorom čísle preklep?": "按营养素计算为 {0} 千卡，但输入的是 {1}。是不是有数字输错了？",
- "Použiť {0} kcal": "使用 {0} 千卡"
+ "Použiť {0} kcal": "使用 {0} 千卡",
+ "Kôš": "回收站",
+ "Kôš je prázdny. Čo zmažete, tu na vás počká 30 dní.": "回收站是空的。您删除的内容会在这里保留 30 天。",
+ "Zmazané záznamy tu na vás počkajú 30 dní, potom z telefónu zmiznú natrvalo.": "已删除的记录会在这里保留 30 天，之后从手机中永久消失。",
+ "zmizne {0}": "{0} 消失",
+ "Obnoviť {0}": "恢复 {0}",
+ "Obnovené: {0}": "已恢复：{0}"
 }

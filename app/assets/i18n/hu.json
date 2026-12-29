@@ -1014,5 +1014,11 @@
  "z uzavretých dní, percentá sú podiel na energii": "a lezárt napokból, a százalék az energia aránya",
  "Upraviť hodnoty": "Értékek módosítása",
  "Zo živín vychádza {0} kcal, zadané je {1}. Nie je v niektorom čísle preklep?": "A tápanyagokból {0} kcal jön ki, de {1} van beírva. Nincs elírás valamelyik számban?",
- "Použiť {0} kcal": "{0} kcal használata"
+ "Použiť {0} kcal": "{0} kcal használata",
+ "Kôš": "Kuka",
+ "Kôš je prázdny. Čo zmažete, tu na vás počká 30 dní.": "A kuka üres. Amit töröl, 30 napig itt várja Önt.",
+ "Zmazané záznamy tu na vás počkajú 30 dní, potom z telefónu zmiznú natrvalo.": "A törölt bejegyzések 30 napig itt várják Önt, utána végleg eltűnnek a telefonról.",
+ "zmizne {0}": "eltűnik: {0}",
+ "Obnoviť {0}": "Visszaállítás: {0}",
+ "Obnovené: {0}": "Visszaállítva: {0}"
 }

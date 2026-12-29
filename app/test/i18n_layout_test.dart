@@ -32,6 +32,7 @@ import 'package:befitting/today_page.dart';
 import 'package:befitting/track_view.dart';
 import 'package:befitting/tracking_page.dart';
 import 'package:befitting/tracking_settings_page.dart';
+import 'package:befitting/trash_page.dart';
 import 'package:befitting/trim_page.dart';
 import 'package:befitting/trouble_page.dart';
 import 'package:befitting/voice.dart';
@@ -153,6 +154,14 @@ void main() {
     }
     final oats = (await app.db.mealById(last))!;
     await app.db.saveFavorite(MealEntry(oats.meal, [oats.items.first]), 'Ovsené vločky', DateTime.now());
+    // Aby mal aj kôš čo ukázať.
+    await app.db.trash(
+      app.db.meals,
+      (await app.db.mealsOn(dayKey(app.today.subtract(const Duration(days: 3))))).first.meal.id,
+      DateTime.now(),
+    );
+    final waist = (await app.db.measures(MeasureKind.waist)).last;
+    await app.db.trash(app.db.bodyMeasures, waist.id, DateTime.now());
     await app.db.saveFood(
       name: 'Víno',
       per100: drinkPer100(percent: 12.5),
@@ -258,6 +267,7 @@ void main() {
         ('Pripomienky', () => RemindersPage(app)),
         ('Sledovanie', () => TrackingSettingsPage(app)),
         ('Jazyk', () => LanguagePage(app)),
+        ('Kôš', () => TrashPage(app)),
         ('Podrobnosti', () => RoutesPage(app, day: app.today)),
         (
           'Trasa',

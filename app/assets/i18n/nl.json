@@ -1020,5 +1020,11 @@
  "z uzavretých dní, percentá sú podiel na energii": "van afgesloten dagen, percentages zijn het aandeel in de energie",
  "Upraviť hodnoty": "Waarden aanpassen",
  "Zo živín vychádza {0} kcal, zadané je {1}. Nie je v niektorom čísle preklep?": "De voedingsstoffen komen uit op {0} kcal, maar er is {1} ingevoerd. Zit er een typefout in een van de getallen?",
- "Použiť {0} kcal": "{0} kcal gebruiken"
+ "Použiť {0} kcal": "{0} kcal gebruiken",
+ "Kôš": "Prullenbak",
+ "Kôš je prázdny. Čo zmažete, tu na vás počká 30 dní.": "De prullenbak is leeg. Wat u verwijdert, wacht hier 30 dagen op u.",
+ "Zmazané záznamy tu na vás počkajú 30 dní, potom z telefónu zmiznú natrvalo.": "Verwijderde items wachten hier 30 dagen op u, daarna verdwijnen ze voorgoed van de telefoon.",
+ "zmizne {0}": "verdwijnt {0}",
+ "Obnoviť {0}": "{0} terugzetten",
+ "Obnovené: {0}": "Teruggezet: {0}"
 }

@@ -1026,5 +1026,11 @@
  "z uzavretých dní, percentá sú podiel na energii": "по закрытым дням, проценты — доля энергии",
  "Upraviť hodnoty": "Изменить значения",
  "Zo živín vychádza {0} kcal, zadané je {1}. Nie je v niektorom čísle preklep?": "По питательным веществам выходит {0} ккал, а указано {1}. Нет ли опечатки в одном из чисел?",
- "Použiť {0} kcal": "Взять {0} ккал"
+ "Použiť {0} kcal": "Взять {0} ккал",
+ "Kôš": "Корзина",
+ "Kôš je prázdny. Čo zmažete, tu na vás počká 30 dní.": "Корзина пуста. Удалённое будет ждать вас здесь 30 дней.",
+ "Zmazané záznamy tu na vás počkajú 30 dní, potom z telefónu zmiznú natrvalo.": "Удалённые записи ждут вас здесь 30 дней, потом исчезают с телефона навсегда.",
+ "zmizne {0}": "исчезнет {0}",
+ "Obnoviť {0}": "Восстановить {0}",
+ "Obnovené: {0}": "Восстановлено: {0}"
 }

@@ -17,6 +17,7 @@ import 'package:befitting/profile_page.dart';
 import 'package:befitting/recipes_page.dart';
 import 'package:befitting/today_page.dart';
 import 'package:befitting/tracking.dart';
+import 'package:befitting/trash_page.dart';
 import 'package:befitting/voice.dart';
 import 'package:befitting/weigh_page.dart';
 import 'package:befitting_core/befitting_core.dart';
@@ -802,6 +803,53 @@ void main() {
     expect(find.text('kalórie nesedia so živinami'), findsNothing);
     expect(find.text('zadané ručne'), findsOneWidget);
     expect((await tester.runAsync(() => app.db.mealById(id)))!.total.kcal, 185.5);
+  });
+
+  testWidgets('kôš vráti zmazané jedlo a staršie než 30 dní neukáže', (tester) async {
+    await tester.runAsync(() async {
+      for (final (name, days) in [('Guláš', 2), ('Starý guláš', 31)]) {
+        final id = await app.db.addMeal(DateTime.now(), status: MealStatus.toConfirm);
+        await app.db.addItem(
+          id,
+          FoodDraft(name: name, amount: 300, per100: const Nutrients(kcal: 100), source: ValueSource.table),
+        );
+        await app.db.trash(app.db.meals, id, DateTime.now().subtract(Duration(days: days)));
+      }
+    });
+    await show(tester, () => TrashPage(app));
+    expect(find.text('Starý guláš'), findsNothing);
+    await tester.tap(find.byTooltip('Obnoviť Guláš'));
+    await settle(tester);
+    expect(find.text('Obnovené: Guláš'), findsOneWidget);
+    expect(find.textContaining('Kôš je prázdny'), findsOneWidget);
+    expect((await tester.runAsync(() => app.db.mealsOn(dayKey(app.today))))!.single.title, 'Guláš');
+  });
+
+  testWidgets('úprava množstva sa zmestí aj nad klávesnicu', (tester) async {
+    final id = (await tester.runAsync(() async {
+      final id = await app.db.addMeal(DateTime.now(), status: MealStatus.toConfirm);
+      await app.db.addItem(
+        id,
+        const FoodDraft(
+          name: 'Ryža',
+          amount: 180,
+          per100: Nutrients(kcal: 130),
+          source: ValueSource.table,
+          min: 150,
+          max: 220,
+        ),
+      );
+      return id;
+    }))!;
+    await show(tester, () => MealPage(app, id));
+    tester.view.viewInsets = const FakeViewPadding(bottom: 300);
+    await tester.tap(find.text('≈ 180 g'));
+    await settle(tester);
+    expect(tester.takeException(), isNull);
+    await tester.ensureVisible(find.text('Uložiť'));
+    await tester.tap(find.text('Uložiť'));
+    await settle(tester);
+    expect(find.text('180 g'), findsOneWidget);
   });
 
   testWidgets('hľadanie v histórii: bez diakritiky, po častiach, otvorenie aj zopakovanie do prezeraného dňa', (

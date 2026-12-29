@@ -1026,5 +1026,11 @@
  "z uzavretých dní, percentá sú podiel na energii": "din zilele închise, procentele sunt ponderea din energie",
  "Upraviť hodnoty": "Modificați valorile",
  "Zo živín vychádza {0} kcal, zadané je {1}. Nie je v niektorom čísle preklep?": "Din nutrienți rezultă {0} kcal, dar este introdus {1}. Nu cumva este o greșeală într-un număr?",
- "Použiť {0} kcal": "Folosiți {0} kcal"
+ "Použiť {0} kcal": "Folosiți {0} kcal",
+ "Kôš": "Coș de gunoi",
+ "Kôš je prázdny. Čo zmažete, tu na vás počká 30 dní.": "Coșul este gol. Ce ștergeți vă așteaptă aici 30 de zile.",
+ "Zmazané záznamy tu na vás počkajú 30 dní, potom z telefónu zmiznú natrvalo.": "Înregistrările șterse vă așteaptă aici 30 de zile, apoi dispar definitiv de pe telefon.",
+ "zmizne {0}": "dispare pe {0}",
+ "Obnoviť {0}": "Restabiliți {0}",
+ "Obnovené: {0}": "Restabilit: {0}"
 }

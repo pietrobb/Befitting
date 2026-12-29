@@ -1020,5 +1020,11 @@
  "z uzavretých dní, percentá sú podiel na energii": "från stängda dagar, procenten är andelen av energin",
  "Upraviť hodnoty": "Ändra värden",
  "Zo živín vychádza {0} kcal, zadané je {1}. Nie je v niektorom čísle preklep?": "Näringsämnena ger {0} kcal, men {1} är angivet. Finns det ett skrivfel i någon av siffrorna?",
- "Použiť {0} kcal": "Använd {0} kcal"
+ "Použiť {0} kcal": "Använd {0} kcal",
+ "Kôš": "Papperskorg",
+ "Kôš je prázdny. Čo zmažete, tu na vás počká 30 dní.": "Papperskorgen är tom. Det du tar bort väntar på dig här i 30 dagar.",
+ "Zmazané záznamy tu na vás počkajú 30 dní, potom z telefónu zmiznú natrvalo.": "Borttagna poster väntar på dig här i 30 dagar, sedan försvinner de från telefonen för gott.",
+ "zmizne {0}": "försvinner {0}",
+ "Obnoviť {0}": "Återställ {0}",
+ "Obnovené: {0}": "Återställt: {0}"
 }

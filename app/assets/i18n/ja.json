@@ -1014,5 +1014,11 @@
  "z uzavretých dní, percentá sú podiel na energii": "締めた日の平均。％はエネルギーに占める割合です",
  "Upraviť hodnoty": "値を編集",
  "Zo živín vychádza {0} kcal, zadané je {1}. Nie je v niektorom čísle preklep?": "栄養素から計算すると {0} kcal ですが、入力値は {1} です。数字に打ち間違いはありませんか？",
- "Použiť {0} kcal": "{0} kcal を使う"
+ "Použiť {0} kcal": "{0} kcal を使う",
+ "Kôš": "ゴミ箱",
+ "Kôš je prázdny. Čo zmažete, tu na vás počká 30 dní.": "ゴミ箱は空です。削除したものは30日間ここに残ります。",
+ "Zmazané záznamy tu na vás počkajú 30 dní, potom z telefónu zmiznú natrvalo.": "削除した記録は30日間ここに残り、その後スマートフォンから完全に消えます。",
+ "zmizne {0}": "{0} に消去",
+ "Obnoviť {0}": "{0} を復元",
+ "Obnovené: {0}": "復元しました：{0}"
 }

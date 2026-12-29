@@ -234,6 +234,20 @@ void main() {
       await fresh.db.close();
     });
 
+    test('z koša sa vráti aj so súborom, energiou a bodmi', () async {
+      await fill(app);
+      final before = await app.db.csvFiles(app.today);
+      final points = (await app.db.select(app.db.trackPoints).get()).length;
+      await app.movement.delete(app.movement.tracks.single);
+      final (:track, :at) = (await Tracking.trashed('${app.dir.path}/tracks')).single;
+      await app.movement.restore(track, at);
+      expect(files(app), ['$start.track']);
+      expect(app.movement.tracks.single.distanceM, track.distanceM);
+      expect(await app.db.csvFiles(app.today), before);
+      expect((await app.db.select(app.db.trackPoints).get()).length, points);
+      expect(await Tracking.trashed('${app.dir.path}/tracks'), isEmpty);
+    });
+
     test('po 30 dňoch zmizne záznam aj súbor naraz', () async {
       for (final (days, left) in [(29, 1), (31, 0)]) {
         final dir = Directory('${root.path}/kos$days');

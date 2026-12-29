@@ -146,13 +146,33 @@ abstract final class Tracking {
     if (f.existsSync()) await f.rename('$dir/$id.${now.millisecondsSinceEpoch}.trash');
   }
 
+  /// Zmazané trasy, ktoré sa ešte dajú vrátiť.
+  static Future<List<({Track track, DateTime at})>> trashed(String dir) async {
+    final d = Directory(dir);
+    if (!d.existsSync()) return const [];
+    return [
+      for (final f in d.listSync().whereType<File>())
+        if (_trashed.firstMatch(f.uri.pathSegments.last) case final m?)
+          (
+            track: Track.parse(m[1]!, await f.readAsString()),
+            at: DateTime.fromMillisecondsSinceEpoch(int.parse(m[2]!)),
+          ),
+    ];
+  }
+
+  /// Vráti súbor trasy z koša.
+  static Future<void> untrash(String dir, String id, DateTime at) =>
+      File('$dir/$id.${at.millisecondsSinceEpoch}.trash').rename('$dir/$id.track');
+
+  static final _trashed = RegExp(r'^(.+)\.(\d+)\.trash$');
+
   /// Natrvalo zmaže súbory, ktoré sú v koši rovnako dlho ako záznamy, čo maže [BefittingDb.purge].
   static void purge(String dir, DateTime now) {
     final d = Directory(dir);
     if (!d.existsSync()) return;
     final limit = now.subtract(const Duration(days: BefittingDb.trashDays)).millisecondsSinceEpoch;
     for (final f in d.listSync().whereType<File>()) {
-      final at = RegExp(r'\.(\d+)\.trash$').firstMatch(f.path)?[1];
+      final at = _trashed.firstMatch(f.uri.pathSegments.last)?[2];
       if (at != null && int.parse(at) <= limit) f.deleteSync();
     }
   }

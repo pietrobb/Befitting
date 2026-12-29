@@ -1014,5 +1014,11 @@
  "z uzavretých dní, percentá sú podiel na energii": "kapatılan günlerden, yüzdeler enerjideki paydır",
  "Upraviť hodnoty": "Değerleri düzenle",
  "Zo živín vychádza {0} kcal, zadané je {1}. Nie je v niektorom čísle preklep?": "Besin ögelerinden {0} kcal çıkıyor, ancak {1} girilmiş. Sayılardan birinde yazım hatası olabilir mi?",
- "Použiť {0} kcal": "{0} kcal kullan"
+ "Použiť {0} kcal": "{0} kcal kullan",
+ "Kôš": "Çöp kutusu",
+ "Kôš je prázdny. Čo zmažete, tu na vás počká 30 dní.": "Çöp kutusu boş. Sildikleriniz burada 30 gün bekler.",
+ "Zmazané záznamy tu na vás počkajú 30 dní, potom z telefónu zmiznú natrvalo.": "Silinen kayıtlar burada 30 gün bekler, sonra telefondan kalıcı olarak silinir.",
+ "zmizne {0}": "{0} tarihinde silinir",
+ "Obnoviť {0}": "Geri yükle: {0}",
+ "Obnovené: {0}": "Geri yüklendi: {0}"
 }

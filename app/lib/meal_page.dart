@@ -602,55 +602,72 @@ class _AmountSheetState extends State<_AmountSheet> {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         spacing: 12,
         children: [
-          Text(i.name == unnamedFood ? tr(unnamedFood) : i.name, style: display(24, weight: 800)),
-          if (i.gramsMin != null)
-            Row(
-              spacing: 8,
-              children: [
-                for (final (label, v) in [(tr('Málo'), i.gramsMin!), (tr('Bežne'), i.grams), (tr('Veľa'), i.gramsMax!)])
-                  Expanded(
-                    child: FilledButton(
-                      style: FilledButton.styleFrom(
-                        minimumSize: const Size(0, 56),
-                        padding: EdgeInsets.zero,
-                        backgroundColor: Palette.mustardTint,
-                        foregroundColor: Palette.ink,
-                      ),
-                      onPressed: () => Navigator.pop(context, (amount: v)),
-                      child: Text(
-                        '$label\n${amountText(v)} ${tr(i.unit.name)}',
-                        textAlign: TextAlign.center,
-                        style: body(14, weight: 600),
+          // Nad klávesnicou nemusí byť miesto na všetko, tlačidlá pod tým vidno vždy.
+          Flexible(
+            child: SingleChildScrollView(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                spacing: 12,
+                children: [
+                  Text(i.name == unnamedFood ? tr(unnamedFood) : i.name, style: display(24, weight: 800)),
+                  if (i.gramsMin != null)
+                    Row(
+                      spacing: 8,
+                      children: [
+                        for (final (label, v) in [
+                          (tr('Málo'), i.gramsMin!),
+                          (tr('Bežne'), i.grams),
+                          (tr('Veľa'), i.gramsMax!),
+                        ])
+                          Expanded(
+                            child: FilledButton(
+                              style: FilledButton.styleFrom(
+                                minimumSize: const Size(0, 56),
+                                padding: EdgeInsets.zero,
+                                backgroundColor: Palette.mustardTint,
+                                foregroundColor: Palette.ink,
+                              ),
+                              onPressed: () => Navigator.pop(context, (amount: v)),
+                              child: Text(
+                                '$label\n${amountText(v)} ${tr(i.unit.name)}',
+                                textAlign: TextAlign.center,
+                                style: body(14, weight: 600),
+                              ),
+                            ),
+                          ),
+                      ],
+                    ),
+                  if (widget.usual case final u? when u != i.grams)
+                    Align(
+                      alignment: Alignment.centerLeft,
+                      child: ActionChip(
+                        label: Text(usualText(u, i.unit), style: body(14, weight: 600)),
+                        onPressed: () => Navigator.pop(context, (amount: u)),
                       ),
                     ),
+                  TextField(
+                    controller: _text,
+                    autofocus: true,
+                    keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                    decoration: InputDecoration(
+                      suffixText: tr(i.unit.name),
+                      helperText: n == null
+                          ? null
+                          : '${n.kcal.round()} ${tr('kcal, {0} g bielkovín', [n.protein.round()])}',
+                    ),
+                    onChanged: (_) => setState(() {}),
                   ),
-              ],
-            ),
-          if (widget.usual case final u? when u != i.grams)
-            Align(
-              alignment: Alignment.centerLeft,
-              child: ActionChip(
-                label: Text(usualText(u, i.unit), style: body(14, weight: 600)),
-                onPressed: () => Navigator.pop(context, (amount: u)),
+                  if (n != null) Macros(n),
+                  Align(
+                    alignment: Alignment.centerLeft,
+                    child: TextButton.icon(
+                      onPressed: () => Navigator.pop(context, (amount: null)),
+                      icon: const Icon(Icons.tune_rounded),
+                      label: Text(tr('Upraviť hodnoty')),
+                    ),
+                  ),
+                ],
               ),
-            ),
-          TextField(
-            controller: _text,
-            autofocus: true,
-            keyboardType: const TextInputType.numberWithOptions(decimal: true),
-            decoration: InputDecoration(
-              suffixText: tr(i.unit.name),
-              helperText: n == null ? null : '${n.kcal.round()} ${tr('kcal, {0} g bielkovín', [n.protein.round()])}',
-            ),
-            onChanged: (_) => setState(() {}),
-          ),
-          if (n != null) Macros(n),
-          Align(
-            alignment: Alignment.centerLeft,
-            child: TextButton.icon(
-              onPressed: () => Navigator.pop(context, (amount: null)),
-              icon: const Icon(Icons.tune_rounded),
-              label: Text(tr('Upraviť hodnoty')),
             ),
           ),
           Row(

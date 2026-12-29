@@ -1032,5 +1032,11 @@
  "z uzavretých dní, percentá sú podiel na energii": "iz zaključenih dni, odstotki so delež energije",
  "Upraviť hodnoty": "Uredi vrednosti",
  "Zo živín vychádza {0} kcal, zadané je {1}. Nie je v niektorom čísle preklep?": "Iz hranil izhaja {0} kcal, vneseno pa je {1}. Ali je v kateri številki tipkarska napaka?",
- "Použiť {0} kcal": "Uporabi {0} kcal"
+ "Použiť {0} kcal": "Uporabi {0} kcal",
+ "Kôš": "Koš",
+ "Kôš je prázdny. Čo zmažete, tu na vás počká 30 dní.": "Koš je prazen. Kar izbrišete, vas bo tu čakalo 30 dni.",
+ "Zmazané záznamy tu na vás počkajú 30 dní, potom z telefónu zmiznú natrvalo.": "Izbrisani zapisi vas tu čakajo 30 dni, nato za vedno izginejo iz telefona.",
+ "zmizne {0}": "izgine {0}",
+ "Obnoviť {0}": "Obnovi {0}",
+ "Obnovené: {0}": "Obnovljeno: {0}"
 }

@@ -1020,5 +1020,11 @@
  "z uzavretých dní, percentá sú podiel na energii": "aus abgeschlossenen Tagen, die Prozente sind der Anteil an der Energie",
  "Upraviť hodnoty": "Werte bearbeiten",
  "Zo živín vychádza {0} kcal, zadané je {1}. Nie je v niektorom čísle preklep?": "Aus den Nährstoffen ergeben sich {0} kcal, eingegeben sind {1}. Ist eine der Zahlen vertippt?",
- "Použiť {0} kcal": "{0} kcal verwenden"
+ "Použiť {0} kcal": "{0} kcal verwenden",
+ "Kôš": "Papierkorb",
+ "Kôš je prázdny. Čo zmažete, tu na vás počká 30 dní.": "Der Papierkorb ist leer. Was Sie löschen, wartet hier 30 Tage auf Sie.",
+ "Zmazané záznamy tu na vás počkajú 30 dní, potom z telefónu zmiznú natrvalo.": "Gelöschte Einträge warten hier 30 Tage auf Sie, danach verschwinden sie endgültig vom Telefon.",
+ "zmizne {0}": "verschwindet am {0}",
+ "Obnoviť {0}": "{0} wiederherstellen",
+ "Obnovené: {0}": "Wiederhergestellt: {0}"
 }

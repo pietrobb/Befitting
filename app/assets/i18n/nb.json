@@ -1020,5 +1020,11 @@
  "z uzavretých dní, percentá sú podiel na energii": "fra avsluttede dager, prosentene er andel av energien",
  "Upraviť hodnoty": "Rediger verdier",
  "Zo živín vychádza {0} kcal, zadané je {1}. Nie je v niektorom čísle preklep?": "Næringsstoffene gir {0} kcal, men {1} er oppgitt. Er det en skrivefeil i et av tallene?",
- "Použiť {0} kcal": "Bruk {0} kcal"
+ "Použiť {0} kcal": "Bruk {0} kcal",
+ "Kôš": "Papirkurv",
+ "Kôš je prázdny. Čo zmažete, tu na vás počká 30 dní.": "Papirkurven er tom. Det du sletter, venter på deg her i 30 dager.",
+ "Zmazané záznamy tu na vás počkajú 30 dní, potom z telefónu zmiznú natrvalo.": "Slettede oppføringer venter på deg her i 30 dager, og så forsvinner de fra telefonen for godt.",
+ "zmizne {0}": "forsvinner {0}",
+ "Obnoviť {0}": "Gjenopprett {0}",
+ "Obnovené: {0}": "Gjenopprettet: {0}"
 }

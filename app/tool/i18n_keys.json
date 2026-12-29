@@ -1002,5 +1002,11 @@
 "z uzavretých dní, percentá sú podiel na energii",
 "Upraviť hodnoty",
 "Zo živín vychádza {0} kcal, zadané je {1}. Nie je v niektorom čísle preklep?",
-"Použiť {0} kcal"
+"Použiť {0} kcal",
+"Kôš",
+"Kôš je prázdny. Čo zmažete, tu na vás počká 30 dní.",
+"Zmazané záznamy tu na vás počkajú 30 dní, potom z telefónu zmiznú natrvalo.",
+"zmizne {0}",
+"Obnoviť {0}",
+"Obnovené: {0}"
 ]
