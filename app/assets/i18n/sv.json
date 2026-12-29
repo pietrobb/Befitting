@@ -1128,5 +1128,8 @@
  "zle": "dåligt",
  "ako sa spalo": "hur sömnen var",
  "nálada": "humör",
- "poznámka": "anteckning"
+ "poznámka": "anteckning",
+ "Hľadať v tom, čo ste už jedli": "Sök i det du har ätit förut",
+ "Naposledy {0} {1}": "Senast {0} {1}",
+ "Už ste jedli": "Ätit förut"
 }

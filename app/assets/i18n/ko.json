@@ -1122,5 +1122,8 @@
  "zle": "나쁨",
  "ako sa spalo": "수면 상태",
  "nálada": "기분",
- "poznámka": "메모"
+ "poznámka": "메모",
+ "Hľadať v tom, čo ste už jedli": "전에 먹은 음식에서 검색",
+ "Naposledy {0} {1}": "지난번 {0} {1}",
+ "Už ste jedli": "전에 먹은 음식"
 }

@@ -574,7 +574,7 @@ void main() {
 
     await tester.tap(find.text('Potvrdiť jedlo'));
     await settle(tester);
-    final meal = (await tester.runAsync(() => app.db.recentMeals()))!.single;
+    final meal = (await tester.runAsync(() => app.db.eatenBefore()))!.meals.single;
     expect(meal.total.kcal, closeTo(143 + 88.4, 0.01));
   });
 
@@ -680,19 +680,21 @@ void main() {
   });
 
   group('obľúbené jedlá', () {
-    Future<String> eat(String name, double amount, {bool guess = false}) async {
+    Future<String> eat(String names, double amount, {bool guess = false}) async {
       final id = await app.db.addMeal(DateTime.now(), status: MealStatus.toConfirm);
-      await app.db.addItem(
-        id,
-        FoodDraft(
-          name: name,
-          amount: amount,
-          per100: const Nutrients(kcal: 100),
-          source: ValueSource.table,
-          min: guess ? amount / 2 : null,
-          max: guess ? amount * 2 : null,
-        ),
-      );
+      for (final name in names.split(', ')) {
+        await app.db.addItem(
+          id,
+          FoodDraft(
+            name: name,
+            amount: amount,
+            per100: const Nutrients(kcal: 100),
+            source: ValueSource.table,
+            min: guess ? amount / 2 : null,
+            max: guess ? amount * 2 : null,
+          ),
+        );
+      }
       await app.db.confirmMeal(id);
       return id;
     }
@@ -700,22 +702,23 @@ void main() {
     Future<List<MealEntry>> meals() => app.db.mealsOn(dayKey(app.today));
 
     testWidgets('hviezdička pri zopakovaní, zápis jedným ťuknutím a vrátenie', (tester) async {
-      await tester.runAsync(() => eat('Vločky', 50));
+      await tester.runAsync(() => eat('Vločky, Mlieko', 50));
       await show(tester, () => AddMealPage(app), size: const Size(320, 1200));
+      expect(find.text('Zopakovať'), findsOneWidget);
       await tester.tap(find.byTooltip('Pridať medzi obľúbené'));
       await settle(tester);
       await tester.enterText(find.byType(TextField).last, 'Moje raňajky');
       await tester.tap(find.text('Uložiť'));
       await settle(tester);
       expect(find.text('Obľúbené'), findsOneWidget);
-      expect(find.text('Vločky'), findsNothing, reason: 'to isté jedlo sa neponúka dvakrát');
+      expect(find.text('Zopakovať'), findsNothing, reason: 'to isté jedlo sa neponúka dvakrát');
       expect(tester.takeException(), isNull);
 
       await tester.tap(find.text('Moje raňajky'));
       await tester.tap(find.text('Moje raňajky'), warnIfMissed: false);
       await settle(tester);
       expect(find.byType(AddMealPage), findsNothing);
-      expect(find.text('Zapísané: Moje raňajky, 50 kcal'), findsOneWidget);
+      expect(find.text('Zapísané: Moje raňajky, 100 kcal'), findsOneWidget);
       final eaten = (await tester.runAsync(meals))!;
       expect(eaten.map((e) => e.meal.status), [MealStatus.confirmed, MealStatus.confirmed]);
 
@@ -914,9 +917,7 @@ void main() {
     });
     final yesterday = app.today.subtract(const Duration(days: 1));
     app.showDay(yesterday);
-    await show(tester, () => AddMealPage(app), size: const Size(320, 1700));
-    await tester.tap(find.byTooltip('Hľadať v jedlách'));
-    await settle(tester);
+    await show(tester, () => MealSearchPage(app), size: const Size(320, 1700));
     expect(find.text('Ryža 1'), findsOneWidget);
     expect(find.text('Ryža 39'), findsNothing);
     for (var i = 0; i < 2; i++) {
@@ -946,6 +947,106 @@ void main() {
     await tester.enterText(find.byType(TextField), 'pizza');
     await settle(tester);
     expect(find.text('Také jedlo v denníku nie je.'), findsOneWidget);
+  });
+
+  group('čo už bolo zjedené', () {
+    Future<void> eat(Map<String, double> items, int daysAgo) async {
+      final id = await app.db.addMeal(DateTime.now().subtract(Duration(days: daysAgo)), status: MealStatus.toConfirm);
+      for (final MapEntry(:key, :value) in items.entries) {
+        await app.db.addItem(
+          id,
+          FoodDraft(name: key, amount: value, per100: const Nutrients(kcal: 100), source: ValueSource.database),
+        );
+      }
+      await app.db.confirmMeal(id);
+    }
+
+    Future<void> history(WidgetTester tester) => tester.runAsync(() async {
+      await eat({'Mysli čokoláda, Emco': 80, 'Tatranské Mlieko, Tami': 270}, 9);
+      for (var i = 8; i > 0; i--) {
+        await eat({'Potravina $i': 10}, i);
+      }
+    });
+
+    testWidgets('samostatné potraviny nevytlačia raňajky zo zopakovania', (tester) async {
+      await history(tester);
+      await show(tester, () => AddMealPage(app), size: const Size(411, 2400));
+      expect(find.text('Zopakovať'), findsOneWidget);
+      await tester.tap(find.text('Tatranské Mlieko, Tami, Mysli čokoláda, Emco'));
+      await settle(tester);
+      expect(find.text('Sedí to takto?'), findsOneWidget);
+    });
+
+    testWidgets('pár písmen, dve ťuknutia a jedlo je zapísané bez skenovania', (tester) async {
+      await history(tester);
+      await show(tester, () => AddMealPage(app), size: const Size(320, 640));
+      tester.view.viewInsets = const FakeViewPadding(bottom: 260);
+      final field = find.byType(TextField).first;
+      await tester.enterText(field, 'müsli');
+      await tester.pump();
+      expect(find.textContaining('Potravina'), findsNothing);
+      expect(find.text('Naposledy 80 g'), findsOneWidget);
+      await tester.tap(find.text('Mysli čokoláda, Emco').first);
+      await tester.pump();
+      expect(find.text('Pridať · 80 kcal'), findsOneWidget);
+      expect(tester.widget<TextField>(field).controller!.selection.textInside('müsli'), 'müsli');
+
+      await tester.enterText(field, 'mlie');
+      await tester.pump();
+      await tester.ensureVisible(find.text('Naposledy 270 g'));
+      await tester.tap(find.text('Naposledy 270 g'));
+      await tester.pump();
+      expect(tester.takeException(), isNull);
+      await tester.tap(find.text('Pridať · 350 kcal'));
+      await settle(tester);
+      tester.view.resetViewInsets();
+      await tester.pump();
+      expect(find.text('Sedí to takto?'), findsOneWidget);
+      await tester.tap(find.text('Potvrdiť jedlo'));
+      await settle(tester);
+      final eaten = (await tester.runAsync(() => app.db.mealsOn(dayKey(app.today))))!.single;
+      expect(eaten.items.map((i) => (i.name, i.grams)), [
+        ('Mysli čokoláda, Emco', 80),
+        ('Tatranské Mlieko, Tami', 270),
+      ]);
+    });
+
+    testWidgets('vybraná potravina sa dá odobrať a k textu ju dostane aj AI', (tester) async {
+      await history(tester);
+      await show(tester, () => AddMealPage(app), size: const Size(411, 2400));
+      await tester.enterText(find.byType(TextField).first, 'pizza');
+      await tester.pump();
+      expect(find.text('Také jedlo v denníku nie je.'), findsOneWidget);
+      await tester.tap(find.byTooltip('Zavrieť'));
+      await tester.pump();
+      await tester.tap(find.text('Potravina 1'));
+      await tester.tap(find.text('Potravina 2'));
+      await tester.pump();
+      await tester.tap(find.byTooltip('Odobrať Potravina 2'));
+      await tester.pump();
+      expect(find.text('Pridať · 10 kcal'), findsOneWidget);
+
+      await tester.enterText(find.byType(TextField).last, 'dve vajcia');
+      await tester.pump();
+      await tester.tap(find.text('Rozpoznať'));
+      await settle(tester);
+      final eaten = (await tester.runAsync(() => app.db.mealsOn(dayKey(app.today))))!.single;
+      expect(eaten.items.map((i) => i.name), unorderedEquals(['Potravina 1', 'vajcia']));
+    });
+
+    testWidgets('pri ručnom výbere sú zjedené potraviny prvé a ponúknu posledné množstvo', (tester) async {
+      await history(tester);
+      await show(tester, () => AddMealPage(app), size: const Size(320, 1200));
+      await tester.tap(find.text('Ručne'));
+      await settle(tester);
+      await tester.enterText(find.byType(TextField), 'müsli');
+      await tester.pump();
+      await tester.tap(find.text('Mysli čokoláda, Emco'));
+      await settle(tester);
+      await tester.tap(find.text('Naposledy 80 g'));
+      await settle(tester);
+      expect(find.text('80 g'), findsOneWidget);
+    });
   });
 
   group('čiarový kód', () {
@@ -993,7 +1094,7 @@ void main() {
       expect(find.text('Poznám človeka, ktorý pozná tento jogurt.'), findsOneWidget);
       await tester.tap(find.text('Potvrdiť jedlo'));
       await settle(tester);
-      expect((await tester.runAsync(() => app.db.recentMeals()))!.single.total.kcal, 90);
+      expect((await tester.runAsync(() => app.db.eatenBefore()))!.meals.single.total.kcal, 90);
 
       facts.answer = const LookupException(LookupFailure.offline);
       await tester.tap(find.text('otvoriť'));

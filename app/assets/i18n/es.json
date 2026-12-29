@@ -1128,5 +1128,8 @@
  "zle": "mal",
  "ako sa spalo": "cómo se durmió",
  "nálada": "ánimo",
- "poznámka": "nota"
+ "poznámka": "nota",
+ "Hľadať v tom, čo ste už jedli": "Buscar en lo que ya ha comido",
+ "Naposledy {0} {1}": "La última vez {0} {1}",
+ "Už ste jedli": "Ya lo ha comido"
 }

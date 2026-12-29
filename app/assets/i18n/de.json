@@ -1128,5 +1128,8 @@
  "zle": "schlecht",
  "ako sa spalo": "wie geschlafen",
  "nálada": "Stimmung",
- "poznámka": "Notiz"
+ "poznámka": "Notiz",
+ "Hľadať v tom, čo ste už jedli": "In bereits Gegessenem suchen",
+ "Naposledy {0} {1}": "Zuletzt {0} {1}",
+ "Už ste jedli": "Schon gegessen"
 }

@@ -1128,5 +1128,8 @@
  "zle": "mal",
  "ako sa spalo": "qualité du sommeil",
  "nálada": "humeur",
- "poznámka": "note"
+ "poznámka": "note",
+ "Hľadať v tom, čo ste už jedli": "Chercher dans ce que vous avez déjà mangé",
+ "Naposledy {0} {1}": "La dernière fois {0} {1}",
+ "Už ste jedli": "Déjà mangé"
 }

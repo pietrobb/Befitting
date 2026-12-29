@@ -36,6 +36,14 @@ void main() {
     await db.close();
   });
 
+  test('jedna iná samohláska neprekáža, presná zhoda je prvá', () {
+    List<String> find(String q) => matching(q, ['Mysli čokoláda', 'Müsli tyčinka', 'Ryba', 'Ryža'], plain);
+    expect(find('müsli'), ['Müsli tyčinka', 'Mysli čokoláda']);
+    expect(find('mysl čok'), ['Mysli čokoláda']);
+    expect(find('ryža'), ['Ryža'], reason: 'spoluhláska mení slovo');
+    expect(find('mus'), ['Müsli tyčinka'], reason: 'krátke slovo by sadlo na hocičo');
+  });
+
   test('plain zloží diakritiku všetkých jazykov appky', () {
     expect(
       [

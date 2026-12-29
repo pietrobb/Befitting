@@ -1122,5 +1122,8 @@
  "zle": "rossz",
  "ako sa spalo": "alvás minősége",
  "nálada": "hangulat",
- "poznámka": "jegyzet"
+ "poznámka": "jegyzet",
+ "Hľadať v tom, čo ste už jedli": "Keresés a már evett ételek között",
+ "Naposledy {0} {1}": "Legutóbb {0} {1}",
+ "Už ste jedli": "Már evett ilyet"
 }

@@ -1128,5 +1128,8 @@
  "zle": "dårlig",
  "ako sa spalo": "hvordan søvnen var",
  "nálada": "humør",
- "poznámka": "notat"
+ "poznámka": "notat",
+ "Hľadať v tom, čo ste už jedli": "Søk i det du har spist før",
+ "Naposledy {0} {1}": "Sist {0} {1}",
+ "Už ste jedli": "Spist før"
 }

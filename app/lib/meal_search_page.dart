@@ -10,12 +10,9 @@ import 'track_view.dart';
 
 /// Všetky zapísané jedlá od najnovšieho s hľadaním. Ťuknutie jedlo otvorí, tlačidlo vedľa ho zopakuje.
 class MealSearchPage extends StatefulWidget {
-  const MealSearchPage(this.app, {this.day, super.key});
+  const MealSearchPage(this.app, {super.key});
 
   final AppData app;
-
-  /// Deň, do ktorého sa jedlo zopakuje, `null` = prezeraný.
-  final DateTime? day;
 
   @override
   State<MealSearchPage> createState() => _MealSearchPageState();
@@ -72,7 +69,7 @@ class _MealSearchPageState extends State<MealSearchPage> {
 
   /// Po potvrdení kópie sa ide na úvod, kde ju vidno, nie späť do hľadania.
   Future<void> _repeat(MealEntry e) async {
-    final id = await _app.db.copyMeal(e, _app.timeOn(widget.day ?? _app.day));
+    final id = await _app.db.copyMeal(e, _app.timeOn(_app.day));
     if (!mounted) return;
     await Navigator.pushAndRemoveUntil(
       context,

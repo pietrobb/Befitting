@@ -1128,5 +1128,8 @@
  "zle": "bad",
  "ako sa spalo": "how you slept",
  "nálada": "mood",
- "poznámka": "note"
+ "poznámka": "note",
+ "Hľadať v tom, čo ste už jedli": "Search what you have eaten before",
+ "Naposledy {0} {1}": "Last time {0} {1}",
+ "Už ste jedli": "Eaten before"
 }

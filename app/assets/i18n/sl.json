@@ -1140,5 +1140,8 @@
  "zle": "slabo",
  "ako sa spalo": "kako se je spalo",
  "nálada": "razpoloženje",
- "poznámka": "opomba"
+ "poznámka": "opomba",
+ "Hľadať v tom, čo ste už jedli": "Iskanje po tem, kar ste že jedli",
+ "Naposledy {0} {1}": "Nazadnje {0} {1}",
+ "Už ste jedli": "To ste že jedli"
 }
