@@ -37,7 +37,10 @@ class Terrain {
     _busy = true;
     try {
       for (final t in missing) {
-        final path = (t.whole ?? t).path;
+        final whole = t.whole ?? t;
+        // Výšky už má, len v orezanej časti sa stálo na mieste. Zapisovať ich znova by sa opakovalo donekonečna.
+        if (whole.climbing != null) continue;
+        final path = whole.path;
         final tiles = {for (final tile in terrainTiles(path)) tile: await _tile(app, tile)};
         final heights = terrainAlong(path, (tile, x, y) {
           final p = tiles[tile]!.getPixel(x, y);

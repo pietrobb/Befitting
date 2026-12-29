@@ -110,6 +110,18 @@ void main() {
     expect((after.endMs, after.fromTerrain), (600000, true));
   });
 
+  test('trasa orezaná na státie sa doplní raz a po vrátení celej má stúpanie', () async {
+    final walked = north(end: '').trimRight();
+    final stood = [for (var s = 1205; s <= 1400; s += 5) 'P;${s * 1000};${48 + 1200 * 1.4 / 111195};17.0;5;;0.0'];
+    track('a').writeAsStringSync([walked, ...stood, 'E;1400000;WALK;still', 'T;1250000;1400000', ''].join('\n'));
+    final t = server();
+    expect(await fill(t), isTrue);
+    final cut = Track.parse('a', track('a').readAsStringSync());
+    expect((cut.outside, cut.climbing), (true, null));
+    expect(await fill(t), isFalse);
+    expect(cut.whole!.climbing!.ascentM, greaterThan(50));
+  });
+
   test('po úplnom vymazaní počas sťahovania nezostane nič', () async {
     track('a').writeAsStringSync(north());
     final t = Terrain(

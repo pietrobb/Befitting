@@ -54,7 +54,7 @@ cd app && flutter test
 cd app/android && ./gradlew :app:testFossDebugUnitTest :app:testPlayDebugUnitTest
 ```
 
-GitHub runs all three on every push to `main`.
+The same tests run on GitHub, started by hand from the Actions tab.
 
 ## Code
 
