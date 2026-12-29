@@ -2,7 +2,7 @@
 
 Last updated: 29 December 2026
 
-Befitting is a food and movement diary written by Peter Bezemek. It is published on Google Play by AEON GROUP and on the App Store and TestFlight by CENTAURY Plus s.r.o. Questions about privacy: [support@guitar.sk](mailto:support@guitar.sk).
+Befitting is a food and movement diary written by Peter Bezemek. It is published on Google Play by AEON GROUP and on the App Store and TestFlight by CENTAURY Plus s.r.o. Questions about privacy: [kontakt@aeon.sk](mailto:kontakt@aeon.sk).
 
 ## In short
 
