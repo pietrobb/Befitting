@@ -508,6 +508,51 @@ void main() {
       });
     });
 
+    test('nepotvrdené jedlá: počet a najstarší deň, zmazané sa nerátajú', () async {
+      expect(await db.unconfirmed(), (count: 0, oldest: null));
+      final old = await db.addMeal(noon, text: 'x');
+      await db.addMeal(noon.add(const Duration(days: 2)), status: MealStatus.toConfirm);
+      await db.addMeal(noon.subtract(const Duration(days: 1)), status: MealStatus.confirmed);
+      expect(await db.unconfirmed(), (count: 2, oldest: DateTime.utc(2026, 5, 2)));
+      await db.trash(db.meals, old, noon);
+      expect(await db.unconfirmed(), (count: 1, oldest: DateTime.utc(2026, 5, 4)));
+    });
+
+    test('opravené živiny položky: množstvo zostane, zapamätajú sa a AI ich neprepíše', () async {
+      final id = await db.addMeal(noon, text: 'tvaroh');
+      await analyze(id, [
+        answer([food('tvaroh', 250, by: 'estimate')], question: 'Aký?'),
+      ]);
+      const right = FoodDraft(
+        name: 'tvaroh',
+        amount: 100,
+        per100: Nutrients(kcal: 98, protein: 12, carbs: 4, fat: 3.5),
+        source: ValueSource.manual,
+      );
+      await db.setItemValues((await db.mealById(id))!.items.single, right);
+      final i = (await db.mealById(id))!.items.single;
+      expect((i.grams, i.kcal, i.protein, i.source), (250, 245, 30, ValueSource.manual));
+      expect(i.gramsMin, isNotNull, reason: 'množstvo je stále odhad');
+      expect(await db.ownFoods(), isEmpty, reason: 'jedlo ešte nie je potvrdené');
+
+      await db.answerQuestion((await db.mealById(id))!.meal, 'mäkký');
+      await analyze(id, [
+        answer([food('tvaroh', 250)]),
+      ]);
+      expect((await db.mealById(id))!.total.kcal, 245);
+      await db.confirmMeal(id);
+      expect((await db.ownFoods()).single.kcal, 98);
+
+      // Oprava v už zapísanom jedle: staršia potravina zostane, prednosť má nová.
+      await db.setItemValues(
+        (await db.mealById(id))!.items.single,
+        const FoodDraft(name: 'tvaroh', amount: 100, per100: Nutrients(kcal: 80), source: ValueSource.manual),
+      );
+      expect((await db.ownFoods()).map((f) => f.kcal), [80, 98]);
+      expect((await db.ownList()).single.per100.kcal, 80);
+      expect((await db.mealById(id))!.meal.status, MealStatus.confirmed);
+    });
+
     test('zopakované jedlo je samostatné a rovnaké sa ponúkne raz (J8)', () async {
       final id = await db.addMeal(noon, text: 'x');
       await analyze(id, [

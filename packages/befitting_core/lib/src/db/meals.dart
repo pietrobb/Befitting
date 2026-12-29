@@ -8,6 +8,7 @@ import '../meal_ai.dart';
 import '../nutrition.dart';
 import 'database.dart';
 import 'foods.dart';
+import 'habits.dart';
 import 'stats.dart';
 import 'tables.dart';
 
@@ -100,6 +101,34 @@ extension MealsDb on BefittingDb {
 
   Future<MealEntry?> mealById(String id) async =>
       (await _entries(select(meals)..where((m) => m.id.equals(id) & m.deletedAt.isNull()))).firstOrNull;
+
+  /// Koľko jedál čaká na potvrdenie alebo spracovanie a deň najstaršieho z nich.
+  Future<({int count, DateTime? oldest})> unconfirmed() async {
+    final (n, day) = (countAll(), meals.day.min());
+    final q = selectOnly(meals)
+      ..addColumns([n, day])
+      ..where(meals.deletedAt.isNull() & meals.status.equalsValue(MealStatus.confirmed).not());
+    final r = await q.getSingle();
+    final oldest = r.read(day);
+    return (count: r.read(n) ?? 0, oldest: oldest == null ? null : dayFromKey(oldest));
+  }
+
+  /// Zmazané jedlá. Prázdne, ktoré appka zahodila sama, medzi ne nepatria.
+  Future<List<MealEntry>> trashedMeals() async {
+    final withPhoto = {for (final p in await select(photos).get()) p.meal};
+    return [
+      for (final e in await _entries(select(meals)..where((m) => m.deletedAt.isNotNull())))
+        if (e.items.isNotEmpty || e.meal.originalText != null || withPhoto.contains(e.meal.id)) e,
+    ];
+  }
+
+  /// Jedlá v poradí [ids].
+  Future<List<MealEntry>> mealsByIds(List<String> ids) async {
+    final found = {
+      for (final e in await _entries(select(meals)..where((m) => m.id.isIn(ids) & m.deletedAt.isNull()))) e.meal.id: e,
+    };
+    return [for (final id in ids) ?found[id]];
+  }
 
   Future<bool> hasPhotos(String meal) async =>
       await photos.count(where: (p) => p.meal.equals(meal) & p.deletedAt.isNull()).getSingle() > 0;
@@ -246,7 +275,37 @@ extension MealsDb on BefittingDb {
     await (update(meals)..where((m) => m.id.equals(id))).write(
       const MealsCompanion(status: Value(MealStatus.confirmed), question: Value(null)),
     );
-    for (final i in (await mealById(id))!.items) {
+    await _rememberFoods(id);
+  });
+
+  /// Opraví názov, jednotku a živiny položky na 100 g alebo 100 ml. Množstvo zostane, rozsah odhadu tiež.
+  ///
+  /// Potravina, z ktorej položka vznikla, sa nezmení. Opravené hodnoty sa zapamätajú ako nová, tá má pri ďalšom
+  /// zápise prednosť.
+  Future<void> setItemValues(MealItem i, FoodDraft d) => transaction(() async {
+    final n = d.per100.portion(i.grams);
+    await (update(mealItems)..where((o) => o.id.equals(i.id))).write(
+      MealItemsCompanion(
+        name: Value(d.name),
+        unit: Value(d.unit),
+        kcal: Value(n.kcal),
+        protein: Value(n.protein),
+        carbs: Value(n.carbs),
+        fat: Value(n.fat),
+        fiber: Value(n.fiber),
+        alcohol: Value(n.alcohol),
+        source: const Value(ValueSource.manual),
+        confidence: const Value(null),
+        edited: const Value(true),
+        food: const Value(null),
+        foodGroup: d.name == i.name ? const Value.absent() : Value.absentIfNull(groupOf(d.name)),
+      ),
+    );
+    if ((await mealById(i.meal))?.meal.status == MealStatus.confirmed) await _rememberFoods(i.meal);
+  });
+
+  Future<void> _rememberFoods(String meal) async {
+    for (final i in (await mealById(meal))!.items) {
       if (i.source != ValueSource.packaging && i.source != ValueSource.manual || i.name == unnamedFood) continue;
       if (i.food != null) continue;
       final f = await saveFood(
@@ -259,7 +318,7 @@ extension MealsDb on BefittingDb {
       );
       await (update(mealItems)..where((o) => o.id.equals(i.id))).write(MealItemsCompanion(food: Value(f.id)));
     }
-  });
+  }
 
   /// Gramy čistého alkoholu v potvrdených jedlách od dňa [from] po [to] vrátane.
   Future<double> alcoholBetween(String from, String to) async {
@@ -310,6 +369,7 @@ extension MealsDb on BefittingDb {
       own: own,
       kept: [for (final i in before.kept) (name: i.name, amount: i.grams, unit: i.unit)],
       removed: before.removed,
+      usual: usualIn(text, await usualPortions()),
     );
     MealAnalysis parse(String answer) =>
         parseMeal(answer, own: own, text: text, photos: jpegs.isNotEmpty, mayBeEmpty: before.kept.isNotEmpty);

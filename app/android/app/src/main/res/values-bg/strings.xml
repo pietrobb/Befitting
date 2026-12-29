@@ -13,6 +13,8 @@
     <string name="remind_weigh_text">Още не сте го записали. Достатъчно е едно докосване.</string>
     <string name="remind_close">Приключване на деня</string>
     <string name="remind_close_text">Записано ли е всичко, което ядохте днес?</string>
+    <string name="remind_confirm">Непотвърдени хранения</string>
+    <string name="remind_confirm_text">Влизат в сбора едва след потвърждение. Достатъчно е да докоснете.</string>
     <string name="widget_about">Днешен прием и бързо записване</string>
     <string name="widget_goal">днес от %1$s</string>
     <string name="widget_today">днес</string>

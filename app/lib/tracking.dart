@@ -114,13 +114,25 @@ abstract final class Tracking {
     required int? goal,
     required bool weighed,
     required bool closed,
-  }) => _channel.invokeMethod('today', {'day': day, 'kcal': kcal, 'goal': goal, 'weighed': weighed, 'closed': closed});
+    required int unconfirmed,
+    required List<({String id, String name})> favorites,
+  }) => _channel.invokeMethod('today', {
+    'day': day,
+    'kcal': kcal,
+    'goal': goal,
+    'weighed': weighed,
+    'closed': closed,
+    'unconfirmed': unconfirmed,
+    'favorites': [
+      for (final f in favorites) {'id': f.id, 'name': f.name},
+    ],
+  });
 
   /// Časy pripomienok v minútach od polnoci, `null` = vypnutá.
-  static Future<void> reminders({int? weigh, int? close}) =>
-      _channel.invokeMethod('reminders', {'weigh': weigh, 'close': close});
+  static Future<void> reminders({int? weigh, int? close, int? confirm}) =>
+      _channel.invokeMethod('reminders', {'weigh': weigh, 'close': close, 'confirm': confirm});
 
-  /// Tlačidlo widgetu, ktorým sa appka otvorila: `meal`, `goOut` alebo `null`. Vráti ho len raz.
+  /// Tlačidlo widgetu, ktorým sa appka otvorila: `meal`, `goOut`, `confirm`, `favorite:` s id jedla alebo `null`. Vráti ho len raz.
   static Future<String?> launchedBy() => _channel.invokeMethod<String>('launchedBy');
 
   /// Jazyk upozornení, widgetu a diktovania.
@@ -138,13 +150,33 @@ abstract final class Tracking {
     if (f.existsSync()) await f.rename('$dir/$id.${now.millisecondsSinceEpoch}.trash');
   }
 
+  /// Zmazané trasy, ktoré sa ešte dajú vrátiť.
+  static Future<List<({Track track, DateTime at})>> trashed(String dir) async {
+    final d = Directory(dir);
+    if (!d.existsSync()) return const [];
+    return [
+      for (final f in d.listSync().whereType<File>())
+        if (_trashed.firstMatch(f.uri.pathSegments.last) case final m?)
+          (
+            track: Track.parse(m[1]!, await f.readAsString()),
+            at: DateTime.fromMillisecondsSinceEpoch(int.parse(m[2]!)),
+          ),
+    ];
+  }
+
+  /// Vráti súbor trasy z koša.
+  static Future<void> untrash(String dir, String id, DateTime at) =>
+      File('$dir/$id.${at.millisecondsSinceEpoch}.trash').rename('$dir/$id.track');
+
+  static final _trashed = RegExp(r'^(.+)\.(\d+)\.trash$');
+
   /// Natrvalo zmaže súbory, ktoré sú v koši rovnako dlho ako záznamy, čo maže [BefittingDb.purge].
   static void purge(String dir, DateTime now) {
     final d = Directory(dir);
     if (!d.existsSync()) return;
     final limit = now.subtract(const Duration(days: BefittingDb.trashDays)).millisecondsSinceEpoch;
     for (final f in d.listSync().whereType<File>()) {
-      final at = RegExp(r'\.(\d+)\.trash$').firstMatch(f.path)?[1];
+      final at = _trashed.firstMatch(f.uri.pathSegments.last)?[2];
       if (at != null && int.parse(at) <= limit) f.deleteSync();
     }
   }

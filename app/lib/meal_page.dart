@@ -4,7 +4,10 @@ import 'package:flutter/material.dart';
 
 import 'app_data.dart';
 import 'design.dart';
+import 'favorites.dart';
 import 'food_picker.dart';
+import 'food_values.dart';
+import 'macros.dart';
 import 'recipes_page.dart';
 import 'today_page.dart';
 import 'track_view.dart';
@@ -42,6 +45,9 @@ class _MealPageState extends State<MealPage> {
   BefittingDb get _db => _app.db;
 
   MealEntry? _entry;
+
+  /// To isté jedlo medzi obľúbenými.
+  FavoriteEntry? _favorite;
   bool _working = false;
 
   /// Odpoveď na otázku o tuku, `null` = zatiaľ bez odpovede.
@@ -55,7 +61,12 @@ class _MealPageState extends State<MealPage> {
 
   Future<void> _load() async {
     final e = await _db.mealById(widget.id);
-    if (mounted) setState(() => _entry = e);
+    final favorites = await _db.favoriteMeals();
+    if (!mounted) return;
+    setState(() {
+      _entry = e;
+      _favorite = e == null ? null : favorites.where((f) => f.matches(e)).firstOrNull;
+    });
   }
 
   Future<void> _do(Future<void> Function() change) async {
@@ -108,15 +119,36 @@ class _MealPageState extends State<MealPage> {
   bool get _fromPot => _entry!.items.any((i) => i.source == ValueSource.own && i.state == FoodState.cooked);
 
   Future<void> _edit(MealItem i) async {
-    final amount = await showModalBottomSheet<double>(
+    final usual = await _db.usualPortion(i.name, i.unit);
+    if (!mounted) return;
+    final answer = await showModalBottomSheet<({double? amount})>(
       context: context,
       isScrollControlled: true,
       showDragHandle: true,
       backgroundColor: Colors.white,
-      builder: (_) => _AmountSheet(i),
+      builder: (_) => _AmountSheet(i, usual),
     );
-    if (amount == null) return;
-    await (amount == 0 ? _remove(i) : _do(() => _db.setAmount(i, amount)));
+    if (answer == null || !mounted) return;
+    await switch (answer.amount) {
+      null => _values(i),
+      0 => _remove(i),
+      final amount => _do(() => _db.setAmount(i, amount)),
+    };
+  }
+
+  /// Oprava hodnôt, ktoré AI alebo databáza zapísala zle.
+  Future<void> _values(MealItem i) async {
+    final d = await showDialog<FoodDraft>(
+      context: context,
+      builder: (_) => FoodValuesDialog(
+        title: tr('Upraviť hodnoty'),
+        name: _nameOf(i),
+        per100: i.nutrients.portion(100, of: i.grams),
+        drink: i.unit == FoodUnit.ml,
+        askAmount: false,
+      ),
+    );
+    if (d != null) await _do(() => _db.setItemValues(i, d));
   }
 
   Future<void> _remove(MealItem i) async {
@@ -144,6 +176,12 @@ class _MealPageState extends State<MealPage> {
       builder: (_) => _AnswerDialog(tr('Ako sa výrobok volá?'), button: tr('Uložiť')),
     );
     if (name != null && name.isNotEmpty) await _do(() => _db.renameItem(i.id, name));
+  }
+
+  Future<void> _star() async {
+    if (_favorite case final f?) return removeFavorite(ScaffoldMessenger.of(context), _app, f.favorite, _load);
+    await addFavorite(context, _app, _entry!);
+    await _load();
   }
 
   Future<void> _changeTime() async {
@@ -260,6 +298,14 @@ class _MealPageState extends State<MealPage> {
                             ),
                           ),
                         ),
+                        // Potvrdené jedlo má množstvá, za ktorými si používateľ stojí.
+                        if (confirmed && e.items.isNotEmpty)
+                          IconButton(
+                            tooltip: _favorite == null ? tr('Pridať medzi obľúbené') : tr('Odobrať z obľúbených'),
+                            color: Palette.ink,
+                            onPressed: _star,
+                            icon: Icon(_favorite == null ? Icons.star_outline_rounded : Icons.star_rounded),
+                          ),
                         IconButton(
                           tooltip: tr('Zmazať jedlo'),
                           color: Palette.ink,
@@ -352,6 +398,7 @@ class _MealPageState extends State<MealPage> {
             child: Text(tr('Zatiaľ žiadna položka. Nájdete ju tlačidlom Pridať.'), style: body(15)),
           ),
         const SizedBox(height: 14),
+        if (e.items.isNotEmpty) Padding(padding: const EdgeInsets.only(bottom: 12), child: Macros(e.total)),
         if (lost.isNotEmpty && !confirmed)
           Padding(
             padding: const EdgeInsets.only(bottom: 10),
@@ -520,11 +567,15 @@ class _MealPageState extends State<MealPage> {
   );
 }
 
-/// Množstvo položky: tri rýchle veľkosti pri odhade, presné číslo, odstránenie. Vráti 0 pri odstránení.
+/// Množstvo položky: tri rýchle veľkosti pri odhade, presné číslo, odstránenie. Vráti 0 pri odstránení a `null`
+/// namiesto množstva, keď chce používateľ opraviť živiny.
 class _AmountSheet extends StatefulWidget {
-  const _AmountSheet(this.item);
+  const _AmountSheet(this.item, this.usual);
 
   final MealItem item;
+
+  /// Naučená bežná porcia tejto potraviny.
+  final double? usual;
 
   @override
   State<_AmountSheet> createState() => _AmountSheetState();
@@ -543,7 +594,7 @@ class _AmountSheetState extends State<_AmountSheet> {
   Widget build(BuildContext context) {
     final i = widget.item;
     final amount = parseNumber(_text.text, min: 0.1, max: 5000);
-    final kcal = amount == null ? null : i.nutrients.portion(amount, of: i.grams).kcal.round();
+    final n = amount == null ? null : i.nutrients.portion(amount, of: i.grams);
     return Padding(
       padding: EdgeInsets.fromLTRB(20, 0, 20, 20 + MediaQuery.viewInsetsOf(context).bottom),
       child: Column(
@@ -551,50 +602,84 @@ class _AmountSheetState extends State<_AmountSheet> {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         spacing: 12,
         children: [
-          Text(i.name == unnamedFood ? tr(unnamedFood) : i.name, style: display(24, weight: 800)),
-          if (i.gramsMin != null)
-            Row(
-              spacing: 8,
-              children: [
-                for (final (label, v) in [(tr('Málo'), i.gramsMin!), (tr('Bežne'), i.grams), (tr('Veľa'), i.gramsMax!)])
-                  Expanded(
-                    child: FilledButton(
-                      style: FilledButton.styleFrom(
-                        minimumSize: const Size(0, 56),
-                        padding: EdgeInsets.zero,
-                        backgroundColor: Palette.mustardTint,
-                        foregroundColor: Palette.ink,
-                      ),
-                      onPressed: () => Navigator.pop(context, v),
-                      child: Text(
-                        '$label\n${amountText(v)} ${tr(i.unit.name)}',
-                        textAlign: TextAlign.center,
-                        style: body(14, weight: 600),
+          // Nad klávesnicou nemusí byť miesto na všetko, tlačidlá pod tým vidno vždy.
+          Flexible(
+            child: SingleChildScrollView(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                spacing: 12,
+                children: [
+                  Text(i.name == unnamedFood ? tr(unnamedFood) : i.name, style: display(24, weight: 800)),
+                  if (i.gramsMin != null)
+                    Row(
+                      spacing: 8,
+                      children: [
+                        for (final (label, v) in [
+                          (tr('Málo'), i.gramsMin!),
+                          (tr('Bežne'), i.grams),
+                          (tr('Veľa'), i.gramsMax!),
+                        ])
+                          Expanded(
+                            child: FilledButton(
+                              style: FilledButton.styleFrom(
+                                minimumSize: const Size(0, 56),
+                                padding: EdgeInsets.zero,
+                                backgroundColor: Palette.mustardTint,
+                                foregroundColor: Palette.ink,
+                              ),
+                              onPressed: () => Navigator.pop(context, (amount: v)),
+                              child: Text(
+                                '$label\n${amountText(v)} ${tr(i.unit.name)}',
+                                textAlign: TextAlign.center,
+                                style: body(14, weight: 600),
+                              ),
+                            ),
+                          ),
+                      ],
+                    ),
+                  if (widget.usual case final u? when u != i.grams)
+                    Align(
+                      alignment: Alignment.centerLeft,
+                      child: ActionChip(
+                        label: Text(usualText(u, i.unit), style: body(14, weight: 600)),
+                        onPressed: () => Navigator.pop(context, (amount: u)),
                       ),
                     ),
+                  TextField(
+                    controller: _text,
+                    autofocus: true,
+                    keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                    decoration: InputDecoration(
+                      suffixText: tr(i.unit.name),
+                      helperText: n == null
+                          ? null
+                          : '${n.kcal.round()} ${tr('kcal, {0} g bielkovín', [n.protein.round()])}',
+                    ),
+                    onChanged: (_) => setState(() {}),
                   ),
-              ],
+                  if (n != null) Macros(n),
+                  Align(
+                    alignment: Alignment.centerLeft,
+                    child: TextButton.icon(
+                      onPressed: () => Navigator.pop(context, (amount: null)),
+                      icon: const Icon(Icons.tune_rounded),
+                      label: Text(tr('Upraviť hodnoty')),
+                    ),
+                  ),
+                ],
+              ),
             ),
-          TextField(
-            controller: _text,
-            autofocus: true,
-            keyboardType: const TextInputType.numberWithOptions(decimal: true),
-            decoration: InputDecoration(
-              suffixText: tr(i.unit.name),
-              helperText: kcal == null ? null : '$kcal ${tr('kcal')}',
-            ),
-            onChanged: (_) => setState(() {}),
           ),
           Row(
             children: [
               TextButton.icon(
-                onPressed: () => Navigator.pop(context, 0.0),
+                onPressed: () => Navigator.pop(context, (amount: 0.0)),
                 icon: const Icon(Icons.delete_outline),
                 label: Text(tr('Odstrániť')),
               ),
               const Spacer(),
               FilledButton(
-                onPressed: amount == null ? null : () => Navigator.pop(context, amount),
+                onPressed: amount == null ? null : () => Navigator.pop(context, (amount: amount)),
                 child: Text(tr('Uložiť')),
               ),
             ],

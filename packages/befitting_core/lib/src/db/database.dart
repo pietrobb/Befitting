@@ -22,6 +22,8 @@ part 'database.g.dart';
     RecipeItems,
     Meals,
     MealItems,
+    Favorites,
+    FavoriteItems,
     Photos,
     BodyMeasures,
     Days,
@@ -40,7 +42,7 @@ class BefittingDb extends _$BefittingDb {
   static const trashDays = 30;
 
   @override
-  int get schemaVersion => 7;
+  int get schemaVersion => 8;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -61,6 +63,11 @@ class BefittingDb extends _$BefittingDb {
       from6To7: (m, schema) async {
         await m.addColumn(schema.foods, schema.foods.foodGroup);
         await m.addColumn(schema.mealItems, schema.mealItems.foodGroup);
+      },
+      from7To8: (m, schema) async {
+        await m.createTable(schema.favorites);
+        await m.createTable(schema.favoriteItems);
+        await m.createIndex(schema.favoriteItemsFavorite);
       },
     ),
     beforeOpen: (details) async {

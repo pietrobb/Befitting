@@ -13,6 +13,8 @@
     <string name="remind_weigh_text">Henüz girmediniz. Bir dokunuş yeter.</string>
     <string name="remind_close">Günü kapat</string>
     <string name="remind_close_text">Bugün yediğiniz her şey girildi mi?</string>
+    <string name="remind_confirm">Onaylanmamış öğünler</string>
+    <string name="remind_confirm_text">Ancak onaylandıktan sonra toplama katılırlar. Dokunmanız yeterli.</string>
     <string name="widget_about">Bugünkü alım ve hızlı giriş</string>
     <string name="widget_goal">bugün, hedef %1$s</string>
     <string name="widget_today">bugün</string>

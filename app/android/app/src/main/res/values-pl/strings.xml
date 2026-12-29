@@ -13,6 +13,8 @@
     <string name="remind_weigh_text">Waga nie jest jeszcze wpisana. Wystarczy dotknąć.</string>
     <string name="remind_close">Zamknij dzień</string>
     <string name="remind_close_text">Czy wpisane jest wszystko, co dzisiaj zjedzono?</string>
+    <string name="remind_confirm">Niepotwierdzone posiłki</string>
+    <string name="remind_confirm_text">Liczą się do sumy dopiero po potwierdzeniu. Wystarczy dotknąć.</string>
     <string name="widget_about">Dzisiejsze spożycie i szybki wpis</string>
     <string name="widget_goal">dzisiaj, z %1$s</string>
     <string name="widget_today">dzisiaj</string>

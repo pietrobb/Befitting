@@ -3,20 +3,24 @@ import 'package:drift/drift.dart';
 import '../day.dart';
 import '../expenditure.dart';
 import '../food_groups.dart';
+import '../nutrition.dart';
 import 'database.dart';
 import 'tables.dart';
 
 /// Potvrdené jedlá jedného dňa.
 class DayIntake {
-  const DayIntake({required this.parts, required this.alcoholG, required this.closed});
+  const DayIntake({required this.parts, required this.nutrients, required this.closed});
 
   final Map<DayPart, double> parts;
-  final double alcoholG;
+
+  /// Súčet dňa.
+  final Nutrients nutrients;
 
   /// Len uzavretý deň vstupuje do priemeru a spotreby. S nepotvrdeným jedlom je neúplný, a teda ešte neplatí.
   final bool closed;
 
-  double get kcal => parts.values.fold(0, (s, v) => s + v);
+  double get kcal => nutrients.kcal;
+  double get alcoholG => nutrients.alcohol;
 }
 
 /// Poddotaz s uzavretými dňami. Skončený deň s jedlom je uzavretý sám, ak ho používateľ znova neotvoril.
@@ -30,7 +34,8 @@ extension StatsDb on BefittingDb {
   Future<Map<DateTime, DayIntake>> intakeByDay(DateTime from, DateTime today) async {
     final rows = await customSelect(
       '''
-      SELECT m.day AS day, m.part AS part, sum(i.kcal) AS kcal, sum(i.alcohol) AS alcohol
+      SELECT m.day AS day, m.part AS part, sum(i.kcal) AS kcal, sum(i.protein) AS protein, sum(i.carbs) AS carbs,
+             sum(i.fat) AS fat, sum(i.fiber) AS fiber, sum(i.alcohol) AS alcohol
       FROM meals m JOIN meal_items i ON i.meal = m.id
       WHERE m.day BETWEEN ? AND ? AND m.status = 'confirmed' AND m.deleted_at IS NULL AND i.deleted_at IS NULL
       GROUP BY m.day, m.part''',
@@ -47,15 +52,27 @@ extension StatsDb on BefittingDb {
     ).get();
     final closed = {for (final r in closedRows) r.read<String>('day')};
     final parts = <String, Map<DayPart, double>>{for (final d in closed) d: {}};
-    final alcohol = <String, double>{};
+    final sums = <String, Nutrients>{};
     for (final r in rows) {
       final day = r.read<String>('day');
-      (parts[day] ??= {})[DayPart.values.byName(r.read<String>('part'))] = r.read<double>('kcal');
-      alcohol[day] = (alcohol[day] ?? 0) + r.read<double>('alcohol');
+      final n = Nutrients(
+        kcal: r.read<double>('kcal'),
+        protein: r.read<double>('protein'),
+        carbs: r.read<double>('carbs'),
+        fat: r.read<double>('fat'),
+        fiber: r.read<double>('fiber'),
+        alcohol: r.read<double>('alcohol'),
+      );
+      (parts[day] ??= {})[DayPart.values.byName(r.read<String>('part'))] = n.kcal;
+      sums[day] = (sums[day] ?? const Nutrients()) + n;
     }
     return {
       for (final MapEntry(:key, :value) in parts.entries)
-        dayFromKey(key): DayIntake(parts: value, alcoholG: alcohol[key] ?? 0, closed: closed.contains(key)),
+        dayFromKey(key): DayIntake(
+          parts: value,
+          nutrients: sums[key] ?? const Nutrients(),
+          closed: closed.contains(key),
+        ),
     };
   }
 
@@ -124,14 +141,13 @@ extension StatsDb on BefittingDb {
 
   /// Bežná denná spotreba platná v dni [day]: zmeraná z denníka, a kým na to nie je dosť údajov, odhadnutá.
   ///
-  /// Pre deň spred meraného obdobia sa meria k tomu dňu, vtedy bola iná váha aj pohyb.
+  /// Deň mimo dnešného merania má vlastné z obdobia, do ktorého patrí. Vtedy bola iná váha aj pohyb a zmeraný deň
+  /// má zostať zmeraný, aj keď sa potom prestalo zapisovať.
   Future<UsualDay?> usualOn(DateTime day, {required DateTime today}) async {
     final resting = await restingAt(DateTime(day.year, day.month, day.day + 1, 4));
     var measured = await expenditureOn(today);
-    if (measured != null && day.isBefore(measured.to.subtract(Duration(days: measured.days - 1)))) {
-      measured = await expenditureOn(day);
-    }
-    if (measured != null && measured.usable) {
+    if (!_measures(measured, day)) measured = await _expenditureAround(day, today);
+    if (measured != null) {
       final from = measured.to.subtract(Duration(days: measured.days - 1));
       return UsualDay.measured(
         measured,
@@ -141,6 +157,27 @@ extension StatsDb on BefittingDb {
     }
     if (resting == null) return null;
     return UsualDay.estimated(resting: resting, activityFactor: (await profile()).activityFactor);
+  }
+
+  static bool _measures(Expenditure? e, DateTime day) =>
+      e != null && e.usable && !day.isBefore(e.to.subtract(Duration(days: e.days - 1)));
+
+  /// Použiteľné meranie z obdobia, do ktorého patrí skončený deň [day] a ktoré sa končí čo najskôr po ňom.
+  Future<Expenditure?> _expenditureAround(DateTime day, DateTime today) async {
+    if (!day.isBefore(today)) return null;
+    final from = day.subtract(const Duration(days: 45));
+    final last = day.add(const Duration(days: 42));
+    final until = last.isBefore(today) ? last : today;
+    final eaten = {
+      for (final MapEntry(:key, :value) in (await intakeByDay(from, until)).entries)
+        if (value.closed) key: value.kcal,
+    };
+    final weights = await measuresByDay(MeasureKind.weight, from, until);
+    for (var to = day; to.isBefore(until); to = to.add(const Duration(days: 1))) {
+      final e = recentExpenditure(to: to, intake: eaten, weights: weights);
+      if (_measures(e, day)) return e;
+    }
+    return null;
   }
 
   /// Energia uložených prechádzok od [from] po [to] vrátane.

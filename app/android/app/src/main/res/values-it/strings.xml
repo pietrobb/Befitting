@@ -13,6 +13,8 @@
     <string name="remind_weigh_text">Non l\'ha ancora inserito. Basta toccare.</string>
     <string name="remind_close">Chiudi la giornata</string>
     <string name="remind_close_text">Ha inserito tutto ciò che ha mangiato oggi?</string>
+    <string name="remind_confirm">Pasti non confermati</string>
+    <string name="remind_confirm_text">Contano nel totale solo dopo la conferma. Basta toccare.</string>
     <string name="widget_about">Apporto di oggi e inserimento rapido</string>
     <string name="widget_goal">oggi, di %1$s</string>
     <string name="widget_today">oggi</string>

@@ -13,6 +13,8 @@
     <string name="remind_weigh_text">Du har ikke ført den inn ennå. Det holder med et trykk.</string>
     <string name="remind_close">Avslutt dagen</string>
     <string name="remind_close_text">Er alt du har spist i dag, ført inn?</string>
+    <string name="remind_confirm">Ubekreftede måltider</string>
+    <string name="remind_confirm_text">De teller først med når de er bekreftet. Bare trykk.</string>
     <string name="widget_about">Dagens inntak og rask innføring</string>
     <string name="widget_goal">i dag av %1$s</string>
     <string name="widget_today">i dag</string>

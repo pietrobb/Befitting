@@ -20,16 +20,45 @@ class Today(context: Context) {
     /** Hodnoty zo včerajška už neplatia. */
     val kcal = if (fresh) prefs.getInt("kcal", 0) else 0
     val goal = prefs.getInt("goal", 0)
-    fun done(what: Reminder) = fresh && prefs.getBoolean(what.done, false)
 
-    fun save(day: String, kcal: Int, goal: Int?, weighed: Boolean, closed: Boolean) = prefs.edit()
+    /** Obľúbené jedlá do widgetu, id a názov. Platia v každý deň. */
+    val favorites = favoritesOf(prefs.getString("favorites", null))
+
+    /** Nepotvrdené jedlo čaká aj na druhý deň, ostatné platí len pre dnešok. */
+    fun done(what: Reminder) =
+        if (what == Reminder.CONFIRM) prefs.getInt(what.done, 0) == 0 else fresh && prefs.getBoolean(what.done, false)
+
+    fun save(
+        day: String, kcal: Int, goal: Int?, weighed: Boolean, closed: Boolean, unconfirmed: Int,
+        favorites: List<Pair<String, String>>,
+    ) = prefs.edit()
+        .putString("favorites", favoritesText(favorites))
         .putString("day", day).putInt("kcal", kcal).putInt("goal", goal ?: 0)
-        .putBoolean(Reminder.WEIGH.done, weighed).putBoolean(Reminder.CLOSE.done, closed).apply()
+        .putBoolean(Reminder.WEIGH.done, weighed).putBoolean(Reminder.CLOSE.done, closed)
+        .putInt(Reminder.CONFIRM.done, unconfirmed).apply()
 }
+
+/** Riadok na jedlo: id, tabulátor, názov. */
+fun favoritesText(all: List<Pair<String, String>>) =
+    all.joinToString("\n") { (id, name) -> "$id\t${name.replace(Regex("\\s+"), " ")}" }
+
+fun favoritesOf(text: String?) =
+    text.orEmpty().lines().filter { '\t' in it }.map { it.substringBefore('\t') to it.substringAfter('\t') }
 
 enum class Reminder(val done: String, val title: Int, val text: Int) {
     WEIGH("weighed", R.string.remind_weigh, R.string.remind_weigh_text),
     CLOSE("closed", R.string.remind_close, R.string.remind_close_text),
+    CONFIRM("unconfirmed", R.string.remind_confirm, R.string.remind_confirm_text),
+}
+
+/**
+ * Čo ukázať, keď zazvoní budík [alarm], `null` = nič. Večer príde najviac jedna pripomienka: s nepotvrdeným jedlom sa deň
+ * uzavrieť nedá, preto má pri uzavretí prednosť a vlastný budík vtedy mlčí.
+ */
+fun reminderAt(alarm: Reminder, on: (Reminder) -> Boolean, done: (Reminder) -> Boolean): Reminder? = when {
+    alarm == Reminder.CONFIRM && on(Reminder.CLOSE) -> null
+    alarm == Reminder.CLOSE && on(Reminder.CONFIRM) && !done(Reminder.CONFIRM) -> Reminder.CONFIRM
+    else -> alarm.takeUnless(done)
 }
 
 /** Najviac dve pripomienky denne. Čas je približný, presný budík by si pýtal ďalšie povolenie. */
@@ -63,15 +92,22 @@ object Reminders {
         alarms.setWindow(AlarmManager.RTC_WAKEUP, next.toInstant().toEpochMilli(), 10 * 60_000L, fire)
     }
 
-    fun show(context: Context, what: Reminder) {
-        if (Today(context).done(what)) return
+    fun show(context: Context, alarm: Reminder) {
+        val on = { r: Reminder -> prefs(context).getInt(r.name, OFF) != OFF }
+        val what = reminderAt(alarm, on, Today(context)::done) ?: return
         val manager = context.getSystemService(NotificationManager::class.java)
         manager.createNotificationChannel(
             NotificationChannel(CHANNEL, context.text(R.string.channel_reminders), NotificationManager.IMPORTANCE_DEFAULT),
         )
         val open = PendingIntent.getActivity(
             context, 0,
-            Intent(context, MainActivity::class.java).setAction(if (what == Reminder.CLOSE) TodayWidget.FOOD else null),
+            Intent(context, MainActivity::class.java).setAction(
+                when (what) {
+                    Reminder.WEIGH -> null
+                    Reminder.CLOSE -> TodayWidget.FOOD
+                    Reminder.CONFIRM -> TodayWidget.CONFIRM
+                },
+            ),
             PendingIntent.FLAG_IMMUTABLE,
         )
         manager.notify(

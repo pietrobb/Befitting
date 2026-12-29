@@ -13,6 +13,8 @@
     <string name="remind_weigh_text">Sie haben es noch nicht eingetragen. Einfach tippen.</string>
     <string name="remind_close">Tag abschließen</string>
     <string name="remind_close_text">Ist alles eingetragen, was Sie heute gegessen haben?</string>
+    <string name="remind_confirm">Unbestätigte Mahlzeiten</string>
+    <string name="remind_confirm_text">Sie zählen erst nach der Bestätigung zur Summe. Einfach tippen.</string>
     <string name="widget_about">Aufnahme von heute und schnelles Eintragen</string>
     <string name="widget_goal">heute, von %1$s</string>
     <string name="widget_today">heute</string>

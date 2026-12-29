@@ -14,6 +14,7 @@ import 'data_page.dart';
 import 'day_bar.dart';
 import 'day_energy.dart';
 import 'design.dart';
+import 'macros.dart';
 import 'meal_page.dart';
 import 'profile_page.dart';
 import 'settings_ui.dart';
@@ -42,6 +43,9 @@ class _TodayPageState extends State<TodayPage> with WidgetsBindingObserver {
   Profile? _profile;
   double? _weight;
   bool _closed = false;
+
+  /// Nepotvrdené jedlá vo všetkých dňoch.
+  ({int count, DateTime? oldest}) _unconfirmed = (count: 0, oldest: null);
   int _allMeals = 0;
 
   /// Gramy čistého alkoholu od pondelka po prezeraný deň.
@@ -87,6 +91,7 @@ class _TodayPageState extends State<TodayPage> with WidgetsBindingObserver {
     final profile = await _app.db.profile();
     final weight = (await _app.db.measures(MeasureKind.weight, limit: 1)).firstOrNull?.value;
     final all = await _app.db.confirmedMeals();
+    final unconfirmed = await _app.db.unconfirmed();
     final monday = DateTime(_day.year, _day.month, _day.day - _day.weekday + 1);
     final weekAlcohol = await _app.db.alcoholBetween(dayKey(monday), day);
     final before = [
@@ -104,6 +109,7 @@ class _TodayPageState extends State<TodayPage> with WidgetsBindingObserver {
       _profile = profile;
       _weight = weight;
       _allMeals = all;
+      _unconfirmed = unconfirmed;
       _weekAlcohol = weekAlcohol;
       _before = before;
       _status = movement.status;
@@ -176,9 +182,7 @@ class _TodayPageState extends State<TodayPage> with WidgetsBindingObserver {
         if (m.meal.status == MealStatus.confirmed) m,
     ];
     final open = _meals.length - eaten.length;
-    final protein = eaten.fold(0.0, (s, m) => s + m.total.protein);
-    final alcohol = eaten.fold(0.0, (s, m) => s + m.total.alcohol);
-    final kcal = eaten.fold(0.0, (s, m) => s + m.total.kcal);
+    final total = eaten.fold(const Nutrients(), (s, m) => s + m.total);
     final goal = _profile?.goalKcal;
     final bonus = goalBonus(movement: _moved, included: _usual?.movement);
     final line = _app.say('today ${dayKey(_day)}${_closed ? ' closed' : ''}', _cues());
@@ -225,15 +229,19 @@ class _TodayPageState extends State<TodayPage> with WidgetsBindingObserver {
                               crossAxisAlignment: CrossAxisAlignment.stretch,
                               spacing: 8,
                               children: [
-                                _Protein(protein, _profile?.goalProteinG),
+                                _Protein(total.protein, _profile?.goalProteinG),
+                                if (eaten.isNotEmpty) Macros(total),
                                 if (_weekAlcohol >= 1)
                                   Text(
-                                    tr('Alkohol {0} g, od pondelka {1} g', [alcohol.round(), _weekAlcohol.round()]),
+                                    tr('Alkohol {0} g, od pondelka {1} g', [
+                                      total.alcohol.round(),
+                                      _weekAlcohol.round(),
+                                    ]),
                                     style: body(14),
                                   ),
                                 DayEnergyCard(
                                   _energy,
-                                  eaten: eaten.isEmpty && !_closed ? null : kcal.round(),
+                                  eaten: eaten.isEmpty && !_closed ? null : total.kcal.round(),
                                   usual: _usual,
                                   planned: goal == null || _usual == null ? null : _usual!.kcal.round() - goal.round(),
                                   bonus: goal == null ? null : bonus,
@@ -250,6 +258,17 @@ class _TodayPageState extends State<TodayPage> with WidgetsBindingObserver {
                                     title: s.stoppedBySystem ? s.headline : tr('Sledovanie pohybu treba nastaviť'),
                                     subtitle: tr('Ťuknutím sa otvorí oprava'),
                                     onTap: widget.onMovement,
+                                  ),
+                                if (_unconfirmed.oldest case final day? when day.isBefore(_day))
+                                  _Row(
+                                    color: Palette.mustardTint,
+                                    icon: Icons.question_mark_rounded,
+                                    iconColor: Palette.mustard,
+                                    title: tr('Nepotvrdené jedlá: {0}', [_unconfirmed.count]),
+                                    subtitle: tr('Do súčtu sa zatiaľ nerátajú. Najstaršie je z {0}.', [
+                                      shortDate(day, _app.today),
+                                    ]),
+                                    onTap: () => _app.showDay(day),
                                   ),
                                 if (_app.weekly?.failed ?? false)
                                   _Row(

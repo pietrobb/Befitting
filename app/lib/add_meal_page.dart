@@ -12,9 +12,11 @@ import 'app_data.dart';
 import 'barcode.dart';
 import 'design.dart';
 import 'draft.dart';
+import 'favorites.dart';
 import 'food_picker.dart';
 import 'inbox.dart';
 import 'meal_page.dart';
+import 'meal_search_page.dart';
 import 'photos.dart';
 import 'track_view.dart';
 import 'tracking.dart';
@@ -39,14 +41,11 @@ class _AddMealPageState extends State<AddMealPage> {
   late DateTime _day = _app.day;
   bool get _today => _day == _app.today;
 
-  DateTime get _time {
-    final now = DateTime.now();
-    // Pred 4:00 by čas patril ešte predošlému dňu.
-    return _today ? now : DateTime(_day.year, _day.month, _day.day, now.hour < 4 ? 12 : now.hour, now.minute);
-  }
+  DateTime get _time => _app.timeOn(_day);
 
   late final _text = TextEditingController(text: widget.shared?.text);
   late final _photos = [...?widget.shared?.photos.take(_app.provider.maxImages)];
+  List<FavoriteEntry> _favorites = const [];
   List<MealEntry> _recent = const [];
   bool _working = false;
 
@@ -67,8 +66,20 @@ class _AddMealPageState extends State<AddMealPage> {
     }
     _text.addListener(_keep);
     _recoverPhotos();
-    _app.db.recentMeals().then((r) {
-      if (mounted) setState(() => _recent = r);
+    _loadMeals();
+  }
+
+  /// Obľúbené a naposledy zapísané jedlá. Čo je medzi obľúbenými, sa na zopakovanie druhýkrát neponúka.
+  Future<void> _loadMeals() async {
+    final favorites = await _app.db.favoriteMeals();
+    final recent = await _app.db.recentMeals();
+    if (!mounted) return;
+    setState(() {
+      _favorites = favorites;
+      _recent = [
+        for (final e in recent)
+          if (!favorites.any((f) => f.matches(e))) e,
+      ];
     });
   }
 
@@ -222,6 +233,27 @@ class _AddMealPageState extends State<AddMealPage> {
     if (mounted) await _open(meal);
   }
 
+  bool _eating = false;
+
+  /// Druhé ťuknutie, kým sa jedlo zapisuje, by ho zapísalo dvakrát.
+  Future<void> _eat(FavoriteEntry e, {bool review = false}) async {
+    if (_eating) return;
+    _eating = true;
+    final meal = await eatFavorite(ScaffoldMessenger.of(context), _app, e, _time, review: review);
+    if (!mounted) return;
+    meal == null ? Navigator.pop(context) : await _open(meal);
+  }
+
+  Future<void> _find() async {
+    await Navigator.push(context, MaterialPageRoute<void>(builder: (_) => MealSearchPage(_app, day: _day)));
+    await _loadMeals();
+  }
+
+  Future<void> _star(MealEntry e) async {
+    await addFavorite(context, _app, e);
+    await _loadMeals();
+  }
+
   Future<void> _setUpAi() async {
     await Navigator.push(context, MaterialPageRoute<void>(builder: (_) => AiPage(_app)));
     if (mounted) setState(() {});
@@ -352,15 +384,40 @@ class _AddMealPageState extends State<AddMealPage> {
             onAction: _setUpAi,
           ),
         ),
-      if (_recent.isNotEmpty) ...[
+      if (_favorites.isNotEmpty) ...[
         const SizedBox(height: 24),
-        Text(tr('Zopakovať'), style: display(20)),
+        FavoriteList(_app, _favorites, onEat: _eat, onChange: _loadMeals),
+      ],
+      if (_recent.isNotEmpty || _favorites.isNotEmpty) ...[
+        const SizedBox(height: 24),
+        Row(
+          children: [
+            Expanded(child: Text(tr('Zopakovať'), style: display(20))),
+            IconButton(
+              tooltip: tr('Hľadať v jedlách'),
+              color: Palette.ink,
+              onPressed: _find,
+              icon: const Icon(Icons.search_rounded),
+            ),
+          ],
+        ),
         for (final e in _recent)
           ListTile(
             contentPadding: EdgeInsets.zero,
             onTap: () => _repeat(e),
             title: Text(e.title, maxLines: 2, overflow: TextOverflow.ellipsis, style: body(16, weight: 600)),
-            trailing: Text(grouped(e.total.kcal.round()), style: display(18)),
+            trailing: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text(grouped(e.total.kcal.round()), style: display(18)),
+                IconButton(
+                  tooltip: tr('Pridať medzi obľúbené'),
+                  color: Palette.ink,
+                  onPressed: () => _star(e),
+                  icon: const Icon(Icons.star_outline_rounded),
+                ),
+              ],
+            ),
           ),
       ],
     ],

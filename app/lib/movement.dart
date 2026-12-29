@@ -160,6 +160,13 @@ class Movement extends ChangeNotifier {
     await refresh();
   }
 
+  /// Vráti trasu zmazanú vo chvíli [at]. Súbor ide prvý, bez neho by záznam v databáze nemal čo ukázať.
+  Future<void> restore(Track t, DateTime at) async {
+    await Tracking.untrash((status ?? await Tracking.status()).tracksDir, t.id, at);
+    await _db.restoreTrack(t.id);
+    await refresh();
+  }
+
   Future<void> decide(Track t, {required bool keep}) async {
     await Tracking.decide(t.id, keep: keep);
     await refresh();

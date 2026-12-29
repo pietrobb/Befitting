@@ -107,7 +107,7 @@ Future<FoodDraft?> foodByCode(BuildContext context, AppData app, String raw) asy
     if (food == null) return null;
   }
   if (!context.mounted) return null;
-  return askAmount(context, choiceOf(food));
+  return askAmount(context, app, choiceOf(food));
 }
 
 /// Pridá výrobok bez zapisovania jedla. [food] je potravina z telefónu, ktorá má ísť do verejnej databázy.

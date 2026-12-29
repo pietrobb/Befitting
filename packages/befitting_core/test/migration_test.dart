@@ -45,6 +45,10 @@ void main() {
         expect(item.foodGroup, isNull);
         expect((await db.sources(DateTime.utc(2026, 5), DateTime.utc(2026, 5))).single.name, 'Pečivo');
       }
+      if (version < 8) {
+        await db.saveFavorite((await db.mealById('m1'))!, 'Chlieb', DateTime(2026, 5, 2));
+        expect((await db.favoriteMeals()).single.total.kcal, 150);
+      }
       expect((await db.mealById('m1'))!.meal.part, DayPart.lunch);
       expect(await db.weightAt(1777604400000), 98.4);
       await db.close();

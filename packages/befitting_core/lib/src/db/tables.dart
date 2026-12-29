@@ -144,6 +144,33 @@ class MealItems extends Table with Record, NutrientColumns {
   TextColumn get foodGroup => textEnum<FoodGroup>().nullable()();
 }
 
+/// Obľúbené jedlo na zápis jedným ťuknutím. Má vlastnú kópiu položiek, úprava ani zmazanie jedla v denníku ho nezmení.
+class Favorites extends Table with Record {
+  TextColumn get name => text()();
+
+  /// Menšie je v zozname vyššie, pri rovnakom rozhoduje poradie pridania.
+  IntColumn get position => integer().withDefault(const Constant(0))();
+}
+
+@TableIndex(name: 'favorite_items_favorite', columns: {#favorite})
+class FavoriteItems extends Table with Record, NutrientColumns {
+  TextColumn get favorite => text().references(Favorites, #id, onDelete: KeyAction.cascade)();
+  TextColumn get name => text()();
+  RealColumn get grams => real()();
+  TextColumn get unit => textEnum<FoodUnit>().withDefault(const Constant('g'))();
+
+  /// Rozsah odhadu. Jedlo s odhadom treba pri každom zápise potvrdiť.
+  RealColumn get gramsMin => real().nullable()();
+  RealColumn get gramsMax => real().nullable()();
+  TextColumn get state => textEnum<FoodState>().withDefault(const Constant('asEaten'))();
+  TextColumn get source => textEnum<ValueSource>()();
+  RealColumn get confidence => real().nullable()();
+
+  /// Potravina, z ktorej sa berú aktuálne hodnoty, kým nie je zmazaná. Bez cudzieho kľúča ako pri položke jedla.
+  TextColumn get food => text().nullable()();
+  TextColumn get foodGroup => textEnum<FoodGroup>().nullable()();
+}
+
 @TableIndex(name: 'photos_meal', columns: {#meal})
 class Photos extends Table with Record {
   TextColumn get meal => text().references(Meals, #id, onDelete: KeyAction.cascade)();

@@ -13,6 +13,8 @@
     <string name="remind_weigh_text">Aún no lo ha anotado. Basta con tocar.</string>
     <string name="remind_close">Cerrar el día</string>
     <string name="remind_close_text">¿Está anotado todo lo que ha comido hoy?</string>
+    <string name="remind_confirm">Comidas sin confirmar</string>
+    <string name="remind_confirm_text">Solo cuentan en el total una vez confirmadas. Basta con tocar.</string>
     <string name="widget_about">Ingesta de hoy y anotación rápida</string>
     <string name="widget_goal">hoy, de %1$s</string>
     <string name="widget_today">hoy</string>

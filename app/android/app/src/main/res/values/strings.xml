@@ -13,6 +13,8 @@
     <string name="remind_weigh_text">You have not entered it yet. Just tap.</string>
     <string name="remind_close">Close the day</string>
     <string name="remind_close_text">Is everything you ate today entered?</string>
+    <string name="remind_confirm">Unconfirmed meals</string>
+    <string name="remind_confirm_text">They count towards the total only once confirmed. Just tap.</string>
     <string name="widget_about">Today\'s intake and quick entry</string>
     <string name="widget_goal">today, of %1$s</string>
     <string name="widget_today">today</string>

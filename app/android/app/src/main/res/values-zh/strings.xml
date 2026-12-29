@@ -13,6 +13,8 @@
     <string name="remind_weigh_text">您还没有记录体重。点一下就行。</string>
     <string name="remind_close">结束这一天</string>
     <string name="remind_close_text">今天吃的都记录了吗？</string>
+    <string name="remind_confirm">未确认的饮食</string>
+    <string name="remind_confirm_text">确认后才计入总数。点一下即可。</string>
     <string name="widget_about">今日摄入与快速记录</string>
     <string name="widget_goal">今天，目标 %1$s</string>
     <string name="widget_today">今天</string>

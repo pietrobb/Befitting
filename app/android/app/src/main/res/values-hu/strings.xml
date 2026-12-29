@@ -13,6 +13,8 @@
     <string name="remind_weigh_text">Még nem írta be. Elég egy koppintás.</string>
     <string name="remind_close">Nap lezárása</string>
     <string name="remind_close_text">Beírt mindent, amit ma evett?</string>
+    <string name="remind_confirm">Megerősítetlen étkezések</string>
+    <string name="remind_confirm_text">Csak megerősítés után számítanak bele az összegbe. Elég rákoppintani.</string>
     <string name="widget_about">Mai bevitel és gyors beírás</string>
     <string name="widget_goal">ma, cél: %1$s</string>
     <string name="widget_today">ma</string>

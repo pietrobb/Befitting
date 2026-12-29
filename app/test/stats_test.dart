@@ -6,7 +6,9 @@ import 'package:befitting/app_data.dart';
 import 'package:befitting/charts.dart';
 import 'package:befitting/design.dart';
 import 'package:befitting/profile_page.dart';
+import 'package:befitting/meal_page.dart';
 import 'package:befitting/stats_page.dart';
+import 'package:befitting/today_page.dart';
 import 'package:befitting/voice.dart';
 import 'package:befitting_core/befitting_core.dart';
 import 'package:befitting_core/database.dart';
@@ -177,6 +179,38 @@ void main() {
       expect(tester.takeException(), isNull);
       expect(tester.widgetList<BarChart>(find.byType(BarChart)).first.bars, hasLength(bars));
       await shot(tester, label);
+    }
+  });
+
+  testWidgets('sacharidy, tuky a vláknina sú pri jedle, v dni aj v štatistikách', (tester) async {
+    late String meal;
+    await tester.runAsync(() async {
+      for (final day in [1, 0]) {
+        final t = today.subtract(Duration(days: day));
+        meal = await app.db.addMeal(DateTime(t.year, t.month, t.day, 12), status: MealStatus.toConfirm);
+        await app.db.addItem(
+          meal,
+          const FoodDraft(
+            name: 'Obed',
+            amount: 100,
+            per100: Nutrients(kcal: 1980, protein: 100, carbs: 200, fat: 80, fiber: 30),
+            source: ValueSource.table,
+          ),
+        );
+        await app.db.confirmMeal(meal);
+      }
+    });
+    await show(tester, StatsPage(app));
+    for (final text in ['Bielkoviny\n100 g', 'Sacharidy\n200 g', 'Tuky\n80 g', 'Vláknina\n30 g', '40 %', '36 %']) {
+      expect(find.text(text), findsOneWidget, reason: text);
+    }
+    await shot(tester, 'ziviny-stat');
+    for (final (name, page) in [('jedlo', MealPage(app, meal)), ('den', TodayPage(app, onMovement: () {}))]) {
+      await show(tester, page);
+      for (final text in ['Sacharidy', '200 g', 'Tuky', '80 g', 'Vláknina', '30 g']) {
+        expect(find.text(text), findsOneWidget, reason: '$name $text');
+      }
+      await shot(tester, 'ziviny-$name');
     }
   });
 

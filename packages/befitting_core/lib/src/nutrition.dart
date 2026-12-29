@@ -33,6 +33,10 @@ class Nutrients {
 
   /// Kalórie sa od súčtu živín líšia o viac než 10 %.
   bool get needsReview => (macroKcal - kcal).abs() > 0.1 * kcal;
+
+  /// To isté pre hodnoty na 100 g písané z obalu: živiny nemusia byť vyplnené a pri nízkych kalóriách robí veľký
+  /// rozdiel už zaokrúhlenie.
+  bool get mismatched => macroKcal > 0 && needsReview && (macroKcal - kcal).abs() > 8;
 }
 
 double alcoholGrams({required double ml, required double percent}) => ml * percent / 100 * 0.789;

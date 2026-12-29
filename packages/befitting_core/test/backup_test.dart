@@ -73,6 +73,7 @@ void main() {
       ),
     );
     await db.confirmMeal(m);
+    await db.saveFavorite((await db.mealById(m))!, 'raňajky', at);
     await db.addMeal(at, text: 'nepotvrdené');
     await db.setClosed('2026-05-01', closed: true);
     await db.saveSteps({'2026-05-01': 7000, '2026-05-02': 10});

@@ -4,13 +4,20 @@ import 'i18n.dart';
 
 /// Text bez diakritiky a veľkých písmen.
 String plain(String s) {
-  const from = 'áäčďéěíĺľňóôöŕřšťúůüýž';
-  const to = 'aacdeeillnooorrstuuuyz';
-  return s.toLowerCase().split('').map((c) {
-    final i = from.indexOf(c);
-    return i < 0 ? c : to[i];
-  }).join();
+  final out = StringBuffer();
+  for (final c in s.toLowerCase().split('')) {
+    final i = _accented.indexOf(c);
+    // Samostatné znamienka: niektoré klávesnice a „İ“ píšu písmeno a mäkčeň zvlášť.
+    if (i >= 0 || !_marks.hasMatch(c)) out.write(i < 0 ? c : _bare[i]);
+  }
+  return out.toString();
 }
+
+final _marks = RegExp('[\u0300-\u036f]');
+
+/// Písmená s diakritikou vo všetkých jazykoch appky a pod nimi tie isté bez nej.
+const _accented = 'áäàâãåąăčçćďđéěèêëęğíìîïıĺľłňñńóôöòõőøŕřšśşșťţțúůüùûűýžźżάέήίϊΐόύϋΰώёґї';
+const _bare = 'aaaaaaaacccddeeeeeegiiiiilllnnnooooooorrsssstttuuuuuuyzzzαεηιιιουυυωегі';
 
 const _titles = {
   FoodGroup.sweets: 'Sladké',

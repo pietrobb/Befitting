@@ -240,8 +240,8 @@ Appka má šesť obrazoviek a tlačidlo Pridať dostupné odvšadiaľ. Spodné m
 
 ### Ovládanie
 
-- Widget na ploche: Pridať jedlo, Idem von, dnešný súčet.
-- Najviac dve pripomienky denne, obe vypínateľné: ranné váženie a uzavretie dňa. Na začiatku sú vypnuté a splnená sa neukáže.
+- Widget na ploche: Pridať jedlo, Idem von, dnešný súčet. Po zväčšení na výšku aj prvé tri obľúbené jedlá.
+- Najviac dve pripomienky denne, všetky vypínateľné: ranné váženie a večer uzavretie dňa alebo nepotvrdené jedlá. Váženie a uzavretie sú na začiatku vypnuté, nepotvrdené jedlá zapnuté na 20:00. Pri zapnutom uzavretí dňa ich ohlási ono vo svojom čase. Splnená pripomienka sa neukáže.
 - Tmavý režim, veľké písmo, čítačka obrazovky. Farba nikdy nie je jediný nosič informácie.
 - Prekročenie cieľa sa zobrazí neutrálne, bez červenej.
 

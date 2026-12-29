@@ -2,6 +2,13 @@ import 'package:befitting_core/befitting_core.dart';
 import 'package:test/test.dart';
 
 void main() {
+  test('kalórie z obalu sa porovnajú so živinami, len keď sú vyplnené a rozdiel nie je zaokrúhlenie', () {
+    expect(const Nutrients(kcal: 372, protein: 13, carbs: 59, fat: 7, fiber: 10).mismatched, isFalse);
+    expect(const Nutrients(kcal: 137, protein: 13, carbs: 59, fat: 7, fiber: 10).mismatched, isTrue);
+    expect(const Nutrients(kcal: 372).mismatched, isFalse);
+    expect(const Nutrients(kcal: 18, protein: 1, carbs: 3).mismatched, isFalse);
+  });
+
   test('T2 hrniec: porcia podľa odvážených gramov', () {
     const soup = Nutrients(kcal: 332, protein: 16);
     final portion = soup.portion(282, of: 800);

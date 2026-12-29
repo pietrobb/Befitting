@@ -13,6 +13,8 @@
     <string name="remind_weigh_text">Ви її ще не записали. Достатньо торкнутися.</string>
     <string name="remind_close">Закрити день</string>
     <string name="remind_close_text">Чи записано все, що ви сьогодні їли?</string>
+    <string name="remind_confirm">Непідтверджена їжа</string>
+    <string name="remind_confirm_text">До суми ввійде лише після підтвердження. Просто торкніться.</string>
     <string name="widget_about">Сьогоднішнє споживання і швидкий запис</string>
     <string name="widget_goal">сьогодні, з %1$s</string>
     <string name="widget_today">сьогодні</string>

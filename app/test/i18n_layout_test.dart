@@ -9,6 +9,7 @@ import 'package:befitting/data_page.dart';
 import 'package:befitting/design.dart';
 import 'package:befitting/draft.dart';
 import 'package:befitting/facts_account.dart';
+import 'package:befitting/favorites.dart';
 import 'package:befitting/food_picker.dart';
 import 'package:befitting/food_values.dart';
 import 'package:befitting/goal_card.dart';
@@ -16,6 +17,7 @@ import 'package:befitting/history_page.dart';
 import 'package:befitting/language.dart';
 import 'package:befitting/manual_page.dart';
 import 'package:befitting/meal_page.dart';
+import 'package:befitting/meal_search_page.dart';
 import 'package:befitting/measures_page.dart';
 import 'package:befitting/outbox.dart';
 import 'package:befitting/product_page.dart';
@@ -30,6 +32,7 @@ import 'package:befitting/today_page.dart';
 import 'package:befitting/track_view.dart';
 import 'package:befitting/tracking_page.dart';
 import 'package:befitting/tracking_settings_page.dart';
+import 'package:befitting/trash_page.dart';
 import 'package:befitting/trim_page.dart';
 import 'package:befitting/trouble_page.dart';
 import 'package:befitting/voice.dart';
@@ -149,6 +152,18 @@ void main() {
         ].join('\n'),
       );
     }
+    final oats = (await app.db.mealById(last))!;
+    await app.db.saveFavorite(MealEntry(oats.meal, [oats.items.first]), 'Ovsené vločky', DateTime.now());
+    final before = DateTime.now().subtract(const Duration(days: 5));
+    await app.db.addMeal(before, text: '1', status: MealStatus.toConfirm);
+    // Aby mal aj kôš čo ukázať.
+    await app.db.trash(
+      app.db.meals,
+      (await app.db.mealsOn(dayKey(app.today.subtract(const Duration(days: 3))))).first.meal.id,
+      DateTime.now(),
+    );
+    final waist = (await app.db.measures(MeasureKind.waist)).last;
+    await app.db.trash(app.db.bodyMeasures, waist.id, DateTime.now());
     await app.db.saveFood(
       name: 'Víno',
       per100: drinkPer100(percent: 12.5),
@@ -213,6 +228,14 @@ void main() {
           },
         ),
         ('Jedlo', () => MealPage(app, meal)),
+        (
+          'Bežná porcia',
+          () => _Opened((context) => askAmount(context, app, choices.firstWhere((c) => c.name == 'Víno'))),
+        ),
+        (
+          'Názov obľúbeného',
+          () => _Opened((context) async => addFavorite(context, app, (await app.db.mealById(meal))!)),
+        ),
         ('Potravina', () => FoodPicker(app, choices)),
         (
           'Potraviny',
@@ -238,6 +261,7 @@ void main() {
         ('Merania', () => MeasuresPage(app)),
         ('Váženie', () => WeighPage(app, daily: true)),
         ('História', () => HistoryPage(app)),
+        ('Hľadanie jedál', () => MealSearchPage(app)),
         ('Ručný pohyb', () => ManualPage(app)),
         ('AI', () => AiPage(app)),
         ('Zálohy', () => DataPage(app)),
@@ -245,6 +269,7 @@ void main() {
         ('Pripomienky', () => RemindersPage(app)),
         ('Sledovanie', () => TrackingSettingsPage(app)),
         ('Jazyk', () => LanguagePage(app)),
+        ('Kôš', () => TrashPage(app)),
         ('Podrobnosti', () => RoutesPage(app, day: app.today)),
         (
           'Trasa',
@@ -255,6 +280,10 @@ void main() {
         ('Rozdelenie', () => SplitPage(app, track())),
         ('Orezanie', () => TrimPage(app, track())),
         ('Vlastné hodnoty', () => const FoodValuesDialog(drink: true)),
+        (
+          'Nesediace hodnoty',
+          () => const FoodValuesDialog(name: '1', askAmount: false, per100: Nutrients(kcal: 137, carbs: 80, fat: 7)),
+        ),
         ('Nápoje', () => const _Opened(askDrink)),
         ('Ako idete', () => const _Opened(askSport)),
         ('Body', () => const _Opened(showGoalInfo)),

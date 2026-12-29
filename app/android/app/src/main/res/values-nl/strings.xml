@@ -13,6 +13,8 @@
     <string name="remind_weigh_text">U hebt het nog niet ingevoerd. Eén tik is genoeg.</string>
     <string name="remind_close">Dag afsluiten</string>
     <string name="remind_close_text">Is alles wat u vandaag hebt gegeten ingevoerd?</string>
+    <string name="remind_confirm">Niet-bevestigde maaltijden</string>
+    <string name="remind_confirm_text">Ze tellen pas mee na bevestiging. Gewoon tikken.</string>
     <string name="widget_about">Inname van vandaag en snel invoeren</string>
     <string name="widget_goal">vandaag, van %1$s</string>
     <string name="widget_today">vandaag</string>

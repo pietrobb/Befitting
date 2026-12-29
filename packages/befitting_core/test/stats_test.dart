@@ -33,6 +33,24 @@ void main() {
     if (confirm) await db.confirmMeal(id);
   }
 
+  test('živiny dňa sú súčtom potvrdených jedál', () async {
+    for (final confirm in [true, true, false]) {
+      final id = await db.addMeal(DateTime(2026, 5, 27, confirm ? 8 : 18), status: MealStatus.toConfirm);
+      await db.addItem(
+        id,
+        const FoodDraft(
+          name: 'x',
+          amount: 200,
+          per100: Nutrients(kcal: 100, protein: 5, carbs: 10, fat: 3, fiber: 2, alcohol: 1),
+          source: ValueSource.table,
+        ),
+      );
+      if (confirm) await db.confirmMeal(id);
+    }
+    final n = (await db.intakeByDay(ago(6), today))[ago(1)]!.nutrients;
+    expect((n.kcal, n.protein, n.carbs, n.fat, n.fiber, n.alcohol), (400, 20, 40, 12, 8, 4));
+  });
+
   Future<void> weigh(DateTime day, double kg) => db.setWeight(kg, DateTime(day.year, day.month, day.day, 7));
 
   test('potraviny sa zoskupia podľa toho, čo sú', () {
@@ -366,6 +384,58 @@ void main() {
     expect(kcal(await db.usualOn(today, today: today)), closeTo(3000, 0.01));
     expect(kcal(await db.usualOn(ago(30), today: today)), closeTo(3000, 0.01));
     expect(kcal(await db.usualOn(ago(91), today: today)), closeTo(2000, 0.01));
+  });
+
+  group('zmeraný deň zostane zmeraný', () {
+    /// Dni od [last] po [first] dozadu po 2 000 kcal pri 100 kg. Vzorec dáva 2 585 kcal.
+    Future<void> diary(int last, int first) async {
+      for (var i = last; i <= first; i++) {
+        await weigh(ago(i), 100);
+        await eat(ago(i), 2000);
+      }
+      await db.saveProfile(
+        (await db.profile()).copyWith(
+          sex: const Value(Sex.male),
+          heightCm: const Value(180),
+          birthYear: const Value(1976),
+        ),
+      );
+    }
+
+    Future<void> measured(int day) async {
+      final u = (await db.usualOn(ago(day), today: today))!;
+      expect(u.measured, isNotNull, reason: 'deň pred $day dňami');
+      expect(u.kcal, closeTo(2000, 0.01));
+    }
+
+    test('aj keď sa potom prestalo zapisovať', () async {
+      await diary(91, 120);
+      expect(await db.expenditureOn(today), isNull);
+      for (final day in [91, 100, 120]) {
+        await measured(day);
+      }
+      // Dnes ani dávno pred denníkom nie je z čoho merať.
+      expect((await db.usualOn(today, today: today))!.measured, isNull);
+      expect((await db.usualOn(ago(60), today: today))!.measured, isNull);
+      expect((await db.usualOn(ago(200), today: today))!.measured, isNull);
+    });
+
+    test('aj keď je po prestávke zatiaľ len hrubé meranie', () async {
+      await diary(91, 120);
+      await diary(1, 16);
+      expect((await db.expenditureOn(today))!.usable, isFalse);
+      for (final day in [91, 100, 120]) {
+        await measured(day);
+      }
+      expect((await db.usualOn(ago(5), today: today))!.measured, isNull);
+    });
+
+    test('aj prvé dni dlhého denníka', () async {
+      await diary(1, 100);
+      for (final day in [1, 42, 43, 80, 95, 100]) {
+        await measured(day);
+      }
+    });
   });
 
   test('váha po dňoch v poradí', () async {

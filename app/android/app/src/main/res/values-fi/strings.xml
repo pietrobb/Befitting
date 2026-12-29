@@ -13,6 +13,8 @@
     <string name="remind_weigh_text">Et ole kirjannut sitä vielä. Yksi napautus riittää.</string>
     <string name="remind_close">Sulje päivä</string>
     <string name="remind_close_text">Onko kaikki tänään syömäsi kirjattu?</string>
+    <string name="remind_confirm">Vahvistamattomat ateriat</string>
+    <string name="remind_confirm_text">Ne lasketaan summaan vasta vahvistuksen jälkeen. Napauta vain.</string>
     <string name="widget_about">Päivän saanti ja nopea kirjaus</string>
     <string name="widget_goal">tänään, tavoite %1$s</string>
     <string name="widget_today">tänään</string>
