@@ -82,7 +82,10 @@ final class FilesUITest: AppCase {
     let file = app.cells.matching(NSPredicate(format: "label BEGINSWITH %@", label)).firstMatch
     let button = files.buttons[label]
     // Zoznam načíta len riadky na obrazovke, novšia záloha môže byť nižšie.
-    for _ in 0..<5 where !file.exists && !button.exists { app.swipeUp() }
+    for _ in 0..<5 where !file.exists && !button.exists {
+      app.swipeUp()
+      sleep(2) // Ťuknutie do zoznamu v pohybe ho len zastaví.
+    }
     (file.exists ? file : button).tap()
     Thread.sleep(forTimeInterval: 1)
   }
