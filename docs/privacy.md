@@ -58,7 +58,7 @@ If you install a test version through TestFlight, Apple collects crash logs and 
 
 ## Deleting your data
 
-Deleted items stay in the trash for 30 days and then disappear. Data and backups in the menu can delete everything at once. Uninstalling the app also removes its data from the phone. On iPhone, the system may keep saved AI keys and sign-ins after that; delete everything in the app first to remove them. If you install the app again, it deletes them when it first starts. Copies you saved elsewhere, including meal photos in your photo library, products you shared with Open Food Facts and meals already processed by an AI provider have to be deleted there.
+Deleted items stay in the trash for 30 days and then disappear. Data and backups in the menu can delete everything at once. Uninstalling the app also removes its data from the phone. On iPhone, the system may keep saved AI keys and sign-ins after that; delete everything in the app first to remove them. If you install the app again, it deletes them when it first starts. Copies you saved elsewhere, including meal photos in your photo library, products you shared with Open Food Facts and meals already processed by an AI provider have to be deleted there. An Open Food Facts account is deleted [on their website](https://blog.openfoodfacts.org/en/account-deletion), a ChatGPT account in ChatGPT.
 
 ## Children
 
