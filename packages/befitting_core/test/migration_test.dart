@@ -1,8 +1,11 @@
+import 'dart:io';
+
 import 'package:befitting_core/database.dart';
-import 'package:drift/drift.dart' show driftRuntimeOptions;
+import 'package:drift/drift.dart';
 import 'package:drift/native.dart';
 import 'package:drift_dev/api/migrations_native.dart';
-import 'package:test/test.dart';
+import 'package:test/test.dart' hide isNull;
+import 'package:test/test.dart' as t show isNull;
 
 import 'generated_migrations/schema.dart';
 
@@ -42,17 +45,100 @@ void main() {
         expect(item.edited, isTrue);
       }
       if (version < 7) {
-        expect(item.foodGroup, isNull);
+        expect(item.foodGroup, t.isNull);
         expect((await db.sources(DateTime.utc(2026, 5), DateTime.utc(2026, 5))).single.name, 'Pečivo');
       }
       if (version < 8) {
         await db.saveFavorite((await db.mealById('m1'))!, 'Chlieb', DateTime(2026, 5, 2));
         expect((await db.favoriteMeals()).single.total.kcal, 150);
       }
-      expect(item.salt, isNull, reason: 'pri starých jedlách sa soľ nevie, nie je nulová');
+      expect(item.salt, t.isNull, reason: 'pri starých jedlách sa soľ nevie, nie je nulová');
       expect((await db.mealById('m1'))!.meal.part, DayPart.lunch);
       expect(await db.weightAt(1777604400000), 98.4);
       await db.close();
     });
   }
+
+  // Systém môže appku ukončiť kedykoľvek, aj medzi dvoma príkazmi prechodu.
+  test('prerušené vytváranie databázy sa pri ďalšom otvorení dokončí', () async {
+    final dir = Directory.systemTemp.createTempSync('befitting');
+    for (var after = 0, stopped = true; stopped; after++) {
+      final file = File('${dir.path}/$after.db');
+      stopped = await _openAndStop(NativeDatabase(file), after);
+      final db = BefittingDb(NativeDatabase(file));
+      expect(await db.select(db.meals).get(), isEmpty, reason: 'prerušené po $after príkazoch');
+      await db.validateDatabaseSchema();
+      await db.close();
+    }
+    dir.deleteSync(recursive: true);
+  });
+
+  for (final version in GeneratedHelper.versions.where((v) => v != GeneratedHelper.versions.last)) {
+    test('prerušený prechod z verzie $version sa pri ďalšom otvorení dokončí', () async {
+      for (var after = 0, stopped = true; stopped; after++) {
+        final old = await verifier.schemaAt(version);
+        old.rawDatabase.execute('''
+          INSERT INTO meals (id, at, utc_offset_min, day, part, status)
+          VALUES ('m1', 1777604400000, 120, '2026-05-01', 'lunch', 'confirmed')''');
+        stopped = await _openAndStop(old.newConnection(), after);
+        final db = BefittingDb(old.newConnection());
+        await verifier.migrateAndValidate(db, db.schemaVersion);
+        expect((await db.select(db.meals).getSingle()).id, 'm1', reason: 'prerušené po $after príkazoch');
+        await db.close();
+      }
+    });
+  }
+}
+
+/// Otvorí databázu a po [after] príkazoch ju preruší. `false` = otvorila sa skôr.
+Future<bool> _openAndStop(QueryExecutor to, int after) async {
+  final db = BefittingDb(to.interceptWith(_Stop(after)));
+  try {
+    await db.customSelect('SELECT 1').get();
+    return false;
+  } on _Stopped {
+    return true;
+  } finally {
+    await db.close();
+  }
+}
+
+class _Stopped implements Exception {}
+
+class _Stop extends QueryInterceptor {
+  _Stop(this.left);
+
+  int left;
+
+  @override
+  Future<bool> ensureOpen(QueryExecutor executor, QueryExecutorUser user) =>
+      executor.ensureOpen(user is _Opening ? user : _Opening(user, this));
+
+  @override
+  Future<void> runCustom(QueryExecutor executor, String statement, List<Object?> args) {
+    // Ukončená appka už nespraví nič. Drift výnimku pri zápise verzie zahodí a pokračoval by ďalším krokom.
+    if (left-- <= 0) throw _Stopped();
+    return executor.runCustom(statement, args);
+  }
+
+  @override
+  Future<void> commitTransaction(TransactionExecutor inner) {
+    if (left < 0) throw _Stopped();
+    return inner.send();
+  }
+}
+
+/// Príkazy prechodu idú inak mimo [QueryInterceptor].
+class _Opening implements QueryExecutorUser {
+  _Opening(this.user, this.stop);
+
+  final QueryExecutorUser user;
+  final _Stop stop;
+
+  @override
+  int get schemaVersion => user.schemaVersion;
+
+  @override
+  Future<void> beforeOpen(QueryExecutor executor, OpeningDetails details) =>
+      user.beforeOpen(executor.interceptWith(stop), details);
 }

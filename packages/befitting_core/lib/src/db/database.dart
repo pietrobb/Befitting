@@ -46,38 +46,47 @@ class BefittingDb extends _$BefittingDb {
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
-    onUpgrade: stepByStep(
-      from1To2: (m, schema) async {
-        await m.addColumn(schema.meals, schema.meals.question);
-        await m.addColumn(schema.mealItems, schema.mealItems.unit);
-      },
-      from2To3: (m, schema) => m.addColumn(schema.foods, schema.foods.pack),
-      from3To4: (m, schema) => m.addColumn(schema.meals, schema.meals.timeKnown),
-      from4To5: (m, schema) => m.addColumn(schema.meals, schema.meals.dayChosen),
-      from5To6: (m, schema) async {
-        await m.addColumn(schema.meals, schema.meals.failure);
-        await m.addColumn(schema.mealItems, schema.mealItems.edited);
-        await m.addColumn(schema.mealItems, schema.mealItems.food);
-        await protectOldItems();
-      },
-      from6To7: (m, schema) async {
-        await m.addColumn(schema.foods, schema.foods.foodGroup);
-        await m.addColumn(schema.mealItems, schema.mealItems.foodGroup);
-      },
-      from7To8: (m, schema) async {
-        await m.createTable(schema.favorites);
-        await m.createTable(schema.favoriteItems);
-        await m.createIndex(schema.favoriteItemsFavorite);
-      },
-      from8To9: (m, schema) async {
-        await m.addColumn(schema.foods, schema.foods.salt);
-        await m.addColumn(schema.mealItems, schema.mealItems.salt);
-        await m.addColumn(schema.favoriteItems, schema.favoriteItems.salt);
-      },
-    ),
+    // V transakcii aj s číslom verzie: keď systém appku ukončí uprostred, začne sa nabudúce odznova.
+    // Rozrobená databáza by sa už nikdy neotvorila.
+    onCreate: (m) => transaction(() async {
+      await m.createAll();
+      await customStatement('PRAGMA user_version = $schemaVersion');
+    }),
+    onUpgrade: (m, from, to) => transaction(() => _upgrade(m, from, to)),
     beforeOpen: (details) async {
       await customStatement('PRAGMA foreign_keys = ON');
       await _createHistoryTriggers();
+    },
+  );
+
+  /// Verziu zapisuje drift po každom kroku.
+  late final OnUpgrade _upgrade = stepByStep(
+    from1To2: (m, schema) async {
+      await m.addColumn(schema.meals, schema.meals.question);
+      await m.addColumn(schema.mealItems, schema.mealItems.unit);
+    },
+    from2To3: (m, schema) => m.addColumn(schema.foods, schema.foods.pack),
+    from3To4: (m, schema) => m.addColumn(schema.meals, schema.meals.timeKnown),
+    from4To5: (m, schema) => m.addColumn(schema.meals, schema.meals.dayChosen),
+    from5To6: (m, schema) async {
+      await m.addColumn(schema.meals, schema.meals.failure);
+      await m.addColumn(schema.mealItems, schema.mealItems.edited);
+      await m.addColumn(schema.mealItems, schema.mealItems.food);
+      await protectOldItems();
+    },
+    from6To7: (m, schema) async {
+      await m.addColumn(schema.foods, schema.foods.foodGroup);
+      await m.addColumn(schema.mealItems, schema.mealItems.foodGroup);
+    },
+    from7To8: (m, schema) async {
+      await m.createTable(schema.favorites);
+      await m.createTable(schema.favoriteItems);
+      await m.createIndex(schema.favoriteItemsFavorite);
+    },
+    from8To9: (m, schema) async {
+      await m.addColumn(schema.foods, schema.foods.salt);
+      await m.addColumn(schema.mealItems, schema.mealItems.salt);
+      await m.addColumn(schema.favoriteItems, schema.favoriteItems.salt);
     },
   );
 
