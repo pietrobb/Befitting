@@ -126,6 +126,7 @@
  "Do priečinka sa nepodarilo zapísať.": "Zapisivanje u mapu nije uspjelo.",
  "Zašifrovaná, do priečinka, ktorý vyberiete. Uchovajú sa štyri posledné.": "Šifrirana, u mapu koju odaberete. Čuvaju se zadnje četiri.",
  "{0}Priečinok „{1}“, {2}. Spraví sa aj bez otvorenia appky.": "{0}Mapa „{1}”, {2}. Radi se i bez otvaranja aplikacije.",
+ "{0}Priečinok „{1}“, {2}. Spraví sa pri otvorení appky.": "{0}Mapa „{1}”, {2}. Radi se pri otvaranju aplikacije.",
  "Posledný pokus sa nepodaril. Vypnite ju a vyberte priečinok znova. ": "Zadnji pokušaj nije uspio. Isključite je i ponovno odaberite mapu. ",
  "zatiaľ žiadna záloha": "još nema kopije",
  "naposledy {0}": "zadnja {0}",

@@ -126,6 +126,7 @@
  "Do priečinka sa nepodarilo zapísať.": "フォルダに書き込めませんでした。",
  "Zašifrovaná, do priečinka, ktorý vyberiete. Uchovajú sa štyri posledné.": "暗号化して、選んだフォルダに保存します。最新の 4 件を残します。",
  "{0}Priečinok „{1}“, {2}. Spraví sa aj bez otvorenia appky.": "{0}フォルダ「{1}」、{2}。アプリを開かなくても作成されます。",
+ "{0}Priečinok „{1}“, {2}. Spraví sa pri otvorení appky.": "{0}フォルダ「{1}」、{2}。アプリを開いたときに作成されます。",
  "Posledný pokus sa nepodaril. Vypnite ju a vyberte priečinok znova. ": "前回は失敗しました。オフにして、フォルダを選び直してください。 ",
  "zatiaľ žiadna záloha": "バックアップはまだありません",
  "naposledy {0}": "前回 {0}",
