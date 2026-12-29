@@ -156,6 +156,9 @@ abstract final class Tracking {
   /// Jazyk upozornení, widgetu a diktovania.
   static Future<void> setLanguage(String code) => _channel.invokeMethod('language', code);
 
+  /// Vzhľad okna pred štartom appky, `null` = podľa telefónu.
+  static Future<void> setLook({required bool? dark}) => _channel.invokeMethod('look', dark);
+
   /// Zavrie prehliadač otvorený nad appkou, napríklad po prihlásení.
   static Future<void> comeBack() => _channel.invokeMethod('comeBack');
 

@@ -177,16 +177,16 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
   Widget build(BuildContext context) {
     final app = _app;
     if (_trouble case (:final dir, :final error)?) return TroublePage(dir, error, onRetry: _open);
-    if (app == null) return const Scaffold(backgroundColor: Palette.pink);
+    if (app == null) return Scaffold(backgroundColor: Palette.pinkPage);
     return Scaffold(
-      backgroundColor: Palette.ink,
+      backgroundColor: Palette.bar,
       body: switch (_tab) {
         _Tab.movement => TrackingPage(app),
         _Tab.food => TodayPage(app, onMovement: () => _go(_Tab.movement)),
         _Tab.stats => StatsPage(app),
       },
       bottomNavigationBar: ColoredBox(
-        color: Palette.ink,
+        color: Palette.bar,
         child: SafeArea(
           top: false,
           child: SizedBox(
@@ -207,7 +207,7 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
                           const CircleAvatar(
                             radius: _iconBox / 2,
                             backgroundColor: Palette.tomato,
-                            foregroundColor: Palette.ink,
+                            foregroundColor: Palette.onAccent,
                             child: Icon(Icons.add_rounded, size: 28),
                           ),
                           Text(

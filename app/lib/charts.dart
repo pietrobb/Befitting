@@ -180,7 +180,7 @@ class BarChart extends StatelessWidget {
 
 /// Podiel ako vodorovný pás s percentom.
 class ShareBar extends StatelessWidget {
-  const ShareBar(this.name, this.share, {required this.of, required this.color, this.back = Colors.white, super.key});
+  const ShareBar(this.name, this.share, {required this.of, required this.color, this.back, super.key});
 
   final String name;
 
@@ -188,7 +188,9 @@ class ShareBar extends StatelessWidget {
   final double share;
   final double of;
   final Color color;
-  final Color back;
+
+  /// Podklad pásu, `null` = farba karty.
+  final Color? back;
 
   @override
   Widget build(BuildContext context) => Padding(
@@ -207,7 +209,7 @@ class ShareBar extends StatelessWidget {
               minHeight: 18,
               borderRadius: BorderRadius.circular(9),
               color: color,
-              backgroundColor: back,
+              backgroundColor: back ?? Palette.surface,
             ),
           ),
         ),

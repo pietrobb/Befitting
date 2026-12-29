@@ -184,7 +184,7 @@ class _AiPageState extends State<AiPage> {
         Row(
           spacing: 8,
           children: [
-            const Icon(Icons.check_circle_outline, color: Palette.hillGreen),
+            Icon(Icons.check_circle_outline, color: Palette.hillGreen),
             Expanded(
               child: Text(
                 local
@@ -236,7 +236,9 @@ class _AiPageState extends State<AiPage> {
         ),
         const SizedBox(height: 12),
         FilledButton(
-          style: FilledButton.styleFrom(backgroundColor: Colors.black, foregroundColor: Colors.white),
+          style: Palette.dark
+              ? null
+              : FilledButton.styleFrom(backgroundColor: Colors.black, foregroundColor: Colors.white),
           onPressed: _testing ? null : _signIn,
           child: Text(_testing ? tr('Čakám na prihlásenie…') : tr('Pokračovať cez ChatGPT')),
         ),

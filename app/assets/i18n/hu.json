@@ -1105,5 +1105,8 @@
  "pokojový tep": "nyugalmi pulzus",
  "Energia je hrubý odhad podľa času, ako pri miernom pohybe.": "Az energia durva becslés az idő alapján, mérsékelt mozgásként.",
  "Energia je odhad z rýchlosti a stúpania pre jazdu bez motora.": "Az energia becslés a sebességből és az emelkedésből, motor nélküli haladásra.",
- "Každá minúta je jeden bod. Energia sa odhadne, len ak zadáte dĺžku.": "Minden perc egy pont. Az energiát csak akkor becsüljük meg, ha megadja a távolságot."
+ "Každá minúta je jeden bod. Energia sa odhadne, len ak zadáte dĺžku.": "Minden perc egy pont. Az energiát csak akkor becsüljük meg, ha megadja a távolságot.",
+ "Vzhľad": "Megjelenés",
+ "Svetlý": "Világos",
+ "Tmavý": "Sötét"
 }

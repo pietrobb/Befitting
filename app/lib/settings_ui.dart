@@ -15,7 +15,7 @@ class SettingsScaffold extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Scaffold(
     appBar: AppBar(
-      backgroundColor: Palette.pink,
+      backgroundColor: Palette.pinkPage,
       scrolledUnderElevation: 0,
       title: Text(title, style: display(24, weight: 800)),
     ),

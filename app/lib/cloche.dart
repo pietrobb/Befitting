@@ -52,10 +52,11 @@ class Cloche extends StatelessWidget {
 }
 
 class _ClochePainter extends CustomPainter {
-  const _ClochePainter(this.meals, this.goal);
+  _ClochePainter(this.meals, this.goal);
 
   final List<double> meals;
   final double? goal;
+  final bool _dark = Palette.dark;
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -67,14 +68,14 @@ class _ClochePainter extends CustomPainter {
       pi,
       pi,
       true,
-      Paint()..color = Colors.white,
+      Paint()..color = Palette.surface,
     );
     final ring = Rect.fromCircle(center: const Offset(175, 164), radius: 121);
     Paint band(Color c) => Paint()
       ..style = PaintingStyle.stroke
       ..strokeWidth = 26
       ..color = c;
-    canvas.drawArc(ring, pi, pi, false, band(const Color(0xFFF3E3EE)));
+    canvas.drawArc(ring, pi, pi, false, band(Palette.clocheRing));
     // Prekročenie cieľa sa neupozorňuje farbou, poklop je len plný.
     if (goal case final g?) {
       final full = max(g, meals.fold(0.0, (a, b) => a + b));
@@ -89,5 +90,5 @@ class _ClochePainter extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(_ClochePainter old) => old.goal != goal || '${old.meals}' != '$meals';
+  bool shouldRepaint(_ClochePainter old) => old._dark != _dark || old.goal != goal || '${old.meals}' != '$meals';
 }

@@ -1105,5 +1105,8 @@
  "pokojový tep": "静息心率",
  "Energia je hrubý odhad podľa času, ako pri miernom pohybe.": "能量按中等强度运动根据时间粗略估算。",
  "Energia je odhad z rýchlosti a stúpania pre jazdu bez motora.": "能量根据速度和爬升估算，适用于无电机骑行或滑行。",
- "Každá minúta je jeden bod. Energia sa odhadne, len ak zadáte dĺžku.": "每分钟一分。只有输入距离才会估算能量。"
+ "Každá minúta je jeden bod. Energia sa odhadne, len ak zadáte dĺžku.": "每分钟一分。只有输入距离才会估算能量。",
+ "Vzhľad": "外观",
+ "Svetlý": "浅色",
+ "Tmavý": "深色"
 }

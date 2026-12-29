@@ -108,7 +108,7 @@ class ProblemRow extends StatelessWidget {
           FilledButton(
             style: FilledButton.styleFrom(minimumSize: const Size(0, 44)),
             onPressed: onFix,
-            child: Text(tr('Opraviť'), style: body(15, weight: 700).copyWith(color: Colors.white)),
+            child: Text(tr('Opraviť'), style: body(15, weight: 700).copyWith(color: Palette.onInk)),
           ),
       ],
     ),

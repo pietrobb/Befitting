@@ -1,28 +1,68 @@
 import 'package:befitting_core/befitting_core.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
-/// Farby a písma z návrhu (`tokens.json`).
+/// Farby a písma z návrhu (`tokens.json`). Tmavý vzhľad má tie isté odtiene stmavené, výrazné farby zostávajú.
 abstract final class Palette {
-  static const ink = Color(0xFF23112F);
+  /// Či je appka práve tmavá. Prepína sa cez [useLook].
+  static final look = ValueNotifier(false);
+  static bool get dark => look.value;
+
+  static Color _of(int light, int dark) => Color(look.value ? dark : light);
+
+  // Výrazné plochy a značky, v oboch vzhľadoch rovnaké. Text na nich je [onAccent].
   static const tomato = Color(0xFFFF6A48);
   static const mint = Color(0xFF58D3A0);
   static const mustard = Color(0xFFFFC23D);
-  static const hillGreen = Color(0xFF1F8F66);
   static const pink = Color(0xFFFFC4DA);
   static const sky = Color(0xFF8CC8FF);
   static const proteinBlue = Color(0xFF3D8BE8);
+  static const onAccent = Color(0xFF23112F);
 
-  static const tomatoTint = Color(0xFFFFE4DC);
-  static const mustardTint = Color(0xFFFFF0CC);
-  static const mintTint = Color(0xFFD6F5E7);
-  static const skyTint = Color(0xFFE4F1FF);
-  static const field = Color(0xFFF6F0F9);
-  static const divider = Color(0xFFEFE6F2);
+  /// Text a ikony, aj podklad vybranej voľby. Na takom podklade je text [onInk].
+  static Color get ink => _of(0xFF23112F, 0xFFF4ECF8);
+  static Color get onInk => _of(0xFFFFFFFF, 0xFF23112F);
+  static Color get hillGreen => _of(0xFF1F8F66, 0xFF35B384);
+
+  /// Karty a spodné časti obrazoviek.
+  static Color get surface => _of(0xFFFFFFFF, 0xFF1C1326);
+
+  /// Tmavá plocha s bielym textom.
+  static Color get panel => _of(0xFF23112F, 0xFF3D2A50);
+  static Color get bar => _of(0xFF23112F, 0xFF120A19);
+
+  // Pozadia obrazoviek.
+  static Color get tomatoPage => _of(0xFFFF6A48, 0xFF66291A);
+  static Color get mintPage => _of(0xFF58D3A0, 0xFF174936);
+  static Color get mustardPage => _of(0xFFFFC23D, 0xFF513A09);
+  static Color get pinkPage => _of(0xFFFFC4DA, 0xFF5B2C45);
+  static Color get skyPage => _of(0xFF8CC8FF, 0xFF1C4166);
+  static Color get mustardSoft => _of(0xFFFFE29E, 0xFF6B4F16);
+  static Color get pinkSoft => _of(0xFFFFE6F0, 0xFF77425E);
+
+  static Color get tomatoTint => _of(0xFFFFE4DC, 0xFF4A271F);
+  static Color get mustardTint => _of(0xFFFFF0CC, 0xFF433512);
+  static Color get mintTint => _of(0xFFD6F5E7, 0xFF1D3D31);
+  static Color get skyTint => _of(0xFFE4F1FF, 0xFF1D344D);
+  static Color get field => _of(0xFFF6F0F9, 0xFF2B2038);
+  static Color get divider => _of(0xFFEFE6F2, 0xFF44354F);
+  static Color get clocheRing => _of(0xFFF3E3EE, 0xFF3B2B47);
 
   /// Pôvod hodnôt jedla.
-  static const labelTint = Color(0xFFBFE1FF);
-  static const tableTint = Color(0xFFE9DFF0);
-  static const askedTint = Color(0xFFFFD9CF);
+  static Color get labelTint => _of(0xFFBFE1FF, 0xFF21456A);
+  static Color get tableTint => _of(0xFFE9DFF0, 0xFF3E3050);
+  static Color get askedTint => _of(0xFFFFD9CF, 0xFF5E2D21);
+
+  /// Vrstevnice okolo trasy od vonkajšej, posledná je lem samej čiary.
+  static List<Color> get contours => [
+    _of(0xFF7BE0B6, 0xFF1D5640),
+    _of(0xFFA5EDCE, 0xFF23654B),
+    _of(0xFFD6F8E9, 0xFF2A7558),
+    _of(0xFFFFFFFF, 0xFFE4F7EE),
+  ];
+
+  /// Hodiny a ikony telefónu nad obrazovkou.
+  static SystemUiOverlayStyle get overlay => dark ? SystemUiOverlayStyle.light : SystemUiOverlayStyle.dark;
 }
 
 /// Nadpisy a čísla.
@@ -43,19 +83,19 @@ TextStyle body(double size, {int weight = 500}) => TextStyle(
 );
 
 /// Iba hlášky postáv, podľa písma používateľ pozná, kto hovorí.
-const voice = TextStyle(
+TextStyle get voice => TextStyle(
   fontFamily: 'Playfair Display',
   fontStyle: FontStyle.italic,
-  fontVariations: [FontVariation('wght', 600)],
+  fontVariations: const [FontVariation('wght', 600)],
   fontSize: 20,
   height: 1.3,
   color: Palette.ink,
 );
 
-final outlined = OutlinedButton.styleFrom(
+ButtonStyle get outlined => OutlinedButton.styleFrom(
   minimumSize: const Size.fromHeight(50),
   foregroundColor: Palette.ink,
-  side: const BorderSide(color: Palette.ink, width: 2),
+  side: BorderSide(color: Palette.ink, width: 2),
 );
 
 /// Biele okrúhle tlačidlo z hlavičiek.
@@ -71,7 +111,7 @@ class RoundButton extends StatelessWidget {
   Widget build(BuildContext context) => IconButton.filled(
     style: IconButton.styleFrom(
       fixedSize: Size.square(size),
-      backgroundColor: Colors.white,
+      backgroundColor: Palette.surface,
       foregroundColor: Palette.ink,
     ),
     tooltip: label,
@@ -113,14 +153,27 @@ class Notice extends StatelessWidget {
   );
 }
 
-ThemeData befittingTheme() => ThemeData(
-  colorScheme: ColorScheme.fromSeed(
+ThemeData befittingTheme() {
+  final colors = ColorScheme.fromSeed(
     seedColor: Palette.mint,
+    brightness: Palette.dark ? Brightness.dark : Brightness.light,
     primary: Palette.ink,
-    onPrimary: Colors.white,
-    surface: Colors.white,
+    onPrimary: Palette.onInk,
+    surface: Palette.surface,
     onSurface: Palette.ink,
-  ),
-  scaffoldBackgroundColor: Colors.white,
-  fontFamily: 'Figtree',
-);
+  );
+  return ThemeData(
+    // Dialógy by inak boli tmavozelené.
+    colorScheme: !Palette.dark
+        ? colors
+        : colors.copyWith(
+            surfaceContainerLow: Palette.field,
+            surfaceContainer: Palette.field,
+            surfaceContainerHigh: Palette.field,
+            surfaceContainerHighest: Palette.tableTint,
+          ),
+    textSelectionTheme: Palette.dark ? TextSelectionThemeData(selectionColor: Palette.labelTint) : null,
+    scaffoldBackgroundColor: Palette.surface,
+    fontFamily: 'Figtree',
+  );
+}

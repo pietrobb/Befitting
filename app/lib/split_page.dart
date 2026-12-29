@@ -56,7 +56,7 @@ class _SplitPageState extends State<SplitPage> {
     final good = a.path.length > 1 && b.path.length > 1;
     return Scaffold(
       appBar: AppBar(
-        backgroundColor: Palette.mint,
+        backgroundColor: Palette.mintPage,
         foregroundColor: Palette.ink,
         title: Text(tr('Rozdeliť trasu'), style: display(22, weight: 800)),
       ),
@@ -66,7 +66,13 @@ class _SplitPageState extends State<SplitPage> {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             Expanded(
-              child: RouteMap(good ? [a, b] : [_track], base: _base, selected: good ? a : null, onPick: (_) {}),
+              child: RouteMap(
+                key: ValueKey(Palette.dark),
+                good ? [a, b] : [_track],
+                base: _base,
+                selected: good ? a : null,
+                onPick: (_) {},
+              ),
             ),
             Padding(
               padding: const EdgeInsets.fromLTRB(20, 14, 20, 16),
@@ -99,7 +105,7 @@ class _SplitPageState extends State<SplitPage> {
                     onPressed: _saving || !good ? null : _save,
                     child: Text(
                       tr('Rozdeliť na dve trasy'),
-                      style: body(17, weight: 700).copyWith(color: good ? Colors.white : null),
+                      style: body(17, weight: 700).copyWith(color: good ? Palette.onInk : null),
                     ),
                   ),
                 ],

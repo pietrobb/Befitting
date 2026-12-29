@@ -1111,5 +1111,8 @@
  "pokojový tep": "batimentos em repouso",
  "Energia je hrubý odhad podľa času, ako pri miernom pohybe.": "A energia é uma estimativa aproximada pelo tempo, como em atividade moderada.",
  "Energia je odhad z rýchlosti a stúpania pre jazdu bez motora.": "A energia é estimada pela velocidade e pela subida, sem motor.",
- "Každá minúta je jeden bod. Energia sa odhadne, len ak zadáte dĺžku.": "Cada minuto é um ponto. A energia só é estimada se você informar a distância."
+ "Každá minúta je jeden bod. Energia sa odhadne, len ak zadáte dĺžku.": "Cada minuto é um ponto. A energia só é estimada se você informar a distância.",
+ "Vzhľad": "Aparência",
+ "Svetlý": "Claro",
+ "Tmavý": "Escuro"
 }

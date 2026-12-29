@@ -115,7 +115,7 @@ class _RoutesPageState extends State<RoutesPage> {
       final shown = tracks.length == 1 ? tracks.first : tracks.where((t) => t.id == _picked).firstOrNull;
       return Scaffold(
         appBar: AppBar(
-          backgroundColor: Palette.mint,
+          backgroundColor: Palette.mintPage,
           foregroundColor: Palette.ink,
           titleSpacing: 0,
           title: Column(
@@ -180,7 +180,13 @@ class _RoutesPageState extends State<RoutesPage> {
   Widget _map(List<Track> walks, Track? shown) => Stack(
     fit: StackFit.expand,
     children: [
-      RouteMap(key: ValueKey(_base.enabled), walks, base: _base, selected: shown, onPick: (t) => _pick(t?.id)),
+      RouteMap(
+        key: ValueKey((_base.enabled, Palette.dark)),
+        walks,
+        base: _base,
+        selected: shown,
+        onPick: (t) => _pick(t?.id),
+      ),
       Positioned(
         right: 12,
         top: 12,
@@ -194,7 +200,7 @@ class _RoutesPageState extends State<RoutesPage> {
         left: 0,
         bottom: 0,
         child: ColoredBox(
-          color: Colors.white70,
+          color: Palette.surface.withValues(alpha: 0.7),
           child: Padding(
             padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
             child: Text('© OpenStreetMap, OpenMapTiles, OpenFreeMap', style: body(10)),

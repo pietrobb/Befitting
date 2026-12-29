@@ -69,14 +69,15 @@ Track? walkNear(List<Track> walks, double lat, double lon, double withinM) {
 
 /// Podklad mapy. Bez internetu alebo po vypnutí ostane jednofarebný, trasa sa kreslí vždy (P11).
 class MapBase {
-  MapBase(String dir) : _cache = File('$dir/map_style.json'), _off = File('$dir/map_off');
+  MapBase(this._dir) : _off = File('$_dir/map_off');
 
-  static const _url = 'https://tiles.openfreemap.org/styles/liberty';
-  static const plain =
+  static String get _url => 'https://tiles.openfreemap.org/styles/${Palette.dark ? 'fiord' : 'liberty'}';
+  static String get plain =>
       '{"version":8,"sources":{},"layers":'
-      '[{"id":"plain","type":"background","paint":{"background-color":"#D6F5E7"}}]}';
+      '[{"id":"plain","type":"background","paint":{"background-color":"${_hex(Palette.mintTint)}"}}]}';
 
-  final File _cache;
+  final String _dir;
+  File get _cache => File('$_dir/map_style${Palette.dark ? '_dark' : ''}.json');
   final File _off;
 
   bool get enabled => !_off.existsSync();
@@ -166,7 +167,7 @@ class _RouteMapState extends State<RouteMap> {
       CircleLayerProperties(
         circleRadius: radius,
         circleColor: _hex(color),
-        circleStrokeColor: _hex(Palette.ink),
+        circleStrokeColor: _hex(Palette.onAccent),
         circleStrokeWidth: stroke,
         circleOpacity: opacity,
         circleStrokeOpacity: opacity,
@@ -195,7 +196,7 @@ class _RouteMapState extends State<RouteMap> {
     return FutureBuilder(
       future: _style,
       builder: (context, style) => style.connectionState != ConnectionState.done
-          ? const ColoredBox(
+          ? ColoredBox(
               color: Palette.mintTint,
               child: Center(child: CircularProgressIndicator()),
             )

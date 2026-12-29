@@ -163,8 +163,8 @@ class TrackDetail extends StatelessWidget {
           Row(
             spacing: 8,
             children: [
-              Expanded(child: _Choice(tr('Uložiť trasu'), Palette.mint, () => onDecide(true))),
-              Expanded(child: _Choice(tr('Len čas a kroky'), Palette.field, () => onDecide(false))),
+              Expanded(child: _Choice(tr('Uložiť trasu'), Palette.mint, Palette.onAccent, () => onDecide(true))),
+              Expanded(child: _Choice(tr('Len čas a kroky'), Palette.field, Palette.ink, () => onDecide(false))),
             ],
           ),
         ],
@@ -174,8 +174,8 @@ class TrackDetail extends StatelessWidget {
 
   Widget _editMenu() => PopupMenuButton<VoidCallback>(
     tooltip: tr('Upraviť trasu'),
-    color: Colors.white,
-    icon: const Icon(Icons.edit_outlined, color: Palette.ink),
+    color: Palette.surface,
+    icon: Icon(Icons.edit_outlined, color: Palette.ink),
     onSelected: (action) => action(),
     itemBuilder: (_) => [
       for (final (icon, label, action) in [...edits, (Icons.delete_outline, tr('Zmazať'), onDelete)])
@@ -215,7 +215,7 @@ class TrackRow extends StatelessWidget {
       },
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(20),
-        side: selected ? const BorderSide(color: Palette.ink, width: 2) : BorderSide.none,
+        side: selected ? BorderSide(color: Palette.ink, width: 2) : BorderSide.none,
       ),
       clipBehavior: Clip.antiAlias,
       child: ListTile(
@@ -224,7 +224,7 @@ class TrackRow extends StatelessWidget {
         onTap: onTap,
         leading: CircleAvatar(
           radius: 16,
-          backgroundColor: bare ? const Color(0xFF8CC8FF) : Palette.mint,
+          backgroundColor: bare ? Palette.sky : Palette.mint,
           child: Icon(
             switch (t.kind) {
               TrackKind.indoor => Icons.home_rounded,
@@ -232,7 +232,7 @@ class TrackRow extends StatelessWidget {
               _ => t.sport == Sport.walk ? Icons.landscape_rounded : sportIcon(t.sport),
             },
             size: 20,
-            color: Palette.ink,
+            color: Palette.onAccent,
           ),
         ),
         title: Text(name ?? trackTitle(t), maxLines: 2, overflow: TextOverflow.ellipsis, style: body(16, weight: 700)),
@@ -261,8 +261,8 @@ class TrackChip extends StatelessWidget {
     child: ChoiceChip(
       selected: selected,
       showCheckmark: false,
-      avatar: icon == null ? null : Icon(icon, size: 18, color: selected ? Colors.white : Palette.ink),
-      label: Text(label, style: body(14, weight: 700).copyWith(color: selected ? Colors.white : null)),
+      avatar: icon == null ? null : Icon(icon, size: 18, color: selected ? Palette.onInk : Palette.ink),
+      label: Text(label, style: body(14, weight: 700).copyWith(color: selected ? Palette.onInk : null)),
       selectedColor: Palette.ink,
       backgroundColor: color ?? Palette.mintTint,
       side: BorderSide.none,
@@ -386,7 +386,7 @@ class _Splits extends StatelessWidget {
                     minHeight: 10,
                     borderRadius: BorderRadius.circular(5),
                     color: Palette.mint,
-                    backgroundColor: Colors.white,
+                    backgroundColor: Palette.surface,
                   ),
                 ),
                 Text(clock(s.moving), style: body(13, weight: 700)),
@@ -467,7 +467,7 @@ class _Tile extends StatelessWidget {
                           spacing: 4,
                           children: [
                             Text(missing ?? tr('nezmerané'), style: body(14, weight: onTap == null ? 400 : 700)),
-                            if (onTap != null) const Icon(Icons.edit_outlined, size: 16, color: Palette.ink),
+                            if (onTap != null) Icon(Icons.edit_outlined, size: 16, color: Palette.ink),
                           ],
                         )
                       : _Amount(value!, unit, 22),
@@ -511,10 +511,11 @@ class _Profile extends StatelessWidget {
 }
 
 class _Choice extends StatelessWidget {
-  const _Choice(this.label, this.color, this.onPressed);
+  const _Choice(this.label, this.color, this.ink, this.onPressed);
 
   final String label;
   final Color color;
+  final Color ink;
   final VoidCallback onPressed;
 
   @override
@@ -523,9 +524,9 @@ class _Choice extends StatelessWidget {
       minimumSize: const Size.fromHeight(50),
       padding: const EdgeInsets.symmetric(horizontal: 8),
       backgroundColor: color,
-      foregroundColor: Palette.ink,
+      foregroundColor: ink,
     ),
     onPressed: onPressed,
-    child: Text(label, style: body(15, weight: 700)),
+    child: Text(label, style: body(15, weight: 700).copyWith(color: ink)),
   );
 }

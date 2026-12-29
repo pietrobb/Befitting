@@ -1,5 +1,6 @@
 import 'dart:convert';
 import 'dart:io';
+import 'dart:ui' show ImageByteFormat;
 
 import 'package:befitting/add_meal_page.dart';
 import 'package:befitting/ai_page.dart';
@@ -16,6 +17,7 @@ import 'package:befitting/goal_card.dart';
 import 'package:befitting/health_page.dart';
 import 'package:befitting/history_page.dart';
 import 'package:befitting/language.dart';
+import 'package:befitting/look.dart';
 import 'package:befitting/manual_page.dart';
 import 'package:befitting/meal_page.dart';
 import 'package:befitting/meal_search_page.dart';
@@ -209,8 +211,12 @@ void main() {
     }
   }
 
-  for (final language in languages.keys) {
-    testWidgets('$language: obrazovky sa zmestia na šírku 320 a sú preložené', (tester) async {
+  for (final (language, dark) in [for (final l in languages.keys) (l, false), ('sk', true)]) {
+    testWidgets('$language${dark ? ' v tmavom' : ''}: obrazovky sa zmestia na šírku 320 a sú preložené', (
+      tester,
+    ) async {
+      Palette.look.value = dark;
+      addTearDown(() => Palette.look.value = false);
       I18n.use(language, _texts(language), english: _texts('en'));
       tester.view.physicalSize = const Size(320, 3000);
       tester.view.devicePixelRatio = 1;
@@ -313,6 +319,7 @@ void main() {
         ('Sledovanie', () => TrackingSettingsPage(app)),
         ('Health Connect', () => HealthPage(app)),
         ('Jazyk', () => LanguagePage(app)),
+        ('Vzhľad', () => LookPage(app)),
         ('Kôš', () => TrashPage(app)),
         ('Podrobnosti', () => RoutesPage(app, day: app.today)),
         (
@@ -360,6 +367,18 @@ void main() {
         }
         if (widget is TrackingPage) expect(find.byType(GoalCard), findsOneWidget);
         slovak();
+        if (dark) {
+          final read = await textContrastGuideline.evaluate(tester);
+          // Znak % je taký tenký, že mu meranie za farbu vezme vyhladené okraje.
+          final thin = read.reason?.contains('label: "%"') ?? false;
+          if (!read.passed && !thin) found.add('$page: ${read.reason}');
+          // Na pozretie: priečinok v premennej SNIMKY dostane obrázok každej obrazovky.
+          if (Platform.environment['SNIMKY'] case final to?) {
+            final image = await tester.runAsync(() => captureImage(tester.allElements.first));
+            final png = await tester.runAsync(() => image!.toByteData(format: ImageByteFormat.png));
+            File('$to/$name.png').writeAsBytesSync(png!.buffer.asUint8List());
+          }
+        }
         if (widget is StatsPage) {
           await tester.tap(find.text(tr('Týždeň')));
           await settle(tester);

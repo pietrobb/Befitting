@@ -1117,5 +1117,8 @@
  "pokojový tep": "klidový tep",
  "Energia je hrubý odhad podľa času, ako pri miernom pohybe.": "Energie je hrubý odhad podle času, jako u mírného pohybu.",
  "Energia je odhad z rýchlosti a stúpania pre jazdu bez motora.": "Energie je odhad z rychlosti a stoupání pro jízdu bez motoru.",
- "Každá minúta je jeden bod. Energia sa odhadne, len ak zadáte dĺžku.": "Každá minuta je jeden bod. Energie se odhadne, jen když zadáte délku."
+ "Každá minúta je jeden bod. Energia sa odhadne, len ak zadáte dĺžku.": "Každá minuta je jeden bod. Energie se odhadne, jen když zadáte délku.",
+ "Vzhľad": "Vzhled",
+ "Svetlý": "Světlý",
+ "Tmavý": "Tmavý"
 }

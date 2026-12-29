@@ -1111,5 +1111,8 @@
  "pokojový tep": "leposyke",
  "Energia je hrubý odhad podľa času, ako pri miernom pohybe.": "Energia on karkea arvio ajan perusteella, kuten kohtalaisessa liikunnassa.",
  "Energia je odhad z rýchlosti a stúpania pre jazdu bez motora.": "Energia on arvioitu nopeudesta ja noususta, ilman moottoria.",
- "Každá minúta je jeden bod. Energia sa odhadne, len ak zadáte dĺžku.": "Jokainen minuutti on yksi piste. Energia arvioidaan vain, jos annat matkan."
+ "Každá minúta je jeden bod. Energia sa odhadne, len ak zadáte dĺžku.": "Jokainen minuutti on yksi piste. Energia arvioidaan vain, jos annat matkan.",
+ "Vzhľad": "Ulkoasu",
+ "Svetlý": "Vaalea",
+ "Tmavý": "Tumma"
 }

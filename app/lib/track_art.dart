@@ -32,6 +32,7 @@ class RoutePainter extends CustomPainter {
 
   /// Každá má aspoň dva body.
   final List<Track> tracks;
+  final bool _dark = Palette.dark;
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -60,10 +61,9 @@ class RoutePainter extends CustomPainter {
         ..strokeJoin = StrokeJoin.round
         ..color = color,
     );
-    stroke(150, const Color(0xFF7BE0B6));
-    stroke(96, const Color(0xFFA5EDCE));
-    stroke(46, const Color(0xFFD6F8E9));
-    stroke(11, Colors.white);
+    for (final (i, width) in const [150.0, 96.0, 46.0, 11.0].indexed) {
+      stroke(width, Palette.contours[i]);
+    }
     for (final (i, t) in tracks.indexed) {
       _route(canvas, t, lines[i], stroke);
     }
@@ -85,7 +85,7 @@ class RoutePainter extends CustomPainter {
       canvas.drawCircle(at, 4, Paint()..color = Palette.mustard);
     }
     canvas.drawCircle(line.first, 11, ink);
-    canvas.drawCircle(line.first, 4, Paint()..color = Colors.white);
+    canvas.drawCircle(line.first, 4, Paint()..color = Palette.surface);
 
     if (summit(track) case final s?) {
       var i = points.indexWhere((p) => p.timeMs >= s.timeMs);
@@ -113,7 +113,7 @@ class RoutePainter extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(RoutePainter old) => !listEquals(old.tracks, tracks);
+  bool shouldRepaint(RoutePainter old) => old._dark != _dark || !listEquals(old.tracks, tracks);
 }
 
 /// Výškový profil podľa času. Výška je nad začiatkom, nadmorskú barometer sám nepozná.
@@ -121,6 +121,7 @@ class ProfilePainter extends CustomPainter {
   ProfilePainter(this.track);
 
   final Track track;
+  final bool _dark = Palette.dark;
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -153,5 +154,5 @@ class ProfilePainter extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(ProfilePainter old) => old.track != track;
+  bool shouldRepaint(ProfilePainter old) => old._dark != _dark || old.track != track;
 }

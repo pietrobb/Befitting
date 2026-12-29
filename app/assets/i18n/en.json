@@ -1111,5 +1111,8 @@
  "pokojový tep": "resting heart rate",
  "Energia je hrubý odhad podľa času, ako pri miernom pohybe.": "Energy is a rough estimate from the time, as for moderate activity.",
  "Energia je odhad z rýchlosti a stúpania pre jazdu bez motora.": "Energy is an estimate from speed and ascent, for riding without a motor.",
- "Každá minúta je jeden bod. Energia sa odhadne, len ak zadáte dĺžku.": "Every minute is one point. Energy is estimated only if you enter the distance."
+ "Každá minúta je jeden bod. Energia sa odhadne, len ak zadáte dĺžku.": "Every minute is one point. Energy is estimated only if you enter the distance.",
+ "Vzhľad": "Appearance",
+ "Svetlý": "Light",
+ "Tmavý": "Dark"
 }

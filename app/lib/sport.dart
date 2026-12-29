@@ -22,7 +22,7 @@ IconData sportIcon(Sport s) => switch (s) {
 /// Opýta sa, čím sa ide von, `null` = nikam.
 Future<Sport?> askSport(BuildContext context) => showModalBottomSheet<Sport>(
   context: context,
-  backgroundColor: Colors.white,
+  backgroundColor: Palette.surface,
   showDragHandle: true,
   isScrollControlled: true,
   builder: (context) => SafeArea(
@@ -40,14 +40,14 @@ Future<Sport?> askSport(BuildContext context) => showModalBottomSheet<Sport>(
               clipBehavior: Clip.antiAlias,
               child: ListTile(
                 minTileHeight: 58,
-                leading: Icon(sportIcon(s), color: Palette.ink),
+                leading: Icon(sportIcon(s), color: s == Sport.walk ? Palette.onAccent : Palette.ink),
                 title: Text(switch (s) {
                   Sport.walk => tr('Pešo'),
                   Sport.bike => tr('Na bicykli'),
                   Sport.scooter => tr('Na kolobežke'),
                   Sport.skates => tr('Na korčuliach'),
                   Sport.other => tr('Inak na vlastný pohon'),
-                }, style: body(17, weight: 700)),
+                }, style: body(17, weight: 700).copyWith(color: s == Sport.walk ? Palette.onAccent : null)),
                 onTap: () => Navigator.pop(context, s),
               ),
             ),

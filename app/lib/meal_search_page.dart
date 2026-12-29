@@ -84,7 +84,7 @@ class _MealSearchPageState extends State<MealSearchPage> {
   @override
   Widget build(BuildContext context) => Scaffold(
     appBar: AppBar(
-      backgroundColor: Palette.tomato,
+      backgroundColor: Palette.tomatoPage,
       title: TextField(
         controller: _query,
         autofocus: true,

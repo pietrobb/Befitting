@@ -1111,5 +1111,8 @@
  "pokojový tep": "пулс в покой",
  "Energia je hrubý odhad podľa času, ako pri miernom pohybe.": "Енергията е груба оценка според времето, като при умерено движение.",
  "Energia je odhad z rýchlosti a stúpania pre jazdu bez motora.": "Енергията е оценена от скоростта и изкачването, за каране без мотор.",
- "Každá minúta je jeden bod. Energia sa odhadne, len ak zadáte dĺžku.": "Всяка минута е една точка. Енергията се оценява само ако въведете дължината."
+ "Každá minúta je jeden bod. Energia sa odhadne, len ak zadáte dĺžku.": "Всяка минута е една точка. Енергията се оценява само ако въведете дължината.",
+ "Vzhľad": "Външен вид",
+ "Svetlý": "Светъл",
+ "Tmavý": "Тъмен"
 }

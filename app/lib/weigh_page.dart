@@ -97,7 +97,7 @@ class _WeighPageState extends State<WeighPage> {
       if (didPop && widget.daily && _app.askWeight) _app.skipWeight(DateTime.now());
     },
     child: Scaffold(
-      backgroundColor: Palette.sky,
+      backgroundColor: Palette.skyPage,
       body: SafeArea(
         child: LayoutBuilder(
           builder: (context, box) => SingleChildScrollView(
@@ -185,12 +185,12 @@ class _WeighPageState extends State<WeighPage> {
                                 style: FilledButton.styleFrom(
                                   minimumSize: const Size.fromHeight(60),
                                   backgroundColor: Palette.tomato,
-                                  foregroundColor: Palette.ink,
+                                  foregroundColor: Palette.onAccent,
                                 ),
                                 onPressed: _kg == null ? _type : _save,
                                 child: Text(
                                   _kg == null ? tr('Zadať váhu') : tr('Zapísať'),
-                                  style: body(18, weight: 700),
+                                  style: body(18, weight: 700).copyWith(color: Palette.onAccent),
                                 ),
                               ),
                             ),
@@ -224,7 +224,7 @@ class _WeighPageState extends State<WeighPage> {
 
   Widget _scale() => Container(
     padding: const EdgeInsets.all(24),
-    decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(48)),
+    decoration: BoxDecoration(color: Palette.surface, borderRadius: BorderRadius.circular(48)),
     child: Column(
       spacing: 18,
       children: [
@@ -232,7 +232,7 @@ class _WeighPageState extends State<WeighPage> {
           button: true,
           label: tr('Napísať váhu'),
           child: Material(
-            color: Palette.ink,
+            color: Palette.panel,
             borderRadius: BorderRadius.circular(32),
             clipBehavior: Clip.antiAlias,
             child: InkWell(

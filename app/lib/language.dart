@@ -6,6 +6,7 @@ import 'package:flutter/services.dart';
 
 import 'app_data.dart';
 import 'design.dart';
+import 'look.dart';
 import 'settings_ui.dart';
 import 'tracking.dart';
 
@@ -29,13 +30,7 @@ Future<void> useLanguage(String? choice) async {
   if (language != I18n.language) {
     I18n.use(language, await _texts(language), english: await _texts('en'));
     appLocale.value = Locale(language);
-    // Texty sa neberú z kontextu, preto sa musia prekresliť aj obrazovky pod touto.
-    void redraw(Element e) {
-      e.markNeedsBuild();
-      e.visitChildren(redraw);
-    }
-
-    WidgetsBinding.instance.rootElement?.visitChildren(redraw);
+    redrawAll();
   }
   await Tracking.setLanguage(language);
 }
@@ -60,7 +55,7 @@ class LanguagePage extends StatelessWidget {
     contentPadding: EdgeInsets.zero,
     selected: app.language == code,
     title: Text(name, style: body(17, weight: app.language == code ? 700 : 500)),
-    trailing: app.language == code ? const Icon(Icons.check_rounded, color: Palette.ink) : null,
+    trailing: app.language == code ? Icon(Icons.check_rounded, color: Palette.ink) : null,
     onTap: () => app.setLanguage(code),
   );
 }

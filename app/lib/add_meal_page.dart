@@ -263,7 +263,7 @@ class _AddMealPageState extends State<AddMealPage> {
   Widget build(BuildContext context) => PopScope(
     canPop: !_working,
     child: Scaffold(
-      backgroundColor: Palette.tomato,
+      backgroundColor: Palette.tomatoPage,
       body: SafeArea(
         bottom: false,
         child: Column(
@@ -290,8 +290,8 @@ class _AddMealPageState extends State<AddMealPage> {
             Expanded(
               child: Container(
                 clipBehavior: Clip.antiAlias,
-                decoration: const BoxDecoration(
-                  color: Colors.white,
+                decoration: BoxDecoration(
+                  color: Palette.surface,
                   borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
                 ),
                 child: AbsorbPointer(absorbing: _working, child: _form()),
@@ -447,7 +447,7 @@ class _AddMealPageState extends State<AddMealPage> {
   Widget _bottom() {
     final ready = _text.text.trim().isNotEmpty || _photos.isNotEmpty;
     return ColoredBox(
-      color: Colors.white,
+      color: Palette.surface,
       child: SafeArea(
         top: false,
         child: Padding(
@@ -486,7 +486,7 @@ class _AddMealPageState extends State<AddMealPage> {
                         )
                       : Text(
                           tr('Rozpoznať'),
-                          style: body(17, weight: 700).copyWith(color: ready ? Colors.white : null),
+                          style: body(17, weight: 700).copyWith(color: ready ? Palette.onInk : null),
                         ),
                 ),
               ),

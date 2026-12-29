@@ -1,7 +1,9 @@
 package io.github.pietrobb.befitting
 
+import android.app.UiModeManager
 import android.content.Context
 import android.net.Uri
+import android.os.Build
 import android.os.Handler
 import android.os.Looper
 import io.flutter.plugin.common.MethodCall
@@ -36,6 +38,19 @@ fun callWithoutScreen(context: Context, call: MethodCall, result: MethodChannel.
             Language.save(context, call.arguments as String)
             TodayWidget.refresh(context)
             Tracking.arm(context) // Prepíše aj trvalé upozornenie.
+            result.success(null)
+        }
+        "look" -> {
+            // Staršie telefóny ukážu pred štartom okno podľa seba, appka je potom správna aj na nich.
+            if (Build.VERSION.SDK_INT >= 31) {
+                context.getSystemService(UiModeManager::class.java).setApplicationNightMode(
+                    when (call.arguments as Boolean?) {
+                        true -> UiModeManager.MODE_NIGHT_YES
+                        false -> UiModeManager.MODE_NIGHT_NO
+                        null -> UiModeManager.MODE_NIGHT_AUTO
+                    },
+                )
+            }
             result.success(null)
         }
         "saveToFolder" -> {

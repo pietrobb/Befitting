@@ -1111,5 +1111,8 @@
  "pokojový tep": "vilopuls",
  "Energia je hrubý odhad podľa času, ako pri miernom pohybe.": "Energin är en grov uppskattning utifrån tiden, som vid måttlig rörelse.",
  "Energia je odhad z rýchlosti a stúpania pre jazdu bez motora.": "Energin är uppskattad utifrån fart och stigning, för färd utan motor.",
- "Každá minúta je jeden bod. Energia sa odhadne, len ak zadáte dĺžku.": "Varje minut är en poäng. Energin uppskattas bara om du anger distansen."
+ "Každá minúta je jeden bod. Energia sa odhadne, len ak zadáte dĺžku.": "Varje minut är en poäng. Energin uppskattas bara om du anger distansen.",
+ "Vzhľad": "Utseende",
+ "Svetlý": "Ljust",
+ "Tmavý": "Mörkt"
 }

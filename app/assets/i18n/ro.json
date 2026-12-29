@@ -1117,5 +1117,8 @@
  "pokojový tep": "puls în repaus",
  "Energia je hrubý odhad podľa času, ako pri miernom pohybe.": "Energia este o estimare aproximativă după timp, ca la mișcarea moderată.",
  "Energia je odhad z rýchlosti a stúpania pre jazdu bez motora.": "Energia este estimată din viteză și urcare, pentru deplasare fără motor.",
- "Každá minúta je jeden bod. Energia sa odhadne, len ak zadáte dĺžku.": "Fiecare minut este un punct. Energia se estimează doar dacă introduceți distanța."
+ "Každá minúta je jeden bod. Energia sa odhadne, len ak zadáte dĺžku.": "Fiecare minut este un punct. Energia se estimează doar dacă introduceți distanța.",
+ "Vzhľad": "Aspect",
+ "Svetlý": "Luminos",
+ "Tmavý": "Întunecat"
 }

@@ -1105,5 +1105,8 @@
  "pokojový tep": "安静時心拍数",
  "Energia je hrubý odhad podľa času, ako pri miernom pohybe.": "エネルギーは、中程度の運動として時間から出した大まかな推定です。",
  "Energia je odhad z rýchlosti a stúpania pre jazdu bez motora.": "エネルギーは、モーターなしの走行として速さと上りから推定しています。",
- "Každá minúta je jeden bod. Energia sa odhadne, len ak zadáte dĺžku.": "1 分につき 1 ポイントです。エネルギーは距離を入力した場合だけ推定します。"
+ "Každá minúta je jeden bod. Energia sa odhadne, len ak zadáte dĺžku.": "1 分につき 1 ポイントです。エネルギーは距離を入力した場合だけ推定します。",
+ "Vzhľad": "外観",
+ "Svetlý": "ライト",
+ "Tmavý": "ダーク"
 }
