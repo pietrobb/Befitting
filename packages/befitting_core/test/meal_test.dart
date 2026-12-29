@@ -640,6 +640,16 @@ void main() {
       expect(await closed(3), isFalse);
     });
 
+    test('poznámka ku dňu nezastaví jeho samočinné uzavretie', () async {
+      Future<bool> closed(int today) => db.isClosed('2026-05-02', today: DateTime.utc(2026, 5, today));
+      await db.addMeal(noon, text: 'x');
+      await db.into(db.days).insert(DaysCompanion.insert(day: '2026-05-02', note: const Value('dlhý deň')));
+      expect([await closed(2), await closed(3)], [false, true]);
+      await db.setClosed('2026-05-02', closed: false);
+      expect(await closed(3), isFalse);
+      expect((await db.select(db.days).getSingle()).note, 'dlhý deň');
+    });
+
     test('pás a váha sa nemiešajú, profil je jeden', () async {
       await db.setWeight(98.4, noon);
       await db.setMeasure(MeasureKind.waist, 101, noon);

@@ -34,10 +34,12 @@ class DayIntake {
 }
 
 /// Poddotaz s uzavretými dňami. Skončený deň s jedlom je uzavretý sám, ak ho používateľ znova neotvoril.
-String closedDays(DateTime today) => '''
+String closedDays(DateTime today) =>
+    '''
     SELECT day FROM days WHERE closed = 1
     UNION SELECT day FROM meals
-    WHERE day < '${dayKey(today)}' AND deleted_at IS NULL AND day NOT IN (SELECT day FROM days)''';
+    WHERE day < '${dayKey(today)}' AND deleted_at IS NULL
+      AND day NOT IN (SELECT day FROM days WHERE closed IS NOT NULL)''';
 
 extension StatsDb on BefittingDb {
   /// Dni s jedlom alebo uzavreté dni od [from] po [today] vrátane.

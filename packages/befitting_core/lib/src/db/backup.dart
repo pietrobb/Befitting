@@ -143,7 +143,7 @@ extension BackupDb on BefittingDb {
 }
 
 /// Stĺpce, v ktorých sú len slová appky. Názvy jedál sa neprekladajú.
-const _fixed = {'časť dňa', 'uzavretý', 'zdroj', 'miera', 'druh'};
+const _fixed = {'časť dňa', 'uzavretý', 'ako sa spalo', 'nálada', 'zdroj', 'miera', 'druh'};
 
 /// Kde je v číslach čiarka, čaká Excel medzi stĺpcami bodkočiarku.
 String get _separator => I18n.decimal == ',' ? ';' : ',';
@@ -159,6 +159,9 @@ String csvCell(Object? v) {
 }
 
 String _time(String at) => "strftime('%Y-%m-%d %H:%M', $at / 1000 + utc_offset_min * 60, 'unixepoch')";
+
+String _feeling(String column) =>
+    "CASE $column WHEN 'good' THEN 'dobre' WHEN 'fair' THEN 'tak-tak' WHEN 'bad' THEN 'zle' END";
 
 const _parts =
     "CASE m.part WHEN 'breakfast' THEN 'raňajky' WHEN 'lunch' THEN 'obed' WHEN 'dinner' THEN 'večera' "
@@ -186,10 +189,11 @@ Map<String, String> _csv(DateTime today) => {
            t.fiber AS "vláknina g", t.alcohol AS "alkohol g", t.salt AS "soľ g", b.kg AS "váha kg", b.cm AS "pás cm",
            nullif(max(coalesce(s.steps, -1), coalesce(h.steps, -1)), -1) AS "kroky",
            v.m / 1000 AS "trasy km", v.up AS "stúpanie m", v.kcal AS "energia trás kcal",
-           h.sleep_min / 60.0 AS "spánok h", h.resting_bpm AS "pokojový tep"
+           h.sleep_min / 60.0 AS "spánok h", h.resting_bpm AS "pokojový tep",
+           ${_feeling('d.sleep')} AS "ako sa spalo", ${_feeling('d.mood')} AS "nálada", d.note AS "poznámka"
     FROM every e LEFT JOIN eaten t ON t.day = e.day LEFT JOIN moved v ON v.day = e.day
          LEFT JOIN body b ON b.day = e.day LEFT JOIN step_days s ON s.day = e.day
-         LEFT JOIN health_days h ON h.day = e.day
+         LEFT JOIN health_days h ON h.day = e.day LEFT JOIN days d ON d.day = e.day
     ORDER BY e.day''',
   'jedla.csv':
       '''

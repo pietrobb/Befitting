@@ -60,7 +60,7 @@ class TrackingStatus {
     if (!_is('battery')) TrackingProblem(tr('Šetrenie batérie môže sledovanie zastaviť.'), 'battery'),
     if (!_is('gpsOn')) TrackingProblem(tr('Poloha je v telefóne vypnutá.'), 'gpsOn'),
     if (!_is('stepCounter')) TrackingProblem(tr('Telefón nemá krokomer, chôdzu sám nerozpozná.')),
-    if (!_is('barometer')) TrackingProblem(tr('Telefón nemá barometer, stúpanie sa zatiaľ nezmeria.')),
+    if (!_is('barometer')) TrackingProblem(tr('Telefón nemá barometer, stúpanie sa odhadne z výšok terénu.')),
     if (_raw['error'] case final String e) TrackingProblem(tr('Chyba systému: {0}', [e]), 'settings'),
   ];
 }
@@ -226,6 +226,17 @@ abstract final class Tracking {
     await part.writeAsString(text, flush: true);
     await part.rename('$dir/$id.track');
     _filesIn(dir).forget(id);
+  }
+
+  /// Pripíše výšky terénu a vráti, či súbor ešte je. Číta aj zapisuje naraz, aby neprepísal orezanie spravené medzitým.
+  static bool addTerrain(String dir, String id, List<HeightSample> heights) {
+    final f = File('$dir/$id.track');
+    if (!f.existsSync()) return false;
+    File('${f.path}.tmp')
+      ..writeAsStringSync(withTerrain(f.readAsStringSync(), heights), flush: true)
+      ..renameSync(f.path);
+    _filesIn(dir).forget(id);
+    return true;
   }
 
   static TrackFiles? _files;

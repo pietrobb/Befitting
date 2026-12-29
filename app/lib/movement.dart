@@ -1,14 +1,18 @@
+import 'dart:async';
+
 import 'package:befitting_core/befitting_core.dart';
 import 'package:befitting_core/database.dart';
 import 'package:flutter/foundation.dart';
 
+import 'terrain.dart';
 import 'tracking.dart';
 
 /// Trasy, kroky a stav sledovania, spoločné pre všetky obrazovky.
 class Movement extends ChangeNotifier {
-  Movement(this._db);
+  Movement(this._db, {Terrain? terrain}) : _terrain = terrain ?? Terrain();
 
   final BefittingDb _db;
+  final Terrain _terrain;
 
   /// `null`, kým sa nič nenačítalo.
   TrackingStatus? status;
@@ -69,6 +73,7 @@ class Movement extends ChangeNotifier {
       weight = w;
       energy = e;
       notifyListeners();
+      unawaited(_terrain.fill(s.tracksDir, found).then((changed) => changed ? refresh() : null));
     } finally {
       _busy = false;
     }

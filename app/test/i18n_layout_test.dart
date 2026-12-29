@@ -6,7 +6,9 @@ import 'package:befitting/add_meal_page.dart';
 import 'package:befitting/ai_page.dart';
 import 'package:befitting/alcohol.dart';
 import 'package:befitting/app_data.dart';
+import 'package:befitting/cloche.dart';
 import 'package:befitting/data_page.dart';
+import 'package:befitting/day_note.dart';
 import 'package:befitting/design.dart';
 import 'package:befitting/draft.dart';
 import 'package:befitting/facts_account.dart';
@@ -172,6 +174,7 @@ void main() {
           maxBpm: 150,
         ),
     ]);
+    await app.db.saveDayNote(dayKey(app.today), sleep: Feeling.good, mood: Feeling.bad);
     app.healthOn = true;
     final oats = (await app.db.mealById(last))!;
     await app.db.saveFavorite(MealEntry(oats.meal, [oats.items.first]), 'Ovsené vločky', DateTime.now());
@@ -242,6 +245,10 @@ void main() {
       Track track() => app.movement.tracks.first;
       for (final (name, build) in [
         ('Dnes', () => TodayPage(app, onMovement: () {})),
+        (
+          'Poznámka ku dňu',
+          () => _Opened((context) async => askDayNote(context, await app.db.dayNote(dayKey(app.today)))),
+        ),
         ('Pohyb', () => TrackingPage(app)),
         ('Štatistiky', () => StatsPage(app)),
         (
@@ -362,10 +369,17 @@ void main() {
         );
         await settle(tester);
         // Prázdna obrazovka pred načítaním trás by prešla vždy.
-        for (var i = 0; i < 20 && app.movement.status == null && widget is TrackingPage; i++) {
-          await settle(tester);
+        final content = switch (widget) {
+          TodayPage() => find.byType(Cloche),
+          TrackingPage() => find.byType(GoalCard),
+          _ => null,
+        };
+        if (content != null) {
+          for (var i = 0; i < 20 && content.evaluate().isEmpty; i++) {
+            await settle(tester);
+          }
+          expect(content, findsOneWidget);
         }
-        if (widget is TrackingPage) expect(find.byType(GoalCard), findsOneWidget);
         slovak();
         if (dark) {
           final read = await textContrastGuideline.evaluate(tester);

@@ -69,6 +69,7 @@ Používateľ povie alebo odfotí, čo zjedol, appka to rozloží na položky a 
 - **J9 Oprava.** Každý záznam sa dá kedykoľvek zmeniť. Z jedla sa položka odoberie košom v jej riadku, aj po potvrdení, a dá sa hneď vrátiť. Pôvodná verzia zostane v histórii.
 - **J10 Bez internetu.** Vstup sa uloží do frontu a spracuje neskôr. Deň je dovtedy označený ako neúplný.
 - **J11 Uzavretý deň.** Používateľ večer potvrdí, že zapísal všetko. Dnešok sa dá uzavrieť od 18:00, alebo skôr, ak je na skôr nastavená pripomienka; starší deň kedykoľvek. Skončený deň, v ktorom je zapísané jedlo, sa uzavrie sám; deň sa mení o 4:00. Deň bez jedla sám uzavretý nie je a znova otvorený deň zostane otvorený. Uzavretie nič nezamyká, jedlo sa dá doplniť aj potom. Len uzavreté dni bez nepotvrdeného jedla vstupujú do výpočtu spotreby.
+- **J15 Poznámka ku dňu.** Spánok, nálada a pár slov, všetko nepovinné. Nemenia energiu ani uzavretie dňa, AI ich nedostane a sú v zálohe aj v tabuľke dní.
 - **J13 Čiarový kód.** Najprv sa hľadá medzi výrobkami uloženými v telefóne, potom v Open Food Facts. Pri známom balení stačí ťuknúť na celé alebo polovicu. Ak výrobok chýba alebo o ňom databáza nevie kalórie či hlavnú živinu, AI prečíta fotky obalu (alebo sa hodnoty opíšu), používateľ ich skontroluje a nabudúce sa použijú; chýbajúci údaj sa nikdy nenahradí nulou. Ak to používateľ pri výrobku zapne, údaje aj fotky obalu sa pod jeho účtom pošlú do Open Food Facts; údaje od iných sa neprepíšu a bez internetu to počká. V Potravinách a receptoch sa výrobok dá pridať aj bez zapísania jedla a poslať sa dá aj potravina zadaná skôr ručne; nuly z nej sa nepredvyplnia, lebo môžu znamenať nevyplnené pole. Kódy, ktoré si tlačí predajňa na vážený tovar (začínajú na 2, 02 alebo 04), sa nehľadajú.
 - **J14 Zdieľanie.** Text a najviac 6 fotiek z inej appky predvyplnia obrazovku Pridať. Bez potvrdenia sa nič neuloží.
 - **J12 Vláknina.** Sacharidy sa ukladajú bez vlákniny, ako na európskych obaloch. Zdroje, ktoré ju zahŕňajú, sa prepočítajú.
@@ -412,7 +413,7 @@ Natívne moduly posielajú do jadra len hotové udalosti: začiatok, bod, tlak, 
 | Pohyb na Androide | Kotlin, služba v popredí typu location | barometer, senzor krokov, Health Connect |
 | Pohyb na iPhone | Swift, Core Location, Core Motion | barometer, Apple Health |
 | Mapy | MapLibre | dlaždice z vymeniteľného zdroja |
-| Výškový model | DMR 5.0 pre Slovensko, inde Copernicus DEM | upravené a zmenšené dlaždice, sťahujú sa podľa oblasti |
+| Výškový model | dlaždice Terrain Tiles (Mapzen, v Európe EU-DEM a SRTM), bod asi 25 m | sťahujú sa podľa oblasti len pre trasy bez barometra; presnejší DMR 5.0 by potreboval vlastný server |
 | Čiarové kódy | Open Food Facts | vlastný User-Agent, najviac 15 čítaní za minútu, výsledky sa ukladajú |
 
 ### Dve zostavy pre Android
@@ -436,7 +437,7 @@ Všetko je v jednej databáze SQLite v telefóne. Hodnoty jedla sa ukladajú pri
 | meal\_item | jedlo, názov, gramy, kcal, bielkoviny, sacharidy, tuky, vláknina, alkohol v g, soľ v g (prázdna = nevie sa), zdroj, istota, rozsah gramov |
 | photo | jedlo, cesta k súboru, typ (obal, tanier) |
 | body\_measure | čas, typ (váha, pás), hodnota, zdroj |
-| day | dátum, uzavretý áno alebo nie, spánok, pocit, poznámka |
+| day | dátum, uzavretý áno, nie alebo nerozhodnuté, spánok a nálada (dobre, tak-tak, zle), poznámka |
 | activity | začiatok, koniec, typ, vzdialenosť, stúpanie, klesanie, energia, metóda výšky, známa trasa |
 | track\_point | aktivita, čas, poloha, presnosť, tlak, výška |
 | known\_route | názov, vzorová trasa, priemerné stúpanie |
@@ -500,10 +501,10 @@ Appka nemá vlastný server. Von ide len to, čo používateľ zapne.
 
 | Kam | Čo sa posiela | Kedy |
 | --- | --- | --- |
-| AI poskytovateľ | text a fotky jedla | len so zapnutou cloudovou AI |
+| AI poskytovateľ | text a fotky jedla bez polohy, čas jedla, názvy vlastných potravín a receptov, bežné porcie potravín zo správy, položky jedla, ktoré používateľ zadal alebo odobral; fotky obalu, ktorý má prečítať | len so zapnutou AI, pri vlastnom serveri ide všetko len naň |
 | Open Food Facts | čiarový kód | pri skenovaní |
 | Open Food Facts | údaje a fotky obalu, meno a heslo účtu, náhodné označenie inštalácie | len pri výrobku, ktorý používateľ uloží s voľbou „Pridať aj do verejnej databázy“ |
-| Zdroj máp a výšok | číslo mapovej dlaždice, teda približná oblasť | pri prezeraní mapy, dá sa vypnúť |
+| Zdroj máp a výšok | číslo mapovej dlaždice, teda približná oblasť | pri prezeraní mapy a po trase bez barometra, dá sa vypnúť |
 | Health Connect, Apple Health | len typy, ktoré používateľ povolí, len čítanie | pri otvorení appky |
 
 ### Export

@@ -50,7 +50,7 @@ class BefittingDb extends _$BefittingDb {
   static const trashDays = 30;
 
   @override
-  int get schemaVersion => 10;
+  int get schemaVersion => 11;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -97,6 +97,7 @@ class BefittingDb extends _$BefittingDb {
       await m.addColumn(schema.favoriteItems, schema.favoriteItems.salt);
     },
     from9To10: (m, schema) => m.createTable(schema.healthDays),
+    from10To11: (m, schema) => m.alterTable(TableMigration(schema.days)),
   );
 
   /// Položkám spred verzie 6 doplní `edited` a `food`. Potrebuje to migrácia aj obnova staršej zálohy.
@@ -169,6 +170,8 @@ class BefittingDb extends _$BefittingDb {
         "DELETE FROM change_logs WHERE changed_table = '$name' AND record NOT IN (SELECT id FROM $name)",
       );
     }
+    // Deň sa nemaže, zmazaná poznámka by v jeho histórii inak zostala navždy.
+    await customStatement("DELETE FROM change_logs WHERE changed_table = 'days' AND at <= ?", [limit]);
     return before.difference(await photoPaths()).toList();
   });
 
@@ -272,6 +275,11 @@ class BefittingDb extends _$BefittingDb {
     };
     final climb = route ? t.climbing : null;
     final distance = route ? t.distanceM : null;
+    final method = climb == null || t.byHand != null
+        ? null
+        : t.fromTerrain
+        ? HeightMethod.terrain
+        : HeightMethod.barometer;
     final sameHeights = old?.ascentM == climb?.ascentM && old?.descentM == climb?.descentM;
     final sameTime = old?.at == t.startMs && old?.endAt == t.endMs;
     if (old?.kind == kind && old?.energyKcal == energy && old?.distanceM == distance && sameHeights && sameTime) {
@@ -290,6 +298,7 @@ class BefittingDb extends _$BefittingDb {
             energyKcal: Value(energy),
             ascentM: Value(climb?.ascentM),
             descentM: Value(climb?.descentM),
+            heightMethod: Value(method),
           ),
         );
         if (sameHeights && sameTime && old.distanceM == distance) return;
@@ -309,7 +318,7 @@ class BefittingDb extends _$BefittingDb {
           descentM: Value(climb?.descentM),
           energyKcal: Value(energy),
           steps: Value(t.steps),
-          heightMethod: Value(climb == null || t.byHand != null ? null : HeightMethod.barometer),
+          heightMethod: Value(method),
           origin: Value(trackOrigin(t.id)),
         ),
       );

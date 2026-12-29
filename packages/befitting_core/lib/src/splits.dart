@@ -1,6 +1,6 @@
 import 'track.dart';
 
-/// Kilometer trasy, posledný je kratší. [riseM] je rozdiel výšky konca a začiatku, `null` bez barometra.
+/// Kilometer trasy, posledný je kratší. [riseM] je rozdiel výšky konca a začiatku, `null`, keď výšky nie sú známe.
 typedef KmSplit = ({double meters, Duration moving, double? riseM});
 
 /// Trasa po kilometroch, čas je bez státia. Trasa kratšia než kilometer sa nedelí.

@@ -81,7 +81,7 @@ void main() {
     });
 
     test('zmena uzavretia dňa sa zapíše', () async {
-      await db.into(db.days).insert(DaysCompanion.insert(day: '2026-05-01'));
+      await db.setClosed('2026-05-01', closed: false);
       await db.update(db.days).write(const DaysCompanion(closed: Value(true)));
       final log = await db.select(db.changeLogs).getSingle();
       expect((log.changedTable, log.record, jsonDecode(log.oldValue)['closed']), ('days', '2026-05-01', 0));

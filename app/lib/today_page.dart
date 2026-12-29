@@ -13,6 +13,7 @@ import 'cloche.dart';
 import 'data_page.dart';
 import 'day_bar.dart';
 import 'day_energy.dart';
+import 'day_note.dart';
 import 'design.dart';
 import 'macros.dart';
 import 'meal_page.dart';
@@ -43,6 +44,7 @@ class _TodayPageState extends State<TodayPage> with WidgetsBindingObserver {
   Profile? _profile;
   double? _weight;
   bool _closed = false;
+  Day? _note;
 
   /// Nepotvrdené jedlá vo všetkých dňoch.
   ({int count, DateTime? oldest}) _unconfirmed = (count: 0, oldest: null);
@@ -88,6 +90,7 @@ class _TodayPageState extends State<TodayPage> with WidgetsBindingObserver {
     final day = dayKey(_day);
     final meals = await _app.db.mealsOn(day);
     final closed = await _app.db.isClosed(day, today: _app.today);
+    final note = await _app.db.dayNote(day);
     final profile = await _app.db.profile();
     final weight = (await _app.db.measures(MeasureKind.weight, limit: 1)).firstOrNull?.value;
     final all = await _app.db.confirmedMeals();
@@ -106,6 +109,7 @@ class _TodayPageState extends State<TodayPage> with WidgetsBindingObserver {
     setState(() {
       _meals = meals;
       _closed = closed;
+      _note = note;
       _profile = profile;
       _weight = weight;
       _allMeals = all;
@@ -156,6 +160,14 @@ class _TodayPageState extends State<TodayPage> with WidgetsBindingObserver {
 
   Future<void> _toggleClosed() async {
     await _app.db.setClosed(dayKey(_day), closed: !_closed);
+    await _load();
+  }
+
+  Future<void> _editNote() async {
+    final day = dayKey(_day);
+    final n = await askDayNote(context, _note);
+    if (n == null) return;
+    await _app.db.saveDayNote(day, sleep: n.sleep, mood: n.mood, note: n.note);
     await _load();
   }
 
@@ -306,6 +318,19 @@ class _TodayPageState extends State<TodayPage> with WidgetsBindingObserver {
                                     ),
                                   ),
                                 for (final m in _meals) _meal(m),
+                                _Row(
+                                  color: Palette.field,
+                                  icon: Icons.edit_note_rounded,
+                                  iconColor: Palette.sky,
+                                  title: dayNoteTitle(_note),
+                                  subtitle: switch (_note) {
+                                    Day(:final note?) => note,
+                                    Day(sleep: != null) || Day(mood: != null) => null,
+                                    _ => tr('Spánok, nálada a pár slov, nepovinné'),
+                                  },
+                                  subtitleLines: 3,
+                                  onTap: _editNote,
+                                ),
                                 const Spacer(),
                                 if (_closed || _app.canClose(_day, widget.now())) ...[
                                   const SizedBox(height: 8),
@@ -491,6 +516,7 @@ class _Row extends StatelessWidget {
     required this.title,
     required this.subtitle,
     required this.onTap,
+    this.subtitleLines,
     this.trailing,
   });
 
@@ -498,7 +524,10 @@ class _Row extends StatelessWidget {
   final IconData icon;
   final Color iconColor;
   final String title;
-  final String subtitle;
+  final String? subtitle;
+
+  /// Koľko riadkov sa ukáže, `null` = všetky.
+  final int? subtitleLines;
   final String? trailing;
   final VoidCallback onTap;
 
@@ -529,7 +558,13 @@ class _Row extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(title, maxLines: 2, overflow: TextOverflow.ellipsis, style: body(16, weight: 700)),
-                      Text(subtitle, style: body(13)),
+                      if (subtitle != null)
+                        Text(
+                          subtitle!,
+                          maxLines: subtitleLines,
+                          overflow: subtitleLines == null ? null : TextOverflow.ellipsis,
+                          style: body(13),
+                        ),
                     ],
                   ),
                 ),

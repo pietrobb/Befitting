@@ -43,13 +43,13 @@ List<double>? relief(List<PressureSample> samples, {required bool closedLoop}) {
   ];
 }
 
-/// Stúpanie a klesanie z výšok [relief], započíta sa až zmena aspoň 2 m.
-Climb climb(List<double> relief) {
+/// Stúpanie a klesanie z výšok [relief], započíta sa až zmena aspoň [step] metrov.
+Climb climb(List<double> relief, {double step = 2}) {
   var up = 0.0;
   var down = 0.0;
   var ref = relief.first;
   for (final h in relief.skip(1)) {
-    if ((h - ref).abs() < 2) continue;
+    if ((h - ref).abs() < step) continue;
     h > ref ? up += h - ref : down += ref - h;
     ref = h;
   }

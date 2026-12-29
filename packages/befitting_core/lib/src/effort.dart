@@ -75,7 +75,7 @@ enum Period {
   };
 }
 
-/// Súčet trás. [ascentM] je `null`, keď žiadna nemá barometer.
+/// Súčet trás. [ascentM] je `null`, keď pri žiadnej nie sú známe výšky.
 typedef Totals = ({double effort, double footM, double otherM, Duration moving, double? ascentM});
 
 /// Trasa, o ktorej používateľ ešte nerozhodol, sa neráta.

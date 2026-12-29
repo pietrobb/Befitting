@@ -234,9 +234,12 @@ class _RoutesPageState extends State<RoutesPage> {
   Widget _baseSwitch() => SwitchListTile(
     contentPadding: EdgeInsets.zero,
     activeTrackColor: Palette.hillGreen,
-    title: Text(tr('Mapový podklad z internetu'), style: body(15, weight: 600)),
-    subtitle: Text(tr('Server mapy uvidí približnú oblasť, trasu nie.'), style: body(13)),
+    title: Text(tr('Mapa a výšky terénu z internetu'), style: body(15, weight: 600)),
+    subtitle: Text(tr('Servery uvidia približnú oblasť, trasu nie.'), style: body(13)),
     value: _base.enabled,
-    onChanged: (on) => setState(() => _base.enabled = on),
+    onChanged: (on) {
+      setState(() => _base.enabled = on);
+      _movement.poll();
+    },
   );
 }

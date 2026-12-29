@@ -189,12 +189,17 @@ class BodyMeasures extends Table with Record, Moment {
   TextColumn get source => textEnum<RecordSource>()();
 }
 
+/// Ako sa človek vyspal alebo cítil.
+enum Feeling { bad, fair, good }
+
 /// Uzavretie dňa a poznámky k nemu.
 class Days extends Table {
   TextColumn get day => text()();
-  BoolColumn get closed => boolean().withDefault(const Constant(false))();
-  TextColumn get sleep => text().nullable()();
-  TextColumn get mood => text().nullable()();
+
+  /// `null` = používateľ o uzavretí nerozhodol, deň má len poznámku.
+  BoolColumn get closed => boolean().nullable()();
+  TextColumn get sleep => textEnum<Feeling>().nullable()();
+  TextColumn get mood => textEnum<Feeling>().nullable()();
   TextColumn get note => text().nullable()();
 
   @override
