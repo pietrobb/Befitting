@@ -9,7 +9,13 @@ import 'tables.dart';
 
 /// Potvrdené jedlá jedného dňa.
 class DayIntake {
-  const DayIntake({required this.parts, required this.nutrients, required this.closed});
+  const DayIntake({
+    required this.parts,
+    required this.nutrients,
+    required this.closed,
+    this.saltG = 0,
+    this.saltedKcal = 0,
+  });
 
   final Map<DayPart, double> parts;
 
@@ -18,6 +24,10 @@ class DayIntake {
 
   /// Len uzavretý deň vstupuje do priemeru a spotreby. S nepotvrdeným jedlom je neúplný, a teda ešte neplatí.
   final bool closed;
+
+  /// Soľ z položiek, pri ktorých je známa, a kalórie týchto položiek.
+  final double saltG;
+  final double saltedKcal;
 
   double get kcal => nutrients.kcal;
   double get alcoholG => nutrients.alcohol;
@@ -35,7 +45,8 @@ extension StatsDb on BefittingDb {
     final rows = await customSelect(
       '''
       SELECT m.day AS day, m.part AS part, sum(i.kcal) AS kcal, sum(i.protein) AS protein, sum(i.carbs) AS carbs,
-             sum(i.fat) AS fat, sum(i.fiber) AS fiber, sum(i.alcohol) AS alcohol
+             sum(i.fat) AS fat, sum(i.fiber) AS fiber, sum(i.alcohol) AS alcohol,
+             coalesce(sum(i.salt), 0.0) AS salt, sum(CASE WHEN i.salt IS NULL THEN 0.0 ELSE i.kcal END) AS salted
       FROM meals m JOIN meal_items i ON i.meal = m.id
       WHERE m.day BETWEEN ? AND ? AND m.status = 'confirmed' AND m.deleted_at IS NULL AND i.deleted_at IS NULL
       GROUP BY m.day, m.part''',
@@ -53,6 +64,7 @@ extension StatsDb on BefittingDb {
     final closed = {for (final r in closedRows) r.read<String>('day')};
     final parts = <String, Map<DayPart, double>>{for (final d in closed) d: {}};
     final sums = <String, Nutrients>{};
+    final salt = <String, ({double grams, double kcal})>{};
     for (final r in rows) {
       final day = r.read<String>('day');
       final n = Nutrients(
@@ -65,6 +77,8 @@ extension StatsDb on BefittingDb {
       );
       (parts[day] ??= {})[DayPart.values.byName(r.read<String>('part'))] = n.kcal;
       sums[day] = (sums[day] ?? const Nutrients()) + n;
+      final s = salt[day] ?? (grams: 0, kcal: 0);
+      salt[day] = (grams: s.grams + r.read<double>('salt'), kcal: s.kcal + r.read<double>('salted'));
     }
     return {
       for (final MapEntry(:key, :value) in parts.entries)
@@ -72,6 +86,8 @@ extension StatsDb on BefittingDb {
           parts: value,
           nutrients: sums[key] ?? const Nutrients(),
           closed: closed.contains(key),
+          saltG: salt[key]?.grams ?? 0,
+          saltedKcal: salt[key]?.kcal ?? 0,
         ),
     };
   }
@@ -178,6 +194,16 @@ extension StatsDb on BefittingDb {
       if (_measures(e, day)) return e;
     }
     return null;
+  }
+
+  /// Energia uložených prechádzok po dňoch od [from] po [to] vrátane, deň bez prechádzky chýba.
+  Future<Map<DateTime, double>> walkedByDay(DateTime from, DateTime to) async {
+    final sum = activities.energyKcal.sum();
+    final q = selectOnly(activities)
+      ..addColumns([activities.day, sum])
+      ..where(activities.deletedAt.isNull() & activities.day.isBetweenValues(dayKey(from), dayKey(to)))
+      ..groupBy([activities.day]);
+    return {for (final r in await q.get()) dayFromKey(r.read(activities.day)!): r.read(sum) ?? 0};
   }
 
   /// Energia uložených prechádzok od [from] po [to] vrátane.

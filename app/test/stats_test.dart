@@ -182,6 +182,47 @@ void main() {
     }
   });
 
+  testWidgets('prečo váha stojí: dôvody s číslami a čo sa povedať nedá', (tester) async {
+    await tester.runAsync(() async {
+      for (var i = 28; i >= 1; i--) {
+        final day = today.subtract(Duration(days: i));
+        DateTime at(int hour) => DateTime(day.year, day.month, day.day, hour);
+        await app.db.setWeight(i.isEven ? 90.4 : 89.6, at(7));
+        final id = await app.db.addMeal(at(12), status: MealStatus.toConfirm);
+        await app.db.addItem(
+          id,
+          FoodDraft(
+            name: 'Obed',
+            amount: 100,
+            per100: Nutrients(kcal: 2200, salt: i <= 4 ? 14 : 8),
+            source: ValueSource.aiEstimate,
+          ),
+        );
+        await app.db.confirmMeal(id);
+      }
+      await app.db.saveProfile((await app.db.profile()).copyWith(goalKcal: const Value(1900)));
+    });
+    await show(tester, StatsPage(app), width: 390);
+    expect(find.textContaining('nedá odlíšiť od bežného kolísania'), findsOneWidget);
+    expect(find.text('Príjem a výdaj · Soľ'), findsOneWidget);
+    await shot(tester, 'preco-karta');
+    await tester.tap(find.text('Prečo váha stojí'));
+    await settle(tester);
+    expect(tester.takeException(), isNull);
+    expect(find.textContaining('zjedli ste o 300 kcal viac'), findsOneWidget);
+    expect(find.textContaining('asi 14 g soli denne, predtým 8 g'), findsOneWidget);
+    expect(find.text('Čo sa povedať nedá'), findsNothing);
+  });
+
+  testWidgets('prečo váha stojí: z pár vážení appka nič netvrdí', (tester) async {
+    await tester.runAsync(() => diary(8));
+    await show(tester, StatsPage(app));
+    expect(find.textContaining('Za 4 týždne ich máte 8'), findsOneWidget);
+    await tester.tap(find.text('Prečo váha stojí'));
+    await settle(tester);
+    expect(find.textContaining('Za 4 týždne ich máte 8'), findsOneWidget, reason: 'nie je čo otvoriť');
+  });
+
   testWidgets('sacharidy, tuky a vláknina sú pri jedle, v dni aj v štatistikách', (tester) async {
     late String meal;
     await tester.runAsync(() async {

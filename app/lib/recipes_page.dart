@@ -83,6 +83,7 @@ class _FoodsPageState extends State<FoodsPage> {
             carbs: d.per100.carbs,
             fat: d.per100.fat,
             fiber: d.per100.fiber,
+            salt: Value(d.per100.salt),
             source: ValueSource.manual,
             foodGroup: Value(d.name == f.name ? f.foodGroup : groupOf(d.name) ?? f.foodGroup),
           ),

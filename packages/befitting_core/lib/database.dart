@@ -13,5 +13,6 @@ export 'src/db/meals.dart';
 export 'src/db/stats.dart';
 export 'src/db/tables.dart';
 export 'src/db/trash.dart';
+export 'src/db/weight_why.dart';
 export 'src/food_table.dart';
 export 'src/meal_ai.dart';

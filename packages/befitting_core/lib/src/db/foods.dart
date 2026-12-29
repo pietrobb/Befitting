@@ -8,7 +8,7 @@ import 'tables.dart';
 
 extension FoodValues on Food {
   Nutrients get per100 =>
-      Nutrients(kcal: kcal, protein: protein, carbs: carbs, fat: fat, fiber: fiber, alcohol: alcohol);
+      Nutrients(kcal: kcal, protein: protein, carbs: carbs, fat: fat, fiber: fiber, alcohol: alcohol, salt: salt);
 }
 
 /// Surovina receptu, množstvo je v jednotke potraviny.
@@ -27,7 +27,7 @@ class RecipeEntry {
   final Recipe recipe;
   final List<Ingredient> ingredients;
 
-  Nutrients get total => ingredients.fold(const Nutrients(), (s, i) => s + i.total);
+  Nutrients get total => ingredients.fold(const Nutrients(salt: 0), (s, i) => s + i.total);
   Nutrients get per100 => total.portion(100, of: recipe.cookedGrams);
 }
 
@@ -90,7 +90,11 @@ extension FoodsDb on BefittingDb {
   }) => transaction(() async {
     if (id == null && barcode == null) {
       final named = await (_own..where((f) => f.name.equals(name) & f.unit.equalsValue(unit))).get();
-      if (named.where((f) => _same(f, per100)).firstOrNull case final f?) return f;
+      if (named.where((f) => _same(f, per100)).firstOrNull case final f?) {
+        if (f.salt != null || per100.salt == null) return f;
+        await (update(foods)..where((o) => o.id.equals(f.id))).write(FoodsCompanion(salt: Value(per100.salt)));
+        return f.copyWith(salt: Value(per100.salt));
+      }
     }
     final known = id != null
         ? await (_own..where((f) => f.id.equals(id))).getSingleOrNull()
@@ -105,6 +109,7 @@ extension FoodsDb on BefittingDb {
       fat: Value(per100.fat),
       fiber: Value(per100.fiber),
       alcohol: Value(per100.alcohol),
+      salt: id == null ? Value.absentIfNull(per100.salt) : Value(per100.salt),
       unit: Value(unit),
       state: Value(state),
       source: Value(source),
@@ -159,6 +164,7 @@ extension FoodsDb on BefittingDb {
             fat: v.fat,
             fiber: Value(v.fiber),
             alcohol: Value(v.alcohol),
+            salt: Value(v.salt),
             unit: Value(d.unit),
             state: Value(d.state),
             source: d.source,

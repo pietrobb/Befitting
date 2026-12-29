@@ -12,6 +12,7 @@ import 'day_bar.dart';
 import 'design.dart';
 import 'meal_page.dart';
 import 'track_view.dart';
+import 'weight_why_page.dart';
 
 /// Obdobie končí prezeraným dneškom a má celé týždne, aby sa víkendy rátali rovnako.
 enum StatsPeriod {
@@ -38,6 +39,7 @@ typedef _Data = ({
   double? estimate,
   int recentClosed,
   int recentWeighed,
+  WeightWhy why,
 });
 
 class StatsPage extends StatefulWidget {
@@ -96,6 +98,7 @@ class _StatsPageState extends State<StatsPage> {
       estimate: (await db.usualOn(to, today: to))?.kcal,
       recentClosed: lately.values.where((d) => d.closed).length,
       recentWeighed: weighed.length,
+      why: await db.weightWhy(to),
     );
     if (_app.movement.status == null) await _app.movement.refresh();
     if (mounted && period == _period) setState(() => _data = data);
@@ -162,6 +165,7 @@ class _StatsPageState extends State<StatsPage> {
 
   List<Widget> _cards(_Data d) => [
     _weight(d),
+    if (d.why.weighings > 0) _why(d.why),
     IntrinsicHeight(
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -240,6 +244,33 @@ class _StatsPageState extends State<StatsPage> {
         ],
       ),
     ]);
+  }
+
+  /// Vysvetlenie sa neviaže na zvolené obdobie, vždy je za posledné štyri týždne.
+  Widget _why(WeightWhy w) {
+    final card = _card(Palette.labelTint, [
+      Row(
+        children: [
+          Expanded(child: Text(whyTitle(w), style: display(20))),
+          if (w.enough) const Icon(Icons.chevron_right_rounded, color: Palette.ink),
+        ],
+      ),
+      const SizedBox(height: 4),
+      Text(whyVerdict(w), style: body(14)),
+      if (w.reasons.isNotEmpty)
+        Padding(
+          padding: const EdgeInsets.only(top: 6),
+          child: Text(w.reasons.map(reasonTitle).join(' · '), style: body(14, weight: 700)),
+        ),
+    ]);
+    if (!w.enough) return card;
+    return Semantics(
+      button: true,
+      child: GestureDetector(
+        onTap: () => Navigator.push(context, MaterialPageRoute<void>(builder: (_) => WeightWhyPage(w))),
+        child: card,
+      ),
+    );
   }
 
   static Widget _legend(Color color, double width, double height, String text) => Row(

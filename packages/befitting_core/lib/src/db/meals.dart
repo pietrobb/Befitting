@@ -33,7 +33,7 @@ class MealEntry {
 
 extension MealItemValues on MealItem {
   Nutrients get nutrients =>
-      Nutrients(kcal: kcal, protein: protein, carbs: carbs, fat: fat, fiber: fiber, alcohol: alcohol);
+      Nutrients(kcal: kcal, protein: protein, carbs: carbs, fat: fat, fiber: fiber, alcohol: alcohol, salt: salt);
 }
 
 /// Časť dňa podľa hodiny, ak ju používateľ nepovedal.
@@ -203,6 +203,7 @@ extension MealsDb on BefittingDb {
         fat: n.fat,
         fiber: Value(n.fiber),
         alcohol: Value(n.alcohol),
+        salt: Value(n.salt),
         source: d.source,
         confidence: Value(d.confidence),
         edited: Value(byUser),
@@ -231,6 +232,7 @@ extension MealsDb on BefittingDb {
         fat: Value(n.fat),
         fiber: Value(n.fiber),
         alcohol: Value(n.alcohol),
+        salt: Value(n.salt),
         edited: const Value(true),
       ),
     );
@@ -294,6 +296,7 @@ extension MealsDb on BefittingDb {
         fat: Value(n.fat),
         fiber: Value(n.fiber),
         alcohol: Value(n.alcohol),
+        salt: Value(n.salt),
         source: const Value(ValueSource.manual),
         confidence: const Value(null),
         edited: const Value(true),

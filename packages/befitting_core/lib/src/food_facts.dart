@@ -275,6 +275,7 @@ Product parseProduct(String code, Map p) {
             fat: fat,
             fiber: value('fiber', 100) ?? 0,
             alcohol: alcohol,
+            salt: value('salt', 100),
           )
         : null,
   );

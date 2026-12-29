@@ -17,6 +17,7 @@ const messages = [
   '150 g varenej ryže a 2 vajcia',
   'Včera na obed 150 g kuracích pŕs, 200 g varenej ryže a uhorkový šalát',
   'Tri deci červeného vína 13 % a hrsť vlašských orechov',
+  'Držková polievka 400 g a dva rožky so šunkou',
   // T1 zo špecifikácie: 735 kcal ± 10 %, bielkoviny 32 g ± 4 g, 9 položiek.
   'Na raňajky vločky 50 g, ľan 5 g, chia 5 g, slnečnica 20 g, 2 vajcia (110 g), 6 cherry paradajok (90 g), cesnak, '
       'olivový olej 10 g, polievka 282 g so 42 kcal na 100 g',
@@ -61,7 +62,8 @@ Future<void> main(List<String> args) async {
           final meal = parseMeal(r.text, text: text);
           for (final f in meal.items) {
             stdout.writeln(
-              '  - ${f.name}: ${f.amount.round()} ${f.unit.name}, ${f.total.kcal.round()} kcal, ${f.source.name}',
+              '  - ${f.name}: ${f.amount.round()} ${f.unit.name}, ${f.total.kcal.round()} kcal, '
+              'soľ ${f.total.salt?.toStringAsFixed(2) ?? '?'} g, ${f.source.name}',
             );
           }
           final total = meal.items.fold(const Nutrients(), (s, f) => s + f.total);

@@ -84,7 +84,8 @@ class _ProductPageState extends State<ProductPage> {
       LabelValue.protein => f?.protein,
       // Percentá sa v telefóne držia ako gramy, prepočet späť nevyjde presne.
       LabelValue.alcohol => f == null ? null : (f.alcohol / alcoholGrams(ml: 100, percent: 1) * 10).round() / 10,
-      LabelValue.saturated || LabelValue.sugars || LabelValue.salt => null,
+      LabelValue.salt => f?.salt,
+      LabelValue.saturated || LabelValue.sugars => null,
     };
     return value == null || value == 0 ? '' : _plain(value);
   }

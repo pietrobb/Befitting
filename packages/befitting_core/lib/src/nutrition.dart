@@ -1,6 +1,14 @@
 /// Kalórie a živiny. Sacharidy sú bez vlákniny, ako na európskych obaloch.
 class Nutrients {
-  const Nutrients({this.kcal = 0, this.protein = 0, this.carbs = 0, this.fat = 0, this.fiber = 0, this.alcohol = 0});
+  const Nutrients({
+    this.kcal = 0,
+    this.protein = 0,
+    this.carbs = 0,
+    this.fat = 0,
+    this.fiber = 0,
+    this.alcohol = 0,
+    this.salt,
+  });
 
   final double kcal;
   final double protein;
@@ -8,6 +16,9 @@ class Nutrients {
   final double fat;
   final double fiber;
   final double alcohol;
+
+  /// Gramy soli, `null` = nevie sa.
+  final double? salt;
 
   /// Porcia [grams] z množstva [of], pre ktoré hodnoty platia: 100 g pri potravine,
   /// hmotnosť hotového jedla pri recepte.
@@ -18,8 +29,10 @@ class Nutrients {
     fat: fat * grams / of,
     fiber: fiber * grams / of,
     alcohol: alcohol * grams / of,
+    salt: salt == null ? null : salt! * grams / of,
   );
 
+  /// Soľ súčtu je známa, len ak ju majú obe časti.
   Nutrients operator +(Nutrients o) => Nutrients(
     kcal: kcal + o.kcal,
     protein: protein + o.protein,
@@ -27,7 +40,11 @@ class Nutrients {
     fat: fat + o.fat,
     fiber: fiber + o.fiber,
     alcohol: alcohol + o.alcohol,
+    salt: salt == null || o.salt == null ? null : salt! + o.salt!,
   );
+
+  Nutrients withSalt(double? salt) =>
+      Nutrients(kcal: kcal, protein: protein, carbs: carbs, fat: fat, fiber: fiber, alcohol: alcohol, salt: salt);
 
   double get macroKcal => 4 * protein + 4 * carbs + 9 * fat + 2 * fiber + 7 * alcohol;
 
@@ -50,5 +67,6 @@ Nutrients drinkPer100({required double percent, double carbsG = 0}) {
     kcal: alcoholKcal(grams, sugarG: carbsG),
     carbs: carbsG,
     alcohol: grams,
+    salt: 0,
   );
 }

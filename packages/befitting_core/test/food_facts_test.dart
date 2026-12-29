@@ -40,9 +40,11 @@ void main() {
         'carbohydrates_100g': 57.5,
         'fat_100g': 30.9,
         'fiber_100g': 0,
+        'salt_100g': 0.107,
       },
     });
     expect((p.title, p.drink, p.pack, p.per100!.kcal, p.per100!.fat), ('Nutella, Ferrero', false, 400, 539, 30.9));
+    expect(p.per100!.salt, 0.107);
   });
 
   test('skupina podľa kategórií databázy', () {

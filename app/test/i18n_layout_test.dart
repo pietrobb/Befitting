@@ -37,6 +37,7 @@ import 'package:befitting/trim_page.dart';
 import 'package:befitting/trouble_page.dart';
 import 'package:befitting/voice.dart';
 import 'package:befitting/weigh_page.dart';
+import 'package:befitting/weight_why_page.dart';
 import 'package:befitting_core/befitting_core.dart';
 import 'package:befitting_core/database.dart';
 import 'package:drift/native.dart';
@@ -219,6 +220,29 @@ void main() {
         ('Dnes', () => TodayPage(app, onMovement: () {})),
         ('Pohyb', () => TrackingPage(app)),
         ('Štatistiky', () => StatsPage(app)),
+        (
+          'Prečo váha stojí',
+          () => WeightWhyPage(
+            WeightWhy(
+              weighings: 28,
+              days: 28,
+              kg: 0.3,
+              errorKg: 0.9,
+              reasons: [
+                IntakeReason(2350, Expenditure(kcal: 2300, errorKcal: 126, days: 28, to: app.today), goal: 2050),
+                const FormulaReason(formula: 2900, measured: 2300),
+                LowDaysReason([app.today], eatenWithout: 2400),
+                const OpenDaysReason(4, 28),
+                const SaltReason(recent: 14, before: 8),
+                const AlcoholReason(kcalPerDay: 120, gramsPerWeek: 120),
+                const MovementReason(before: 300, after: 100),
+                const MovementReason(before: 100, after: 300),
+                const WaistReason(2),
+              ],
+              unknowns: const [FewClosedDays(20, 28), SaltUnknown(0.4)],
+            ),
+          ),
+        ),
         ('Pridať jedlo', () => AddMealPage(app)),
         (
           'Rozpísané jedlo',
