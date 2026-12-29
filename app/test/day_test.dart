@@ -293,7 +293,7 @@ void main() {
     await tester.tap(find.text('Zmazať'));
     await settle(tester);
     await tester.tap(find.text('Zmazať'));
-    await settle(tester);
+    await until(tester, () => find.byType(DaySummary).evaluate().isNotEmpty);
     expect(find.byType(DaySummary), findsOneWidget);
     expect(find.byType(TrackRow), findsNWidgets(2));
     await close(tester);
