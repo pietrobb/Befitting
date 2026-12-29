@@ -20,7 +20,10 @@ final class SystemTest: AppCase {
     addEgg(confirmed: false)
     remindToClose(expecting: "Do súčtu sa rátajú až po potvrdení")
     shot("69 nepotvrdené po ťuknutí")
-    tap("Vajce")
+    // V dni môžu byť aj potvrdené vajcia z iných testov a toto pod nimi.
+    app.swipeUp()
+    app.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS %@", "treba potvrdiť"))
+      .allElementsBoundByIndex.last?.tap()
     tap("Potvrdiť jedlo")
   }
 
