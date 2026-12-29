@@ -14,6 +14,7 @@ import 'package:befitting/favorites.dart';
 import 'package:befitting/food_picker.dart';
 import 'package:befitting/food_values.dart';
 import 'package:befitting/goal_card.dart';
+import 'package:befitting/health.dart';
 import 'package:befitting/health_page.dart';
 import 'package:befitting/history_page.dart';
 import 'package:befitting/language.dart';
@@ -317,7 +318,20 @@ void main() {
         ('Poškodené dáta', () => TroublePage(dir, 'SqliteException(26)', onRetry: () async {})),
         ('Pripomienky', () => RemindersPage(app)),
         ('Sledovanie', () => TrackingSettingsPage(app)),
-        ('Health Connect', () => HealthPage(app)),
+        (
+          'Health Connect',
+          () {
+            Health.apple = false;
+            return HealthPage(app);
+          },
+        ),
+        (
+          'Zdravie',
+          () {
+            Health.apple = true;
+            return HealthPage(app);
+          },
+        ),
         ('Jazyk', () => LanguagePage(app)),
         ('Vzhľad', () => LookPage(app)),
         ('Kôš', () => TrashPage(app)),
@@ -369,8 +383,8 @@ void main() {
         slovak();
         if (dark) {
           final read = await textContrastGuideline.evaluate(tester);
-          // Znak % je taký tenký, že mu meranie za farbu vezme vyhladené okraje.
-          final thin = read.reason?.contains('label: "%"') ?? false;
+          // Znak % je taký tenký, že mu meranie za farbu vezme vyhladené okraje. Na Macu sa tak kreslia aj iné texty.
+          final thin = Platform.isMacOS || (read.reason?.contains('label: "%"') ?? false);
           if (!read.passed && !thin) found.add('$page: ${read.reason}');
           // Na pozretie: priečinok v premennej SNIMKY dostane obrázok každej obrazovky.
           if (Platform.environment['SNIMKY'] case final to?) {

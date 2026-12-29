@@ -1,11 +1,22 @@
 import SwiftUI
 import WidgetKit
 
-private let ink = Color(red: 0x23 / 255, green: 0x11 / 255, blue: 0x2F / 255)
-private let pink = Color(red: 1, green: 0xC4 / 255, blue: 0xDA / 255)
-private let tomato = Color(red: 1, green: 0x6A / 255, blue: 0x48 / 255)
-private let mint = Color(red: 0x58 / 255, green: 0xD3 / 255, blue: 0xA0 / 255)
-private let cream = Color(red: 1, green: 0xE4 / 255, blue: 0xDC / 255)
+private let ink = color(0x23112F, dark: 0xF4ECF8)
+private let back = color(0xFFC4DA, dark: 0x5B2C45)
+private let favoriteBack = color(0xFFE4DC, dark: 0x77425E)
+// Tlačidlá sú v oboch vzhľadoch rovnaké, aj s tmavým textom.
+private let tomato = color(0xFF6A48)
+private let mint = color(0x58D3A0)
+private let onAccent = color(0x23112F)
+
+private func color(_ light: Int, dark: Int? = nil) -> Color {
+  Color(
+    UIColor { traits in
+      let c = traits.userInterfaceStyle == .dark ? dark ?? light : light
+      func part(_ shift: Int) -> CGFloat { CGFloat(c >> shift & 0xFF) / 255 }
+      return UIColor(red: part(16), green: part(8), blue: part(0), alpha: 1)
+    })
+}
 
 struct TodayEntry: TimelineEntry {
   let date: Date
@@ -86,6 +97,7 @@ struct TodayView: View {
         .lineLimit(1)
         .padding(.horizontal, 10)
         .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .foregroundColor(onAccent)
         .background(color, in: RoundedRectangle(cornerRadius: 18))
     }
   }
@@ -97,15 +109,15 @@ struct TodayView: View {
         .lineLimit(2)
         .padding(.horizontal, 14)
         .frame(maxWidth: .infinity, maxHeight: 56, alignment: .leading)
-        .background(cream, in: RoundedRectangle(cornerRadius: 18))
+        .background(favoriteBack, in: RoundedRectangle(cornerRadius: 18))
     }
   }
 }
 
 extension View {
   /// Od iOS 17 kreslí pozadie aj okraje systém, predtým si ich widget robí sám.
-  @ViewBuilder fileprivate func onPink() -> some View {
-    if #available(iOS 17, *) { containerBackground(pink, for: .widget) } else { padding().background(pink) }
+  @ViewBuilder fileprivate func onBack() -> some View {
+    if #available(iOS 17, *) { containerBackground(back, for: .widget) } else { padding().background(back) }
   }
 }
 
@@ -113,7 +125,7 @@ extension View {
 @main
 struct TodayWidget: Widget {
   var body: some WidgetConfiguration {
-    StaticConfiguration(kind: "today", provider: TodayProvider()) { TodayView(today: $0.today).onPink() }
+    StaticConfiguration(kind: "today", provider: TodayProvider()) { TodayView(today: $0.today).onBack() }
       .configurationDisplayName("Befitting")
       .description(Language.text("widget_about"))
       .supportedFamilies([.systemSmall, .systemMedium, .systemLarge])
