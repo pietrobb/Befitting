@@ -71,6 +71,8 @@ flutter {
 dependencies {
     // FileProvider na zdieľanie trás (Apache-2.0); Flutter ju aj tak pribaľuje.
     implementation("androidx.core:core-ktx:1.16.0")
+    // Kroky, váha, tep a spánok z Health Connect (Apache-2.0).
+    implementation("androidx.health.connect:connect-client:1.1.0")
     // Čítanie čiarových kódov bez uzavretého kódu (Apache-2.0).
     "fossImplementation"("com.journeyapps:zxing-android-embedded:4.3.0")
     // Activity Recognition Transition API, len v zostave play (Android SDK License).

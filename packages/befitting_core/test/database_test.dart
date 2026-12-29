@@ -254,7 +254,7 @@ void main() {
       expect((a.kind, a.steps, a.distanceM, a.energyKcal), (ActivityKind.unplaced, 1300, null, null));
     });
 
-    test('bicykel má dĺžku, ale nie energiu chôdze', () async {
+    test('bicykel má dĺžku aj vlastnú energiu, nie energiu chôdze', () async {
       const t = 1777604400000;
       final ride = Track.parse(
         'b',
@@ -268,9 +268,10 @@ void main() {
       expect(ride.sport, Sport.bike);
       expect(ride.path, hasLength(61));
       await db.setWeight(100, DateTime(2026, 4, 1, 7));
-      expect(await db.saveTrack(ride), isNull);
+      expect(await db.saveTrack(ride), ride.energyKcal(100));
       final a = await db.select(db.activities).getSingle();
-      expect((a.kind, a.energyKcal), (ActivityKind.bike, null));
+      expect((a.kind, a.energyKcal), (ActivityKind.bike, ride.energyKcal(100)));
+      expect(a.energyKcal, isNot(closeTo(onFootKcal(100, ride.segments), 20)));
       expect(a.distanceM, closeTo(4003, 5));
     });
 

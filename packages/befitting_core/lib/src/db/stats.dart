@@ -99,7 +99,7 @@ extension StatsDb on BefittingDb {
       ..addColumns([bodyMeasures.day, mean])
       ..where(
         bodyMeasures.kind.equalsValue(kind) &
-            bodyMeasures.deletedAt.isNull() &
+            const CustomExpression(validMeasure) &
             bodyMeasures.day.isBetweenValues(dayKey(from), dayKey(to)),
       )
       ..groupBy([bodyMeasures.day])

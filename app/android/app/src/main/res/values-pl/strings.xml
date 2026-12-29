@@ -24,4 +24,5 @@
     <string name="folder_chosen">wybrany folder</string>
     <string name="scan_hint">Skieruj na kod kreskowy.\nŚwiatło włączysz przyciskiem zwiększania głośności.</string>
     <string name="widget_kcal">%1$s kcal</string>
+    <string name="health_privacy">Befitting czyta z Health Connect kroki, wagę, tętno i sen, i tylko to, na co zezwolisz. Pokazuje je w dzienniku i statystykach, a waga służy też do obliczeń. Dane zostają w tym telefonie i w kopiach zapasowych, które zrobisz. Aplikacja nigdzie ich nie wysyła i niczego nie zapisuje w Health Connect. Odczyt wyłączysz w aplikacji w menu Health Connect, tam też usuniesz pobrane dane.</string>
 </resources>

@@ -103,7 +103,7 @@ Tlačidlo „Idem von“ sa opýta, ako sa ide, preskočí overenie a spustí z�
 
 ### Požiadavky
 
-- **P1 Rozpoznanie.** Chôdza a beh sa zaznamenávajú automaticky. Jazda autom, autobusom a na bicykli sa automaticky nezaznamenáva. Bicykel, kolobežku, korčule a iný pohyb na vlastný pohon možno zvoliť po ťuknutí na „Idem von“; pohyb sa vtedy pozná z GPS namiesto krokov a energia sa zatiaľ neráta.
+- **P1 Rozpoznanie.** Chôdza a beh sa zaznamenávajú automaticky. Jazda autom, autobusom a na bicykli sa automaticky nezaznamenáva. Bicykel, kolobežku, korčule a iný pohyb na vlastný pohon možno zvoliť po ťuknutí na „Idem von“; pohyb sa vtedy pozná z GPS namiesto krokov a energia sa odhadne pre jazdu bez motora.
 - **P2 Hustota bodov.** GPS každých 5 sekúnd alebo 10 metrov. Body s presnosťou horšou ako 30 m sa nepoužijú na vzdialenosť.
 - **P3 Stúpanie.** Barometer počas celého záznamu, výškový model ako kontrola a náhrada.
 - **P4 Známe trasy.** Po treťom podobnom prechode appka ponúkne pomenovanie trasy. Potom ukáže jej priemerné stúpanie, čas a energiu. Rovnaká je trasa s dĺžkou v rozmedzí 15 %, ak aspoň 85 % každej z nich leží asi do 40 m od druhej, bez ohľadu na smer. Porovnanie s predošlými prechodmi sa ukáže už od druhého.
@@ -111,8 +111,9 @@ Tlačidlo „Idem von“ sa opýta, ako sa ide, preskočí overenie a spustí z�
 - **P6 Viditeľný stav.** Obrazovka Dnes ukazuje, či sledovanie beží, čaká, alebo ho zastavil systém, a ponúkne opravu.
 - **P7 Úspora batérie.** Sprievodca nastavením výnimky pre telefóny Sony, Samsung a Xiaomi.
 - **P8 Spotreba.** Cieľ je najviac 5 % batérie za hodinu záznamu a 2 % za deň v pokoji. Hodnoty sa overia v prvej etape.
-- **P9 Úpravy.** Trasa sa dá orezať, rozdeliť, zmazať alebo pridať ručne. Orezanie aj rozdelenie sa len pripíše k záznamu, pôvodné body zostanú a dá sa vrátiť. Ručný zápis má trvanie a nepovinnú dĺžku a stúpanie; body a energia chôdze sú z nich odhad, bez dĺžky sa ráta len čas.
-- **P10 Kroky.** Denný počet krokov sa berie zo systému a nikdy sa nespočíta dvakrát.
+- **P9 Úpravy.** Trasa sa dá orezať, rozdeliť, zmazať alebo pridať ručne. Orezanie aj rozdelenie sa len pripíše k záznamu, pôvodné body zostanú a dá sa vrátiť. Ručný zápis má trvanie a nepovinnú dĺžku a stúpanie; body a energia sú z nich odhad, bez dĺžky sa ráta len čas.
+- **P10 Kroky.** Denný počet krokov sa berie zo systému a nikdy sa nespočíta dvakrát. Kroky telefónu a Health Connect sa nesčítajú, platí vyššie číslo.
+- **P16 Health Connect.** Vypnutý, kým ho používateľ nezapne v menu a v otázke systému nepovolí jednotlivé druhy údajov. Appka len číta, pri otvorení, najviac 29 dní dozadu: kroky, prvú váhu dňa, tep a spánok. Vlastná váha má v ten deň prednosť a zmazané prevzaté meranie sa nevráti. Noc patrí dňu, v ktorom sa človek zobudil. Kroky, tep ani spánok nemenia energiu dňa. Pri vypnutí sa prevzaté údaje dajú zmazať.
 - **P11 Mapa.** Podklad z OpenStreetMap s uvedením zdroja. Bez internetu sa trasa zobrazí aj bez podkladu. Pod mapou sú štatistiky celého dňa alebo vybranej trasy; trasa sa vyberá ťuknutím na jej čiaru alebo na čas začiatku. Vybraná trasa je na mape sama. Obrazovka Pohyb kreslí vždy len jednu trasu dňa, na začiatku poslednú, medzi ostatnými sa prepína časom začiatku.
 - **P12 Pohyb doma.** Ak sa používateľ počas záznamu nevzdiali aspoň 50 m od miesta, kde začal, trasa sa neuloží. Zapíše sa len čas a kroky ako „pohyb doma“, bez vzdialenosti, stúpania a energie. Vzdialenosť od začiatku sa posudzuje len z bodov s presnosťou do 30 m, aby skákanie GPS v budove nevyrobilo prechádzku. Záznam spustený tlačidlom „Idem von“ sa pred zahodením trasy opýta.
 - **P13 Cieľ a súčty.** Obrazovka Pohyb ukazuje body za námahu od pondelka oproti cieľu 150 a kilometre pešo za jedno zvolené obdobie: týždeň, mesiac alebo rok. Naraz svieti len jedno obdobie. Pri trase je hlavný čas v pohybe, celkový čas je menším písmom. Každá sekunda záznamu patrí práve na jedno miesto: pomaly + chôdza + beh = čas v pohybe a s časom státia dá celkový čas. Časy sú na sekundy. Pred prvou polohou z GPS a po poslednej rozhodujú kroky; bez krokomera a na kolesách je to samostatný čas „bez GPS“.
@@ -153,6 +154,17 @@ Príklad chôdze pre 100 kg a 5 km:
 
 Pri okruhu cesta dole časť stúpania vráti, preto je rozdiel oproti rovine menší, než sa zdá v nohách.
 
+### Energia na kolesách
+
+Platí pre jazdu bez motora, tiež navyše oproti pokoju. Státie nič nestojí a z kopca bez šliapania je to nula.
+
+- **Bicykel:** práca na prekonanie valenia, vzduchu a svahu podľa [Martina a kol. (1998)](https://pubmed.ncbi.nlm.nih.gov/28121252/), energia tela podľa rovnice ACSM pre bicyklovanie. Vzpriamený jazdec s plochou 0,51 m² a súčiniteľom odporu 1,1, bicykel 18 kg, valivý odpor 0,006. Športový bicykel a zohnutý jazdec spália menej.
+- **Kolobežka:** meranie [Kijima a kol. (2007)](https://pubmed.ncbi.nlm.nih.gov/17704628/), nad 15 km/h sa už nezvyšuje. Svah pridá prácu proti gravitácii.
+- **Korčule:** [Compendium of Physical Activities 2024](https://pacompendium.com/sports/) podľa rýchlosti, svah ako pri kolobežke.
+- **Iný pohyb:** hrubý odhad podľa času, 4 MET.
+
+Príklad po rovine za pol hodiny, 80 kg: bicykel 20 km/h 185 kcal.
+
 ### Body za námahu
 
 Body sa rátajú po minútach pohybu, státie sa vynechá. Intenzita je 1 MET plus energia chôdze a behu podľa vzorcov vyššie na kilogram za minútu, delená 69,7 J. Váhu preto netreba poznať.
@@ -162,7 +174,7 @@ Body sa rátajú po minútach pohybu, státie sa vynechá. Intenzita je 1 MET pl
 | pod 3 MET | 0 |
 | 3 až 6 MET, napríklad svižná chôdza | 1 |
 | od 6 MET, napríklad beh alebo strmý kopec aj pomaly | 2 |
-| bicykel, kolobežka, korčule, iné (energia sa neráta) | 1 |
+| bicykel, kolobežka, korčule, iné | 1 |
 
 Kým GPS nemá polohu a pri pohybe bez trasy rozhodujú kroky: od 100 za minútu 1 bod, od 130 za minútu 2 body. Týždenný cieľ 150 vychádza z odporúčania Svetovej zdravotníckej organizácie pre dospelých: aspoň 150 minút stredne náročného pohybu, náročný sa ráta dvakrát. Je to odhad, nie meranie tepu.
 
@@ -429,6 +441,7 @@ Všetko je v jednej databáze SQLite v telefóne. Hodnoty jedla sa ukladajú pri
 | track\_point | aktivita, čas, poloha, presnosť, tlak, výška |
 | known\_route | názov, vzorová trasa, priemerné stúpanie |
 | step\_day | dátum, kroky, zdroj |
+| health\_day | dátum, kroky, spánok, tep z Health Connect |
 | change\_log | tabuľka, záznam, čas, pôvodná hodnota |
 
 ### Pravidlá
@@ -491,7 +504,7 @@ Appka nemá vlastný server. Von ide len to, čo používateľ zapne.
 | Open Food Facts | čiarový kód | pri skenovaní |
 | Open Food Facts | údaje a fotky obalu, meno a heslo účtu, náhodné označenie inštalácie | len pri výrobku, ktorý používateľ uloží s voľbou „Pridať aj do verejnej databázy“ |
 | Zdroj máp a výšok | číslo mapovej dlaždice, teda približná oblasť | pri prezeraní mapy, dá sa vypnúť |
-| Health Connect, Apple Health | len typy, ktoré používateľ povolí | priebežne |
+| Health Connect, Apple Health | len typy, ktoré používateľ povolí, len čítanie | pri otvorení appky |
 
 ### Export
 

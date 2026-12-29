@@ -52,6 +52,10 @@ void main() {
         await db.saveFavorite((await db.mealById('m1'))!, 'Chlieb', DateTime(2026, 5, 2));
         expect((await db.favoriteMeals()).single.total.kcal, 150);
       }
+      if (version < 10) {
+        await db.saveHealthDays(const [HealthDay(day: '2026-05-01', steps: 8000)]);
+        expect((await db.healthByDay()).values.single.steps, 8000);
+      }
       expect(item.salt, t.isNull, reason: 'pri starých jedlách sa soľ nevie, nie je nulová');
       expect((await db.mealById('m1'))!.meal.part, DayPart.lunch);
       expect(await db.weightAt(1777604400000), 98.4);

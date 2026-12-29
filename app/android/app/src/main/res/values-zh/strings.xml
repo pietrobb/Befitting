@@ -24,4 +24,5 @@
     <string name="folder_chosen">所选文件夹</string>
     <string name="scan_hint">对准条码。\n按音量加键开灯。</string>
     <string name="widget_kcal">%1$s 千卡</string>
+    <string name="health_privacy">Befitting 从 Health Connect 读取步数、体重、心率和睡眠，而且只读取您允许的内容。这些数据显示在日记和统计中，体重也用于计算。数据只留在这部手机和您创建的备份中。应用不会把数据发送到任何地方，也不会向 Health Connect 写入任何内容。您可以在应用的 Health Connect 菜单中关闭读取，也可以在那里删除已获取的数据。</string>
 </resources>

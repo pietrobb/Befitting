@@ -24,4 +24,5 @@
     <string name="folder_chosen">dossier choisi</string>
     <string name="scan_hint">Visez le code-barres.\nAllumez la lampe avec le bouton de volume haut.</string>
     <string name="widget_kcal">%1$s kcal</string>
+    <string name="health_privacy">Befitting lit dans Health Connect les pas, le poids, la fréquence cardiaque et le sommeil, et seulement ce que vous autorisez. L\'appli les affiche dans le journal et les statistiques, et le poids sert aussi aux calculs. Les données restent sur ce téléphone et dans les sauvegardes que vous faites. L\'appli ne les envoie nulle part et n\'écrit rien dans Health Connect. Vous désactivez la lecture dans l\'appli, menu Health Connect, où vous pouvez aussi supprimer les données reprises.</string>
 </resources>

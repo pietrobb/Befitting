@@ -24,4 +24,5 @@
     <string name="folder_chosen">izbrana mapa</string>
     <string name="scan_hint">Usmerite na črtno kodo.\nLuč prižgete z gumbom za povečanje glasnosti.</string>
     <string name="widget_kcal">%1$s kcal</string>
+    <string name="health_privacy">Befitting iz Health Connecta bere korake, težo, srčni utrip in spanje, in to samo, kar dovolite. Prikaže jih v dnevniku in statistiki, teža pa se uporabi tudi v izračunih. Podatki ostanejo v tem telefonu in v varnostnih kopijah, ki jih naredite. Aplikacija jih nikamor ne pošilja in v Health Connect ničesar ne zapisuje. Branje izklopite v aplikaciji v meniju Health Connect, kjer lahko prevzete podatke tudi izbrišete.</string>
 </resources>

@@ -24,4 +24,5 @@
     <string name="folder_chosen">dosarul ales</string>
     <string name="scan_hint">Îndreptați spre codul de bare.\nLumina se aprinde cu butonul de mărire a volumului.</string>
     <string name="widget_kcal">%1$s kcal</string>
+    <string name="health_privacy">Befitting citește din Health Connect pașii, greutatea, pulsul și somnul, și numai ce permiteți. Le arată în jurnal și în statistici, iar greutatea se folosește și în calcule. Datele rămân în acest telefon și în copiile de rezervă pe care le faceți. Aplicația nu le trimite nicăieri și nu scrie nimic în Health Connect. Citirea o opriți în aplicație, în meniul Health Connect, unde puteți șterge și datele preluate.</string>
 </resources>

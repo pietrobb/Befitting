@@ -25,4 +25,5 @@
     <string name="scan_hint">Point at the barcode.\nTurn the light on with the volume up button.</string>
     <string name="widget_kcal">%1$s kcal</string>
     <string name="widget_preview" translatable="false">1 240 kcal</string>
+    <string name="health_privacy">Befitting reads steps, weight, heart rate and sleep from Health Connect, and only what you allow. It shows them in the diary and the statistics, and weight is also used in the calculations. The data stays on this phone and in the backups you make. The app sends it nowhere and writes nothing to Health Connect. You can turn reading off in the app under Health Connect in the menu, and delete the data there too.</string>
 </resources>

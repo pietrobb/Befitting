@@ -24,4 +24,5 @@
     <string name="folder_chosen">pasta escolhida</string>
     <string name="scan_hint">Aponte para o código de barras.\nAcenda a luz com o botão de aumentar o volume.</string>
     <string name="widget_kcal">%1$s kcal</string>
+    <string name="health_privacy">O Befitting lê do Health Connect os passos, o peso, os batimentos e o sono, e só o que você permitir. Ele os mostra no diário e nas estatísticas, e o peso também entra nos cálculos. Os dados ficam neste telefone e nos backups que você fizer. O app não os envia a lugar nenhum e não grava nada no Health Connect. Você desativa a leitura no app, no menu Health Connect, e lá também pode excluir os dados importados.</string>
 </resources>

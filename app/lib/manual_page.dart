@@ -175,7 +175,7 @@ class _ManualPageState extends State<ManualPage> {
               Text(
                 _sport == Sport.walk
                     ? tr('Body aj energia sa odhadnú z dĺžky a trvania. Bez dĺžky sa ráta len čas ako svižná chôdza.')
-                    : tr('Každá minúta je jeden bod. Energia sa pri tomto pohybe zatiaľ neráta.'),
+                    : tr('Každá minúta je jeden bod. Energia sa odhadne, len ak zadáte dĺžku.'),
                 style: body(13),
               ),
             const SizedBox(height: 14),

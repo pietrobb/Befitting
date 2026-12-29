@@ -10,6 +10,7 @@ import 'background.dart';
 import 'backup.dart';
 import 'design.dart';
 import 'favorites.dart';
+import 'health.dart';
 import 'inbox.dart';
 import 'meal_page.dart';
 import 'outbox.dart';
@@ -90,7 +91,10 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
     app.processWaiting();
     app.sendProducts();
     app.backUpWeekly(DateTime.now());
+    final health = app.syncHealth();
     if (await _openShared(app) || await _openFromWidget(app)) return;
+    // Kto sa už dnes zvážil na váhe s Health Connect, otázku nedostane.
+    await health.timeout(const Duration(seconds: 3), onTimeout: () => false);
     if (_asking || !await app.weightDue(DateTime.now()) || !mounted) return;
     // Rozpísané jedlo ani inú otvorenú obrazovku otázka na váhu neprekryje.
     if (!(ModalRoute.of(context)?.isCurrent ?? true)) return;

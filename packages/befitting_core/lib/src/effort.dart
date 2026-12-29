@@ -23,7 +23,7 @@ int cadenceRate(double stepsPerMinute) => switch (stepsPerMinute) {
   _ => 2,
 };
 
-/// Body za námahu celej trasy. Bicykel a iný pohyb energiu nemajú, dostanú bod za minútu v pohybe.
+/// Body za námahu celej trasy. Bicykel a iný pohyb dostanú bod za minútu v pohybe.
 double effortOf(Track t) {
   if (t.byHand != null && t.sport == Sport.walk) {
     final minutes = t.duration.inMilliseconds / 60000;

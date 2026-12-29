@@ -257,6 +257,23 @@ class StepDays extends Table {
   Set<Column> get primaryKey => {day};
 }
 
+/// Údaje dňa prevzaté z Health Connect, `null` = nie sú. Sú mimo vlastných údajov, aby sa s nimi nesčítali a dali sa
+/// naraz zmazať.
+class HealthDays extends Table {
+  TextColumn get day => text()();
+  IntColumn get steps => integer().nullable()();
+
+  /// Noc patrí dňu, v ktorom sa človek zobudil.
+  IntColumn get sleepMin => integer().nullable()();
+  IntColumn get restingBpm => integer().nullable()();
+  IntColumn get meanBpm => integer().nullable()();
+  IntColumn get minBpm => integer().nullable()();
+  IntColumn get maxBpm => integer().nullable()();
+
+  @override
+  Set<Column> get primaryKey => {day};
+}
+
 /// Pôvodné hodnoty zmenených záznamov ako JSON. Zapisujú ich spúšťače v databáze.
 @TableIndex(name: 'change_logs_record', columns: {#changedTable, #record})
 class ChangeLogs extends Table {

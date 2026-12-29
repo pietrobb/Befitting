@@ -169,6 +169,12 @@ class AppData extends ChangeNotifier {
     return (await db.measures(MeasureKind.weight, limit: 1)).firstOrNull?.day != today;
   }
 
+  // Health Connect
+
+  /// Zapne ho až používateľ.
+  bool get healthOn => _settings['health'] == true;
+  set healthOn(bool on) => _set('health', on);
+
   // Pripomienky
 
   /// Minúty od polnoci, `null` = vypnutá.

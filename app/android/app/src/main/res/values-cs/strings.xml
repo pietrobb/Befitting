@@ -24,4 +24,5 @@
     <string name="folder_chosen">vybraná složka</string>
     <string name="scan_hint">Namiřte na čárový kód.\nSvětlo zapnete tlačítkem hlasitosti nahoru.</string>
     <string name="widget_kcal">%1$s kcal</string>
+    <string name="health_privacy">Befitting čte z Health Connect kroky, váhu, tep a spánek, a jen to, co povolíte. Ukáže je v deníku a ve statistikách, váha se použije i ve výpočtech. Údaje zůstanou v tomto telefonu a v zálohách, které si uděláte. Aplikace je nikam neposílá a do Health Connect nic nezapisuje. Čtení vypnete v aplikaci v menu Health Connect, převzaté údaje tam i smažete.</string>
 </resources>

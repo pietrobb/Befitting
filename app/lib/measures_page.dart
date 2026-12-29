@@ -97,6 +97,7 @@ class _MeasuresPageState extends State<MeasuresPage> {
       ListTile(
         contentPadding: EdgeInsets.zero,
         title: Text(_date(m), style: body(16, weight: 600)),
+        subtitle: m.source == RecordSource.health ? Text('Health Connect', style: body(13)) : null,
         onTap: _fixable(m) ? () => _edit(m) : null,
         trailing: Row(
           mainAxisSize: MainAxisSize.min,

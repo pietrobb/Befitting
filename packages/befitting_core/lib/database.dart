@@ -7,6 +7,7 @@ export 'src/db/backup.dart';
 export 'src/db/database.dart';
 export 'src/db/foods.dart';
 export 'src/db/habits.dart';
+export 'src/db/health.dart';
 export 'src/db/ids.dart';
 export 'src/db/meal_search.dart';
 export 'src/db/meals.dart';

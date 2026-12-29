@@ -24,4 +24,5 @@
     <string name="folder_chosen">odabrana mapa</string>
     <string name="scan_hint">Usmjerite na crtični kod.\nSvjetlo se pali tipkom za pojačavanje zvuka.</string>
     <string name="widget_kcal">%1$s kcal</string>
+    <string name="health_privacy">Befitting iz Health Connecta čita korake, težinu, puls i san, i to samo ono što dopustite. Prikazuje ih u dnevniku i statistici, a težina se koristi i u izračunima. Podaci ostaju na ovom telefonu i u sigurnosnim kopijama koje napravite. Aplikacija ih nikamo ne šalje i ništa ne zapisuje u Health Connect. Čitanje isključujete u aplikaciji u izborniku Health Connect, gdje možete i izbrisati preuzete podatke.</string>
 </resources>

@@ -24,4 +24,5 @@
     <string name="folder_chosen">carpeta elegida</string>
     <string name="scan_hint">Apunte al código de barras.\nEncienda la luz con el botón de subir volumen.</string>
     <string name="widget_kcal">%1$s kcal</string>
+    <string name="health_privacy">Befitting lee de Health Connect los pasos, el peso, el pulso y el sueño, y solo lo que usted permita. Los muestra en el diario y en las estadísticas, y el peso se usa también en los cálculos. Los datos se quedan en este teléfono y en las copias de seguridad que usted haga. La aplicación no los envía a ninguna parte y no escribe nada en Health Connect. La lectura se desactiva en la aplicación, en el menú Health Connect, donde también puede eliminar los datos importados.</string>
 </resources>
