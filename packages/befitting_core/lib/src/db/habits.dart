@@ -30,7 +30,7 @@ class FavoriteEntry {
 
 extension FavoriteItemValues on FavoriteItem {
   Nutrients get nutrients =>
-      Nutrients(kcal: kcal, protein: protein, carbs: carbs, fat: fat, fiber: fiber, alcohol: alcohol);
+      Nutrients(kcal: kcal, protein: protein, carbs: carbs, fat: fat, fiber: fiber, alcohol: alcohol, salt: salt);
 }
 
 /// Bežná porcia potraviny v [unit].
@@ -87,7 +87,15 @@ extension HabitsDb on BefittingDb {
   static FavoriteItem _current(FavoriteItem i, Food? f) {
     if (f == null || f.unit != i.unit) return i;
     final n = f.per100.portion(i.grams);
-    return i.copyWith(kcal: n.kcal, protein: n.protein, carbs: n.carbs, fat: n.fat, fiber: n.fiber, alcohol: n.alcohol);
+    return i.copyWith(
+      kcal: n.kcal,
+      protein: n.protein,
+      carbs: n.carbs,
+      fat: n.fat,
+      fiber: n.fiber,
+      alcohol: n.alcohol,
+      salt: Value(n.salt),
+    );
   }
 
   /// Zapamätá potvrdené jedlo medzi obľúbené. Obľúbené s rovnakým názvom nahradí na jeho mieste.
@@ -113,6 +121,7 @@ extension HabitsDb on BefittingDb {
           fat: i.fat,
           fiber: Value(i.fiber),
           alcohol: Value(i.alcohol),
+          salt: Value(i.salt),
           source: i.source,
           confidence: Value(i.confidence),
           food: Value(i.food),
@@ -155,6 +164,7 @@ extension HabitsDb on BefittingDb {
               fat: i.fat,
               fiber: Value(i.fiber),
               alcohol: Value(i.alcohol),
+              salt: Value(i.salt),
               source: i.source,
               confidence: Value(i.confidence),
               edited: const Value(true),

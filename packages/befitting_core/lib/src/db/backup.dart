@@ -167,7 +167,7 @@ Map<String, String> _csv(DateTime today) => {
       '''
     WITH eaten AS (
       SELECT m.day, sum(i.kcal) kcal, sum(i.protein) protein, sum(i.carbs) carbs, sum(i.fat) fat,
-             sum(i.fiber) fiber, sum(i.alcohol) alcohol
+             sum(i.fiber) fiber, sum(i.alcohol) alcohol, sum(i.salt) salt
       FROM meals m JOIN meal_items i ON i.meal = m.id
       WHERE m.status = 'confirmed' AND m.deleted_at IS NULL AND i.deleted_at IS NULL GROUP BY m.day),
     moved AS (
@@ -181,7 +181,7 @@ Map<String, String> _csv(DateTime today) => {
       UNION SELECT day FROM step_days UNION SELECT day FROM days)
     SELECT e.day AS "deň", CASE WHEN e.day IN (${closedDays(today)}) THEN 'áno' ELSE 'nie' END AS "uzavretý",
            t.kcal AS "príjem kcal", t.protein AS "bielkoviny g", t.carbs AS "sacharidy g", t.fat AS "tuky g",
-           t.fiber AS "vláknina g", t.alcohol AS "alkohol g", b.kg AS "váha kg", b.cm AS "pás cm",
+           t.fiber AS "vláknina g", t.alcohol AS "alkohol g", t.salt AS "soľ g", b.kg AS "váha kg", b.cm AS "pás cm",
            s.steps AS "kroky", v.m / 1000 AS "trasy km", v.up AS "stúpanie m", v.kcal AS "energia trás kcal"
     FROM every e LEFT JOIN eaten t ON t.day = e.day LEFT JOIN moved v ON v.day = e.day
          LEFT JOIN body b ON b.day = e.day LEFT JOIN step_days s ON s.day = e.day
@@ -190,14 +190,14 @@ Map<String, String> _csv(DateTime today) => {
       '''
     SELECT m.day AS "deň", ${_time('m.at')} AS "čas", $_parts AS "časť dňa", m.original_text AS "zápis",
            sum(i.kcal) AS "kcal", sum(i.protein) AS "bielkoviny g", sum(i.carbs) AS "sacharidy g",
-           sum(i.fat) AS "tuky g", sum(i.fiber) AS "vláknina g", sum(i.alcohol) AS "alkohol g"
+           sum(i.fat) AS "tuky g", sum(i.fiber) AS "vláknina g", sum(i.alcohol) AS "alkohol g", sum(i.salt) AS "soľ g"
     FROM meals m LEFT JOIN meal_items i ON i.meal = m.id AND i.deleted_at IS NULL
     WHERE m.status = 'confirmed' AND m.deleted_at IS NULL GROUP BY m.id ORDER BY m.at''',
   'polozky.csv':
       '''
     SELECT m.day AS "deň", ${_time('m.at')} AS "čas", i.name AS "názov", i.grams AS "množstvo", i.unit AS "jednotka",
            i.kcal AS "kcal", i.protein AS "bielkoviny g", i.carbs AS "sacharidy g", i.fat AS "tuky g",
-           i.fiber AS "vláknina g", i.alcohol AS "alkohol g",
+           i.fiber AS "vláknina g", i.alcohol AS "alkohol g", i.salt AS "soľ g",
            CASE i.source WHEN 'packaging' THEN 'obal' WHEN 'own' THEN 'vlastné' WHEN 'database' THEN 'databáza'
                 WHEN 'table' THEN 'tabuľka' WHEN 'aiEstimate' THEN 'odhad AI' ELSE 'ručne' END AS "zdroj"
     FROM meal_items i JOIN meals m ON m.id = i.meal

@@ -6,6 +6,7 @@ import 'package:flutter/material.dart';
 
 import 'add_meal_page.dart';
 import 'app_data.dart';
+import 'background.dart';
 import 'backup.dart';
 import 'design.dart';
 import 'favorites.dart';
@@ -46,6 +47,7 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
+    Tracking.onWork((job) async => _app == null || await work(_app!, job));
     _open();
   }
 

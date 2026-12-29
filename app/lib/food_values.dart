@@ -42,6 +42,14 @@ class _FoodValuesDialogState extends State<FoodValuesDialog> {
     })
       TextEditingController(text: v == null ? '' : amountText(v)),
   ];
+
+  /// Prázdna soľ znamená, že sa nevie, nie nulu.
+  late final _salt = TextEditingController(
+    text: switch (widget.per100?.salt) {
+      null => '',
+      final grams => amountText(grams),
+    },
+  );
   late final _percent = TextEditingController(
     text: switch (widget.per100?.alcohol ?? 0) {
       0 => '',
@@ -52,7 +60,7 @@ class _FoodValuesDialogState extends State<FoodValuesDialog> {
 
   @override
   void dispose() {
-    for (final c in [_name, _amount, _percent, ..._values]) {
+    for (final c in [_name, _amount, _percent, _salt, ..._values]) {
       c.dispose();
     }
     super.dispose();
@@ -65,14 +73,24 @@ class _FoodValuesDialogState extends State<FoodValuesDialog> {
         parseNumber(c.text.isEmpty && i > 0 ? '0' : c.text, min: 0, max: i == 0 ? 905 : 100),
     ];
     final percent = parseNumber(_percent.text.isEmpty ? '0' : _percent.text, min: 0, max: 96);
+    final salt = _salt.text.isEmpty ? null : parseNumber(_salt.text, min: 0, max: 100);
     if (_name.text.trim().isEmpty || amount == null || percent == null || v.contains(null)) return null;
+    if (salt == null && _salt.text.isNotEmpty) return null;
     final alcohol = _drink ? alcoholGrams(ml: 100, percent: percent) : widget.per100?.alcohol ?? 0;
     if (v[1]! + v[2]! + v[3]! + v[4]! + alcohol > 105) return null;
     return FoodDraft(
       name: _name.text.trim(),
       amount: amount,
       unit: _drink ? FoodUnit.ml : FoodUnit.g,
-      per100: Nutrients(kcal: v[0]!, protein: v[1]!, carbs: v[2]!, fat: v[3]!, fiber: v[4]!, alcohol: alcohol),
+      per100: Nutrients(
+        kcal: v[0]!,
+        protein: v[1]!,
+        carbs: v[2]!,
+        fat: v[3]!,
+        fiber: v[4]!,
+        alcohol: alcohol,
+        salt: salt,
+      ),
       source: ValueSource.manual,
     );
   }
@@ -105,6 +123,7 @@ class _FoodValuesDialogState extends State<FoodValuesDialog> {
             if (widget.askAmount) _number(_amount, tr('Zjedené množstvo'), unit),
             for (final (i, label) in _labels.indexed)
               _number(_values[i], tr('{0} na 100 {1}', [tr(label), tr(unit)]), i == 0 ? 'kcal' : 'g'),
+            _number(_salt, tr('{0} na 100 {1}', [tr('Soľ'), tr(unit)]), 'g'),
             SwitchListTile(
               contentPadding: EdgeInsets.zero,
               title: Text(tr('Nápoj')),

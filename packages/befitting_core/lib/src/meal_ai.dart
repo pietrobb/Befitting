@@ -69,7 +69,7 @@ Return ONLY a JSON object, minified on one line:
  "items": [{"name": "olivový olej", "amount": 10, "unit": "g"|"ml", "state": "raw"|"cooked"|"as_eaten",
    "amount_source": "user"|"packaging"|"estimate", "amount_min": 8, "amount_max": 15,
    "list_name": "exact name from OWN or TABLE" or null,
-   "per_100": {"kcal": 884, "protein": 0, "carbs": 0, "fat": 100, "fiber": 0, "alcohol": 0},
+   "per_100": {"kcal": 884, "protein": 0, "carbs": 0, "fat": 100, "fiber": 0, "alcohol": 0, "salt": 0},
    "value_source": "packaging"|"estimate", "confidence": 0.9,
    "group": "sweets"|"nuts"|"cheese"|"bread"|"fats"|"meat"|"fish"|"other"}],
  "question": null}
@@ -84,7 +84,9 @@ Rules:
 - Drinks in ml ("3 deci" = 300 ml), everything else in g. per_100 is per 100 g, or per 100 ml for ml items.
 - list_name: only if it is the same food in the same state (raw, cooked). Otherwise null. OWN has priority over TABLE.
 - per_100 is always required. carbs are WITHOUT fiber, as on European labels. alcohol is grams of pure alcohol per 100
-  (ml of drink x percent / 100 x 0.789) and its energy (7 kcal per g) must be included in kcal.
+  (ml of drink x percent / 100 x 0.789) and its energy (7 kcal per g) must be included in kcal. salt is grams of salt
+  (sodium x 2.5) per 100, with the salt usually added in cooking and at the table. From packaging copy it exactly, null
+  if it is not printed.
 - group: what the food itself is, not its flavour, preparation or side. sweets: also sugar, honey, jam, ice cream, sweet
   pastry. nuts: also seeds and nut butters. bread: also rolls and tortillas. fats: every oil, butter, lard, mayonnaise.
   meat: also cold cuts. fish: also seafood. Everything else, such as potatoes, sweetcorn, yogurt, drinks or a mixed
@@ -226,8 +228,12 @@ FoodDraft _item(
   final mine = packaging ? null : own.where((f) => f.name == listed).firstOrNull;
   final table = packaging || mine != null ? null : foodTable.where((f) => tr(f.name) == listed).firstOrNull;
   final Nutrients per100;
+  // Soľ je len na vysvetlenie váhy, pre chybu v nej sa odpoveď neodmietne.
+  final said = item['per_100'] is Map ? (item['per_100'] as Map)['salt'] : null;
+  final salt = said is num && said >= 0 && said <= 100 ? said.toDouble() : null;
   if ((mine?.per100 ?? table?.per100) case final known?) {
-    per100 = known;
+    // Tabuľka nevie, koľko sa solilo pri varení, model to odhadne.
+    per100 = known.withSalt(mine?.per100.salt ?? salt ?? known.salt);
   } else {
     final p = item['per_100'];
     if (p is! Map) throw FormatException('$at.per_100 is missing');
@@ -238,6 +244,7 @@ FoodDraft _item(
       fat: read(p, 'fat', 100),
       fiber: read(p, 'fiber', 100, missing: 0),
       alcohol: read(p, 'alcohol', 100, missing: 0),
+      salt: salt,
     );
     if (per100.protein + per100.carbs + per100.fat + per100.fiber + per100.alcohol > 105) {
       throw FormatException('$at.per_100 nutrients add up to more than 100, give grams per 100 g of the food');

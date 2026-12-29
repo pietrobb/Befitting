@@ -129,6 +129,9 @@ class LlmClient {
   final http.Client _http;
   final Duration retryDelay;
 
+  /// Preruší aj rozbehnuté otázky, skončia ako bez internetu. Klient sa už použiť nedá.
+  void close() => _http.close();
+
   /// Adresa pre [LlmProvider.local] v tvare zo [serverUrl].
   String server = '';
 

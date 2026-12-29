@@ -78,6 +78,7 @@ class ProductLabel {
           fat: _of(LabelValue.fat),
           fiber: _of(LabelValue.fiber),
           alcohol: _alcoholG,
+          salt: values[LabelValue.salt],
         )
       : null;
 

@@ -70,6 +70,29 @@ void main() {
       ]);
     });
 
+    test('soľ: z obalu len ak na ňom je, tabuľku doplní odhad, chyba v nej jedlo nezahodí', () {
+      const own = [(name: 'Syr', per100: Nutrients(kcal: 300, salt: 2), source: ValueSource.own)];
+      double? salt(String list, {num? said, String values = 'estimate'}) => parseMeal(
+        answer([
+          food(
+            'x',
+            200,
+            list: list,
+            values: values,
+            per100: {'kcal': 100, 'protein': 5, 'carbs': 10, 'fat': 4, 'salt': ?said},
+          ),
+        ]),
+        own: own,
+      ).items.single.total.salt;
+      expect(salt('', values: 'packaging'), isNull);
+      expect(salt('', values: 'packaging', said: 1.5), 3);
+      expect(salt('Syr', said: 9), 4);
+      expect(salt('Zemiaky varené'), isNull, reason: 'koľko sa solilo, tabuľka nevie');
+      expect(salt('Zemiaky varené', said: 0.5), 1);
+      expect(salt('Horčica'), 5.5);
+      expect(salt('', said: 400), isNull);
+    });
+
     test('množstvo od používateľa nemá rozsah, odhad ho má vždy', () {
       final [said, guessed] = parseMeal(answer([food('syr', 50), food('syr', 50, by: 'estimate')])).items;
       expect((said.min, said.max), (null, null));

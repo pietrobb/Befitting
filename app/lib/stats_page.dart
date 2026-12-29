@@ -11,7 +11,9 @@ import 'charts.dart';
 import 'day_bar.dart';
 import 'design.dart';
 import 'meal_page.dart';
+import 'review_page.dart';
 import 'track_view.dart';
+import 'weight_why_page.dart';
 
 /// Obdobie končí prezeraným dneškom a má celé týždne, aby sa víkendy rátali rovnako.
 enum StatsPeriod {
@@ -38,6 +40,9 @@ typedef _Data = ({
   double? estimate,
   int recentClosed,
   int recentWeighed,
+  WeightWhy why,
+  PeriodReview week,
+  double? newGoal,
 });
 
 class StatsPage extends StatefulWidget {
@@ -96,6 +101,9 @@ class _StatsPageState extends State<StatsPage> {
       estimate: (await db.usualOn(to, today: to))?.kcal,
       recentClosed: lately.values.where((d) => d.closed).length,
       recentWeighed: weighed.length,
+      why: await db.weightWhy(to),
+      week: await db.review(ReviewSpan.week.startBefore(to), 7, today: to),
+      newGoal: (await db.goalAdvice(to))?.goalKcal,
     );
     if (_app.movement.status == null) await _app.movement.refresh();
     if (mounted && period == _period) setState(() => _data = data);
@@ -162,6 +170,8 @@ class _StatsPageState extends State<StatsPage> {
 
   List<Widget> _cards(_Data d) => [
     _weight(d),
+    if (d.why.weighings > 0) _why(d.why),
+    _review(d),
     IntrinsicHeight(
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -240,6 +250,50 @@ class _StatsPageState extends State<StatsPage> {
         ],
       ),
     ]);
+  }
+
+  /// Vysvetlenie sa neviaže na zvolené obdobie, vždy je za posledné štyri týždne.
+  Widget _why(WeightWhy w) {
+    return _link(Palette.labelTint, whyTitle(w), w.enough ? () => WeightWhyPage(w) : null, [
+      const SizedBox(height: 4),
+      Text(whyVerdict(w), style: body(14)),
+      if (w.reasons.isNotEmpty)
+        Padding(
+          padding: const EdgeInsets.only(top: 6),
+          child: Text(w.reasons.map(reasonTitle).join(' · '), style: body(14, weight: 700)),
+        ),
+    ]);
+  }
+
+  Widget _review(_Data d) => _link(Palette.mintTint, tr('Týždenný prehľad'), () => ReviewPage(_app), [
+    const SizedBox(height: 4),
+    Text(periodText(d.week), style: body(14)),
+    if (d.newGoal case final kcal?)
+      Padding(
+        padding: const EdgeInsets.only(top: 6),
+        child: Text(tr('Návrh nového cieľa: {0} kcal', [grouped(kcal.round())]), style: body(14, weight: 700)),
+      ),
+  ]);
+
+  /// Karta, ktorá otvorí podrobnosti. Bez [open] sa nedá ťuknúť.
+  Widget _link(Color color, String title, Widget Function()? open, List<Widget> children) {
+    final card = _card(color, [
+      Row(
+        children: [
+          Expanded(child: Text(title, style: display(20))),
+          if (open != null) const Icon(Icons.chevron_right_rounded, color: Palette.ink),
+        ],
+      ),
+      ...children,
+    ]);
+    if (open == null) return card;
+    return Semantics(
+      button: true,
+      child: GestureDetector(
+        onTap: () => Navigator.push(context, MaterialPageRoute<void>(builder: (_) => open())),
+        child: card,
+      ),
+    );
   }
 
   static Widget _legend(Color color, double width, double height, String text) => Row(

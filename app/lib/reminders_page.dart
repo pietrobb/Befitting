@@ -6,6 +6,7 @@ import 'package:flutter/material.dart';
 import 'app_data.dart';
 import 'settings_ui.dart';
 import 'tracking.dart';
+import 'tracking_settings_page.dart';
 
 /// Najviac dve pripomienky denne. Nepotvrdené jedlá ohlási pri zapnutom uzavretí dňa pripomienka uzavretia.
 class RemindersPage extends StatefulWidget {
@@ -17,28 +18,62 @@ class RemindersPage extends StatefulWidget {
   State<RemindersPage> createState() => _RemindersPageState();
 }
 
-class _RemindersPageState extends State<RemindersPage> {
+class _RemindersPageState extends State<RemindersPage> with WidgetsBindingObserver {
   AppData get _app => widget.app;
 
-  Future<void> _set(void Function() change) async {
+  bool _allowed = true;
+
+  bool get _anyOn => _app.weighReminder != null || _app.closeReminder != null || _app.confirmReminder != null;
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addObserver(this);
+    _check();
+  }
+
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    super.dispose();
+  }
+
+  /// Aj po odpovedi na otázku systému a po návrate z nastavení telefónu.
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed) _check();
+  }
+
+  Future<void> _check() async {
+    final allowed = (await Tracking.status()).notificationsAllowed;
+    if (mounted) setState(() => _allowed = allowed);
+  }
+
+  Future<void> _set(void Function() change, {required bool on}) async {
     setState(change);
     await _app.tellPhone();
-    if (!(await Tracking.status()).notificationsAllowed) await Tracking.fix('notifications');
+    await _check();
+    if (on && !_allowed) await Tracking.fix('notifications');
   }
 
   List<Widget> _reminder(String label, String note, int usual, int? now, ValueChanged<int?> set, {bool time = true}) =>
       [
-        SettingsSwitch(label, now != null, (on) => _set(() => set(on ? usual : null)), note: note),
+        SettingsSwitch(label, now != null, (on) => _set(() => set(on ? usual : null), on: on), note: note),
         if (now != null && time)
           SettingsValue(tr('Čas'), '${now ~/ 60}:${'${now % 60}'.padLeft(2, '0')}', () async {
             final t = await askTime(context, TimeOfDay(hour: now ~/ 60, minute: now % 60), tr('Kedy pripomenúť'));
-            if (t != null) await _set(() => set(t.hour * 60 + t.minute));
+            if (t != null) await _set(() => set(t.hour * 60 + t.minute), on: true);
           }),
       ];
 
   @override
   Widget build(BuildContext context) => SettingsScaffold(tr('Pripomienky'), [
     const SizedBox(height: 8),
+    if (_anyOn && !_allowed)
+      ProblemRow(
+        TrackingProblem(tr('Telefón má upozornenia z appky vypnuté, pripomienky neprídu.'), 'notifications'),
+        () => Tracking.fix('notifications'),
+      ),
     ..._reminder(
       tr('Ranné váženie'),
       tr('Keď váha ešte nie je zapísaná.'),

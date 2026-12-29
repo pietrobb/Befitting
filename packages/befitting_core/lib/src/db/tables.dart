@@ -56,6 +56,9 @@ mixin NutrientColumns on Table {
   RealColumn get fat => real()();
   RealColumn get fiber => real().withDefault(const Constant(0))();
   RealColumn get alcohol => real().withDefault(const Constant(0))();
+
+  /// Gramy soli, `null` = nevie sa.
+  RealColumn get salt => real().nullable()();
 }
 
 class Profiles extends Table with Record {

@@ -51,10 +51,11 @@ class AppData extends ChangeNotifier {
   }
 
   /// Keď sa databáza nedá otvoriť, vyhodí jej chybu a súbor zostane, ako bol.
-  static Future<AppData> open(TrackingStatus s, {KeyStore keys = const KeyStore()}) async {
+  static Future<AppData> open(TrackingStatus s, {KeyStore keys = const KeyStore(), LlmClient? llm}) async {
     final dir = Directory(s.tracksDir).parent;
     final db = BefittingDb.file(File('${dir.path}/$databaseFile'));
-    final app = AppData(dir, db, Voice(await rootBundle.loadString('assets/voices/komornik.json')), keys: keys);
+    final voice = Voice(await rootBundle.loadString('assets/voices/komornik.json'));
+    final app = AppData(dir, db, voice, keys: keys, llm: llm);
     try {
       await useLanguage(app.language); // Aj hlásenie o chybe má byť v jazyku používateľa.
       final now = DateTime.now();
@@ -194,7 +195,7 @@ class AppData extends ChangeNotifier {
     return !now.isBefore(DateTime(day.year, day.month, day.day, 0, from));
   }
 
-  /// Povie telefónu, čo má ukázať widget a či ešte treba pripomínať.
+  /// Povie telefónu, čo má ukázať widget, či ešte treba pripomínať a čo má dať spraviť bez otvorenej appky.
   Future<void> tellPhone() async {
     final day = dayKey(today);
     final eaten = (await db.intakeByDay(today, today))[today];
@@ -215,14 +216,27 @@ class AppData extends ChangeNotifier {
       favorites: [
         for (final f in (await db.favoriteMeals()).take(widgetFavorites)) (id: f.favorite.id, name: f.favorite.name),
       ],
+      waiting: await mealsForAi(),
+      backupAt: backupDue,
     );
     await Tracking.reminders(weigh: weighReminder, close: closeReminder, confirm: confirmReminder);
   }
 
   // Týždenná záloha
 
+  static const weeklyPause = Duration(days: 7);
+  static const weeklyRetry = Duration(hours: 6);
+
   /// Posledný pokus v tomto spustení. Neúspešný sa neopakuje pri každom otvorení appky.
   DateTime? weeklyTried;
+
+  /// Kedy má prísť ďalšia záloha, `null` = je vypnutá.
+  DateTime? get backupDue {
+    final w = weekly;
+    if (w == null) return null;
+    if (weeklyTried case final t? when w.failed) return t.add(weeklyRetry);
+    return w.last?.add(weeklyPause) ?? DateTime.fromMillisecondsSinceEpoch(0);
+  }
 
   /// `null` = vypnutá.
   WeeklyBackup? get weekly => switch (_settings['weekly']) {
@@ -498,17 +512,30 @@ class AppData extends ChangeNotifier {
     }
   }
 
-  /// Pošle čakajúce jedlo modelu, `null` = podarilo sa. Pri chybe jedlo zostane čakať.
-  Future<LlmException?> analyze(String meal) async {
-    if (!busy.add(meal)) return failures[meal];
+  final _running = <String, Future<LlmException?>>{};
+
+  /// Pošle čakajúce jedlo modelu, `null` = podarilo sa. Pri chybe jedlo zostane čakať. Kto sa pridá k práve
+  /// spracúvanému jedlu, dostane ten istý výsledok.
+  Future<LlmException?> analyze(String meal) => _running[meal] ??= _analyze(meal).whenComplete(() {
+    _running.remove(meal);
+  });
+
+  /// Poskytovateľ s kľúčom a modelom, ktorý odmietol a sám od seba si to nerozmyslí.
+  Object? _refused;
+  Object get _ai => (provider, model, _key, server);
+
+  Future<LlmException?> _analyze(String meal) async {
+    busy.add(meal);
     failures.remove(meal);
     notifyListeners();
     try {
       await db.setMealFailure(meal, null);
       await db.analyzeMeal(meal, ask: _ask, readPhoto: _photo);
+      _refused = null;
       return null;
     } on LlmException catch (e) {
       if (e.aboutMeal) await db.setMealFailure(meal, e.failure);
+      if (!e.aboutMeal && !e.temporary) _refused = _ai;
       return failures[meal] = e;
     } finally {
       busy.remove(meal);
@@ -520,10 +547,22 @@ class AppData extends ChangeNotifier {
   Future<void> processWaiting() async {
     if (!hasAi) return;
     for (final id in await db.waitingMeals()) {
-      if (busy.contains(id)) continue;
       final e = await analyze(id);
       if (e != null && !e.aboutMeal) return;
     }
+  }
+
+  /// Koľko jedál má zmysel poslať AI bez zásahu používateľa.
+  Future<int> mealsForAi() async => !hasAi || _refused == _ai ? 0 : (await db.waitingMeals()).length;
+
+  /// Práca bez obrazovky sa má zahodiť. Jedlá zostanú čakať, nehotová záloha zmizne.
+  bool stopped = false;
+  void Function()? stopZip;
+
+  void stopWork() {
+    stopped = true;
+    llm.close();
+    stopZip?.call();
   }
 
   void changed() => notifyListeners();

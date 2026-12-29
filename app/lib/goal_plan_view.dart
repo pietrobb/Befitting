@@ -25,6 +25,8 @@ class GoalPlanView extends StatelessWidget {
   final DateTime today;
   final ValueChanged<double> onGoal;
 
+  static String paceName(LossPace p) => tr(_paces[p]!.$1);
+
   static const _paces = {
     LossPace.gentle: ('Mierne', 'Zmenu na tanieri si takmer nevšimnete.'),
     LossPace.steady: ('Primerane', 'Odporúčam. Vidno výsledky a dá sa pri tom normálne žiť.'),

@@ -280,10 +280,10 @@ void main() {
     final files = await db.csvFiles(today);
     List<String> lines(String name) => files[name]!.substring(1).trimRight().split('\r\n');
     expect(lines('dni.csv').first, startsWith('deň;uzavretý;príjem kcal;'));
-    expect(lines('dni.csv')[1], startsWith('2026-05-01;áno;150;5,13;28,8;0,6;0;0;98,2;101;7000;'));
+    expect(lines('dni.csv')[1], startsWith('2026-05-01;áno;150;5,13;28,8;0,6;0;0;;98,2;101;7000;'));
     expect(lines('dni.csv')[2], startsWith('2026-05-02;nie;;'));
     expect(lines('jedla.csv'), hasLength(2)); // len potvrdené
-    expect(lines('jedla.csv')[1], '2026-05-01;2026-05-01 12:30;obed;"chlieb; ""domáci""";150;5,13;28,8;0,6;0;0');
+    expect(lines('jedla.csv')[1], '2026-05-01;2026-05-01 12:30;obed;"chlieb; ""domáci""";150;5,13;28,8;0,6;0;0;');
     expect(lines('polozky.csv')[1], contains(";'=chlieb;60;g;150;"));
     expect(lines('polozky.csv')[1], endsWith(';obal'));
     expect(lines('miery.csv'), hasLength(3));

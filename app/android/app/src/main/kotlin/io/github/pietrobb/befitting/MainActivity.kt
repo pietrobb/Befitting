@@ -25,14 +25,21 @@ class MainActivity : FlutterActivity() {
     private var dictation: MethodChannel.Result? = null
     private var scanning: MethodChannel.Result? = null
     private var choosing: MethodChannel.Result? = null
+    private var worker: Worker? = null
 
     /** Čaká na miesto, ktoré používateľ vyberie: čo uložiť, alebo `null` pri otváraní súboru. */
     private var picking: Pair<File?, MethodChannel.Result>? = null
 
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
-        MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "befitting/tracking")
-            .setMethodCallHandler(::onCall)
+        val channel = MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "befitting/tracking")
+        channel.setMethodCallHandler(::onCall)
+        worker = Background.screenOn(this, channel)
+    }
+
+    override fun cleanUpFlutterEngine(flutterEngine: FlutterEngine) {
+        worker?.let(Background::screenOff)
+        super.cleanUpFlutterEngine(flutterEngine)
     }
 
     override fun onResume() {
@@ -43,7 +50,8 @@ class MainActivity : FlutterActivity() {
 
     private fun onCall(call: MethodCall, result: MethodChannel.Result) {
         when (call.method) {
-            "status" -> result.success(Tracking.status(this))
+            // Prvé volanie obrazovky. Práca bez nej musí najprv zavrieť dáta.
+            "status" -> Background.whenFree { result.success(Tracking.status(this)) }
             "setEnabled" -> { Tracking.setEnabled(this, call.arguments as Boolean) { result.success(null) } }
             "goOut" -> result.success(Tracking.start(this, TrackingService.ACTION_MANUAL_START, call.arguments as String))
             "stop" -> result.success(Tracking.start(this, TrackingService.ACTION_MANUAL_STOP))
@@ -54,30 +62,8 @@ class MainActivity : FlutterActivity() {
             }
             "delete" -> { Tracking.files(this).delete(call.arguments as String) { result.success(null) } }
             "fix" -> { fix(call.arguments as String); result.success(null) }
-            "today" -> {
-                Today(this).save(
-                    call.argument<String>("day")!!, call.argument<Int>("kcal")!!, call.argument<Int>("goal"),
-                    call.argument<Boolean>("weighed")!!, call.argument<Boolean>("closed")!!,
-                    call.argument<Int>("unconfirmed")!!,
-                    call.argument<List<Map<String, String>>>("favorites")!!.map { it["id"]!! to it["name"]!! },
-                )
-                TodayWidget.refresh(this)
-                Reminders.hideDone(this)
-                result.success(null)
-            }
-            "reminders" -> {
-                Reminders.set(this, Reminder.WEIGH, call.argument<Int>("weigh"))
-                Reminders.set(this, Reminder.CLOSE, call.argument<Int>("close"))
-                Reminders.set(this, Reminder.CONFIRM, call.argument<Int>("confirm"))
-                result.success(null)
-            }
+            "askNotifications" -> { if (!askedNotifications) askNotifications(); result.success(null) }
             "launchedBy" -> result.success(launchedBy())
-            "language" -> {
-                Language.save(this, call.arguments as String)
-                TodayWidget.refresh(this)
-                Tracking.arm(this) // Prepíše aj trvalé upozornenie.
-                result.success(null)
-            }
             "comeBack" -> {
                 val top = Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP
                 startActivity(Intent(this, MainActivity::class.java).addFlags(top))
@@ -106,14 +92,6 @@ class MainActivity : FlutterActivity() {
                     result.error("missing", e.message, null)
                 }
             }
-            "saveToFolder" -> {
-                val folder = Uri.parse(call.argument<String>("folder")!!)
-                val file = File(call.argument<String>("path")!!)
-                thread {
-                    val done = runCatching { BackupFolder(this, folder).save(file) }
-                    runOnUiThread { done.fold({ result.success(null) }, { result.error("folder", it.message, null) }) }
-                }
-            }
             "saveToGallery" -> {
                 val photo = File(call.arguments as String)
                 thread {
@@ -129,7 +107,7 @@ class MainActivity : FlutterActivity() {
                 cacheDir.listFiles().orEmpty().forEach { it.deleteRecursively() }
                 result.success(null)
             }
-            else -> result.notImplemented()
+            else -> if (!callWithoutScreen(this, call, result)) result.notImplemented()
         }
     }
 
@@ -141,11 +119,30 @@ class MainActivity : FlutterActivity() {
             "location" -> ask(Tracking.LOCATION, "android.permission.ACCESS_COARSE_LOCATION")
             "background" -> ask(Tracking.BACKGROUND)
             "activity" -> ask(Tracking.ACTIVITY)
-            "notifications" -> ask(Tracking.NOTIFICATIONS)
+            // Po druhom odmietnutí systém otázku už neukáže, vtedy pomôžu len nastavenia.
+            "notifications" ->
+                if (Build.VERSION.SDK_INT >= 33 &&
+                    (!askedNotifications || shouldShowRequestPermissionRationale(Tracking.NOTIFICATIONS))
+                ) {
+                    askNotifications()
+                } else {
+                    startActivity(
+                        Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS).putExtra(Settings.EXTRA_APP_PACKAGE, packageName),
+                    )
+                }
             "battery" -> startActivity(Intent(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS, app))
             "gpsOn" -> startActivity(Intent(Settings.ACTION_LOCATION_SOURCE_SETTINGS))
             "settings" -> startActivity(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, app))
         }
+    }
+
+    private val asked by lazy { getSharedPreferences("asked", MODE_PRIVATE) }
+    private val askedNotifications get() = asked.getBoolean("notifications", false)
+
+    private fun askNotifications() {
+        if (Build.VERSION.SDK_INT < 33) return
+        asked.edit().putBoolean("notifications", true).apply()
+        ask(Tracking.NOTIFICATIONS)
     }
 
     /** Rozpoznanie reči poskytuje telefón, appka zvuk nenahráva ani nepotrebuje povolenie na mikrofón. */

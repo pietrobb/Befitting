@@ -410,10 +410,12 @@ void main() {
       final next = last.add(const Duration(days: 8));
       expect(await run(next), isFalse);
       expect((app.weekly!.failed, app.weekly!.last), (true, last));
+      expect(app.backupDue, next.add(const Duration(hours: 6)));
       expect(await app.backUpWeekly(next.add(const Duration(minutes: 5))), isNull);
       folder = gone;
       expect(await app.backUpWeekly(next.add(const Duration(hours: 7))), isTrue);
       expect(app.weekly!.failed, isFalse);
+      expect(app.backupDue, app.weekly!.last!.add(const Duration(days: 7)));
     });
 
     test('bez hesla sa nechránená záloha nikam nepošle a počas záznamu sa počká', () async {

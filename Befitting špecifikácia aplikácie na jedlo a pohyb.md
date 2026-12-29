@@ -238,6 +238,25 @@ Appka má šesť obrazoviek a tlačidlo Pridať dostupné odvšadiaľ. Spodné m
 | Skutočná spotreba s rozsahom | Koľko naozaj spálim? |
 | Kilometre a stúpanie po týždňoch | Hýbem sa rovnako ako minulý mesiac? |
 
+### Prečo sa váha hýbe alebo stojí
+
+Vysvetlenie je v Štatistikách a vždy za posledné štyri týždne. Treba 14 dní a 10 vážení, posledné najviac týždeň staré.
+
+- **Trend:** priamka cez všetky váženia. Váha klesá alebo rastie, len ak je zmena väčšia než dve štandardné odchýlky, inak stojí.
+- **Príjem a výdaj:** priemer uzavretých dní, spotreba z váhy a prekročenie cieľa od 100 kcal. Treba 80 % uzavretých dní.
+- **Vzorec:** ak čaká o viac než 10 % (a dve odchýlky) vyššiu spotrebu, než vyšla. Appka uvedie obe príčiny, chýbajúci zápis aj nižšiu spotrebu, a nerozhoduje medzi nimi.
+- **Neúplné dni:** neuzavreté od 10 % a uzavreté s menej než polovicou bežného príjmu.
+- **Soľ:** tri dni pred posledným vážením proti dňom pred nimi, od 2 g a 30 % viac. Ráta sa len deň, v ktorom je soľ známa aspoň pri 80 % kalórií. Neznáma soľ nie je nula.
+- **Alkohol** od 50 kcal denne, **zaznamenaný pohyb** pri zmene od 50 kcal a 25 % medzi polovicami obdobia, **pás** pri zmenšení od 1 cm, keď váha neklesla.
+- Na čo údaje nestačia, je vypísané zvlášť. Koľko z váhy je voda, appka neodhaduje.
+
+### Týždenný prehľad a návrh cieľa
+
+- Porovnáva skončený týždeň alebo štyri týždne (od pondelka) s rovnako dlhým obdobím pred nimi. Chýbajúci údaj je „bez údajov“, nie nula.
+- Rozdiel priemernej váhy menší než dve štandardné odchýlky označí ako bežné kolísanie.
+- Cieľ navrhuje len zo spotreby zmeranej aspoň z 28 dní a len pri chudnutí na zdravú váhu. Doterajší cieľ je v poriadku medzi 0,25 a 0,75 % hmotnosti týždenne, inak navrhne 0,5 %, a ak by to bolo pod bezpečnou hranicou, 0,25 %.
+- Rozdiel menší než 100 kcal alebo než presnosť merania nie je dôvod na zmenu. Cieľ zmení až používateľ ťuknutím a dá sa vrátiť.
+
 ### Ovládanie
 
 - Widget na ploche: Pridať jedlo, Idem von, dnešný súčet. Po zväčšení na výšku aj prvé tri obľúbené jedlá.
@@ -402,7 +421,7 @@ Všetko je v jednej databáze SQLite v telefóne. Hodnoty jedla sa ukladajú pri
 | recipe | názov, hmotnosť hotového jedla v g |
 | recipe\_item | recept, potravina, gramy |
 | meal | čas, časť dňa, pôvodný text, stav (čaká, na potvrdenie, potvrdené) |
-| meal\_item | jedlo, názov, gramy, kcal, bielkoviny, sacharidy, tuky, vláknina, alkohol v g, zdroj, istota, rozsah gramov |
+| meal\_item | jedlo, názov, gramy, kcal, bielkoviny, sacharidy, tuky, vláknina, alkohol v g, soľ v g (prázdna = nevie sa), zdroj, istota, rozsah gramov |
 | photo | jedlo, cesta k súboru, typ (obal, tanier) |
 | body\_measure | čas, typ (váha, pás), hodnota, zdroj |
 | day | dátum, uzavretý áno alebo nie, spánok, pocit, poznámka |
@@ -480,7 +499,7 @@ Appka nemá vlastný server. Von ide len to, čo používateľ zapne.
 - Úplná záloha: ZIP so všetkými tabuľkami v JSON a číslom verzie formátu, trasami, fotkami a nastaveniami. Nepovinné heslo ju zašifruje. Kľúč AI v nej nie je.
 - Obnova nahradí obsah appky. Predošlý stav sa odloží a dá sa vrátiť.
 - GPX: trasy bez výšok. Okruh 200 m okolo začiatku a konca každej trasy sa predvolene vynechá.
-- Automatická týždenná záloha do zvoleného priečinka, šifrovaná heslom. Spraví sa pri otvorení appky, zostávajú štyri najnovšie a neúspech ukáže obrazovka Dnes. Zabudnuté heslo sa nedá obnoviť a appka to povie pred zapnutím.
+- Automatická týždenná záloha do zvoleného priečinka, šifrovaná heslom. Spraví sa aj bez otvorenia appky, zostávajú štyri najnovšie a neúspech ukáže obrazovka Dnes. Zabudnuté heslo sa nedá obnoviť a appka to povie pred zapnutím.
 
 ### Import
 
@@ -505,7 +524,7 @@ Verzia 1.0 je hotová, keď prejdú všetky tieto testy.
 | T9 Týždeň v teréne | bežné nosenie telefónu 7 dní | zachytených aspoň 95 % prechádzok nad 10 min, žiadna jazda autom ako chôdza, 10 min chodenia po dome bez uloženej trasy |
 | T10 Stúpanie | okruh so známym prevýšením, 5 prechodov | odchýlka najviac 10 % alebo 10 m |
 | T11 Reštart | telefón reštartovaný počas dňa | ďalšia prechádzka sa zaznamená bez otvorenia appky (Android) |
-| T12 Bez internetu | 3 jedlá v režime lietadlo | po pripojení sa spracujú, nič sa nestratí |
+| T12 Bez internetu | 3 jedlá v režime lietadlo | po pripojení sa spracujú aj bez otvorenia appky, nič sa nestratí |
 | T13 Záloha | export, nová inštalácia, import | rovnaký počet záznamov aj súčty |
 | T14 Batéria | hodina záznamu, deň v pokoji | najviac 5 % a 2 % |
 

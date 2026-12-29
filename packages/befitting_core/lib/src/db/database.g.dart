@@ -610,6 +610,15 @@ class $FoodsTable extends Foods with TableInfo<$FoodsTable, Food> {
     requiredDuringInsert: false,
     defaultValue: const Constant(0),
   );
+  static const VerificationMeta _saltMeta = const VerificationMeta('salt');
+  @override
+  late final GeneratedColumn<double> salt = GeneratedColumn<double>(
+    'salt',
+    aliasedName,
+    true,
+    type: DriftSqlType.double,
+    requiredDuringInsert: false,
+  );
   static const VerificationMeta _nameMeta = const VerificationMeta('name');
   @override
   late final GeneratedColumn<String> name = GeneratedColumn<String>(
@@ -690,6 +699,7 @@ class $FoodsTable extends Foods with TableInfo<$FoodsTable, Food> {
     fat,
     fiber,
     alcohol,
+    salt,
     name,
     brand,
     barcode,
@@ -740,6 +750,9 @@ class $FoodsTable extends Foods with TableInfo<$FoodsTable, Food> {
     if (data.containsKey('alcohol')) {
       context.handle(_alcoholMeta, alcohol.isAcceptableOrUnknown(data['alcohol']!, _alcoholMeta));
     }
+    if (data.containsKey('salt')) {
+      context.handle(_saltMeta, salt.isAcceptableOrUnknown(data['salt']!, _saltMeta));
+    }
     if (data.containsKey('name')) {
       context.handle(_nameMeta, name.isAcceptableOrUnknown(data['name']!, _nameMeta));
     } else if (isInserting) {
@@ -771,6 +784,7 @@ class $FoodsTable extends Foods with TableInfo<$FoodsTable, Food> {
       fat: attachedDatabase.typeMapping.read(DriftSqlType.double, data['${effectivePrefix}fat'])!,
       fiber: attachedDatabase.typeMapping.read(DriftSqlType.double, data['${effectivePrefix}fiber'])!,
       alcohol: attachedDatabase.typeMapping.read(DriftSqlType.double, data['${effectivePrefix}alcohol'])!,
+      salt: attachedDatabase.typeMapping.read(DriftSqlType.double, data['${effectivePrefix}salt']),
       name: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}name'])!,
       brand: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}brand']),
       barcode: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}barcode']),
@@ -821,6 +835,9 @@ class Food extends DataClass implements Insertable<Food> {
   final double fat;
   final double fiber;
   final double alcohol;
+
+  /// Gramy soli, `null` = nevie sa.
+  final double? salt;
   final String name;
   final String? brand;
   final String? barcode;
@@ -842,6 +859,7 @@ class Food extends DataClass implements Insertable<Food> {
     required this.fat,
     required this.fiber,
     required this.alcohol,
+    this.salt,
     required this.name,
     this.brand,
     this.barcode,
@@ -864,6 +882,9 @@ class Food extends DataClass implements Insertable<Food> {
     map['fat'] = Variable<double>(fat);
     map['fiber'] = Variable<double>(fiber);
     map['alcohol'] = Variable<double>(alcohol);
+    if (!nullToAbsent || salt != null) {
+      map['salt'] = Variable<double>(salt);
+    }
     map['name'] = Variable<String>(name);
     if (!nullToAbsent || brand != null) {
       map['brand'] = Variable<String>(brand);
@@ -899,6 +920,7 @@ class Food extends DataClass implements Insertable<Food> {
       fat: Value(fat),
       fiber: Value(fiber),
       alcohol: Value(alcohol),
+      salt: salt == null && nullToAbsent ? const Value.absent() : Value(salt),
       name: Value(name),
       brand: brand == null && nullToAbsent ? const Value.absent() : Value(brand),
       barcode: barcode == null && nullToAbsent ? const Value.absent() : Value(barcode),
@@ -921,6 +943,7 @@ class Food extends DataClass implements Insertable<Food> {
       fat: serializer.fromJson<double>(json['fat']),
       fiber: serializer.fromJson<double>(json['fiber']),
       alcohol: serializer.fromJson<double>(json['alcohol']),
+      salt: serializer.fromJson<double?>(json['salt']),
       name: serializer.fromJson<String>(json['name']),
       brand: serializer.fromJson<String?>(json['brand']),
       barcode: serializer.fromJson<String?>(json['barcode']),
@@ -943,6 +966,7 @@ class Food extends DataClass implements Insertable<Food> {
       'fat': serializer.toJson<double>(fat),
       'fiber': serializer.toJson<double>(fiber),
       'alcohol': serializer.toJson<double>(alcohol),
+      'salt': serializer.toJson<double?>(salt),
       'name': serializer.toJson<String>(name),
       'brand': serializer.toJson<String?>(brand),
       'barcode': serializer.toJson<String?>(barcode),
@@ -963,6 +987,7 @@ class Food extends DataClass implements Insertable<Food> {
     double? fat,
     double? fiber,
     double? alcohol,
+    Value<double?> salt = const Value.absent(),
     String? name,
     Value<String?> brand = const Value.absent(),
     Value<String?> barcode = const Value.absent(),
@@ -980,6 +1005,7 @@ class Food extends DataClass implements Insertable<Food> {
     fat: fat ?? this.fat,
     fiber: fiber ?? this.fiber,
     alcohol: alcohol ?? this.alcohol,
+    salt: salt.present ? salt.value : this.salt,
     name: name ?? this.name,
     brand: brand.present ? brand.value : this.brand,
     barcode: barcode.present ? barcode.value : this.barcode,
@@ -999,6 +1025,7 @@ class Food extends DataClass implements Insertable<Food> {
       fat: data.fat.present ? data.fat.value : this.fat,
       fiber: data.fiber.present ? data.fiber.value : this.fiber,
       alcohol: data.alcohol.present ? data.alcohol.value : this.alcohol,
+      salt: data.salt.present ? data.salt.value : this.salt,
       name: data.name.present ? data.name.value : this.name,
       brand: data.brand.present ? data.brand.value : this.brand,
       barcode: data.barcode.present ? data.barcode.value : this.barcode,
@@ -1021,6 +1048,7 @@ class Food extends DataClass implements Insertable<Food> {
           ..write('fat: $fat, ')
           ..write('fiber: $fiber, ')
           ..write('alcohol: $alcohol, ')
+          ..write('salt: $salt, ')
           ..write('name: $name, ')
           ..write('brand: $brand, ')
           ..write('barcode: $barcode, ')
@@ -1043,6 +1071,7 @@ class Food extends DataClass implements Insertable<Food> {
     fat,
     fiber,
     alcohol,
+    salt,
     name,
     brand,
     barcode,
@@ -1064,6 +1093,7 @@ class Food extends DataClass implements Insertable<Food> {
           other.fat == this.fat &&
           other.fiber == this.fiber &&
           other.alcohol == this.alcohol &&
+          other.salt == this.salt &&
           other.name == this.name &&
           other.brand == this.brand &&
           other.barcode == this.barcode &&
@@ -1083,6 +1113,7 @@ class FoodsCompanion extends UpdateCompanion<Food> {
   final Value<double> fat;
   final Value<double> fiber;
   final Value<double> alcohol;
+  final Value<double?> salt;
   final Value<String> name;
   final Value<String?> brand;
   final Value<String?> barcode;
@@ -1101,6 +1132,7 @@ class FoodsCompanion extends UpdateCompanion<Food> {
     this.fat = const Value.absent(),
     this.fiber = const Value.absent(),
     this.alcohol = const Value.absent(),
+    this.salt = const Value.absent(),
     this.name = const Value.absent(),
     this.brand = const Value.absent(),
     this.barcode = const Value.absent(),
@@ -1120,6 +1152,7 @@ class FoodsCompanion extends UpdateCompanion<Food> {
     required double fat,
     this.fiber = const Value.absent(),
     this.alcohol = const Value.absent(),
+    this.salt = const Value.absent(),
     required String name,
     this.brand = const Value.absent(),
     this.barcode = const Value.absent(),
@@ -1144,6 +1177,7 @@ class FoodsCompanion extends UpdateCompanion<Food> {
     Expression<double>? fat,
     Expression<double>? fiber,
     Expression<double>? alcohol,
+    Expression<double>? salt,
     Expression<String>? name,
     Expression<String>? brand,
     Expression<String>? barcode,
@@ -1163,6 +1197,7 @@ class FoodsCompanion extends UpdateCompanion<Food> {
       if (fat != null) 'fat': fat,
       if (fiber != null) 'fiber': fiber,
       if (alcohol != null) 'alcohol': alcohol,
+      if (salt != null) 'salt': salt,
       if (name != null) 'name': name,
       if (brand != null) 'brand': brand,
       if (barcode != null) 'barcode': barcode,
@@ -1184,6 +1219,7 @@ class FoodsCompanion extends UpdateCompanion<Food> {
     Value<double>? fat,
     Value<double>? fiber,
     Value<double>? alcohol,
+    Value<double?>? salt,
     Value<String>? name,
     Value<String?>? brand,
     Value<String?>? barcode,
@@ -1203,6 +1239,7 @@ class FoodsCompanion extends UpdateCompanion<Food> {
       fat: fat ?? this.fat,
       fiber: fiber ?? this.fiber,
       alcohol: alcohol ?? this.alcohol,
+      salt: salt ?? this.salt,
       name: name ?? this.name,
       brand: brand ?? this.brand,
       barcode: barcode ?? this.barcode,
@@ -1241,6 +1278,9 @@ class FoodsCompanion extends UpdateCompanion<Food> {
     }
     if (alcohol.present) {
       map['alcohol'] = Variable<double>(alcohol.value);
+    }
+    if (salt.present) {
+      map['salt'] = Variable<double>(salt.value);
     }
     if (name.present) {
       map['name'] = Variable<String>(name.value);
@@ -1283,6 +1323,7 @@ class FoodsCompanion extends UpdateCompanion<Food> {
           ..write('fat: $fat, ')
           ..write('fiber: $fiber, ')
           ..write('alcohol: $alcohol, ')
+          ..write('salt: $salt, ')
           ..write('name: $name, ')
           ..write('brand: $brand, ')
           ..write('barcode: $barcode, ')
@@ -2559,6 +2600,15 @@ class $MealItemsTable extends MealItems with TableInfo<$MealItemsTable, MealItem
     requiredDuringInsert: false,
     defaultValue: const Constant(0),
   );
+  static const VerificationMeta _saltMeta = const VerificationMeta('salt');
+  @override
+  late final GeneratedColumn<double> salt = GeneratedColumn<double>(
+    'salt',
+    aliasedName,
+    true,
+    type: DriftSqlType.double,
+    requiredDuringInsert: false,
+  );
   static const VerificationMeta _mealMeta = const VerificationMeta('meal');
   @override
   late final GeneratedColumn<String> meal = GeneratedColumn<String>(
@@ -2678,6 +2728,7 @@ class $MealItemsTable extends MealItems with TableInfo<$MealItemsTable, MealItem
     fat,
     fiber,
     alcohol,
+    salt,
     meal,
     name,
     grams,
@@ -2732,6 +2783,9 @@ class $MealItemsTable extends MealItems with TableInfo<$MealItemsTable, MealItem
     if (data.containsKey('alcohol')) {
       context.handle(_alcoholMeta, alcohol.isAcceptableOrUnknown(data['alcohol']!, _alcoholMeta));
     }
+    if (data.containsKey('salt')) {
+      context.handle(_saltMeta, salt.isAcceptableOrUnknown(data['salt']!, _saltMeta));
+    }
     if (data.containsKey('meal')) {
       context.handle(_mealMeta, meal.isAcceptableOrUnknown(data['meal']!, _mealMeta));
     } else if (isInserting) {
@@ -2779,6 +2833,7 @@ class $MealItemsTable extends MealItems with TableInfo<$MealItemsTable, MealItem
       fat: attachedDatabase.typeMapping.read(DriftSqlType.double, data['${effectivePrefix}fat'])!,
       fiber: attachedDatabase.typeMapping.read(DriftSqlType.double, data['${effectivePrefix}fiber'])!,
       alcohol: attachedDatabase.typeMapping.read(DriftSqlType.double, data['${effectivePrefix}alcohol'])!,
+      salt: attachedDatabase.typeMapping.read(DriftSqlType.double, data['${effectivePrefix}salt']),
       meal: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}meal'])!,
       name: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}name'])!,
       grams: attachedDatabase.typeMapping.read(DriftSqlType.double, data['${effectivePrefix}grams'])!,
@@ -2833,6 +2888,9 @@ class MealItem extends DataClass implements Insertable<MealItem> {
   final double fat;
   final double fiber;
   final double alcohol;
+
+  /// Gramy soli, `null` = nevie sa.
+  final double? salt;
   final String meal;
   final String name;
 
@@ -2863,6 +2921,7 @@ class MealItem extends DataClass implements Insertable<MealItem> {
     required this.fat,
     required this.fiber,
     required this.alcohol,
+    this.salt,
     required this.meal,
     required this.name,
     required this.grams,
@@ -2889,6 +2948,9 @@ class MealItem extends DataClass implements Insertable<MealItem> {
     map['fat'] = Variable<double>(fat);
     map['fiber'] = Variable<double>(fiber);
     map['alcohol'] = Variable<double>(alcohol);
+    if (!nullToAbsent || salt != null) {
+      map['salt'] = Variable<double>(salt);
+    }
     map['meal'] = Variable<String>(meal);
     map['name'] = Variable<String>(name);
     map['grams'] = Variable<double>(grams);
@@ -2930,6 +2992,7 @@ class MealItem extends DataClass implements Insertable<MealItem> {
       fat: Value(fat),
       fiber: Value(fiber),
       alcohol: Value(alcohol),
+      salt: salt == null && nullToAbsent ? const Value.absent() : Value(salt),
       meal: Value(meal),
       name: Value(name),
       grams: Value(grams),
@@ -2956,6 +3019,7 @@ class MealItem extends DataClass implements Insertable<MealItem> {
       fat: serializer.fromJson<double>(json['fat']),
       fiber: serializer.fromJson<double>(json['fiber']),
       alcohol: serializer.fromJson<double>(json['alcohol']),
+      salt: serializer.fromJson<double?>(json['salt']),
       meal: serializer.fromJson<String>(json['meal']),
       name: serializer.fromJson<String>(json['name']),
       grams: serializer.fromJson<double>(json['grams']),
@@ -2982,6 +3046,7 @@ class MealItem extends DataClass implements Insertable<MealItem> {
       'fat': serializer.toJson<double>(fat),
       'fiber': serializer.toJson<double>(fiber),
       'alcohol': serializer.toJson<double>(alcohol),
+      'salt': serializer.toJson<double?>(salt),
       'meal': serializer.toJson<String>(meal),
       'name': serializer.toJson<String>(name),
       'grams': serializer.toJson<double>(grams),
@@ -3006,6 +3071,7 @@ class MealItem extends DataClass implements Insertable<MealItem> {
     double? fat,
     double? fiber,
     double? alcohol,
+    Value<double?> salt = const Value.absent(),
     String? meal,
     String? name,
     double? grams,
@@ -3027,6 +3093,7 @@ class MealItem extends DataClass implements Insertable<MealItem> {
     fat: fat ?? this.fat,
     fiber: fiber ?? this.fiber,
     alcohol: alcohol ?? this.alcohol,
+    salt: salt.present ? salt.value : this.salt,
     meal: meal ?? this.meal,
     name: name ?? this.name,
     grams: grams ?? this.grams,
@@ -3050,6 +3117,7 @@ class MealItem extends DataClass implements Insertable<MealItem> {
       fat: data.fat.present ? data.fat.value : this.fat,
       fiber: data.fiber.present ? data.fiber.value : this.fiber,
       alcohol: data.alcohol.present ? data.alcohol.value : this.alcohol,
+      salt: data.salt.present ? data.salt.value : this.salt,
       meal: data.meal.present ? data.meal.value : this.meal,
       name: data.name.present ? data.name.value : this.name,
       grams: data.grams.present ? data.grams.value : this.grams,
@@ -3076,6 +3144,7 @@ class MealItem extends DataClass implements Insertable<MealItem> {
           ..write('fat: $fat, ')
           ..write('fiber: $fiber, ')
           ..write('alcohol: $alcohol, ')
+          ..write('salt: $salt, ')
           ..write('meal: $meal, ')
           ..write('name: $name, ')
           ..write('grams: $grams, ')
@@ -3093,7 +3162,7 @@ class MealItem extends DataClass implements Insertable<MealItem> {
   }
 
   @override
-  int get hashCode => Object.hash(
+  int get hashCode => Object.hashAll([
     id,
     deletedAt,
     kcal,
@@ -3102,6 +3171,7 @@ class MealItem extends DataClass implements Insertable<MealItem> {
     fat,
     fiber,
     alcohol,
+    salt,
     meal,
     name,
     grams,
@@ -3114,7 +3184,7 @@ class MealItem extends DataClass implements Insertable<MealItem> {
     edited,
     food,
     foodGroup,
-  );
+  ]);
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
@@ -3127,6 +3197,7 @@ class MealItem extends DataClass implements Insertable<MealItem> {
           other.fat == this.fat &&
           other.fiber == this.fiber &&
           other.alcohol == this.alcohol &&
+          other.salt == this.salt &&
           other.meal == this.meal &&
           other.name == this.name &&
           other.grams == this.grams &&
@@ -3150,6 +3221,7 @@ class MealItemsCompanion extends UpdateCompanion<MealItem> {
   final Value<double> fat;
   final Value<double> fiber;
   final Value<double> alcohol;
+  final Value<double?> salt;
   final Value<String> meal;
   final Value<String> name;
   final Value<double> grams;
@@ -3172,6 +3244,7 @@ class MealItemsCompanion extends UpdateCompanion<MealItem> {
     this.fat = const Value.absent(),
     this.fiber = const Value.absent(),
     this.alcohol = const Value.absent(),
+    this.salt = const Value.absent(),
     this.meal = const Value.absent(),
     this.name = const Value.absent(),
     this.grams = const Value.absent(),
@@ -3195,6 +3268,7 @@ class MealItemsCompanion extends UpdateCompanion<MealItem> {
     required double fat,
     this.fiber = const Value.absent(),
     this.alcohol = const Value.absent(),
+    this.salt = const Value.absent(),
     required String meal,
     required String name,
     required double grams,
@@ -3225,6 +3299,7 @@ class MealItemsCompanion extends UpdateCompanion<MealItem> {
     Expression<double>? fat,
     Expression<double>? fiber,
     Expression<double>? alcohol,
+    Expression<double>? salt,
     Expression<String>? meal,
     Expression<String>? name,
     Expression<double>? grams,
@@ -3248,6 +3323,7 @@ class MealItemsCompanion extends UpdateCompanion<MealItem> {
       if (fat != null) 'fat': fat,
       if (fiber != null) 'fiber': fiber,
       if (alcohol != null) 'alcohol': alcohol,
+      if (salt != null) 'salt': salt,
       if (meal != null) 'meal': meal,
       if (name != null) 'name': name,
       if (grams != null) 'grams': grams,
@@ -3273,6 +3349,7 @@ class MealItemsCompanion extends UpdateCompanion<MealItem> {
     Value<double>? fat,
     Value<double>? fiber,
     Value<double>? alcohol,
+    Value<double?>? salt,
     Value<String>? meal,
     Value<String>? name,
     Value<double>? grams,
@@ -3296,6 +3373,7 @@ class MealItemsCompanion extends UpdateCompanion<MealItem> {
       fat: fat ?? this.fat,
       fiber: fiber ?? this.fiber,
       alcohol: alcohol ?? this.alcohol,
+      salt: salt ?? this.salt,
       meal: meal ?? this.meal,
       name: name ?? this.name,
       grams: grams ?? this.grams,
@@ -3338,6 +3416,9 @@ class MealItemsCompanion extends UpdateCompanion<MealItem> {
     }
     if (alcohol.present) {
       map['alcohol'] = Variable<double>(alcohol.value);
+    }
+    if (salt.present) {
+      map['salt'] = Variable<double>(salt.value);
     }
     if (meal.present) {
       map['meal'] = Variable<String>(meal.value);
@@ -3392,6 +3473,7 @@ class MealItemsCompanion extends UpdateCompanion<MealItem> {
           ..write('fat: $fat, ')
           ..write('fiber: $fiber, ')
           ..write('alcohol: $alcohol, ')
+          ..write('salt: $salt, ')
           ..write('meal: $meal, ')
           ..write('name: $name, ')
           ..write('grams: $grams, ')
@@ -3754,6 +3836,15 @@ class $FavoriteItemsTable extends FavoriteItems with TableInfo<$FavoriteItemsTab
     requiredDuringInsert: false,
     defaultValue: const Constant(0),
   );
+  static const VerificationMeta _saltMeta = const VerificationMeta('salt');
+  @override
+  late final GeneratedColumn<double> salt = GeneratedColumn<double>(
+    'salt',
+    aliasedName,
+    true,
+    type: DriftSqlType.double,
+    requiredDuringInsert: false,
+  );
   static const VerificationMeta _favoriteMeta = const VerificationMeta('favorite');
   @override
   late final GeneratedColumn<String> favorite = GeneratedColumn<String>(
@@ -3862,6 +3953,7 @@ class $FavoriteItemsTable extends FavoriteItems with TableInfo<$FavoriteItemsTab
     fat,
     fiber,
     alcohol,
+    salt,
     favorite,
     name,
     grams,
@@ -3915,6 +4007,9 @@ class $FavoriteItemsTable extends FavoriteItems with TableInfo<$FavoriteItemsTab
     if (data.containsKey('alcohol')) {
       context.handle(_alcoholMeta, alcohol.isAcceptableOrUnknown(data['alcohol']!, _alcoholMeta));
     }
+    if (data.containsKey('salt')) {
+      context.handle(_saltMeta, salt.isAcceptableOrUnknown(data['salt']!, _saltMeta));
+    }
     if (data.containsKey('favorite')) {
       context.handle(_favoriteMeta, favorite.isAcceptableOrUnknown(data['favorite']!, _favoriteMeta));
     } else if (isInserting) {
@@ -3959,6 +4054,7 @@ class $FavoriteItemsTable extends FavoriteItems with TableInfo<$FavoriteItemsTab
       fat: attachedDatabase.typeMapping.read(DriftSqlType.double, data['${effectivePrefix}fat'])!,
       fiber: attachedDatabase.typeMapping.read(DriftSqlType.double, data['${effectivePrefix}fiber'])!,
       alcohol: attachedDatabase.typeMapping.read(DriftSqlType.double, data['${effectivePrefix}alcohol'])!,
+      salt: attachedDatabase.typeMapping.read(DriftSqlType.double, data['${effectivePrefix}salt']),
       favorite: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}favorite'])!,
       name: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}name'])!,
       grams: attachedDatabase.typeMapping.read(DriftSqlType.double, data['${effectivePrefix}grams'])!,
@@ -4012,6 +4108,9 @@ class FavoriteItem extends DataClass implements Insertable<FavoriteItem> {
   final double fat;
   final double fiber;
   final double alcohol;
+
+  /// Gramy soli, `null` = nevie sa.
+  final double? salt;
   final String favorite;
   final String name;
   final double grams;
@@ -4036,6 +4135,7 @@ class FavoriteItem extends DataClass implements Insertable<FavoriteItem> {
     required this.fat,
     required this.fiber,
     required this.alcohol,
+    this.salt,
     required this.favorite,
     required this.name,
     required this.grams,
@@ -4061,6 +4161,9 @@ class FavoriteItem extends DataClass implements Insertable<FavoriteItem> {
     map['fat'] = Variable<double>(fat);
     map['fiber'] = Variable<double>(fiber);
     map['alcohol'] = Variable<double>(alcohol);
+    if (!nullToAbsent || salt != null) {
+      map['salt'] = Variable<double>(salt);
+    }
     map['favorite'] = Variable<String>(favorite);
     map['name'] = Variable<String>(name);
     map['grams'] = Variable<double>(grams);
@@ -4101,6 +4204,7 @@ class FavoriteItem extends DataClass implements Insertable<FavoriteItem> {
       fat: Value(fat),
       fiber: Value(fiber),
       alcohol: Value(alcohol),
+      salt: salt == null && nullToAbsent ? const Value.absent() : Value(salt),
       favorite: Value(favorite),
       name: Value(name),
       grams: Value(grams),
@@ -4126,6 +4230,7 @@ class FavoriteItem extends DataClass implements Insertable<FavoriteItem> {
       fat: serializer.fromJson<double>(json['fat']),
       fiber: serializer.fromJson<double>(json['fiber']),
       alcohol: serializer.fromJson<double>(json['alcohol']),
+      salt: serializer.fromJson<double?>(json['salt']),
       favorite: serializer.fromJson<String>(json['favorite']),
       name: serializer.fromJson<String>(json['name']),
       grams: serializer.fromJson<double>(json['grams']),
@@ -4151,6 +4256,7 @@ class FavoriteItem extends DataClass implements Insertable<FavoriteItem> {
       'fat': serializer.toJson<double>(fat),
       'fiber': serializer.toJson<double>(fiber),
       'alcohol': serializer.toJson<double>(alcohol),
+      'salt': serializer.toJson<double?>(salt),
       'favorite': serializer.toJson<String>(favorite),
       'name': serializer.toJson<String>(name),
       'grams': serializer.toJson<double>(grams),
@@ -4174,6 +4280,7 @@ class FavoriteItem extends DataClass implements Insertable<FavoriteItem> {
     double? fat,
     double? fiber,
     double? alcohol,
+    Value<double?> salt = const Value.absent(),
     String? favorite,
     String? name,
     double? grams,
@@ -4194,6 +4301,7 @@ class FavoriteItem extends DataClass implements Insertable<FavoriteItem> {
     fat: fat ?? this.fat,
     fiber: fiber ?? this.fiber,
     alcohol: alcohol ?? this.alcohol,
+    salt: salt.present ? salt.value : this.salt,
     favorite: favorite ?? this.favorite,
     name: name ?? this.name,
     grams: grams ?? this.grams,
@@ -4216,6 +4324,7 @@ class FavoriteItem extends DataClass implements Insertable<FavoriteItem> {
       fat: data.fat.present ? data.fat.value : this.fat,
       fiber: data.fiber.present ? data.fiber.value : this.fiber,
       alcohol: data.alcohol.present ? data.alcohol.value : this.alcohol,
+      salt: data.salt.present ? data.salt.value : this.salt,
       favorite: data.favorite.present ? data.favorite.value : this.favorite,
       name: data.name.present ? data.name.value : this.name,
       grams: data.grams.present ? data.grams.value : this.grams,
@@ -4241,6 +4350,7 @@ class FavoriteItem extends DataClass implements Insertable<FavoriteItem> {
           ..write('fat: $fat, ')
           ..write('fiber: $fiber, ')
           ..write('alcohol: $alcohol, ')
+          ..write('salt: $salt, ')
           ..write('favorite: $favorite, ')
           ..write('name: $name, ')
           ..write('grams: $grams, ')
@@ -4266,6 +4376,7 @@ class FavoriteItem extends DataClass implements Insertable<FavoriteItem> {
     fat,
     fiber,
     alcohol,
+    salt,
     favorite,
     name,
     grams,
@@ -4290,6 +4401,7 @@ class FavoriteItem extends DataClass implements Insertable<FavoriteItem> {
           other.fat == this.fat &&
           other.fiber == this.fiber &&
           other.alcohol == this.alcohol &&
+          other.salt == this.salt &&
           other.favorite == this.favorite &&
           other.name == this.name &&
           other.grams == this.grams &&
@@ -4312,6 +4424,7 @@ class FavoriteItemsCompanion extends UpdateCompanion<FavoriteItem> {
   final Value<double> fat;
   final Value<double> fiber;
   final Value<double> alcohol;
+  final Value<double?> salt;
   final Value<String> favorite;
   final Value<String> name;
   final Value<double> grams;
@@ -4333,6 +4446,7 @@ class FavoriteItemsCompanion extends UpdateCompanion<FavoriteItem> {
     this.fat = const Value.absent(),
     this.fiber = const Value.absent(),
     this.alcohol = const Value.absent(),
+    this.salt = const Value.absent(),
     this.favorite = const Value.absent(),
     this.name = const Value.absent(),
     this.grams = const Value.absent(),
@@ -4355,6 +4469,7 @@ class FavoriteItemsCompanion extends UpdateCompanion<FavoriteItem> {
     required double fat,
     this.fiber = const Value.absent(),
     this.alcohol = const Value.absent(),
+    this.salt = const Value.absent(),
     required String favorite,
     required String name,
     required double grams,
@@ -4384,6 +4499,7 @@ class FavoriteItemsCompanion extends UpdateCompanion<FavoriteItem> {
     Expression<double>? fat,
     Expression<double>? fiber,
     Expression<double>? alcohol,
+    Expression<double>? salt,
     Expression<String>? favorite,
     Expression<String>? name,
     Expression<double>? grams,
@@ -4406,6 +4522,7 @@ class FavoriteItemsCompanion extends UpdateCompanion<FavoriteItem> {
       if (fat != null) 'fat': fat,
       if (fiber != null) 'fiber': fiber,
       if (alcohol != null) 'alcohol': alcohol,
+      if (salt != null) 'salt': salt,
       if (favorite != null) 'favorite': favorite,
       if (name != null) 'name': name,
       if (grams != null) 'grams': grams,
@@ -4430,6 +4547,7 @@ class FavoriteItemsCompanion extends UpdateCompanion<FavoriteItem> {
     Value<double>? fat,
     Value<double>? fiber,
     Value<double>? alcohol,
+    Value<double?>? salt,
     Value<String>? favorite,
     Value<String>? name,
     Value<double>? grams,
@@ -4452,6 +4570,7 @@ class FavoriteItemsCompanion extends UpdateCompanion<FavoriteItem> {
       fat: fat ?? this.fat,
       fiber: fiber ?? this.fiber,
       alcohol: alcohol ?? this.alcohol,
+      salt: salt ?? this.salt,
       favorite: favorite ?? this.favorite,
       name: name ?? this.name,
       grams: grams ?? this.grams,
@@ -4493,6 +4612,9 @@ class FavoriteItemsCompanion extends UpdateCompanion<FavoriteItem> {
     }
     if (alcohol.present) {
       map['alcohol'] = Variable<double>(alcohol.value);
+    }
+    if (salt.present) {
+      map['salt'] = Variable<double>(salt.value);
     }
     if (favorite.present) {
       map['favorite'] = Variable<String>(favorite.value);
@@ -4544,6 +4666,7 @@ class FavoriteItemsCompanion extends UpdateCompanion<FavoriteItem> {
           ..write('fat: $fat, ')
           ..write('fiber: $fiber, ')
           ..write('alcohol: $alcohol, ')
+          ..write('salt: $salt, ')
           ..write('favorite: $favorite, ')
           ..write('name: $name, ')
           ..write('grams: $grams, ')
@@ -7886,6 +8009,7 @@ typedef $$FoodsTableCreateCompanionBuilder =
       required double fat,
       Value<double> fiber,
       Value<double> alcohol,
+      Value<double?> salt,
       required String name,
       Value<String?> brand,
       Value<String?> barcode,
@@ -7906,6 +8030,7 @@ typedef $$FoodsTableUpdateCompanionBuilder =
       Value<double> fat,
       Value<double> fiber,
       Value<double> alcohol,
+      Value<double?> salt,
       Value<String> name,
       Value<String?> brand,
       Value<String?> barcode,
@@ -7962,6 +8087,8 @@ class $$FoodsTableFilterComposer extends Composer<_$BefittingDb, $FoodsTable> {
 
   ColumnFilters<double> get alcohol =>
       $composableBuilder(column: $table.alcohol, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<double> get salt => $composableBuilder(column: $table.salt, builder: (column) => ColumnFilters(column));
 
   ColumnFilters<String> get name => $composableBuilder(column: $table.name, builder: (column) => ColumnFilters(column));
 
@@ -8035,6 +8162,9 @@ class $$FoodsTableOrderingComposer extends Composer<_$BefittingDb, $FoodsTable> 
   ColumnOrderings<double> get alcohol =>
       $composableBuilder(column: $table.alcohol, builder: (column) => ColumnOrderings(column));
 
+  ColumnOrderings<double> get salt =>
+      $composableBuilder(column: $table.salt, builder: (column) => ColumnOrderings(column));
+
   ColumnOrderings<String> get name =>
       $composableBuilder(column: $table.name, builder: (column) => ColumnOrderings(column));
 
@@ -8083,6 +8213,8 @@ class $$FoodsTableAnnotationComposer extends Composer<_$BefittingDb, $FoodsTable
   GeneratedColumn<double> get fiber => $composableBuilder(column: $table.fiber, builder: (column) => column);
 
   GeneratedColumn<double> get alcohol => $composableBuilder(column: $table.alcohol, builder: (column) => column);
+
+  GeneratedColumn<double> get salt => $composableBuilder(column: $table.salt, builder: (column) => column);
 
   GeneratedColumn<String> get name => $composableBuilder(column: $table.name, builder: (column) => column);
 
@@ -8156,6 +8288,7 @@ class $$FoodsTableTableManager
                 Value<double> fat = const Value.absent(),
                 Value<double> fiber = const Value.absent(),
                 Value<double> alcohol = const Value.absent(),
+                Value<double?> salt = const Value.absent(),
                 Value<String> name = const Value.absent(),
                 Value<String?> brand = const Value.absent(),
                 Value<String?> barcode = const Value.absent(),
@@ -8174,6 +8307,7 @@ class $$FoodsTableTableManager
                 fat: fat,
                 fiber: fiber,
                 alcohol: alcohol,
+                salt: salt,
                 name: name,
                 brand: brand,
                 barcode: barcode,
@@ -8194,6 +8328,7 @@ class $$FoodsTableTableManager
                 required double fat,
                 Value<double> fiber = const Value.absent(),
                 Value<double> alcohol = const Value.absent(),
+                Value<double?> salt = const Value.absent(),
                 required String name,
                 Value<String?> brand = const Value.absent(),
                 Value<String?> barcode = const Value.absent(),
@@ -8212,6 +8347,7 @@ class $$FoodsTableTableManager
                 fat: fat,
                 fiber: fiber,
                 alcohol: alcohol,
+                salt: salt,
                 name: name,
                 brand: brand,
                 barcode: barcode,
@@ -9198,6 +9334,7 @@ typedef $$MealItemsTableCreateCompanionBuilder =
       required double fat,
       Value<double> fiber,
       Value<double> alcohol,
+      Value<double?> salt,
       required String meal,
       required String name,
       required double grams,
@@ -9222,6 +9359,7 @@ typedef $$MealItemsTableUpdateCompanionBuilder =
       Value<double> fat,
       Value<double> fiber,
       Value<double> alcohol,
+      Value<double?> salt,
       Value<String> meal,
       Value<String> name,
       Value<double> grams,
@@ -9280,6 +9418,8 @@ class $$MealItemsTableFilterComposer extends Composer<_$BefittingDb, $MealItemsT
 
   ColumnFilters<double> get alcohol =>
       $composableBuilder(column: $table.alcohol, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<double> get salt => $composableBuilder(column: $table.salt, builder: (column) => ColumnFilters(column));
 
   ColumnFilters<String> get name => $composableBuilder(column: $table.name, builder: (column) => ColumnFilters(column));
 
@@ -9362,6 +9502,9 @@ class $$MealItemsTableOrderingComposer extends Composer<_$BefittingDb, $MealItem
   ColumnOrderings<double> get alcohol =>
       $composableBuilder(column: $table.alcohol, builder: (column) => ColumnOrderings(column));
 
+  ColumnOrderings<double> get salt =>
+      $composableBuilder(column: $table.salt, builder: (column) => ColumnOrderings(column));
+
   ColumnOrderings<String> get name =>
       $composableBuilder(column: $table.name, builder: (column) => ColumnOrderings(column));
 
@@ -9437,6 +9580,8 @@ class $$MealItemsTableAnnotationComposer extends Composer<_$BefittingDb, $MealIt
   GeneratedColumn<double> get fiber => $composableBuilder(column: $table.fiber, builder: (column) => column);
 
   GeneratedColumn<double> get alcohol => $composableBuilder(column: $table.alcohol, builder: (column) => column);
+
+  GeneratedColumn<double> get salt => $composableBuilder(column: $table.salt, builder: (column) => column);
 
   GeneratedColumn<String> get name => $composableBuilder(column: $table.name, builder: (column) => column);
 
@@ -9516,6 +9661,7 @@ class $$MealItemsTableTableManager
                 Value<double> fat = const Value.absent(),
                 Value<double> fiber = const Value.absent(),
                 Value<double> alcohol = const Value.absent(),
+                Value<double?> salt = const Value.absent(),
                 Value<String> meal = const Value.absent(),
                 Value<String> name = const Value.absent(),
                 Value<double> grams = const Value.absent(),
@@ -9538,6 +9684,7 @@ class $$MealItemsTableTableManager
                 fat: fat,
                 fiber: fiber,
                 alcohol: alcohol,
+                salt: salt,
                 meal: meal,
                 name: name,
                 grams: grams,
@@ -9562,6 +9709,7 @@ class $$MealItemsTableTableManager
                 required double fat,
                 Value<double> fiber = const Value.absent(),
                 Value<double> alcohol = const Value.absent(),
+                Value<double?> salt = const Value.absent(),
                 required String meal,
                 required String name,
                 required double grams,
@@ -9584,6 +9732,7 @@ class $$MealItemsTableTableManager
                 fat: fat,
                 fiber: fiber,
                 alcohol: alcohol,
+                salt: salt,
                 meal: meal,
                 name: name,
                 grams: grams,
@@ -9874,6 +10023,7 @@ typedef $$FavoriteItemsTableCreateCompanionBuilder =
       required double fat,
       Value<double> fiber,
       Value<double> alcohol,
+      Value<double?> salt,
       required String favorite,
       required String name,
       required double grams,
@@ -9897,6 +10047,7 @@ typedef $$FavoriteItemsTableUpdateCompanionBuilder =
       Value<double> fat,
       Value<double> fiber,
       Value<double> alcohol,
+      Value<double?> salt,
       Value<String> favorite,
       Value<String> name,
       Value<double> grams,
@@ -9955,6 +10106,8 @@ class $$FavoriteItemsTableFilterComposer extends Composer<_$BefittingDb, $Favori
 
   ColumnFilters<double> get alcohol =>
       $composableBuilder(column: $table.alcohol, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<double> get salt => $composableBuilder(column: $table.salt, builder: (column) => ColumnFilters(column));
 
   ColumnFilters<String> get name => $composableBuilder(column: $table.name, builder: (column) => ColumnFilters(column));
 
@@ -10034,6 +10187,9 @@ class $$FavoriteItemsTableOrderingComposer extends Composer<_$BefittingDb, $Favo
   ColumnOrderings<double> get alcohol =>
       $composableBuilder(column: $table.alcohol, builder: (column) => ColumnOrderings(column));
 
+  ColumnOrderings<double> get salt =>
+      $composableBuilder(column: $table.salt, builder: (column) => ColumnOrderings(column));
+
   ColumnOrderings<String> get name =>
       $composableBuilder(column: $table.name, builder: (column) => ColumnOrderings(column));
 
@@ -10106,6 +10262,8 @@ class $$FavoriteItemsTableAnnotationComposer extends Composer<_$BefittingDb, $Fa
   GeneratedColumn<double> get fiber => $composableBuilder(column: $table.fiber, builder: (column) => column);
 
   GeneratedColumn<double> get alcohol => $composableBuilder(column: $table.alcohol, builder: (column) => column);
+
+  GeneratedColumn<double> get salt => $composableBuilder(column: $table.salt, builder: (column) => column);
 
   GeneratedColumn<String> get name => $composableBuilder(column: $table.name, builder: (column) => column);
 
@@ -10183,6 +10341,7 @@ class $$FavoriteItemsTableTableManager
                 Value<double> fat = const Value.absent(),
                 Value<double> fiber = const Value.absent(),
                 Value<double> alcohol = const Value.absent(),
+                Value<double?> salt = const Value.absent(),
                 Value<String> favorite = const Value.absent(),
                 Value<String> name = const Value.absent(),
                 Value<double> grams = const Value.absent(),
@@ -10204,6 +10363,7 @@ class $$FavoriteItemsTableTableManager
                 fat: fat,
                 fiber: fiber,
                 alcohol: alcohol,
+                salt: salt,
                 favorite: favorite,
                 name: name,
                 grams: grams,
@@ -10227,6 +10387,7 @@ class $$FavoriteItemsTableTableManager
                 required double fat,
                 Value<double> fiber = const Value.absent(),
                 Value<double> alcohol = const Value.absent(),
+                Value<double?> salt = const Value.absent(),
                 required String favorite,
                 required String name,
                 required double grams,
@@ -10248,6 +10409,7 @@ class $$FavoriteItemsTableTableManager
                 fat: fat,
                 fiber: fiber,
                 alcohol: alcohol,
+                salt: salt,
                 favorite: favorite,
                 name: name,
                 grams: grams,

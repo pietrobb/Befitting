@@ -121,6 +121,13 @@ class _TodayPageState extends State<TodayPage> with WidgetsBindingObserver {
       };
       _loaded = true;
     });
+    await _askNotifications();
+  }
+
+  /// Pripomienka nepotvrdených jedál je zapnutá od začiatku, povolenie na ňu treba, až keď má čo pripomenúť.
+  Future<void> _askNotifications() async {
+    if (_unconfirmed.count == 0 || _app.confirmReminder == null || (_status?.notificationsAllowed ?? true)) return;
+    if (ModalRoute.of(context)?.isCurrent ?? true) await Tracking.askNotifications();
   }
 
   Future<void> _push(Widget page) async {

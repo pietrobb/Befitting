@@ -49,6 +49,7 @@ void main() {
         await db.saveFavorite((await db.mealById('m1'))!, 'Chlieb', DateTime(2026, 5, 2));
         expect((await db.favoriteMeals()).single.total.kcal, 150);
       }
+      expect(item.salt, isNull, reason: 'pri starých jedlách sa soľ nevie, nie je nulová');
       expect((await db.mealById('m1'))!.meal.part, DayPart.lunch);
       expect(await db.weightAt(1777604400000), 98.4);
       await db.close();

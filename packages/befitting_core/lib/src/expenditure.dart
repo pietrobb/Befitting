@@ -28,6 +28,22 @@ class Expenditure {
   bool get usable => days >= 28;
 }
 
+/// Priamka cez váženia od [start]: zmena v kg za deň a jej štandardná odchýlka. Treba aspoň tri dni s vážením.
+({double slope, double error}) weightLine(DateTime start, Map<DateTime, double> weights) {
+  final points = [
+    for (final MapEntry(:key, :value) in weights.entries) (x: key.difference(start).inDays.toDouble(), y: value),
+  ];
+  final n = points.length;
+  final mx = points.fold(0.0, (s, p) => s + p.x) / n;
+  final my = points.fold(0.0, (s, p) => s + p.y) / n;
+  final sxx = points.fold(0.0, (s, p) => s + pow(p.x - mx, 2));
+  final slope = points.fold(0.0, (s, p) => s + (p.x - mx) * (p.y - my)) / sxx;
+  final residuals = points.fold(0.0, (s, p) => s + pow(p.y - my - slope * (p.x - mx), 2));
+  // Pod bežné denné kolísanie 0,7 kg neklesne: pokojná séria vážení je skôr náhoda než presnosť.
+  final sigma = max(0.7, sqrt(residuals / (n - 2)));
+  return (slope: slope, error: sigma / sqrt(sxx));
+}
+
 /// Spotreba z príjmu a zmeny váhy za dni [from] až [to] vrátane, `null` pri nedostatku údajov.
 ///
 /// [intake] obsahuje len uzavreté dni, [weights] priemernú váhu dňa. [skipDays] vynechá začiatok
@@ -46,23 +62,16 @@ Expenditure? measuredExpenditure({
     for (final e in intake.entries)
       if (inside(e.key)) e.value,
   ];
-  final points = [
+  final weighed = {
     for (final e in weights.entries)
-      if (inside(e.key)) (x: e.key.difference(start).inDays.toDouble(), y: e.value),
-  ];
-  if (days < 14 || eaten.length < 0.8 * days || points.length < 10) return null;
+      if (inside(e.key)) e.key: e.value,
+  };
+  if (days < 14 || eaten.length < 0.8 * days || weighed.length < 10) return null;
 
-  final n = points.length;
-  final mx = points.fold(0.0, (s, p) => s + p.x) / n;
-  final my = points.fold(0.0, (s, p) => s + p.y) / n;
-  final sxx = points.fold(0.0, (s, p) => s + pow(p.x - mx, 2));
-  final slope = points.fold(0.0, (s, p) => s + (p.x - mx) * (p.y - my)) / sxx;
-  final residuals = points.fold(0.0, (s, p) => s + pow(p.y - my - slope * (p.x - mx), 2));
-  // Pod bežné denné kolísanie 0,7 kg neklesne: pokojná séria vážení je skôr náhoda než presnosť.
-  final sigma = max(0.7, sqrt(residuals / (n - 2)));
+  final line = weightLine(start, weighed);
   return Expenditure(
-    kcal: eaten.reduce((a, b) => a + b) / eaten.length - kcalPerKg * slope,
-    errorKcal: kcalPerKg * sigma / sqrt(sxx),
+    kcal: eaten.reduce((a, b) => a + b) / eaten.length - kcalPerKg * line.slope,
+    errorKcal: kcalPerKg * line.error,
     days: days,
     to: to,
   );

@@ -7,9 +7,12 @@ import 'package:befitting/charts.dart';
 import 'package:befitting/design.dart';
 import 'package:befitting/profile_page.dart';
 import 'package:befitting/meal_page.dart';
+import 'package:befitting/review_page.dart';
 import 'package:befitting/stats_page.dart';
 import 'package:befitting/today_page.dart';
+import 'package:befitting/track_view.dart';
 import 'package:befitting/voice.dart';
+import 'package:befitting/weight_why_page.dart';
 import 'package:befitting_core/befitting_core.dart';
 import 'package:befitting_core/database.dart';
 import 'package:drift/native.dart';
@@ -180,6 +183,110 @@ void main() {
       expect(tester.widgetList<BarChart>(find.byType(BarChart)).first.bars, hasLength(bars));
       await shot(tester, label);
     }
+  });
+
+  testWidgets('prečo váha stojí: dôvody s číslami a čo sa povedať nedá', (tester) async {
+    await tester.runAsync(() async {
+      for (var i = 28; i >= 1; i--) {
+        final day = today.subtract(Duration(days: i));
+        DateTime at(int hour) => DateTime(day.year, day.month, day.day, hour);
+        await app.db.setWeight(i.isEven ? 90.4 : 89.6, at(7));
+        final id = await app.db.addMeal(at(12), status: MealStatus.toConfirm);
+        await app.db.addItem(
+          id,
+          FoodDraft(
+            name: 'Obed',
+            amount: 100,
+            per100: Nutrients(kcal: 2200, salt: i <= 4 ? 14 : 8),
+            source: ValueSource.aiEstimate,
+          ),
+        );
+        await app.db.confirmMeal(id);
+      }
+      await app.db.saveProfile((await app.db.profile()).copyWith(goalKcal: const Value(1900)));
+    });
+    await show(tester, StatsPage(app), width: 390);
+    expect(find.textContaining('nedá odlíšiť od bežného kolísania'), findsOneWidget);
+    expect(find.text('Príjem a výdaj · Soľ'), findsOneWidget);
+    await shot(tester, 'preco-karta');
+    await tester.tap(find.text('Prečo váha stojí'));
+    await settle(tester);
+    expect(tester.takeException(), isNull);
+    expect(find.textContaining('zjedli ste o 300 kcal viac'), findsOneWidget);
+    expect(find.textContaining('asi 14 g soli denne, predtým 8 g'), findsOneWidget);
+    expect(find.text('Čo sa povedať nedá'), findsNothing);
+    final why = (await tester.runAsync(() => app.db.weightWhy(today)))!;
+    await tester.pumpWidget(const SizedBox());
+    await show(tester, WeightWhyPage(why), width: 390);
+    await shot(tester, 'preco');
+  });
+
+  testWidgets('prečo váha stojí: z pár vážení appka nič netvrdí', (tester) async {
+    await tester.runAsync(() => diary(8));
+    await show(tester, StatsPage(app));
+    expect(find.textContaining('Za 4 týždne ich máte 8'), findsOneWidget);
+    await tester.tap(find.text('Prečo váha stojí'));
+    await settle(tester);
+    expect(find.textContaining('Za 4 týždne ich máte 8'), findsOneWidget, reason: 'nie je čo otvoriť');
+  });
+
+  testWidgets('týždenný prehľad: porovnanie, staršie obdobia a cieľ, ktorý zmení až používateľ', (tester) async {
+    await tester.runAsync(() async {
+      await diary(42);
+      await app.db.saveProfile(
+        (await app.db.profile()).copyWith(
+          sex: const Value(Sex.male),
+          heightCm: const Value(180),
+          birthYear: Value(today.year - 50),
+          targetWeightKg: const Value(85),
+          goalKcal: const Value(2700),
+        ),
+      );
+    });
+    Future<double?> goal() async => (await tester.runAsync(app.db.profile))!.goalKcal;
+    final advice = (await tester.runAsync(() => app.db.goalAdvice(today)))!;
+    final offered = grouped(advice.goalKcal!.round());
+    await show(tester, StatsPage(app), width: 390);
+    expect(find.text('Návrh nového cieľa: $offered kcal'), findsOneWidget);
+    await tester.tap(find.text('Týždenný prehľad'));
+    await settle(tester);
+    expect(tester.takeException(), isNull);
+    expect(find.textContaining('Uzavretých dní je 7 z 7, vážení 7'), findsOneWidget);
+    expect(find.text('Priemerná váha'), findsOneWidget);
+    expect(find.textContaining('v rámci bežného kolísania'), findsOneWidget);
+    expect(find.textContaining('pomalšie, než zodpovedá miernemu'), findsOneWidget);
+    expect(await goal(), 2700, reason: 'návrh sám nič nemení');
+
+    await tester.tap(find.text('Nastaviť $offered kcal'));
+    await settle(tester);
+    expect(await goal(), advice.goalKcal);
+    expect(find.textContaining('rozumné tempo'), findsOneWidget);
+    expect(find.text('Nastaviť $offered kcal'), findsNothing);
+    await tester.tap(find.text('Vrátiť'));
+    await settle(tester);
+    expect(await goal(), 2700);
+
+    final from = ReviewSpan.week.startBefore(today);
+    expect(find.textContaining('${dayMonth(from)} – '), findsOneWidget);
+    await tester.tap(find.byTooltip('Predchádzajúce obdobie'));
+    await settle(tester);
+    expect(find.textContaining('${dayMonth(from)} – '), findsNothing);
+    await tester.tap(find.text('4 týždne'));
+    await settle(tester);
+    expect(find.textContaining('Uzavretých dní je 28 z 28'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+    await tester.pumpWidget(const SizedBox());
+    await show(tester, ReviewPage(app), width: 390);
+    await shot(tester, 'prehlad');
+  });
+
+  testWidgets('prázdny prehľad: bez údajov namiesto núl, veľké písmo sa zmestí', (tester) async {
+    tester.platformDispatcher.textScaleFactorTestValue = 1.5;
+    addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+    await show(tester, ReviewPage(app));
+    expect(find.text('bez údajov'), findsNWidgets(3));
+    expect(find.text('Zadajte cieľovú váhu a ukážem, kedy ju dosiahnete.'), findsOneWidget);
+    expect(tester.takeException(), isNull);
   });
 
   testWidgets('sacharidy, tuky a vláknina sú pri jedle, v dni aj v štatistikách', (tester) async {

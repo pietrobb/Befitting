@@ -44,13 +44,15 @@ final _part = RegExp(r'^db/\d+\.json$');
 const _head = 'befitting.json';
 String _partName(int n) => 'db/${'$n'.padLeft(5, '0')}.json';
 
-/// Zapíše [files] (názov v ZIP -> cesta) do súboru, v pamäti je vždy len jeden.
-void _zip((String, Map<String, String>, String?) job) {
-  final (to, files, password) = job;
+/// Zapíše [files] (názov v ZIP -> cesta) do súboru, v pamäti je vždy len jeden. Skončí, keď sa objaví súbor [stop]:
+/// balenie s fotkami trvá aj desiatky sekúnd a otvorená appka naň čakať nemôže.
+void _zip(({String to, Map<String, String> files, String? password, String? stop}) job) {
+  final (:to, :files, :password, :stop) = job;
   final out = OutputFileStream(to);
   try {
     final zip = ZipEncoder(password: password)..startEncode(out);
     for (final MapEntry(:key, :value) in files.entries) {
+      if (stop != null && File(stop).existsSync()) throw FileSystemException('zastavené', to);
       final content = InputFileStream(value);
       final entry = ArchiveFile.stream(key, content);
       // Fotky sú už zbalené, druhé balenie by len brzdilo.
@@ -232,7 +234,7 @@ Future<void> writeTrouble(File to, Directory dir, Object error) => _inFolder(dir
     final name = '${AppData.databaseFile}$part';
     if (File('${dir.path}/$name').existsSync()) files[name] = '${dir.path}/$name';
   }
-  await compute(_zip, (to.path, files, null));
+  await compute(_zip, (to: to.path, files: files, password: null, stop: null));
 });
 
 /// Záloha, exporty a mazanie. Volajúci stráži, že sa práve nezaznamenáva trasa.
@@ -279,7 +281,14 @@ extension AppBackup on AppData {
       };
       if (_known.hasMatch(key)) files[key] = f.path;
     }
-    await compute(_zip, (to.path, files, password));
+    final stop = File('${folder.path}/stop');
+    stopZip = stop.createSync;
+    try {
+      if (stopped) stopZip!();
+      await compute(_zip, (to: to.path, files: files, password: password, stop: stop.path));
+    } finally {
+      stopZip = null;
+    }
   });
 
   /// Zapne týždennú zálohu a prvú spraví hneď, aby sa ukázalo, že priečinok aj heslo fungujú.
@@ -299,8 +308,8 @@ extension AppBackup on AppData {
   Future<bool?> backUpWeekly(DateTime now) async {
     final w = weekly;
     if (w == null) return null;
-    if (w.last case final last? when now.difference(last) < const Duration(days: 7) && !now.isBefore(last)) return null;
-    if (weeklyTried case final t? when now.difference(t).abs() < const Duration(hours: 6)) return null;
+    if (w.last case final last? when now.difference(last) < AppData.weeklyPause && !now.isBefore(last)) return null;
+    if (weeklyTried case final t? when now.difference(t).abs() < AppData.weeklyRetry) return null;
     weeklyTried = now;
     if ((await Tracking.status()).state != 'IDLE') {
       weeklyTried = null;
@@ -318,6 +327,7 @@ extension AppBackup on AppData {
       weekly = (uri: w.uri, folder: w.folder, last: now, failed: false);
       return true;
     } on Exception {
+      if (stopped) return null;
       weekly = (uri: w.uri, folder: w.folder, last: w.last, failed: true);
       return false;
     } finally {
