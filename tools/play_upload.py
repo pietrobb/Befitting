@@ -60,8 +60,8 @@ def main(key, aab, email):
     images = {
         "icon": [ROOT / "store/android/icon-512.png"],
         "featureGraphic": [ROOT / "store/android/feature-graphic-1024x500.png"],
-        # Google Play berie najviac osem snímok, tmavý vzhľad je deviaty.
-        "phoneScreenshots": sorted((ROOT / "docs/screenshots").glob("*.png"))[:8],
+        # Google Play berie najviac osem snímok s pomerom strán presne 9 : 16.
+        "phoneScreenshots": sorted((ROOT / "store/android/screenshots").glob("*.png")),
     }
     for kind, paths in images.items():
         edits.images().deleteall(**edit, language="en-US", imageType=kind).execute()
