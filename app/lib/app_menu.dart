@@ -9,6 +9,7 @@ import 'data_page.dart';
 import 'design.dart';
 import 'health_page.dart';
 import 'language.dart';
+import 'look.dart';
 import 'meal_search_page.dart';
 import 'profile_page.dart';
 import 'recipes_page.dart';
@@ -25,8 +26,8 @@ class AppMenu extends StatelessWidget {
   @override
   Widget build(BuildContext context) => PopupMenuButton<Widget Function()>(
     tooltip: tr('Menu'),
-    color: Colors.white,
-    icon: const Icon(Icons.more_vert_rounded, color: Palette.ink),
+    color: Palette.surface,
+    icon: Icon(Icons.more_vert_rounded, color: Palette.ink),
     onSelected: (page) => Navigator.push(context, MaterialPageRoute<void>(builder: (_) => page())),
     itemBuilder: (_) => [
       _item(Icons.person_outline_rounded, tr('Moje údaje a ciele'), () => ProfilePage(app)),
@@ -36,6 +37,7 @@ class AppMenu extends StatelessWidget {
       _item(Icons.directions_walk_rounded, tr('Sledovanie pohybu'), () => TrackingSettingsPage(app)),
       if (!Platform.isIOS) _item(Icons.favorite_border_rounded, 'Health Connect', () => HealthPage(app)),
       _item(Icons.notifications_none_rounded, tr('Pripomienky'), () => RemindersPage(app)),
+      _item(Icons.dark_mode_outlined, tr('Vzhľad'), () => LookPage(app)),
       _item(Icons.translate_rounded, tr('Jazyk'), () => LanguagePage(app)),
       _item(Icons.folder_outlined, tr('Dáta a zálohy'), () => DataPage(app)),
       _item(Icons.delete_outline_rounded, tr('Kôš'), () => TrashPage(app)),

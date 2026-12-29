@@ -125,7 +125,7 @@ class _MealPageState extends State<MealPage> {
       context: context,
       isScrollControlled: true,
       showDragHandle: true,
-      backgroundColor: Colors.white,
+      backgroundColor: Palette.surface,
       builder: (_) => _AmountSheet(i, usual),
     );
     if (answer == null || !mounted) return;
@@ -254,7 +254,7 @@ class _MealPageState extends State<MealPage> {
   @override
   Widget build(BuildContext context) {
     final e = _entry;
-    if (e == null) return const Scaffold(backgroundColor: Palette.tomato);
+    if (e == null) return Scaffold(backgroundColor: Palette.tomatoPage);
     final t = e.localTime;
     final confirmed = e.meal.status == MealStatus.confirmed;
     final fat = _asksFat;
@@ -271,7 +271,7 @@ class _MealPageState extends State<MealPage> {
         if (didPop) _left();
       },
       child: Scaffold(
-        backgroundColor: Palette.tomato,
+        backgroundColor: Palette.tomatoPage,
         body: SafeArea(
           bottom: false,
           child: Column(
@@ -358,8 +358,8 @@ class _MealPageState extends State<MealPage> {
               Expanded(
                 child: Container(
                   clipBehavior: Clip.antiAlias,
-                  decoration: const BoxDecoration(
-                    color: Colors.white,
+                  decoration: BoxDecoration(
+                    color: Palette.surface,
                     borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
                   ),
                   child: _working ? const Center(child: CircularProgressIndicator()) : _list(e, fat, line),
@@ -452,7 +452,7 @@ class _MealPageState extends State<MealPage> {
           children: [
             for (final (label, grams) in [(tr('Lyžica, 10 g'), 10.0), (tr('Lyžička, 5 g'), 5.0), (tr('Bez tuku'), 0.0)])
               ActionChip(
-                backgroundColor: Colors.white,
+                backgroundColor: Palette.surface,
                 label: Text(label, style: body(14, weight: 600)),
                 onPressed: () => _addFat(grams),
               ),
@@ -468,7 +468,7 @@ class _MealPageState extends State<MealPage> {
     final guessed = i.gramsMin != null;
     final off = i.source != ValueSource.table && i.kcal > 30 && i.nutrients.needsReview;
     return DecoratedBox(
-      decoration: const BoxDecoration(
+      decoration: BoxDecoration(
         border: Border(bottom: BorderSide(color: Palette.divider)),
       ),
       child: Padding(
@@ -534,7 +534,7 @@ class _MealPageState extends State<MealPage> {
   );
 
   Widget _bottom(MealEntry e, bool confirmed) => ColoredBox(
-    color: Colors.white,
+    color: Palette.surface,
     child: SafeArea(
       top: false,
       child: Padding(
@@ -557,7 +557,7 @@ class _MealPageState extends State<MealPage> {
                     : _confirm,
                 child: Text(
                   confirmed ? tr('Hotovo') : tr('Potvrdiť jedlo'),
-                  style: body(17, weight: 700).copyWith(color: e.items.isEmpty ? null : Colors.white),
+                  style: body(17, weight: 700).copyWith(color: e.items.isEmpty ? null : Palette.onInk),
                 ),
               ),
             ),

@@ -1112,5 +1112,8 @@
  "pokojový tep": "rusthartslag",
  "Energia je hrubý odhad podľa času, ako pri miernom pohybe.": "De energie is een ruwe schatting op basis van de tijd, zoals bij matige beweging.",
  "Energia je odhad z rýchlosti a stúpania pre jazdu bez motora.": "De energie is geschat op basis van snelheid en stijging, voor rijden zonder motor.",
- "Každá minúta je jeden bod. Energia sa odhadne, len ak zadáte dĺžku.": "Elke minuut is één punt. De energie wordt alleen geschat als u de afstand invoert."
+ "Každá minúta je jeden bod. Energia sa odhadne, len ak zadáte dĺžku.": "Elke minuut is één punt. De energie wordt alleen geschat als u de afstand invoert.",
+ "Vzhľad": "Weergave",
+ "Svetlý": "Licht",
+ "Tmavý": "Donker"
 }

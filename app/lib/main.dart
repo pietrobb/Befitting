@@ -6,6 +6,7 @@ import 'background.dart';
 import 'design.dart';
 import 'home_page.dart';
 import 'language.dart';
+import 'look.dart';
 
 void main() => runApp(const BefittingApp());
 
@@ -16,16 +17,37 @@ void background() {
   serveHidden();
 }
 
-class BefittingApp extends StatelessWidget {
+class BefittingApp extends StatefulWidget {
   const BefittingApp({super.key});
 
   @override
-  Widget build(BuildContext context) => ValueListenableBuilder(
-    valueListenable: appLocale,
-    builder: (context, locale, _) => MaterialApp(
+  State<BefittingApp> createState() => _BefittingAppState();
+}
+
+class _BefittingAppState extends State<BefittingApp> with WidgetsBindingObserver {
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addObserver(this);
+    followPhone();
+  }
+
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    super.dispose();
+  }
+
+  @override
+  void didChangePlatformBrightness() => followPhone();
+
+  @override
+  Widget build(BuildContext context) => ListenableBuilder(
+    listenable: Listenable.merge([appLocale, Palette.look]),
+    builder: (context, _) => MaterialApp(
       title: 'Befitting',
       theme: befittingTheme(),
-      locale: locale,
+      locale: appLocale.value,
       supportedLocales: [for (final l in languages.keys) Locale(l)],
       localizationsDelegates: GlobalMaterialLocalizations.delegates,
       home: const HomePage(),

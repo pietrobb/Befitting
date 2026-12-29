@@ -163,7 +163,7 @@ class _FoodPickerState extends State<FoodPicker> {
     final code = productCode(query);
     return Scaffold(
       appBar: AppBar(
-        backgroundColor: Palette.tomato,
+        backgroundColor: Palette.tomatoPage,
         title: TextField(
           controller: _query,
           autofocus: true,

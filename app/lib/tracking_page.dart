@@ -112,7 +112,7 @@ class _TrackingPageState extends State<TrackingPage> with WidgetsBindingObserver
     listenable: _changes,
     builder: (context, _) {
       final s = _movement.status;
-      if (s == null) return const Scaffold(backgroundColor: Palette.mint);
+      if (s == null) return Scaffold(backgroundColor: Palette.mintPage);
       final day = _app.day;
       final today = day == _app.today;
       final tracks = _movement.tracksOn(day);
@@ -122,9 +122,9 @@ class _TrackingPageState extends State<TrackingPage> with WidgetsBindingObserver
       final switcher = today && walks.length > 1 ? 44.0 : 0.0;
       final hero = top + (walks.isNotEmpty ? 322.0 + switcher : (today ? 150.0 : 108.0));
       return AnnotatedRegion<SystemUiOverlayStyle>(
-        value: SystemUiOverlayStyle.dark,
+        value: Palette.overlay,
         child: Scaffold(
-          backgroundColor: Palette.mint,
+          backgroundColor: Palette.mintPage,
           body: Column(
             children: [
               Expanded(
@@ -145,8 +145,8 @@ class _TrackingPageState extends State<TrackingPage> with WidgetsBindingObserver
                             margin: EdgeInsets.only(top: hero - 28),
                             constraints: BoxConstraints(minHeight: max(0, box.maxHeight - hero + 28)),
                             padding: const EdgeInsets.fromLTRB(20, 18, 20, 20),
-                            decoration: const BoxDecoration(
-                              color: Colors.white,
+                            decoration: BoxDecoration(
+                              color: Palette.surface,
                               borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
                             ),
                             child: Column(
@@ -210,7 +210,7 @@ class _TrackingPageState extends State<TrackingPage> with WidgetsBindingObserver
       onTap: () => Navigator.push(context, MaterialPageRoute<void>(builder: (_) => page())),
       leading: Icon(icon, color: Palette.ink),
       title: Text(label, style: body(15, weight: 600)),
-      trailing: const Icon(Icons.chevron_right_rounded, color: Palette.ink),
+      trailing: Icon(Icons.chevron_right_rounded, color: Palette.ink),
     ),
   );
 
@@ -280,7 +280,7 @@ class _TrackingPageState extends State<TrackingPage> with WidgetsBindingObserver
                         TrackChip(
                           hourMinute(t.localStart),
                           icon: sportIcon(t.sport),
-                          color: Colors.white,
+                          color: Palette.surface,
                           selected: t == shown,
                           onTap: () => setState(() => _picked = t.id),
                         ),
@@ -296,7 +296,7 @@ class _TrackingPageState extends State<TrackingPage> with WidgetsBindingObserver
 
   Widget _pill(Widget icon, String text) => Container(
     padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
-    decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(18)),
+    decoration: BoxDecoration(color: Palette.surface, borderRadius: BorderRadius.circular(18)),
     child: Row(
       mainAxisSize: MainAxisSize.min,
       spacing: 8,
@@ -314,18 +314,21 @@ class _TrackingPageState extends State<TrackingPage> with WidgetsBindingObserver
   };
 
   Widget _goOutBar(TrackingStatus s) => ColoredBox(
-    color: Colors.white,
+    color: Palette.surface,
     child: Padding(
       padding: const EdgeInsets.fromLTRB(20, 10, 20, 14),
       child: FilledButton.icon(
         style: FilledButton.styleFrom(
           minimumSize: const Size.fromHeight(58),
           backgroundColor: s.recording ? Palette.mustard : Palette.mint,
-          foregroundColor: Palette.ink,
+          foregroundColor: Palette.onAccent,
         ),
         onPressed: s.recording ? () => _do(Tracking.stop) : () => goOut(context, _app),
         icon: Icon(s.recording ? Icons.stop_rounded : Icons.directions_walk, size: 24),
-        label: Text(s.recording ? tr('Ukončiť zaznamenávanie') : tr('Idem von'), style: body(18, weight: 700)),
+        label: Text(
+          s.recording ? tr('Ukončiť zaznamenávanie') : tr('Idem von'),
+          style: body(18, weight: 700).copyWith(color: Palette.onAccent),
+        ),
       ),
     ),
   );

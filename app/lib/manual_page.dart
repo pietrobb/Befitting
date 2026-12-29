@@ -114,7 +114,7 @@ class _ManualPageState extends State<ManualPage> {
     final good = problem == null && !_saving;
     return Scaffold(
       appBar: AppBar(
-        backgroundColor: Palette.mint,
+        backgroundColor: Palette.mintPage,
         foregroundColor: Palette.ink,
         titleSpacing: 0,
         title: Column(
@@ -144,10 +144,10 @@ class _ManualPageState extends State<ManualPage> {
                   ChoiceChip(
                     selected: s == _sport,
                     showCheckmark: false,
-                    avatar: Icon(sportIcon(s), size: 18, color: s == _sport ? Colors.white : Palette.ink),
+                    avatar: Icon(sportIcon(s), size: 18, color: s == _sport ? Palette.onInk : Palette.ink),
                     label: Text(
                       s == Sport.walk ? tr('Pešo') : sportTitle(s),
-                      style: body(14, weight: 700).copyWith(color: s == _sport ? Colors.white : null),
+                      style: body(14, weight: 700).copyWith(color: s == _sport ? Palette.onInk : null),
                     ),
                     selectedColor: Palette.ink,
                     backgroundColor: Palette.mintTint,
@@ -182,7 +182,10 @@ class _ManualPageState extends State<ManualPage> {
             FilledButton(
               style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(52)),
               onPressed: good ? _save : null,
-              child: Text(tr('Uložiť pohyb'), style: body(17, weight: 700).copyWith(color: good ? Colors.white : null)),
+              child: Text(
+                tr('Uložiť pohyb'),
+                style: body(17, weight: 700).copyWith(color: good ? Palette.onInk : null),
+              ),
             ),
           ],
         ),

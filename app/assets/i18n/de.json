@@ -1112,5 +1112,8 @@
  "pokojový tep": "Ruhepuls",
  "Energia je hrubý odhad podľa času, ako pri miernom pohybe.": "Die Energie ist grob nach der Zeit geschätzt, wie bei mäßiger Bewegung.",
  "Energia je odhad z rýchlosti a stúpania pre jazdu bez motora.": "Die Energie ist aus Geschwindigkeit und Anstieg geschätzt, für Fahren ohne Motor.",
- "Každá minúta je jeden bod. Energia sa odhadne, len ak zadáte dĺžku.": "Jede Minute ist ein Punkt. Die Energie wird nur geschätzt, wenn Sie die Strecke eingeben."
+ "Každá minúta je jeden bod. Energia sa odhadne, len ak zadáte dĺžku.": "Jede Minute ist ein Punkt. Die Energie wird nur geschätzt, wenn Sie die Strecke eingeben.",
+ "Vzhľad": "Darstellung",
+ "Svetlý": "Hell",
+ "Tmavý": "Dunkel"
 }

@@ -1112,5 +1112,8 @@
  "pokojový tep": "παλμοί ηρεμίας",
  "Energia je hrubý odhad podľa času, ako pri miernom pohybe.": "Η ενέργεια είναι πρόχειρη εκτίμηση από τον χρόνο, όπως σε μέτρια δραστηριότητα.",
  "Energia je odhad z rýchlosti a stúpania pre jazdu bez motora.": "Η ενέργεια εκτιμάται από την ταχύτητα και την ανάβαση, για κίνηση χωρίς κινητήρα.",
- "Každá minúta je jeden bod. Energia sa odhadne, len ak zadáte dĺžku.": "Κάθε λεπτό είναι ένας πόντος. Η ενέργεια εκτιμάται μόνο αν δώσετε την απόσταση."
+ "Každá minúta je jeden bod. Energia sa odhadne, len ak zadáte dĺžku.": "Κάθε λεπτό είναι ένας πόντος. Η ενέργεια εκτιμάται μόνο αν δώσετε την απόσταση.",
+ "Vzhľad": "Εμφάνιση",
+ "Svetlý": "Φωτεινή",
+ "Tmavý": "Σκούρα"
 }

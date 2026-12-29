@@ -1094,5 +1094,8 @@
 "pokojový tep",
 "Energia je hrubý odhad podľa času, ako pri miernom pohybe.",
 "Energia je odhad z rýchlosti a stúpania pre jazdu bez motora.",
-"Každá minúta je jeden bod. Energia sa odhadne, len ak zadáte dĺžku."
+"Každá minúta je jeden bod. Energia sa odhadne, len ak zadáte dĺžku.",
+"Vzhľad",
+"Svetlý",
+"Tmavý"
 ]

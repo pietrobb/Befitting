@@ -288,7 +288,7 @@ class _ProductPageState extends State<ProductPage> {
                     mainAxisAlignment: MainAxisAlignment.center,
                     spacing: 4,
                     children: [
-                      const Icon(Icons.photo_camera_outlined, color: Palette.ink),
+                      Icon(Icons.photo_camera_outlined, color: Palette.ink),
                       Text(label, textAlign: TextAlign.center, style: body(14, weight: 600)),
                     ],
                   ),

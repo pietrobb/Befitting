@@ -1,4 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <color name="icon_back">#FFC4DA</color>
+    <color name="widget_back">#FFC4DA</color>
+    <color name="widget_ink">#23112F</color>
+    <color name="widget_favorite">#FFE4DC</color>
 </resources>

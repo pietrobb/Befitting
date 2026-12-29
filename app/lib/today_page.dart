@@ -183,7 +183,7 @@ class _TodayPageState extends State<TodayPage> with WidgetsBindingObserver {
 
   @override
   Widget build(BuildContext context) {
-    if (!_loaded) return const ColoredBox(color: Palette.pink, child: SizedBox.expand());
+    if (!_loaded) return ColoredBox(color: Palette.pinkPage, child: SizedBox.expand());
     final eaten = [
       for (final m in _meals)
         if (m.meal.status == MealStatus.confirmed) m,
@@ -194,9 +194,9 @@ class _TodayPageState extends State<TodayPage> with WidgetsBindingObserver {
     final bonus = goalBonus(movement: _moved, included: _usual?.movement);
     final line = _app.say('today ${dayKey(_day)}${_closed ? ' closed' : ''}', _cues());
     return AnnotatedRegion<SystemUiOverlayStyle>(
-      value: SystemUiOverlayStyle.dark,
+      value: Palette.overlay,
       child: ColoredBox(
-        color: Palette.pink,
+        color: Palette.pinkPage,
         child: SafeArea(
           bottom: false,
           child: DaySwipe(
@@ -228,8 +228,8 @@ class _TodayPageState extends State<TodayPage> with WidgetsBindingObserver {
                         Expanded(
                           child: Container(
                             padding: const EdgeInsets.fromLTRB(20, 20, 20, 16),
-                            decoration: const BoxDecoration(
-                              color: Colors.white,
+                            decoration: BoxDecoration(
+                              color: Palette.surface,
                               borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
                             ),
                             child: Column(
@@ -354,12 +354,15 @@ class _TodayPageState extends State<TodayPage> with WidgetsBindingObserver {
       FilledButton(
         style: FilledButton.styleFrom(
           backgroundColor: Palette.sky,
-          foregroundColor: Palette.ink,
+          foregroundColor: Palette.onAccent,
           minimumSize: const Size(0, 44),
           padding: const EdgeInsets.symmetric(horizontal: 16),
         ),
         onPressed: () => _push(WeighPage(_app)),
-        child: Text(_weight == null ? tr('Váha') : '${number(_weight!)} ${tr('kg')}', style: body(15, weight: 700)),
+        child: Text(
+          _weight == null ? tr('Váha') : '${number(_weight!)} ${tr('kg')}',
+          style: body(15, weight: 700).copyWith(color: Palette.onAccent),
+        ),
       ),
       AppMenu(_app),
     ],
@@ -398,10 +401,12 @@ class _TodayPageState extends State<TodayPage> with WidgetsBindingObserver {
 
 /// Komorník s hláškou v bubline. Bez hlášky mlčí a miesto nezaberá.
 class Butler extends StatelessWidget {
-  const Butler(this.line, {this.bubble = Colors.white, super.key});
+  const Butler(this.line, {this.bubble, super.key});
 
   final String? line;
-  final Color bubble;
+
+  /// Podklad hlášky, `null` = farba karty.
+  final Color? bubble;
 
   @override
   Widget build(BuildContext context) => line == null
@@ -410,13 +415,17 @@ class Butler extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.end,
           spacing: 14,
           children: [
-            SvgPicture.asset('assets/people/komornik.svg', width: 84, semanticsLabel: tr('Komorník')),
+            SvgPicture(
+              SvgAssetLoader('assets/people/komornik.svg', colorMapper: Palette.dark ? const _LighterCoat() : null),
+              width: 84,
+              semanticsLabel: tr('Komorník'),
+            ),
             Expanded(
               child: Container(
                 margin: const EdgeInsets.only(bottom: 6),
                 padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
                 decoration: BoxDecoration(
-                  color: bubble,
+                  color: bubble ?? Palette.surface,
                   borderRadius: const BorderRadius.only(
                     topLeft: Radius.circular(20),
                     topRight: Radius.circular(20),
@@ -429,6 +438,15 @@ class Butler extends StatelessWidget {
             ),
           ],
         );
+}
+
+/// Tmavý kabát by na tmavej obrazovke nebolo vidno.
+class _LighterCoat extends ColorMapper {
+  const _LighterCoat();
+
+  @override
+  Color substitute(String? id, String elementName, String attributeName, Color color) =>
+      elementName == 'path' && attributeName == 'fill' && color == Palette.onAccent ? const Color(0xFF7A6496) : color;
 }
 
 class _Protein extends StatelessWidget {
@@ -503,7 +521,7 @@ class _Row extends StatelessWidget {
                 CircleAvatar(
                   radius: 16,
                   backgroundColor: iconColor,
-                  child: Icon(icon, size: 20, color: Palette.ink),
+                  child: Icon(icon, size: 20, color: Palette.onAccent),
                 ),
                 Expanded(
                   child: Column(

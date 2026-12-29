@@ -1106,5 +1106,8 @@
  "pokojový tep": "dinlenme nabzı",
  "Energia je hrubý odhad podľa času, ako pri miernom pohybe.": "Enerji, orta düzeyde harekette olduğu gibi süreye göre kaba bir tahmindir.",
  "Energia je odhad z rýchlosti a stúpania pre jazdu bez motora.": "Enerji, motorsuz sürüş için hız ve tırmanıştan tahmin edilir.",
- "Každá minúta je jeden bod. Energia sa odhadne, len ak zadáte dĺžku.": "Her dakika bir puandır. Enerji yalnızca mesafeyi girerseniz tahmin edilir."
+ "Každá minúta je jeden bod. Energia sa odhadne, len ak zadáte dĺžku.": "Her dakika bir puandır. Enerji yalnızca mesafeyi girerseniz tahmin edilir.",
+ "Vzhľad": "Görünüm",
+ "Svetlý": "Açık",
+ "Tmavý": "Koyu"
 }

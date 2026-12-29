@@ -16,7 +16,7 @@ class HistoryPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Scaffold(
     appBar: AppBar(
-      backgroundColor: Palette.mint,
+      backgroundColor: Palette.mintPage,
       foregroundColor: Palette.ink,
       title: Text(tr('Všetky trasy'), style: display(22, weight: 800)),
     ),

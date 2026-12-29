@@ -44,7 +44,7 @@ class _TrimPageState extends State<TrimPage> {
     final cut = _kept.startMs != widget.track.startMs || _kept.endMs != widget.track.endMs;
     return Scaffold(
       appBar: AppBar(
-        backgroundColor: Palette.mint,
+        backgroundColor: Palette.mintPage,
         foregroundColor: Palette.ink,
         title: Text(tr('Orezať trasu'), style: display(22, weight: 800)),
       ),
@@ -55,6 +55,7 @@ class _TrimPageState extends State<TrimPage> {
           children: [
             Expanded(
               child: RouteMap(
+                key: ValueKey(Palette.dark),
                 [_whole, if (shown && _kept != _whole) _kept],
                 base: _base,
                 selected: shown ? _kept : null,
@@ -93,7 +94,7 @@ class _TrimPageState extends State<TrimPage> {
                         : () => _save(_kept == _whole ? null : (_kept.startMs, _kept.endMs)),
                     child: Text(
                       tr('Uložiť orezanú trasu'),
-                      style: body(17, weight: 700).copyWith(color: cut && shown ? Colors.white : null),
+                      style: body(17, weight: 700).copyWith(color: cut && shown ? Palette.onInk : null),
                     ),
                   ),
                   if (widget.track.whole != null)

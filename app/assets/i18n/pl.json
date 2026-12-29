@@ -1118,5 +1118,8 @@
  "pokojový tep": "tętno spoczynkowe",
  "Energia je hrubý odhad podľa času, ako pri miernom pohybe.": "Energia to przybliżony szacunek według czasu, jak przy umiarkowanym ruchu.",
  "Energia je odhad z rýchlosti a stúpania pre jazdu bez motora.": "Energia jest oszacowana z prędkości i podejścia, dla jazdy bez silnika.",
- "Každá minúta je jeden bod. Energia sa odhadne, len ak zadáte dĺžku.": "Każda minuta to jeden punkt. Energia zostanie oszacowana tylko po podaniu długości."
+ "Každá minúta je jeden bod. Energia sa odhadne, len ak zadáte dĺžku.": "Każda minuta to jeden punkt. Energia zostanie oszacowana tylko po podaniu długości.",
+ "Vzhľad": "Wygląd",
+ "Svetlý": "Jasny",
+ "Tmavý": "Ciemny"
 }

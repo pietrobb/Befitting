@@ -124,7 +124,12 @@ class GoalPlanView extends StatelessWidget {
   String _month(int days) {
     const names = [
       'v januári', 'vo februári', 'v marci', 'v apríli', 'v máji', 'v júni', //
-      'v júli', 'v auguste', 'v septembri', 'v októbri', 'v novembri', 'v decembri',
+      'v júli',
+      'v auguste',
+      'v septembri',
+      'v októbri',
+      'v novembri',
+      'v decembri',
     ];
     final d = today.add(Duration(days: days));
     return tr('{0} {1}', [tr(names[d.month - 1]), d.year]);
@@ -146,7 +151,7 @@ class GoalPlanView extends StatelessWidget {
           color: selected ? Palette.mintTint : Palette.field,
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(18),
-            side: selected ? const BorderSide(color: Palette.ink, width: 2) : BorderSide.none,
+            side: selected ? BorderSide(color: Palette.ink, width: 2) : BorderSide.none,
           ),
           clipBehavior: Clip.antiAlias,
           child: InkWell(

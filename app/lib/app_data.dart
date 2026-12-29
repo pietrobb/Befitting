@@ -9,6 +9,7 @@ import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 
 import 'favorites.dart';
 import 'language.dart';
+import 'look.dart';
 import 'movement.dart';
 import 'tracking.dart';
 import 'voice.dart';
@@ -58,6 +59,7 @@ class AppData extends ChangeNotifier {
     final voice = Voice(await rootBundle.loadString('assets/voices/komornik.json'));
     final app = AppData(dir, db, voice, keys: keys, llm: llm);
     try {
+      await useLook(app.darkLook);
       await useLanguage(app.language); // Aj hlásenie o chybe má byť v jazyku používateľa.
       final now = DateTime.now();
       for (final photo in await db.purge(now)) {
@@ -92,6 +94,7 @@ class AppData extends ChangeNotifier {
     final memory = File('${dir.path}/voice.json');
     voice.restore(memory.existsSync() ? memory.readAsStringSync() : '{"said":{}}');
     failures.clear();
+    await useLook(darkLook);
     await useLanguage(language);
     await loadKey();
     await _loadFacts();
@@ -270,6 +273,16 @@ class AppData extends ChangeNotifier {
     _set('language', code);
     await useLanguage(code);
     notifyListeners();
+  }
+
+  // Vzhľad
+
+  /// `null` = podľa telefónu.
+  bool? get darkLook => _settings['dark'] as bool?;
+
+  Future<void> setLook(bool? dark) async {
+    _set('dark', dark);
+    await useLook(dark);
   }
 
   // Open Food Facts

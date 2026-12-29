@@ -108,7 +108,7 @@ class _GoalCardState extends State<GoalCard> {
             minHeight: 12,
             borderRadius: BorderRadius.circular(6),
             color: Palette.hillGreen,
-            backgroundColor: Colors.white,
+            backgroundColor: Palette.surface,
             semanticsLabel: tr('Týždenný cieľ'),
           ),
           const SizedBox(height: 8),
@@ -141,7 +141,7 @@ class _GoalCardState extends State<GoalCard> {
                         style: TextButton.styleFrom(
                           minimumSize: const Size(0, 44),
                           padding: const EdgeInsets.symmetric(horizontal: 10),
-                          backgroundColor: p == _period ? Colors.white : null,
+                          backgroundColor: p == _period ? Palette.surface : null,
                           foregroundColor: Palette.ink,
                         ),
                         onPressed: () => setState(() => _period = p),
@@ -194,7 +194,7 @@ class _GoalCardState extends State<GoalCard> {
                             width: 18,
                             height: 3 + 36 * done[i] / most,
                             decoration: BoxDecoration(
-                              color: d.isAfter(widget.today) ? Colors.white : Palette.hillGreen,
+                              color: d.isAfter(widget.today) ? Palette.surface : Palette.hillGreen,
                               borderRadius: BorderRadius.circular(5),
                             ),
                           ),
@@ -210,7 +210,7 @@ class _GoalCardState extends State<GoalCard> {
                       ),
                       child: Text(
                         shortWeekday(i),
-                        style: body(13, weight: 700).copyWith(color: d == widget.day ? Colors.white : null),
+                        style: body(13, weight: 700).copyWith(color: d == widget.day ? Palette.onInk : null),
                       ),
                     ),
                     const SizedBox(height: 4),
@@ -226,7 +226,7 @@ class _GoalCardState extends State<GoalCard> {
 
 Future<void> showGoalInfo(BuildContext context) => showModalBottomSheet<void>(
   context: context,
-  backgroundColor: Colors.white,
+  backgroundColor: Palette.surface,
   isScrollControlled: true,
   showDragHandle: true,
   builder: (_) => SafeArea(

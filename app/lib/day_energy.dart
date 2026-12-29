@@ -73,7 +73,7 @@ class DayEnergyCard extends StatelessWidget {
       _row(tr('Výdaj za celý deň'), _kcal(e.spent), strong: true),
       if (balance != null) ...[
         _row(tr('Zjedené'), '− ${_kcal(eaten!)}'),
-        const Divider(height: 7, color: Palette.divider),
+        Divider(height: 7, color: Palette.divider),
         _row(balance < 0 ? tr('Vychádza prebytok') : tr('Vychádza deficit'), _kcal(balance.abs()), strong: true),
       ],
       _row(

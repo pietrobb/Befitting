@@ -122,7 +122,7 @@ class _HealthPageState extends State<HealthPage> with WidgetsBindingObserver {
       leading: Icon(icon, color: Palette.ink),
       title: Text(label, style: body(16, weight: 600)),
       subtitle: Text(on ? note : tr('Nie je povolené.'), style: body(13)),
-      trailing: on ? const Icon(Icons.check_rounded, color: Palette.ink) : null,
+      trailing: on ? Icon(Icons.check_rounded, color: Palette.ink) : null,
     );
   }
 
