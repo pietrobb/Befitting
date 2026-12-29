@@ -50,8 +50,6 @@
 	<string>Befitting listens while you dictate a meal.</string>
 	<key>NSSpeechRecognitionUsageDescription</key>
 	<string>Befitting turns a dictated meal into text. Apple may process the recording.</string>
-	<key>NSHealthShareUsageDescription</key>
-	<string>Befitting reads your steps, weight, heart rate and sleep and shows them next to your meals and movement. It never writes to Health.</string>
 	<key>NSLocalNetworkUsageDescription</key>
 	<string>Befitting connects to your own AI server if you set one up.</string>
 	<key>UIBackgroundModes</key>

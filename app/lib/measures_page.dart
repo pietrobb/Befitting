@@ -4,7 +4,6 @@ import 'package:flutter/material.dart';
 
 import 'app_data.dart';
 import 'design.dart';
-import 'health.dart';
 import 'settings_ui.dart';
 import 'track_view.dart';
 import 'ask_number.dart';
@@ -98,7 +97,7 @@ class _MeasuresPageState extends State<MeasuresPage> {
       ListTile(
         contentPadding: EdgeInsets.zero,
         title: Text(_date(m), style: body(16, weight: 600)),
-        subtitle: m.source == RecordSource.health ? Text(Health.name, style: body(13)) : null,
+        subtitle: m.source == RecordSource.health ? Text('Health Connect', style: body(13)) : null,
         onTap: _fixable(m) ? () => _edit(m) : null,
         trailing: Row(
           mainAxisSize: MainAxisSize.min,

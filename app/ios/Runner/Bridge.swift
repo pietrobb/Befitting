@@ -5,7 +5,6 @@ import UIKit
 final class Bridge {
   private let permissions = Permissions()
   private let pickers = Pickers()
-  private let health = Health()
 
   init(messenger: FlutterBinaryMessenger) {
     let channel = FlutterMethodChannel(name: "befitting/tracking", binaryMessenger: messenger)
@@ -95,9 +94,7 @@ final class Bridge {
         DispatchQueue.main.async { result(e.map { Calls.error("gallery", $0) }) }
       }
     default:
-      if !health.call(call, result), !Calls.withoutScreen(call, permissions, result) {
-        result(FlutterMethodNotImplemented)
-      }
+      if !Calls.withoutScreen(call, permissions, result) { result(FlutterMethodNotImplemented) }
     }
   }
 }

@@ -7,7 +7,7 @@ import 'design.dart';
 import 'health.dart';
 import 'settings_ui.dart';
 
-/// Čo sa preberá z Health Connect alebo z appky Zdravie a ako sa to vypne.
+/// Čo sa preberá z Health Connect a ako sa to vypne.
 class HealthPage extends StatefulWidget {
   const HealthPage(this.app, {super.key});
 
@@ -64,7 +64,7 @@ class _HealthPageState extends State<HealthPage> with WidgetsBindingObserver {
     final s = await Health.ask();
     if (!mounted) return;
     setState(() => _status = s);
-    if (!Health.apple && s.granted.isEmpty) {
+    if (s.granted.isEmpty) {
       return _say(tr('Nič nie je povolené. Povoliť sa to dá v Health Connect cez „Zmeniť povolenia“.'));
     }
     _app.healthOn = true;
@@ -122,25 +122,21 @@ class _HealthPageState extends State<HealthPage> with WidgetsBindingObserver {
       leading: Icon(icon, color: Palette.ink),
       title: Text(label, style: body(16, weight: 600)),
       subtitle: Text(on ? note : tr('Nie je povolené.'), style: body(13)),
-      trailing: on && !Health.apple ? Icon(Icons.check_rounded, color: Palette.ink) : null,
+      trailing: on ? Icon(Icons.check_rounded, color: Palette.ink) : null,
     );
   }
 
   @override
   Widget build(BuildContext context) => SettingsScaffold(
-    Health.name,
+    'Health Connect',
     _status == null
         ? null
         : [
             const SizedBox(height: 8),
             Text(
-              Health.apple
-                  ? tr(
-                      'iPhone, hodinky, váhy a iné appky zapisujú údaje do appky Zdravie. Befitting z nej len číta, a len to, čo povolíte. Údaje zostanú v tomto telefóne a vo vašich zálohách.',
-                    )
-                  : tr(
-                      'Do Health Connect zapisujú údaje hodinky, váhy a iné appky v telefóne. Befitting z neho len číta, a len to, čo povolíte. Údaje zostanú v tomto telefóne a vo vašich zálohách.',
-                    ),
+              tr(
+                'Do Health Connect zapisujú údaje hodinky, váhy a iné appky v telefóne. Befitting z neho len číta, a len to, čo povolíte. Údaje zostanú v tomto telefóne a vo vašich zálohách.',
+              ),
               style: body(15),
             ),
             const SizedBox(height: 8),
@@ -160,18 +156,7 @@ class _HealthPageState extends State<HealthPage> with WidgetsBindingObserver {
               HealthState.ready => [
                 SettingsSwitch(tr('Preberať údaje'), _app.healthOn, _busy ? null : _switch),
                 if (_app.healthOn) ...[SettingsTitle(tr('Čo sa preberá')), for (final t in HealthType.values) _type(t)],
-                if (!Health.apple)
-                  SettingsAction(Icons.tune_rounded, tr('Zmeniť povolenia'), null, Health.openSettings)
-                else if (_app.healthOn && _status!.granted.isEmpty) // Po obnove zo zálohy z iného telefónu.
-                  SettingsAction(Icons.tune_rounded, tr('Zmeniť povolenia'), null, _turnOn)
-                else if (_app.healthOn) ...[
-                  SettingsAction(Icons.open_in_new_rounded, tr('Otvoriť Zdravie'), null, Health.openSettings),
-                  SettingsNote(
-                    tr(
-                      'iPhone appkám neprezradí, čo ste im povolili. Ak niektorý údaj chýba, ťuknite v appke Zdravie na svoj profil, potom na Apky a na Befitting.',
-                    ),
-                  ),
-                ],
+                SettingsAction(Icons.tune_rounded, tr('Zmeniť povolenia'), null, Health.openSettings),
                 SettingsNote(
                   tr(
                     'Údaje sa načítajú pri otvorení appky, najviac {0} dní dozadu. Kroky, tep ani spánok nemenia energiu dňa, tú appka ráta z trás.',

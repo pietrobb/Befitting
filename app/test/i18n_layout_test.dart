@@ -14,7 +14,6 @@ import 'package:befitting/favorites.dart';
 import 'package:befitting/food_picker.dart';
 import 'package:befitting/food_values.dart';
 import 'package:befitting/goal_card.dart';
-import 'package:befitting/health.dart';
 import 'package:befitting/health_page.dart';
 import 'package:befitting/history_page.dart';
 import 'package:befitting/language.dart';
@@ -318,20 +317,7 @@ void main() {
         ('Poškodené dáta', () => TroublePage(dir, 'SqliteException(26)', onRetry: () async {})),
         ('Pripomienky', () => RemindersPage(app)),
         ('Sledovanie', () => TrackingSettingsPage(app)),
-        (
-          'Health Connect',
-          () {
-            Health.apple = false;
-            return HealthPage(app);
-          },
-        ),
-        (
-          'Zdravie',
-          () {
-            Health.apple = true;
-            return HealthPage(app);
-          },
-        ),
+        ('Health Connect', () => HealthPage(app)),
         ('Jazyk', () => LanguagePage(app)),
         ('Vzhľad', () => LookPage(app)),
         ('Kôš', () => TrashPage(app)),

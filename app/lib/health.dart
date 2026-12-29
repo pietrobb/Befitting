@@ -1,5 +1,3 @@
-import 'dart:io';
-
 import 'package:befitting_core/befitting_core.dart';
 import 'package:befitting_core/database.dart';
 import 'package:flutter/services.dart';
@@ -16,13 +14,8 @@ enum HealthState { ready, update, missing }
 typedef HealthStatus = ({HealthState state, Set<HealthType> granted});
 typedef HealthRead = ({List<HealthWeight> weights, List<HealthDay> days});
 
-/// Health Connect v telefóne, na iPhone appka Zdravie. Len sa z nich číta.
+/// Health Connect v telefóne. Len sa z neho číta.
 abstract final class Health {
-  /// iPhone neprezradí, čo používateľ povolil. [HealthStatus.granted] je preto po otázke všetko, pred ňou nič.
-  static bool apple = Platform.isIOS;
-
-  static String get name => apple ? tr('Zdravie') : 'Health Connect';
-
   static HealthStatus _status(Map<String, Object?>? r) => (
     state: HealthState.values.asNameMap()[r?['state']] ?? HealthState.missing,
     granted: {for (final t in (r?['granted'] as List?) ?? const []) ?HealthType.values.asNameMap()[t]},
@@ -33,7 +26,7 @@ abstract final class Health {
   /// Otázka systému, čo smie appka čítať. Odpovie po jej zavretí.
   static Future<HealthStatus> ask() async => _status(await _channel.invokeMapMethod<String, Object?>('healthAsk'));
 
-  /// Povolenia appky v Health Connect, alebo obchod, keď treba Health Connect nainštalovať. Na iPhone appka Zdravie.
+  /// Povolenia appky v Health Connect, alebo obchod, keď treba Health Connect nainštalovať.
   static Future<void> openSettings() => _channel.invokeMethod('healthSettings');
 
   /// Povolené údaje dní od [from] po [to] vrátane.

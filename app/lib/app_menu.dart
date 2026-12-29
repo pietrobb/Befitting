@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:befitting_core/befitting_core.dart';
 import 'package:flutter/material.dart';
 
@@ -5,7 +7,6 @@ import 'ai_page.dart';
 import 'app_data.dart';
 import 'data_page.dart';
 import 'design.dart';
-import 'health.dart';
 import 'health_page.dart';
 import 'language.dart';
 import 'look.dart';
@@ -34,7 +35,7 @@ class AppMenu extends StatelessWidget {
       _item(Icons.soup_kitchen_outlined, tr('Potraviny a recepty'), () => FoodsPage(app)),
       _item(Icons.auto_awesome_outlined, tr('AI a kľúč'), () => AiPage(app)),
       _item(Icons.directions_walk_rounded, tr('Sledovanie pohybu'), () => TrackingSettingsPage(app)),
-      _item(Icons.favorite_border_rounded, Health.name, () => HealthPage(app)),
+      if (!Platform.isIOS) _item(Icons.favorite_border_rounded, 'Health Connect', () => HealthPage(app)),
       _item(Icons.notifications_none_rounded, tr('Pripomienky'), () => RemindersPage(app)),
       _item(Icons.dark_mode_outlined, tr('Vzhľad'), () => LookPage(app)),
       _item(Icons.translate_rounded, tr('Jazyk'), () => LanguagePage(app)),

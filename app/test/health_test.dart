@@ -157,47 +157,6 @@ void main() {
     expect(find.byType(Switch), findsNothing);
   });
 
-  group('iPhone', () {
-    setUp(() => Health.apple = true);
-    tearDown(() => Health.apple = false);
-
-    Future<void> show(WidgetTester tester) async {
-      tester.view.physicalSize = const Size(400, 1600);
-      tester.view.devicePixelRatio = 1;
-      addTearDown(tester.view.reset);
-      await tester.pumpWidget(MaterialApp(theme: befittingTheme(), home: HealthPage(app)));
-      await settle(tester);
-    }
-
-    testWidgets('netvrdí, čo je povolené, a poradí, kde to skontrolovať', (tester) async {
-      await show(tester);
-      expect(find.text('Zdravie'), findsOneWidget);
-      expect(find.textContaining('Health Connect'), findsNothing);
-      expect(calls, isNot(contains('healthAsk')));
-
-      granted = ['steps', 'weight', 'heart', 'sleep'];
-      await tester.tap(find.byType(Switch));
-      await settle(tester);
-      expect(app.healthOn, isTrue);
-      expect(await tester.runAsync(app.db.hasHealth), isTrue);
-      expect(find.byIcon(Icons.check_rounded), findsNothing);
-      expect(find.textContaining('iPhone appkám neprezradí'), findsOneWidget);
-      await tester.tap(find.text('Otvoriť Zdravie'));
-      expect(calls.last, 'healthSettings');
-    });
-
-    testWidgets('po obnove zálohy na inom telefóne sa vie opýtať znova', (tester) async {
-      app.healthOn = true;
-      await show(tester);
-      expect(find.text('Nie je povolené.'), findsNWidgets(4));
-      granted = ['steps', 'weight', 'heart', 'sleep'];
-      await tester.tap(find.text('Zmeniť povolenia'));
-      await settle(tester);
-      expect(calls, containsAllInOrder(['healthAsk', 'healthRead']));
-      expect(find.text('Nie je povolené.'), findsNothing);
-    });
-  });
-
   testWidgets('spánok a tep sú v štatistikách, len keď sú', (tester) async {
     tester.view.physicalSize = const Size(390, 2600);
     tester.view.devicePixelRatio = 1;
