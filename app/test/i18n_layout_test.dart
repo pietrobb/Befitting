@@ -9,6 +9,7 @@ import 'package:befitting/data_page.dart';
 import 'package:befitting/design.dart';
 import 'package:befitting/draft.dart';
 import 'package:befitting/facts_account.dart';
+import 'package:befitting/favorites.dart';
 import 'package:befitting/food_picker.dart';
 import 'package:befitting/food_values.dart';
 import 'package:befitting/goal_card.dart';
@@ -149,6 +150,8 @@ void main() {
         ].join('\n'),
       );
     }
+    final oats = (await app.db.mealById(last))!;
+    await app.db.saveFavorite(MealEntry(oats.meal, [oats.items.first]), 'Ovsené vločky', DateTime.now());
     await app.db.saveFood(
       name: 'Víno',
       per100: drinkPer100(percent: 12.5),
@@ -213,6 +216,14 @@ void main() {
           },
         ),
         ('Jedlo', () => MealPage(app, meal)),
+        (
+          'Bežná porcia',
+          () => _Opened((context) => askAmount(context, app, choices.firstWhere((c) => c.name == 'Víno'))),
+        ),
+        (
+          'Názov obľúbeného',
+          () => _Opened((context) async => addFavorite(context, app, (await app.db.mealById(meal))!)),
+        ),
         ('Potravina', () => FoodPicker(app, choices)),
         (
           'Potraviny',

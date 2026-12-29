@@ -1006,5 +1006,17 @@
  "Keď zálohu nemáte": "Dacă nu aveți o copie",
  "Začať odznova?": "Începeți din nou?",
  "Jedlá, merania a ciele budú prázdne, trasy sa doplnia zo svojich súborov. Poškodený súbor sa odloží, nezmaže sa.": "Mesele, măsurătorile și obiectivele vor fi goale, iar traseele se vor completa din fișierele lor. Fișierul deteriorat se pune deoparte, nu se șterge.",
- "V zálohe: jedlá {0}, trasy {1}, merania {2}.\n\nNovšie trasy a fotky v telefóne zostanú. Poškodený súbor sa odloží, nezmaže sa.": "În copie: mese {0}, trasee {1}, măsurători {2}.\n\nTraseele și fotografiile mai noi din telefon rămân. Fișierul deteriorat se pune deoparte, nu se șterge."
+ "V zálohe: jedlá {0}, trasy {1}, merania {2}.\n\nNovšie trasy a fotky v telefóne zostanú. Poškodený súbor sa odloží, nezmaže sa.": "În copie: mese {0}, trasee {1}, măsurători {2}.\n\nTraseele și fotografiile mai noi din telefon rămân. Fișierul deteriorat se pune deoparte, nu se șterge.",
+ "Obľúbené": "Favorite",
+ "Vaša bežná porcia, {0} {1}": "Porția dvs. obișnuită, {0} {1}",
+ "Pridať medzi obľúbené": "Adăugați la favorite",
+ "Odobrať z obľúbených": "Eliminați din favorite",
+ "Zapísané: {0}, {1} kcal": "Salvat: {0}, {1} kcal",
+ "Odobraté z obľúbených: {0}": "Eliminat din favorite: {0}",
+ "Upraviť pred zápisom": "Modificați înainte de salvare",
+ "Dať na začiatok": "Puneți la început",
+ "Premenovať": "Redenumiți",
+ "Prvé tri ponúkne aj widget na ploche, keď ho zväčšíte na výšku.": "Primele trei apar și în widgetul de pe ecranul principal, dacă îl măriți pe înălțime.",
+ "Názov obľúbeného jedla": "Numele mesei favorite",
+ "Zrušiť zápis": "Anulați salvarea"
 }

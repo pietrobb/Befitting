@@ -112,13 +112,23 @@ abstract final class Tracking {
     required int? goal,
     required bool weighed,
     required bool closed,
-  }) => _channel.invokeMethod('today', {'day': day, 'kcal': kcal, 'goal': goal, 'weighed': weighed, 'closed': closed});
+    required List<({String id, String name})> favorites,
+  }) => _channel.invokeMethod('today', {
+    'day': day,
+    'kcal': kcal,
+    'goal': goal,
+    'weighed': weighed,
+    'closed': closed,
+    'favorites': [
+      for (final f in favorites) {'id': f.id, 'name': f.name},
+    ],
+  });
 
   /// Časy pripomienok v minútach od polnoci, `null` = vypnutá.
   static Future<void> reminders({int? weigh, int? close}) =>
       _channel.invokeMethod('reminders', {'weigh': weigh, 'close': close});
 
-  /// Tlačidlo widgetu, ktorým sa appka otvorila: `meal`, `goOut` alebo `null`. Vráti ho len raz.
+  /// Tlačidlo widgetu, ktorým sa appka otvorila: `meal`, `goOut`, `favorite:` s id jedla alebo `null`. Vráti ho len raz.
   static Future<String?> launchedBy() => _channel.invokeMethod<String>('launchedBy');
 
   /// Jazyk upozornení, widgetu a diktovania.

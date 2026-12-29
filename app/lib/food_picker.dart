@@ -86,9 +86,13 @@ List<Drink> searchDrinks(String query) {
   ];
 }
 
-/// Koľko sa z potraviny zjedlo, pri známom balení stačí ťuknúť.
-Future<FoodDraft?> askAmount(BuildContext context, FoodChoice f) async {
+String usualText(double amount, FoodUnit unit) => tr('Vaša bežná porcia, {0} {1}', [amountText(amount), tr(unit.name)]);
+
+/// Koľko sa z potraviny zjedlo, pri bežnej porcii alebo známom balení stačí ťuknúť.
+Future<FoodDraft?> askAmount(BuildContext context, AppData app, FoodChoice f) async {
   final unit = tr(f.unit.name);
+  final usual = await app.db.usualPortion(f.name, f.unit);
+  if (!context.mounted) return null;
   final amount = await askNumber(
     context,
     title: f.name,
@@ -101,6 +105,7 @@ Future<FoodDraft?> askAmount(BuildContext context, FoodChoice f) async {
       f.source == ValueSource.database ? tr(', údaj z Open Food Facts') : '',
     ]),
     quick: [
+      if (usual != null) (usualText(usual, f.unit), usual),
       if (f.pack case final p?) ...[
         (tr('Celé balenie, {0} {1}', [amountText(p), unit]), p),
         (tr('Polovica, {0} {1}', [amountText(p / 2), unit]), p / 2),
@@ -220,7 +225,7 @@ class _FoodPickerState extends State<FoodPicker> {
                 ]),
                 style: body(13),
               ),
-              onTap: () => _finish(askAmount(context, f)),
+              onTap: () => _finish(askAmount(context, widget.app, f)),
             ),
         ],
       ),

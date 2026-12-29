@@ -994,5 +994,17 @@
  "Keď zálohu nemáte": "バックアップがない場合",
  "Začať odznova?": "最初からやり直しますか？",
  "Jedlá, merania a ciele budú prázdne, trasy sa doplnia zo svojich súborov. Poškodený súbor sa odloží, nezmaže sa.": "食事、測定、目標は空になり、ルートはそれぞれのファイルから補われます。破損したファイルは削除せず、別に保存します。",
- "V zálohe: jedlá {0}, trasy {1}, merania {2}.\n\nNovšie trasy a fotky v telefóne zostanú. Poškodený súbor sa odloží, nezmaže sa.": "バックアップの内容：食事 {0}、ルート {1}、測定 {2}。\n\nスマートフォンにある新しいルートと写真は残ります。破損したファイルは削除せず、別に保存します。"
+ "V zálohe: jedlá {0}, trasy {1}, merania {2}.\n\nNovšie trasy a fotky v telefóne zostanú. Poškodený súbor sa odloží, nezmaže sa.": "バックアップの内容：食事 {0}、ルート {1}、測定 {2}。\n\nスマートフォンにある新しいルートと写真は残ります。破損したファイルは削除せず、別に保存します。",
+ "Obľúbené": "お気に入り",
+ "Vaša bežná porcia, {0} {1}": "いつもの量、{0} {1}",
+ "Pridať medzi obľúbené": "お気に入りに追加",
+ "Odobrať z obľúbených": "お気に入りから外す",
+ "Zapísané: {0}, {1} kcal": "記録しました：{0}、{1} kcal",
+ "Odobraté z obľúbených: {0}": "お気に入りから外しました：{0}",
+ "Upraviť pred zápisom": "記録前に編集",
+ "Dať na začiatok": "先頭に移動",
+ "Premenovať": "名前を変更",
+ "Prvé tri ponúkne aj widget na ploche, keď ho zväčšíte na výšku.": "ホーム画面のウィジェットを縦に広げると、最初の3つがそこにも表示されます。",
+ "Názov obľúbeného jedla": "お気に入りの食事の名前",
+ "Zrušiť zápis": "元に戻す"
 }

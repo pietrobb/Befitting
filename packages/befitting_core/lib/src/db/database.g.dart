@@ -3410,6 +3410,1157 @@ class MealItemsCompanion extends UpdateCompanion<MealItem> {
   }
 }
 
+class $FavoritesTable extends Favorites with TableInfo<$FavoritesTable, Favorite> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $FavoritesTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<String> id = GeneratedColumn<String>(
+    'id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    clientDefault: newId,
+  );
+  static const VerificationMeta _deletedAtMeta = const VerificationMeta('deletedAt');
+  @override
+  late final GeneratedColumn<int> deletedAt = GeneratedColumn<int>(
+    'deleted_at',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _nameMeta = const VerificationMeta('name');
+  @override
+  late final GeneratedColumn<String> name = GeneratedColumn<String>(
+    'name',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _positionMeta = const VerificationMeta('position');
+  @override
+  late final GeneratedColumn<int> position = GeneratedColumn<int>(
+    'position',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(0),
+  );
+  @override
+  List<GeneratedColumn> get $columns => [id, deletedAt, name, position];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'favorites';
+  @override
+  VerificationContext validateIntegrity(Insertable<Favorite> instance, {bool isInserting = false}) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    }
+    if (data.containsKey('deleted_at')) {
+      context.handle(_deletedAtMeta, deletedAt.isAcceptableOrUnknown(data['deleted_at']!, _deletedAtMeta));
+    }
+    if (data.containsKey('name')) {
+      context.handle(_nameMeta, name.isAcceptableOrUnknown(data['name']!, _nameMeta));
+    } else if (isInserting) {
+      context.missing(_nameMeta);
+    }
+    if (data.containsKey('position')) {
+      context.handle(_positionMeta, position.isAcceptableOrUnknown(data['position']!, _positionMeta));
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  Favorite map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return Favorite(
+      id: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}id'])!,
+      deletedAt: attachedDatabase.typeMapping.read(DriftSqlType.int, data['${effectivePrefix}deleted_at']),
+      name: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}name'])!,
+      position: attachedDatabase.typeMapping.read(DriftSqlType.int, data['${effectivePrefix}position'])!,
+    );
+  }
+
+  @override
+  $FavoritesTable createAlias(String alias) {
+    return $FavoritesTable(attachedDatabase, alias);
+  }
+}
+
+class Favorite extends DataClass implements Insertable<Favorite> {
+  final String id;
+  final int? deletedAt;
+  final String name;
+
+  /// Menšie je v zozname vyššie, pri rovnakom rozhoduje poradie pridania.
+  final int position;
+  const Favorite({required this.id, this.deletedAt, required this.name, required this.position});
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<String>(id);
+    if (!nullToAbsent || deletedAt != null) {
+      map['deleted_at'] = Variable<int>(deletedAt);
+    }
+    map['name'] = Variable<String>(name);
+    map['position'] = Variable<int>(position);
+    return map;
+  }
+
+  FavoritesCompanion toCompanion(bool nullToAbsent) {
+    return FavoritesCompanion(
+      id: Value(id),
+      deletedAt: deletedAt == null && nullToAbsent ? const Value.absent() : Value(deletedAt),
+      name: Value(name),
+      position: Value(position),
+    );
+  }
+
+  factory Favorite.fromJson(Map<String, dynamic> json, {ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return Favorite(
+      id: serializer.fromJson<String>(json['id']),
+      deletedAt: serializer.fromJson<int?>(json['deletedAt']),
+      name: serializer.fromJson<String>(json['name']),
+      position: serializer.fromJson<int>(json['position']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<String>(id),
+      'deletedAt': serializer.toJson<int?>(deletedAt),
+      'name': serializer.toJson<String>(name),
+      'position': serializer.toJson<int>(position),
+    };
+  }
+
+  Favorite copyWith({String? id, Value<int?> deletedAt = const Value.absent(), String? name, int? position}) =>
+      Favorite(
+        id: id ?? this.id,
+        deletedAt: deletedAt.present ? deletedAt.value : this.deletedAt,
+        name: name ?? this.name,
+        position: position ?? this.position,
+      );
+  Favorite copyWithCompanion(FavoritesCompanion data) {
+    return Favorite(
+      id: data.id.present ? data.id.value : this.id,
+      deletedAt: data.deletedAt.present ? data.deletedAt.value : this.deletedAt,
+      name: data.name.present ? data.name.value : this.name,
+      position: data.position.present ? data.position.value : this.position,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('Favorite(')
+          ..write('id: $id, ')
+          ..write('deletedAt: $deletedAt, ')
+          ..write('name: $name, ')
+          ..write('position: $position')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(id, deletedAt, name, position);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is Favorite &&
+          other.id == this.id &&
+          other.deletedAt == this.deletedAt &&
+          other.name == this.name &&
+          other.position == this.position);
+}
+
+class FavoritesCompanion extends UpdateCompanion<Favorite> {
+  final Value<String> id;
+  final Value<int?> deletedAt;
+  final Value<String> name;
+  final Value<int> position;
+  final Value<int> rowid;
+  const FavoritesCompanion({
+    this.id = const Value.absent(),
+    this.deletedAt = const Value.absent(),
+    this.name = const Value.absent(),
+    this.position = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  FavoritesCompanion.insert({
+    this.id = const Value.absent(),
+    this.deletedAt = const Value.absent(),
+    required String name,
+    this.position = const Value.absent(),
+    this.rowid = const Value.absent(),
+  }) : name = Value(name);
+  static Insertable<Favorite> custom({
+    Expression<String>? id,
+    Expression<int>? deletedAt,
+    Expression<String>? name,
+    Expression<int>? position,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (deletedAt != null) 'deleted_at': deletedAt,
+      if (name != null) 'name': name,
+      if (position != null) 'position': position,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  FavoritesCompanion copyWith({
+    Value<String>? id,
+    Value<int?>? deletedAt,
+    Value<String>? name,
+    Value<int>? position,
+    Value<int>? rowid,
+  }) {
+    return FavoritesCompanion(
+      id: id ?? this.id,
+      deletedAt: deletedAt ?? this.deletedAt,
+      name: name ?? this.name,
+      position: position ?? this.position,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<String>(id.value);
+    }
+    if (deletedAt.present) {
+      map['deleted_at'] = Variable<int>(deletedAt.value);
+    }
+    if (name.present) {
+      map['name'] = Variable<String>(name.value);
+    }
+    if (position.present) {
+      map['position'] = Variable<int>(position.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('FavoritesCompanion(')
+          ..write('id: $id, ')
+          ..write('deletedAt: $deletedAt, ')
+          ..write('name: $name, ')
+          ..write('position: $position, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $FavoriteItemsTable extends FavoriteItems with TableInfo<$FavoriteItemsTable, FavoriteItem> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $FavoriteItemsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<String> id = GeneratedColumn<String>(
+    'id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    clientDefault: newId,
+  );
+  static const VerificationMeta _deletedAtMeta = const VerificationMeta('deletedAt');
+  @override
+  late final GeneratedColumn<int> deletedAt = GeneratedColumn<int>(
+    'deleted_at',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _kcalMeta = const VerificationMeta('kcal');
+  @override
+  late final GeneratedColumn<double> kcal = GeneratedColumn<double>(
+    'kcal',
+    aliasedName,
+    false,
+    type: DriftSqlType.double,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _proteinMeta = const VerificationMeta('protein');
+  @override
+  late final GeneratedColumn<double> protein = GeneratedColumn<double>(
+    'protein',
+    aliasedName,
+    false,
+    type: DriftSqlType.double,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _carbsMeta = const VerificationMeta('carbs');
+  @override
+  late final GeneratedColumn<double> carbs = GeneratedColumn<double>(
+    'carbs',
+    aliasedName,
+    false,
+    type: DriftSqlType.double,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _fatMeta = const VerificationMeta('fat');
+  @override
+  late final GeneratedColumn<double> fat = GeneratedColumn<double>(
+    'fat',
+    aliasedName,
+    false,
+    type: DriftSqlType.double,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _fiberMeta = const VerificationMeta('fiber');
+  @override
+  late final GeneratedColumn<double> fiber = GeneratedColumn<double>(
+    'fiber',
+    aliasedName,
+    false,
+    type: DriftSqlType.double,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(0),
+  );
+  static const VerificationMeta _alcoholMeta = const VerificationMeta('alcohol');
+  @override
+  late final GeneratedColumn<double> alcohol = GeneratedColumn<double>(
+    'alcohol',
+    aliasedName,
+    false,
+    type: DriftSqlType.double,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(0),
+  );
+  static const VerificationMeta _favoriteMeta = const VerificationMeta('favorite');
+  @override
+  late final GeneratedColumn<String> favorite = GeneratedColumn<String>(
+    'favorite',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+    defaultConstraints: GeneratedColumn.constraintIsAlways('REFERENCES favorites (id) ON DELETE CASCADE'),
+  );
+  static const VerificationMeta _nameMeta = const VerificationMeta('name');
+  @override
+  late final GeneratedColumn<String> name = GeneratedColumn<String>(
+    'name',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _gramsMeta = const VerificationMeta('grams');
+  @override
+  late final GeneratedColumn<double> grams = GeneratedColumn<double>(
+    'grams',
+    aliasedName,
+    false,
+    type: DriftSqlType.double,
+    requiredDuringInsert: true,
+  );
+  @override
+  late final GeneratedColumnWithTypeConverter<FoodUnit, String> unit = GeneratedColumn<String>(
+    'unit',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant('g'),
+  ).withConverter<FoodUnit>($FavoriteItemsTable.$converterunit);
+  static const VerificationMeta _gramsMinMeta = const VerificationMeta('gramsMin');
+  @override
+  late final GeneratedColumn<double> gramsMin = GeneratedColumn<double>(
+    'grams_min',
+    aliasedName,
+    true,
+    type: DriftSqlType.double,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _gramsMaxMeta = const VerificationMeta('gramsMax');
+  @override
+  late final GeneratedColumn<double> gramsMax = GeneratedColumn<double>(
+    'grams_max',
+    aliasedName,
+    true,
+    type: DriftSqlType.double,
+    requiredDuringInsert: false,
+  );
+  @override
+  late final GeneratedColumnWithTypeConverter<FoodState, String> state = GeneratedColumn<String>(
+    'state',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant('asEaten'),
+  ).withConverter<FoodState>($FavoriteItemsTable.$converterstate);
+  @override
+  late final GeneratedColumnWithTypeConverter<ValueSource, String> source = GeneratedColumn<String>(
+    'source',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  ).withConverter<ValueSource>($FavoriteItemsTable.$convertersource);
+  static const VerificationMeta _confidenceMeta = const VerificationMeta('confidence');
+  @override
+  late final GeneratedColumn<double> confidence = GeneratedColumn<double>(
+    'confidence',
+    aliasedName,
+    true,
+    type: DriftSqlType.double,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _foodMeta = const VerificationMeta('food');
+  @override
+  late final GeneratedColumn<String> food = GeneratedColumn<String>(
+    'food',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  @override
+  late final GeneratedColumnWithTypeConverter<FoodGroup?, String> foodGroup = GeneratedColumn<String>(
+    'food_group',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  ).withConverter<FoodGroup?>($FavoriteItemsTable.$converterfoodGroupn);
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    deletedAt,
+    kcal,
+    protein,
+    carbs,
+    fat,
+    fiber,
+    alcohol,
+    favorite,
+    name,
+    grams,
+    unit,
+    gramsMin,
+    gramsMax,
+    state,
+    source,
+    confidence,
+    food,
+    foodGroup,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'favorite_items';
+  @override
+  VerificationContext validateIntegrity(Insertable<FavoriteItem> instance, {bool isInserting = false}) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    }
+    if (data.containsKey('deleted_at')) {
+      context.handle(_deletedAtMeta, deletedAt.isAcceptableOrUnknown(data['deleted_at']!, _deletedAtMeta));
+    }
+    if (data.containsKey('kcal')) {
+      context.handle(_kcalMeta, kcal.isAcceptableOrUnknown(data['kcal']!, _kcalMeta));
+    } else if (isInserting) {
+      context.missing(_kcalMeta);
+    }
+    if (data.containsKey('protein')) {
+      context.handle(_proteinMeta, protein.isAcceptableOrUnknown(data['protein']!, _proteinMeta));
+    } else if (isInserting) {
+      context.missing(_proteinMeta);
+    }
+    if (data.containsKey('carbs')) {
+      context.handle(_carbsMeta, carbs.isAcceptableOrUnknown(data['carbs']!, _carbsMeta));
+    } else if (isInserting) {
+      context.missing(_carbsMeta);
+    }
+    if (data.containsKey('fat')) {
+      context.handle(_fatMeta, fat.isAcceptableOrUnknown(data['fat']!, _fatMeta));
+    } else if (isInserting) {
+      context.missing(_fatMeta);
+    }
+    if (data.containsKey('fiber')) {
+      context.handle(_fiberMeta, fiber.isAcceptableOrUnknown(data['fiber']!, _fiberMeta));
+    }
+    if (data.containsKey('alcohol')) {
+      context.handle(_alcoholMeta, alcohol.isAcceptableOrUnknown(data['alcohol']!, _alcoholMeta));
+    }
+    if (data.containsKey('favorite')) {
+      context.handle(_favoriteMeta, favorite.isAcceptableOrUnknown(data['favorite']!, _favoriteMeta));
+    } else if (isInserting) {
+      context.missing(_favoriteMeta);
+    }
+    if (data.containsKey('name')) {
+      context.handle(_nameMeta, name.isAcceptableOrUnknown(data['name']!, _nameMeta));
+    } else if (isInserting) {
+      context.missing(_nameMeta);
+    }
+    if (data.containsKey('grams')) {
+      context.handle(_gramsMeta, grams.isAcceptableOrUnknown(data['grams']!, _gramsMeta));
+    } else if (isInserting) {
+      context.missing(_gramsMeta);
+    }
+    if (data.containsKey('grams_min')) {
+      context.handle(_gramsMinMeta, gramsMin.isAcceptableOrUnknown(data['grams_min']!, _gramsMinMeta));
+    }
+    if (data.containsKey('grams_max')) {
+      context.handle(_gramsMaxMeta, gramsMax.isAcceptableOrUnknown(data['grams_max']!, _gramsMaxMeta));
+    }
+    if (data.containsKey('confidence')) {
+      context.handle(_confidenceMeta, confidence.isAcceptableOrUnknown(data['confidence']!, _confidenceMeta));
+    }
+    if (data.containsKey('food')) {
+      context.handle(_foodMeta, food.isAcceptableOrUnknown(data['food']!, _foodMeta));
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  FavoriteItem map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return FavoriteItem(
+      id: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}id'])!,
+      deletedAt: attachedDatabase.typeMapping.read(DriftSqlType.int, data['${effectivePrefix}deleted_at']),
+      kcal: attachedDatabase.typeMapping.read(DriftSqlType.double, data['${effectivePrefix}kcal'])!,
+      protein: attachedDatabase.typeMapping.read(DriftSqlType.double, data['${effectivePrefix}protein'])!,
+      carbs: attachedDatabase.typeMapping.read(DriftSqlType.double, data['${effectivePrefix}carbs'])!,
+      fat: attachedDatabase.typeMapping.read(DriftSqlType.double, data['${effectivePrefix}fat'])!,
+      fiber: attachedDatabase.typeMapping.read(DriftSqlType.double, data['${effectivePrefix}fiber'])!,
+      alcohol: attachedDatabase.typeMapping.read(DriftSqlType.double, data['${effectivePrefix}alcohol'])!,
+      favorite: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}favorite'])!,
+      name: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}name'])!,
+      grams: attachedDatabase.typeMapping.read(DriftSqlType.double, data['${effectivePrefix}grams'])!,
+      unit: $FavoriteItemsTable.$converterunit.fromSql(
+        attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}unit'])!,
+      ),
+      gramsMin: attachedDatabase.typeMapping.read(DriftSqlType.double, data['${effectivePrefix}grams_min']),
+      gramsMax: attachedDatabase.typeMapping.read(DriftSqlType.double, data['${effectivePrefix}grams_max']),
+      state: $FavoriteItemsTable.$converterstate.fromSql(
+        attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}state'])!,
+      ),
+      source: $FavoriteItemsTable.$convertersource.fromSql(
+        attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}source'])!,
+      ),
+      confidence: attachedDatabase.typeMapping.read(DriftSqlType.double, data['${effectivePrefix}confidence']),
+      food: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}food']),
+      foodGroup: $FavoriteItemsTable.$converterfoodGroupn.fromSql(
+        attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}food_group']),
+      ),
+    );
+  }
+
+  @override
+  $FavoriteItemsTable createAlias(String alias) {
+    return $FavoriteItemsTable(attachedDatabase, alias);
+  }
+
+  static JsonTypeConverter2<FoodUnit, String, String> $converterunit = const EnumNameConverter<FoodUnit>(
+    FoodUnit.values,
+  );
+  static JsonTypeConverter2<FoodState, String, String> $converterstate = const EnumNameConverter<FoodState>(
+    FoodState.values,
+  );
+  static JsonTypeConverter2<ValueSource, String, String> $convertersource = const EnumNameConverter<ValueSource>(
+    ValueSource.values,
+  );
+  static JsonTypeConverter2<FoodGroup, String, String> $converterfoodGroup = const EnumNameConverter<FoodGroup>(
+    FoodGroup.values,
+  );
+  static JsonTypeConverter2<FoodGroup?, String?, String?> $converterfoodGroupn = JsonTypeConverter2.asNullable(
+    $converterfoodGroup,
+  );
+}
+
+class FavoriteItem extends DataClass implements Insertable<FavoriteItem> {
+  final String id;
+  final int? deletedAt;
+  final double kcal;
+  final double protein;
+  final double carbs;
+  final double fat;
+  final double fiber;
+  final double alcohol;
+  final String favorite;
+  final String name;
+  final double grams;
+  final FoodUnit unit;
+
+  /// Rozsah odhadu. Jedlo s odhadom treba pri každom zápise potvrdiť.
+  final double? gramsMin;
+  final double? gramsMax;
+  final FoodState state;
+  final ValueSource source;
+  final double? confidence;
+
+  /// Potravina, z ktorej sa berú aktuálne hodnoty, kým nie je zmazaná. Bez cudzieho kľúča ako pri položke jedla.
+  final String? food;
+  final FoodGroup? foodGroup;
+  const FavoriteItem({
+    required this.id,
+    this.deletedAt,
+    required this.kcal,
+    required this.protein,
+    required this.carbs,
+    required this.fat,
+    required this.fiber,
+    required this.alcohol,
+    required this.favorite,
+    required this.name,
+    required this.grams,
+    required this.unit,
+    this.gramsMin,
+    this.gramsMax,
+    required this.state,
+    required this.source,
+    this.confidence,
+    this.food,
+    this.foodGroup,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<String>(id);
+    if (!nullToAbsent || deletedAt != null) {
+      map['deleted_at'] = Variable<int>(deletedAt);
+    }
+    map['kcal'] = Variable<double>(kcal);
+    map['protein'] = Variable<double>(protein);
+    map['carbs'] = Variable<double>(carbs);
+    map['fat'] = Variable<double>(fat);
+    map['fiber'] = Variable<double>(fiber);
+    map['alcohol'] = Variable<double>(alcohol);
+    map['favorite'] = Variable<String>(favorite);
+    map['name'] = Variable<String>(name);
+    map['grams'] = Variable<double>(grams);
+    {
+      map['unit'] = Variable<String>($FavoriteItemsTable.$converterunit.toSql(unit));
+    }
+    if (!nullToAbsent || gramsMin != null) {
+      map['grams_min'] = Variable<double>(gramsMin);
+    }
+    if (!nullToAbsent || gramsMax != null) {
+      map['grams_max'] = Variable<double>(gramsMax);
+    }
+    {
+      map['state'] = Variable<String>($FavoriteItemsTable.$converterstate.toSql(state));
+    }
+    {
+      map['source'] = Variable<String>($FavoriteItemsTable.$convertersource.toSql(source));
+    }
+    if (!nullToAbsent || confidence != null) {
+      map['confidence'] = Variable<double>(confidence);
+    }
+    if (!nullToAbsent || food != null) {
+      map['food'] = Variable<String>(food);
+    }
+    if (!nullToAbsent || foodGroup != null) {
+      map['food_group'] = Variable<String>($FavoriteItemsTable.$converterfoodGroupn.toSql(foodGroup));
+    }
+    return map;
+  }
+
+  FavoriteItemsCompanion toCompanion(bool nullToAbsent) {
+    return FavoriteItemsCompanion(
+      id: Value(id),
+      deletedAt: deletedAt == null && nullToAbsent ? const Value.absent() : Value(deletedAt),
+      kcal: Value(kcal),
+      protein: Value(protein),
+      carbs: Value(carbs),
+      fat: Value(fat),
+      fiber: Value(fiber),
+      alcohol: Value(alcohol),
+      favorite: Value(favorite),
+      name: Value(name),
+      grams: Value(grams),
+      unit: Value(unit),
+      gramsMin: gramsMin == null && nullToAbsent ? const Value.absent() : Value(gramsMin),
+      gramsMax: gramsMax == null && nullToAbsent ? const Value.absent() : Value(gramsMax),
+      state: Value(state),
+      source: Value(source),
+      confidence: confidence == null && nullToAbsent ? const Value.absent() : Value(confidence),
+      food: food == null && nullToAbsent ? const Value.absent() : Value(food),
+      foodGroup: foodGroup == null && nullToAbsent ? const Value.absent() : Value(foodGroup),
+    );
+  }
+
+  factory FavoriteItem.fromJson(Map<String, dynamic> json, {ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return FavoriteItem(
+      id: serializer.fromJson<String>(json['id']),
+      deletedAt: serializer.fromJson<int?>(json['deletedAt']),
+      kcal: serializer.fromJson<double>(json['kcal']),
+      protein: serializer.fromJson<double>(json['protein']),
+      carbs: serializer.fromJson<double>(json['carbs']),
+      fat: serializer.fromJson<double>(json['fat']),
+      fiber: serializer.fromJson<double>(json['fiber']),
+      alcohol: serializer.fromJson<double>(json['alcohol']),
+      favorite: serializer.fromJson<String>(json['favorite']),
+      name: serializer.fromJson<String>(json['name']),
+      grams: serializer.fromJson<double>(json['grams']),
+      unit: $FavoriteItemsTable.$converterunit.fromJson(serializer.fromJson<String>(json['unit'])),
+      gramsMin: serializer.fromJson<double?>(json['gramsMin']),
+      gramsMax: serializer.fromJson<double?>(json['gramsMax']),
+      state: $FavoriteItemsTable.$converterstate.fromJson(serializer.fromJson<String>(json['state'])),
+      source: $FavoriteItemsTable.$convertersource.fromJson(serializer.fromJson<String>(json['source'])),
+      confidence: serializer.fromJson<double?>(json['confidence']),
+      food: serializer.fromJson<String?>(json['food']),
+      foodGroup: $FavoriteItemsTable.$converterfoodGroupn.fromJson(serializer.fromJson<String?>(json['foodGroup'])),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<String>(id),
+      'deletedAt': serializer.toJson<int?>(deletedAt),
+      'kcal': serializer.toJson<double>(kcal),
+      'protein': serializer.toJson<double>(protein),
+      'carbs': serializer.toJson<double>(carbs),
+      'fat': serializer.toJson<double>(fat),
+      'fiber': serializer.toJson<double>(fiber),
+      'alcohol': serializer.toJson<double>(alcohol),
+      'favorite': serializer.toJson<String>(favorite),
+      'name': serializer.toJson<String>(name),
+      'grams': serializer.toJson<double>(grams),
+      'unit': serializer.toJson<String>($FavoriteItemsTable.$converterunit.toJson(unit)),
+      'gramsMin': serializer.toJson<double?>(gramsMin),
+      'gramsMax': serializer.toJson<double?>(gramsMax),
+      'state': serializer.toJson<String>($FavoriteItemsTable.$converterstate.toJson(state)),
+      'source': serializer.toJson<String>($FavoriteItemsTable.$convertersource.toJson(source)),
+      'confidence': serializer.toJson<double?>(confidence),
+      'food': serializer.toJson<String?>(food),
+      'foodGroup': serializer.toJson<String?>($FavoriteItemsTable.$converterfoodGroupn.toJson(foodGroup)),
+    };
+  }
+
+  FavoriteItem copyWith({
+    String? id,
+    Value<int?> deletedAt = const Value.absent(),
+    double? kcal,
+    double? protein,
+    double? carbs,
+    double? fat,
+    double? fiber,
+    double? alcohol,
+    String? favorite,
+    String? name,
+    double? grams,
+    FoodUnit? unit,
+    Value<double?> gramsMin = const Value.absent(),
+    Value<double?> gramsMax = const Value.absent(),
+    FoodState? state,
+    ValueSource? source,
+    Value<double?> confidence = const Value.absent(),
+    Value<String?> food = const Value.absent(),
+    Value<FoodGroup?> foodGroup = const Value.absent(),
+  }) => FavoriteItem(
+    id: id ?? this.id,
+    deletedAt: deletedAt.present ? deletedAt.value : this.deletedAt,
+    kcal: kcal ?? this.kcal,
+    protein: protein ?? this.protein,
+    carbs: carbs ?? this.carbs,
+    fat: fat ?? this.fat,
+    fiber: fiber ?? this.fiber,
+    alcohol: alcohol ?? this.alcohol,
+    favorite: favorite ?? this.favorite,
+    name: name ?? this.name,
+    grams: grams ?? this.grams,
+    unit: unit ?? this.unit,
+    gramsMin: gramsMin.present ? gramsMin.value : this.gramsMin,
+    gramsMax: gramsMax.present ? gramsMax.value : this.gramsMax,
+    state: state ?? this.state,
+    source: source ?? this.source,
+    confidence: confidence.present ? confidence.value : this.confidence,
+    food: food.present ? food.value : this.food,
+    foodGroup: foodGroup.present ? foodGroup.value : this.foodGroup,
+  );
+  FavoriteItem copyWithCompanion(FavoriteItemsCompanion data) {
+    return FavoriteItem(
+      id: data.id.present ? data.id.value : this.id,
+      deletedAt: data.deletedAt.present ? data.deletedAt.value : this.deletedAt,
+      kcal: data.kcal.present ? data.kcal.value : this.kcal,
+      protein: data.protein.present ? data.protein.value : this.protein,
+      carbs: data.carbs.present ? data.carbs.value : this.carbs,
+      fat: data.fat.present ? data.fat.value : this.fat,
+      fiber: data.fiber.present ? data.fiber.value : this.fiber,
+      alcohol: data.alcohol.present ? data.alcohol.value : this.alcohol,
+      favorite: data.favorite.present ? data.favorite.value : this.favorite,
+      name: data.name.present ? data.name.value : this.name,
+      grams: data.grams.present ? data.grams.value : this.grams,
+      unit: data.unit.present ? data.unit.value : this.unit,
+      gramsMin: data.gramsMin.present ? data.gramsMin.value : this.gramsMin,
+      gramsMax: data.gramsMax.present ? data.gramsMax.value : this.gramsMax,
+      state: data.state.present ? data.state.value : this.state,
+      source: data.source.present ? data.source.value : this.source,
+      confidence: data.confidence.present ? data.confidence.value : this.confidence,
+      food: data.food.present ? data.food.value : this.food,
+      foodGroup: data.foodGroup.present ? data.foodGroup.value : this.foodGroup,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('FavoriteItem(')
+          ..write('id: $id, ')
+          ..write('deletedAt: $deletedAt, ')
+          ..write('kcal: $kcal, ')
+          ..write('protein: $protein, ')
+          ..write('carbs: $carbs, ')
+          ..write('fat: $fat, ')
+          ..write('fiber: $fiber, ')
+          ..write('alcohol: $alcohol, ')
+          ..write('favorite: $favorite, ')
+          ..write('name: $name, ')
+          ..write('grams: $grams, ')
+          ..write('unit: $unit, ')
+          ..write('gramsMin: $gramsMin, ')
+          ..write('gramsMax: $gramsMax, ')
+          ..write('state: $state, ')
+          ..write('source: $source, ')
+          ..write('confidence: $confidence, ')
+          ..write('food: $food, ')
+          ..write('foodGroup: $foodGroup')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    id,
+    deletedAt,
+    kcal,
+    protein,
+    carbs,
+    fat,
+    fiber,
+    alcohol,
+    favorite,
+    name,
+    grams,
+    unit,
+    gramsMin,
+    gramsMax,
+    state,
+    source,
+    confidence,
+    food,
+    foodGroup,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is FavoriteItem &&
+          other.id == this.id &&
+          other.deletedAt == this.deletedAt &&
+          other.kcal == this.kcal &&
+          other.protein == this.protein &&
+          other.carbs == this.carbs &&
+          other.fat == this.fat &&
+          other.fiber == this.fiber &&
+          other.alcohol == this.alcohol &&
+          other.favorite == this.favorite &&
+          other.name == this.name &&
+          other.grams == this.grams &&
+          other.unit == this.unit &&
+          other.gramsMin == this.gramsMin &&
+          other.gramsMax == this.gramsMax &&
+          other.state == this.state &&
+          other.source == this.source &&
+          other.confidence == this.confidence &&
+          other.food == this.food &&
+          other.foodGroup == this.foodGroup);
+}
+
+class FavoriteItemsCompanion extends UpdateCompanion<FavoriteItem> {
+  final Value<String> id;
+  final Value<int?> deletedAt;
+  final Value<double> kcal;
+  final Value<double> protein;
+  final Value<double> carbs;
+  final Value<double> fat;
+  final Value<double> fiber;
+  final Value<double> alcohol;
+  final Value<String> favorite;
+  final Value<String> name;
+  final Value<double> grams;
+  final Value<FoodUnit> unit;
+  final Value<double?> gramsMin;
+  final Value<double?> gramsMax;
+  final Value<FoodState> state;
+  final Value<ValueSource> source;
+  final Value<double?> confidence;
+  final Value<String?> food;
+  final Value<FoodGroup?> foodGroup;
+  final Value<int> rowid;
+  const FavoriteItemsCompanion({
+    this.id = const Value.absent(),
+    this.deletedAt = const Value.absent(),
+    this.kcal = const Value.absent(),
+    this.protein = const Value.absent(),
+    this.carbs = const Value.absent(),
+    this.fat = const Value.absent(),
+    this.fiber = const Value.absent(),
+    this.alcohol = const Value.absent(),
+    this.favorite = const Value.absent(),
+    this.name = const Value.absent(),
+    this.grams = const Value.absent(),
+    this.unit = const Value.absent(),
+    this.gramsMin = const Value.absent(),
+    this.gramsMax = const Value.absent(),
+    this.state = const Value.absent(),
+    this.source = const Value.absent(),
+    this.confidence = const Value.absent(),
+    this.food = const Value.absent(),
+    this.foodGroup = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  FavoriteItemsCompanion.insert({
+    this.id = const Value.absent(),
+    this.deletedAt = const Value.absent(),
+    required double kcal,
+    required double protein,
+    required double carbs,
+    required double fat,
+    this.fiber = const Value.absent(),
+    this.alcohol = const Value.absent(),
+    required String favorite,
+    required String name,
+    required double grams,
+    this.unit = const Value.absent(),
+    this.gramsMin = const Value.absent(),
+    this.gramsMax = const Value.absent(),
+    this.state = const Value.absent(),
+    required ValueSource source,
+    this.confidence = const Value.absent(),
+    this.food = const Value.absent(),
+    this.foodGroup = const Value.absent(),
+    this.rowid = const Value.absent(),
+  }) : kcal = Value(kcal),
+       protein = Value(protein),
+       carbs = Value(carbs),
+       fat = Value(fat),
+       favorite = Value(favorite),
+       name = Value(name),
+       grams = Value(grams),
+       source = Value(source);
+  static Insertable<FavoriteItem> custom({
+    Expression<String>? id,
+    Expression<int>? deletedAt,
+    Expression<double>? kcal,
+    Expression<double>? protein,
+    Expression<double>? carbs,
+    Expression<double>? fat,
+    Expression<double>? fiber,
+    Expression<double>? alcohol,
+    Expression<String>? favorite,
+    Expression<String>? name,
+    Expression<double>? grams,
+    Expression<String>? unit,
+    Expression<double>? gramsMin,
+    Expression<double>? gramsMax,
+    Expression<String>? state,
+    Expression<String>? source,
+    Expression<double>? confidence,
+    Expression<String>? food,
+    Expression<String>? foodGroup,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (deletedAt != null) 'deleted_at': deletedAt,
+      if (kcal != null) 'kcal': kcal,
+      if (protein != null) 'protein': protein,
+      if (carbs != null) 'carbs': carbs,
+      if (fat != null) 'fat': fat,
+      if (fiber != null) 'fiber': fiber,
+      if (alcohol != null) 'alcohol': alcohol,
+      if (favorite != null) 'favorite': favorite,
+      if (name != null) 'name': name,
+      if (grams != null) 'grams': grams,
+      if (unit != null) 'unit': unit,
+      if (gramsMin != null) 'grams_min': gramsMin,
+      if (gramsMax != null) 'grams_max': gramsMax,
+      if (state != null) 'state': state,
+      if (source != null) 'source': source,
+      if (confidence != null) 'confidence': confidence,
+      if (food != null) 'food': food,
+      if (foodGroup != null) 'food_group': foodGroup,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  FavoriteItemsCompanion copyWith({
+    Value<String>? id,
+    Value<int?>? deletedAt,
+    Value<double>? kcal,
+    Value<double>? protein,
+    Value<double>? carbs,
+    Value<double>? fat,
+    Value<double>? fiber,
+    Value<double>? alcohol,
+    Value<String>? favorite,
+    Value<String>? name,
+    Value<double>? grams,
+    Value<FoodUnit>? unit,
+    Value<double?>? gramsMin,
+    Value<double?>? gramsMax,
+    Value<FoodState>? state,
+    Value<ValueSource>? source,
+    Value<double?>? confidence,
+    Value<String?>? food,
+    Value<FoodGroup?>? foodGroup,
+    Value<int>? rowid,
+  }) {
+    return FavoriteItemsCompanion(
+      id: id ?? this.id,
+      deletedAt: deletedAt ?? this.deletedAt,
+      kcal: kcal ?? this.kcal,
+      protein: protein ?? this.protein,
+      carbs: carbs ?? this.carbs,
+      fat: fat ?? this.fat,
+      fiber: fiber ?? this.fiber,
+      alcohol: alcohol ?? this.alcohol,
+      favorite: favorite ?? this.favorite,
+      name: name ?? this.name,
+      grams: grams ?? this.grams,
+      unit: unit ?? this.unit,
+      gramsMin: gramsMin ?? this.gramsMin,
+      gramsMax: gramsMax ?? this.gramsMax,
+      state: state ?? this.state,
+      source: source ?? this.source,
+      confidence: confidence ?? this.confidence,
+      food: food ?? this.food,
+      foodGroup: foodGroup ?? this.foodGroup,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<String>(id.value);
+    }
+    if (deletedAt.present) {
+      map['deleted_at'] = Variable<int>(deletedAt.value);
+    }
+    if (kcal.present) {
+      map['kcal'] = Variable<double>(kcal.value);
+    }
+    if (protein.present) {
+      map['protein'] = Variable<double>(protein.value);
+    }
+    if (carbs.present) {
+      map['carbs'] = Variable<double>(carbs.value);
+    }
+    if (fat.present) {
+      map['fat'] = Variable<double>(fat.value);
+    }
+    if (fiber.present) {
+      map['fiber'] = Variable<double>(fiber.value);
+    }
+    if (alcohol.present) {
+      map['alcohol'] = Variable<double>(alcohol.value);
+    }
+    if (favorite.present) {
+      map['favorite'] = Variable<String>(favorite.value);
+    }
+    if (name.present) {
+      map['name'] = Variable<String>(name.value);
+    }
+    if (grams.present) {
+      map['grams'] = Variable<double>(grams.value);
+    }
+    if (unit.present) {
+      map['unit'] = Variable<String>($FavoriteItemsTable.$converterunit.toSql(unit.value));
+    }
+    if (gramsMin.present) {
+      map['grams_min'] = Variable<double>(gramsMin.value);
+    }
+    if (gramsMax.present) {
+      map['grams_max'] = Variable<double>(gramsMax.value);
+    }
+    if (state.present) {
+      map['state'] = Variable<String>($FavoriteItemsTable.$converterstate.toSql(state.value));
+    }
+    if (source.present) {
+      map['source'] = Variable<String>($FavoriteItemsTable.$convertersource.toSql(source.value));
+    }
+    if (confidence.present) {
+      map['confidence'] = Variable<double>(confidence.value);
+    }
+    if (food.present) {
+      map['food'] = Variable<String>(food.value);
+    }
+    if (foodGroup.present) {
+      map['food_group'] = Variable<String>($FavoriteItemsTable.$converterfoodGroupn.toSql(foodGroup.value));
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('FavoriteItemsCompanion(')
+          ..write('id: $id, ')
+          ..write('deletedAt: $deletedAt, ')
+          ..write('kcal: $kcal, ')
+          ..write('protein: $protein, ')
+          ..write('carbs: $carbs, ')
+          ..write('fat: $fat, ')
+          ..write('fiber: $fiber, ')
+          ..write('alcohol: $alcohol, ')
+          ..write('favorite: $favorite, ')
+          ..write('name: $name, ')
+          ..write('grams: $grams, ')
+          ..write('unit: $unit, ')
+          ..write('gramsMin: $gramsMin, ')
+          ..write('gramsMax: $gramsMax, ')
+          ..write('state: $state, ')
+          ..write('source: $source, ')
+          ..write('confidence: $confidence, ')
+          ..write('food: $food, ')
+          ..write('foodGroup: $foodGroup, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
 class $PhotosTable extends Photos with TableInfo<$PhotosTable, Photo> {
   @override
   final GeneratedDatabase attachedDatabase;
@@ -6395,6 +7546,8 @@ abstract class _$BefittingDb extends GeneratedDatabase {
   late final $RecipeItemsTable recipeItems = $RecipeItemsTable(this);
   late final $MealsTable meals = $MealsTable(this);
   late final $MealItemsTable mealItems = $MealItemsTable(this);
+  late final $FavoritesTable favorites = $FavoritesTable(this);
+  late final $FavoriteItemsTable favoriteItems = $FavoriteItemsTable(this);
   late final $PhotosTable photos = $PhotosTable(this);
   late final $BodyMeasuresTable bodyMeasures = $BodyMeasuresTable(this);
   late final $DaysTable days = $DaysTable(this);
@@ -6414,6 +7567,10 @@ abstract class _$BefittingDb extends GeneratedDatabase {
   );
   late final Index mealsDay = Index('meals_day', 'CREATE INDEX meals_day ON meals (day)');
   late final Index mealItemsMeal = Index('meal_items_meal', 'CREATE INDEX meal_items_meal ON meal_items (meal)');
+  late final Index favoriteItemsFavorite = Index(
+    'favorite_items_favorite',
+    'CREATE INDEX favorite_items_favorite ON favorite_items (favorite)',
+  );
   late final Index photosMeal = Index('photos_meal', 'CREATE INDEX photos_meal ON photos (meal)');
   late final Index bodyMeasuresDay = Index(
     'body_measures_day',
@@ -6435,6 +7592,8 @@ abstract class _$BefittingDb extends GeneratedDatabase {
     recipeItems,
     meals,
     mealItems,
+    favorites,
+    favoriteItems,
     photos,
     bodyMeasures,
     days,
@@ -6448,6 +7607,7 @@ abstract class _$BefittingDb extends GeneratedDatabase {
     recipeItemsFood,
     mealsDay,
     mealItemsMeal,
+    favoriteItemsFavorite,
     photosMeal,
     bodyMeasuresDay,
     activitiesDay,
@@ -6463,6 +7623,10 @@ abstract class _$BefittingDb extends GeneratedDatabase {
     WritePropagation(
       on: TableUpdateQuery.onTableName('meals', limitUpdateKind: UpdateKind.delete),
       result: [TableUpdate('meal_items', kind: UpdateKind.delete)],
+    ),
+    WritePropagation(
+      on: TableUpdateQuery.onTableName('favorites', limitUpdateKind: UpdateKind.delete),
+      result: [TableUpdate('favorite_items', kind: UpdateKind.delete)],
     ),
     WritePropagation(
       on: TableUpdateQuery.onTableName('meals', limitUpdateKind: UpdateKind.delete),
@@ -8492,6 +9656,669 @@ typedef $$MealItemsTableProcessedTableManager =
       MealItem,
       PrefetchHooks Function({bool meal})
     >;
+typedef $$FavoritesTableCreateCompanionBuilder =
+    FavoritesCompanion Function({
+      Value<String> id,
+      Value<int?> deletedAt,
+      required String name,
+      Value<int> position,
+      Value<int> rowid,
+    });
+typedef $$FavoritesTableUpdateCompanionBuilder =
+    FavoritesCompanion Function({
+      Value<String> id,
+      Value<int?> deletedAt,
+      Value<String> name,
+      Value<int> position,
+      Value<int> rowid,
+    });
+
+final class $$FavoritesTableReferences extends BaseReferences<_$BefittingDb, $FavoritesTable, Favorite> {
+  $$FavoritesTableReferences(super.$_db, super.$_table, super.$_typedResult);
+
+  static MultiTypedResultKey<$FavoriteItemsTable, List<FavoriteItem>> _favoriteItemsRefsTable(_$BefittingDb db) =>
+      MultiTypedResultKey.fromTable(db.favoriteItems, aliasName: 'favorites__id__favorite_items__favorite');
+
+  $$FavoriteItemsTableProcessedTableManager get favoriteItemsRefs {
+    final manager = $$FavoriteItemsTableTableManager(
+      $_db,
+      $_db.favoriteItems,
+    ).filter((f) => f.favorite.id.sqlEquals($_itemColumn<String>('id')!));
+
+    final cache = $_typedResult.readTableOrNull(_favoriteItemsRefsTable($_db));
+    return ProcessedTableManager(manager.$state.copyWith(prefetchedData: cache));
+  }
+}
+
+class $$FavoritesTableFilterComposer extends Composer<_$BefittingDb, $FavoritesTable> {
+  $$FavoritesTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get id => $composableBuilder(column: $table.id, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<int> get deletedAt =>
+      $composableBuilder(column: $table.deletedAt, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get name => $composableBuilder(column: $table.name, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<int> get position =>
+      $composableBuilder(column: $table.position, builder: (column) => ColumnFilters(column));
+
+  Expression<bool> favoriteItemsRefs(Expression<bool> Function($$FavoriteItemsTableFilterComposer f) f) {
+    final $$FavoriteItemsTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.favoriteItems,
+      getReferencedColumn: (t) => t.favorite,
+      builder: (joinBuilder, {$addJoinBuilderToRootComposer, $removeJoinBuilderFromRootComposer}) =>
+          $$FavoriteItemsTableFilterComposer(
+            $db: $db,
+            $table: $db.favoriteItems,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer: $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+}
+
+class $$FavoritesTableOrderingComposer extends Composer<_$BefittingDb, $FavoritesTable> {
+  $$FavoritesTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get id => $composableBuilder(column: $table.id, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<int> get deletedAt =>
+      $composableBuilder(column: $table.deletedAt, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get name =>
+      $composableBuilder(column: $table.name, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<int> get position =>
+      $composableBuilder(column: $table.position, builder: (column) => ColumnOrderings(column));
+}
+
+class $$FavoritesTableAnnotationComposer extends Composer<_$BefittingDb, $FavoritesTable> {
+  $$FavoritesTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get id => $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<int> get deletedAt => $composableBuilder(column: $table.deletedAt, builder: (column) => column);
+
+  GeneratedColumn<String> get name => $composableBuilder(column: $table.name, builder: (column) => column);
+
+  GeneratedColumn<int> get position => $composableBuilder(column: $table.position, builder: (column) => column);
+
+  Expression<T> favoriteItemsRefs<T extends Object>(
+    Expression<T> Function($$FavoriteItemsTableAnnotationComposer a) f,
+  ) {
+    final $$FavoriteItemsTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.favoriteItems,
+      getReferencedColumn: (t) => t.favorite,
+      builder: (joinBuilder, {$addJoinBuilderToRootComposer, $removeJoinBuilderFromRootComposer}) =>
+          $$FavoriteItemsTableAnnotationComposer(
+            $db: $db,
+            $table: $db.favoriteItems,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer: $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+}
+
+class $$FavoritesTableTableManager
+    extends
+        RootTableManager<
+          _$BefittingDb,
+          $FavoritesTable,
+          Favorite,
+          $$FavoritesTableFilterComposer,
+          $$FavoritesTableOrderingComposer,
+          $$FavoritesTableAnnotationComposer,
+          $$FavoritesTableCreateCompanionBuilder,
+          $$FavoritesTableUpdateCompanionBuilder,
+          (Favorite, $$FavoritesTableReferences),
+          Favorite,
+          PrefetchHooks Function({bool favoriteItemsRefs})
+        > {
+  $$FavoritesTableTableManager(_$BefittingDb db, $FavoritesTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () => $$FavoritesTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () => $$FavoritesTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () => $$FavoritesTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> id = const Value.absent(),
+                Value<int?> deletedAt = const Value.absent(),
+                Value<String> name = const Value.absent(),
+                Value<int> position = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => FavoritesCompanion(id: id, deletedAt: deletedAt, name: name, position: position, rowid: rowid),
+          createCompanionCallback:
+              ({
+                Value<String> id = const Value.absent(),
+                Value<int?> deletedAt = const Value.absent(),
+                required String name,
+                Value<int> position = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) =>
+                  FavoritesCompanion.insert(id: id, deletedAt: deletedAt, name: name, position: position, rowid: rowid),
+          withReferenceMapper: (p0) =>
+              p0.map((e) => (e.readTable(table), $$FavoritesTableReferences(db, table, e))).toList(),
+          prefetchHooksCallback: ({favoriteItemsRefs = false}) {
+            return PrefetchHooks(
+              db: db,
+              explicitlyWatchedTables: [if (favoriteItemsRefs) db.favoriteItems],
+              addJoins: null,
+              getPrefetchedDataCallback: (items) async {
+                return [
+                  if (favoriteItemsRefs)
+                    await $_getPrefetchedData<Favorite, $FavoritesTable, FavoriteItem>(
+                      currentTable: table,
+                      referencedTable: $$FavoritesTableReferences._favoriteItemsRefsTable(db),
+                      managerFromTypedResult: (p0) => $$FavoritesTableReferences(db, table, p0).favoriteItemsRefs,
+                      referencedItemsForCurrentItem: (item, referencedItems) =>
+                          referencedItems.where((e) => e.favorite == item.id),
+                      typedResults: items,
+                    ),
+                ];
+              },
+            );
+          },
+        ),
+      );
+}
+
+typedef $$FavoritesTableProcessedTableManager =
+    ProcessedTableManager<
+      _$BefittingDb,
+      $FavoritesTable,
+      Favorite,
+      $$FavoritesTableFilterComposer,
+      $$FavoritesTableOrderingComposer,
+      $$FavoritesTableAnnotationComposer,
+      $$FavoritesTableCreateCompanionBuilder,
+      $$FavoritesTableUpdateCompanionBuilder,
+      (Favorite, $$FavoritesTableReferences),
+      Favorite,
+      PrefetchHooks Function({bool favoriteItemsRefs})
+    >;
+typedef $$FavoriteItemsTableCreateCompanionBuilder =
+    FavoriteItemsCompanion Function({
+      Value<String> id,
+      Value<int?> deletedAt,
+      required double kcal,
+      required double protein,
+      required double carbs,
+      required double fat,
+      Value<double> fiber,
+      Value<double> alcohol,
+      required String favorite,
+      required String name,
+      required double grams,
+      Value<FoodUnit> unit,
+      Value<double?> gramsMin,
+      Value<double?> gramsMax,
+      Value<FoodState> state,
+      required ValueSource source,
+      Value<double?> confidence,
+      Value<String?> food,
+      Value<FoodGroup?> foodGroup,
+      Value<int> rowid,
+    });
+typedef $$FavoriteItemsTableUpdateCompanionBuilder =
+    FavoriteItemsCompanion Function({
+      Value<String> id,
+      Value<int?> deletedAt,
+      Value<double> kcal,
+      Value<double> protein,
+      Value<double> carbs,
+      Value<double> fat,
+      Value<double> fiber,
+      Value<double> alcohol,
+      Value<String> favorite,
+      Value<String> name,
+      Value<double> grams,
+      Value<FoodUnit> unit,
+      Value<double?> gramsMin,
+      Value<double?> gramsMax,
+      Value<FoodState> state,
+      Value<ValueSource> source,
+      Value<double?> confidence,
+      Value<String?> food,
+      Value<FoodGroup?> foodGroup,
+      Value<int> rowid,
+    });
+
+final class $$FavoriteItemsTableReferences extends BaseReferences<_$BefittingDb, $FavoriteItemsTable, FavoriteItem> {
+  $$FavoriteItemsTableReferences(super.$_db, super.$_table, super.$_typedResult);
+
+  static $FavoritesTable _favoriteTable(_$BefittingDb db) =>
+      db.favorites.createAlias('favorite_items__favorite__favorites__id');
+
+  $$FavoritesTableProcessedTableManager get favorite {
+    final $_column = $_itemColumn<String>('favorite')!;
+
+    final manager = $$FavoritesTableTableManager($_db, $_db.favorites).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_favoriteTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(manager.$state.copyWith(prefetchedData: [item]));
+  }
+}
+
+class $$FavoriteItemsTableFilterComposer extends Composer<_$BefittingDb, $FavoriteItemsTable> {
+  $$FavoriteItemsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get id => $composableBuilder(column: $table.id, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<int> get deletedAt =>
+      $composableBuilder(column: $table.deletedAt, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<double> get kcal => $composableBuilder(column: $table.kcal, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<double> get protein =>
+      $composableBuilder(column: $table.protein, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<double> get carbs =>
+      $composableBuilder(column: $table.carbs, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<double> get fat => $composableBuilder(column: $table.fat, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<double> get fiber =>
+      $composableBuilder(column: $table.fiber, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<double> get alcohol =>
+      $composableBuilder(column: $table.alcohol, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get name => $composableBuilder(column: $table.name, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<double> get grams =>
+      $composableBuilder(column: $table.grams, builder: (column) => ColumnFilters(column));
+
+  ColumnWithTypeConverterFilters<FoodUnit, FoodUnit, String> get unit =>
+      $composableBuilder(column: $table.unit, builder: (column) => ColumnWithTypeConverterFilters(column));
+
+  ColumnFilters<double> get gramsMin =>
+      $composableBuilder(column: $table.gramsMin, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<double> get gramsMax =>
+      $composableBuilder(column: $table.gramsMax, builder: (column) => ColumnFilters(column));
+
+  ColumnWithTypeConverterFilters<FoodState, FoodState, String> get state =>
+      $composableBuilder(column: $table.state, builder: (column) => ColumnWithTypeConverterFilters(column));
+
+  ColumnWithTypeConverterFilters<ValueSource, ValueSource, String> get source =>
+      $composableBuilder(column: $table.source, builder: (column) => ColumnWithTypeConverterFilters(column));
+
+  ColumnFilters<double> get confidence =>
+      $composableBuilder(column: $table.confidence, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get food => $composableBuilder(column: $table.food, builder: (column) => ColumnFilters(column));
+
+  ColumnWithTypeConverterFilters<FoodGroup?, FoodGroup, String> get foodGroup =>
+      $composableBuilder(column: $table.foodGroup, builder: (column) => ColumnWithTypeConverterFilters(column));
+
+  $$FavoritesTableFilterComposer get favorite {
+    final $$FavoritesTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.favorite,
+      referencedTable: $db.favorites,
+      getReferencedColumn: (t) => t.id,
+      builder: (joinBuilder, {$addJoinBuilderToRootComposer, $removeJoinBuilderFromRootComposer}) =>
+          $$FavoritesTableFilterComposer(
+            $db: $db,
+            $table: $db.favorites,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer: $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$FavoriteItemsTableOrderingComposer extends Composer<_$BefittingDb, $FavoriteItemsTable> {
+  $$FavoriteItemsTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get id => $composableBuilder(column: $table.id, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<int> get deletedAt =>
+      $composableBuilder(column: $table.deletedAt, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<double> get kcal =>
+      $composableBuilder(column: $table.kcal, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<double> get protein =>
+      $composableBuilder(column: $table.protein, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<double> get carbs =>
+      $composableBuilder(column: $table.carbs, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<double> get fat =>
+      $composableBuilder(column: $table.fat, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<double> get fiber =>
+      $composableBuilder(column: $table.fiber, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<double> get alcohol =>
+      $composableBuilder(column: $table.alcohol, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get name =>
+      $composableBuilder(column: $table.name, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<double> get grams =>
+      $composableBuilder(column: $table.grams, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get unit =>
+      $composableBuilder(column: $table.unit, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<double> get gramsMin =>
+      $composableBuilder(column: $table.gramsMin, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<double> get gramsMax =>
+      $composableBuilder(column: $table.gramsMax, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get state =>
+      $composableBuilder(column: $table.state, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get source =>
+      $composableBuilder(column: $table.source, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<double> get confidence =>
+      $composableBuilder(column: $table.confidence, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get food =>
+      $composableBuilder(column: $table.food, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get foodGroup =>
+      $composableBuilder(column: $table.foodGroup, builder: (column) => ColumnOrderings(column));
+
+  $$FavoritesTableOrderingComposer get favorite {
+    final $$FavoritesTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.favorite,
+      referencedTable: $db.favorites,
+      getReferencedColumn: (t) => t.id,
+      builder: (joinBuilder, {$addJoinBuilderToRootComposer, $removeJoinBuilderFromRootComposer}) =>
+          $$FavoritesTableOrderingComposer(
+            $db: $db,
+            $table: $db.favorites,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer: $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$FavoriteItemsTableAnnotationComposer extends Composer<_$BefittingDb, $FavoriteItemsTable> {
+  $$FavoriteItemsTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get id => $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<int> get deletedAt => $composableBuilder(column: $table.deletedAt, builder: (column) => column);
+
+  GeneratedColumn<double> get kcal => $composableBuilder(column: $table.kcal, builder: (column) => column);
+
+  GeneratedColumn<double> get protein => $composableBuilder(column: $table.protein, builder: (column) => column);
+
+  GeneratedColumn<double> get carbs => $composableBuilder(column: $table.carbs, builder: (column) => column);
+
+  GeneratedColumn<double> get fat => $composableBuilder(column: $table.fat, builder: (column) => column);
+
+  GeneratedColumn<double> get fiber => $composableBuilder(column: $table.fiber, builder: (column) => column);
+
+  GeneratedColumn<double> get alcohol => $composableBuilder(column: $table.alcohol, builder: (column) => column);
+
+  GeneratedColumn<String> get name => $composableBuilder(column: $table.name, builder: (column) => column);
+
+  GeneratedColumn<double> get grams => $composableBuilder(column: $table.grams, builder: (column) => column);
+
+  GeneratedColumnWithTypeConverter<FoodUnit, String> get unit =>
+      $composableBuilder(column: $table.unit, builder: (column) => column);
+
+  GeneratedColumn<double> get gramsMin => $composableBuilder(column: $table.gramsMin, builder: (column) => column);
+
+  GeneratedColumn<double> get gramsMax => $composableBuilder(column: $table.gramsMax, builder: (column) => column);
+
+  GeneratedColumnWithTypeConverter<FoodState, String> get state =>
+      $composableBuilder(column: $table.state, builder: (column) => column);
+
+  GeneratedColumnWithTypeConverter<ValueSource, String> get source =>
+      $composableBuilder(column: $table.source, builder: (column) => column);
+
+  GeneratedColumn<double> get confidence => $composableBuilder(column: $table.confidence, builder: (column) => column);
+
+  GeneratedColumn<String> get food => $composableBuilder(column: $table.food, builder: (column) => column);
+
+  GeneratedColumnWithTypeConverter<FoodGroup?, String> get foodGroup =>
+      $composableBuilder(column: $table.foodGroup, builder: (column) => column);
+
+  $$FavoritesTableAnnotationComposer get favorite {
+    final $$FavoritesTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.favorite,
+      referencedTable: $db.favorites,
+      getReferencedColumn: (t) => t.id,
+      builder: (joinBuilder, {$addJoinBuilderToRootComposer, $removeJoinBuilderFromRootComposer}) =>
+          $$FavoritesTableAnnotationComposer(
+            $db: $db,
+            $table: $db.favorites,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer: $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$FavoriteItemsTableTableManager
+    extends
+        RootTableManager<
+          _$BefittingDb,
+          $FavoriteItemsTable,
+          FavoriteItem,
+          $$FavoriteItemsTableFilterComposer,
+          $$FavoriteItemsTableOrderingComposer,
+          $$FavoriteItemsTableAnnotationComposer,
+          $$FavoriteItemsTableCreateCompanionBuilder,
+          $$FavoriteItemsTableUpdateCompanionBuilder,
+          (FavoriteItem, $$FavoriteItemsTableReferences),
+          FavoriteItem,
+          PrefetchHooks Function({bool favorite})
+        > {
+  $$FavoriteItemsTableTableManager(_$BefittingDb db, $FavoriteItemsTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () => $$FavoriteItemsTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () => $$FavoriteItemsTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () => $$FavoriteItemsTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> id = const Value.absent(),
+                Value<int?> deletedAt = const Value.absent(),
+                Value<double> kcal = const Value.absent(),
+                Value<double> protein = const Value.absent(),
+                Value<double> carbs = const Value.absent(),
+                Value<double> fat = const Value.absent(),
+                Value<double> fiber = const Value.absent(),
+                Value<double> alcohol = const Value.absent(),
+                Value<String> favorite = const Value.absent(),
+                Value<String> name = const Value.absent(),
+                Value<double> grams = const Value.absent(),
+                Value<FoodUnit> unit = const Value.absent(),
+                Value<double?> gramsMin = const Value.absent(),
+                Value<double?> gramsMax = const Value.absent(),
+                Value<FoodState> state = const Value.absent(),
+                Value<ValueSource> source = const Value.absent(),
+                Value<double?> confidence = const Value.absent(),
+                Value<String?> food = const Value.absent(),
+                Value<FoodGroup?> foodGroup = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => FavoriteItemsCompanion(
+                id: id,
+                deletedAt: deletedAt,
+                kcal: kcal,
+                protein: protein,
+                carbs: carbs,
+                fat: fat,
+                fiber: fiber,
+                alcohol: alcohol,
+                favorite: favorite,
+                name: name,
+                grams: grams,
+                unit: unit,
+                gramsMin: gramsMin,
+                gramsMax: gramsMax,
+                state: state,
+                source: source,
+                confidence: confidence,
+                food: food,
+                foodGroup: foodGroup,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                Value<String> id = const Value.absent(),
+                Value<int?> deletedAt = const Value.absent(),
+                required double kcal,
+                required double protein,
+                required double carbs,
+                required double fat,
+                Value<double> fiber = const Value.absent(),
+                Value<double> alcohol = const Value.absent(),
+                required String favorite,
+                required String name,
+                required double grams,
+                Value<FoodUnit> unit = const Value.absent(),
+                Value<double?> gramsMin = const Value.absent(),
+                Value<double?> gramsMax = const Value.absent(),
+                Value<FoodState> state = const Value.absent(),
+                required ValueSource source,
+                Value<double?> confidence = const Value.absent(),
+                Value<String?> food = const Value.absent(),
+                Value<FoodGroup?> foodGroup = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => FavoriteItemsCompanion.insert(
+                id: id,
+                deletedAt: deletedAt,
+                kcal: kcal,
+                protein: protein,
+                carbs: carbs,
+                fat: fat,
+                fiber: fiber,
+                alcohol: alcohol,
+                favorite: favorite,
+                name: name,
+                grams: grams,
+                unit: unit,
+                gramsMin: gramsMin,
+                gramsMax: gramsMax,
+                state: state,
+                source: source,
+                confidence: confidence,
+                food: food,
+                foodGroup: foodGroup,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) =>
+              p0.map((e) => (e.readTable(table), $$FavoriteItemsTableReferences(db, table, e))).toList(),
+          prefetchHooksCallback: ({favorite = false}) {
+            return PrefetchHooks(
+              db: db,
+              explicitlyWatchedTables: [],
+              addJoins:
+                  <
+                    T extends TableManagerState<
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic
+                    >
+                  >(state) {
+                    if (favorite) {
+                      state =
+                          state.withJoin(
+                                currentTable: table,
+                                currentColumn: table.favorite,
+                                referencedTable: $$FavoriteItemsTableReferences._favoriteTable(db),
+                                referencedColumn: $$FavoriteItemsTableReferences._favoriteTable(db).id,
+                              )
+                              as T;
+                    }
+
+                    return state;
+                  },
+              getPrefetchedDataCallback: (items) async {
+                return [];
+              },
+            );
+          },
+        ),
+      );
+}
+
+typedef $$FavoriteItemsTableProcessedTableManager =
+    ProcessedTableManager<
+      _$BefittingDb,
+      $FavoriteItemsTable,
+      FavoriteItem,
+      $$FavoriteItemsTableFilterComposer,
+      $$FavoriteItemsTableOrderingComposer,
+      $$FavoriteItemsTableAnnotationComposer,
+      $$FavoriteItemsTableCreateCompanionBuilder,
+      $$FavoriteItemsTableUpdateCompanionBuilder,
+      (FavoriteItem, $$FavoriteItemsTableReferences),
+      FavoriteItem,
+      PrefetchHooks Function({bool favorite})
+    >;
 typedef $$PhotosTableCreateCompanionBuilder =
     PhotosCompanion Function({
       Value<String> id,
@@ -10327,6 +12154,8 @@ class $BefittingDbManager {
   $$RecipeItemsTableTableManager get recipeItems => $$RecipeItemsTableTableManager(_db, _db.recipeItems);
   $$MealsTableTableManager get meals => $$MealsTableTableManager(_db, _db.meals);
   $$MealItemsTableTableManager get mealItems => $$MealItemsTableTableManager(_db, _db.mealItems);
+  $$FavoritesTableTableManager get favorites => $$FavoritesTableTableManager(_db, _db.favorites);
+  $$FavoriteItemsTableTableManager get favoriteItems => $$FavoriteItemsTableTableManager(_db, _db.favoriteItems);
   $$PhotosTableTableManager get photos => $$PhotosTableTableManager(_db, _db.photos);
   $$BodyMeasuresTableTableManager get bodyMeasures => $$BodyMeasuresTableTableManager(_db, _db.bodyMeasures);
   $$DaysTableTableManager get days => $$DaysTableTableManager(_db, _db.days);

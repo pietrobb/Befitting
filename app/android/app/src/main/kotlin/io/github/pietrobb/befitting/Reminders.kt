@@ -20,12 +20,25 @@ class Today(context: Context) {
     /** Hodnoty zo včerajška už neplatia. */
     val kcal = if (fresh) prefs.getInt("kcal", 0) else 0
     val goal = prefs.getInt("goal", 0)
+
+    /** Obľúbené jedlá do widgetu, id a názov. Platia v každý deň. */
+    val favorites = favoritesOf(prefs.getString("favorites", null))
     fun done(what: Reminder) = fresh && prefs.getBoolean(what.done, false)
 
-    fun save(day: String, kcal: Int, goal: Int?, weighed: Boolean, closed: Boolean) = prefs.edit()
+    fun save(
+        day: String, kcal: Int, goal: Int?, weighed: Boolean, closed: Boolean, favorites: List<Pair<String, String>>,
+    ) = prefs.edit()
+        .putString("favorites", favoritesText(favorites))
         .putString("day", day).putInt("kcal", kcal).putInt("goal", goal ?: 0)
         .putBoolean(Reminder.WEIGH.done, weighed).putBoolean(Reminder.CLOSE.done, closed).apply()
 }
+
+/** Riadok na jedlo: id, tabulátor, názov. */
+fun favoritesText(all: List<Pair<String, String>>) =
+    all.joinToString("\n") { (id, name) -> "$id\t${name.replace(Regex("\\s+"), " ")}" }
+
+fun favoritesOf(text: String?) =
+    text.orEmpty().lines().filter { '\t' in it }.map { it.substringBefore('\t') to it.substringAfter('\t') }
 
 enum class Reminder(val done: String, val title: Int, val text: Int) {
     WEIGH("weighed", R.string.remind_weigh, R.string.remind_weigh_text),

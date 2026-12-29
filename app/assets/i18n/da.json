@@ -1000,5 +1000,17 @@
  "Keď zálohu nemáte": "Hvis du ikke har en kopi",
  "Začať odznova?": "Start forfra?",
  "Jedlá, merania a ciele budú prázdne, trasy sa doplnia zo svojich súborov. Poškodený súbor sa odloží, nezmaže sa.": "Måltider, målinger og mål bliver tomme, ruterne hentes igen fra deres egne filer. Den beskadigede fil lægges til side og slettes ikke.",
- "V zálohe: jedlá {0}, trasy {1}, merania {2}.\n\nNovšie trasy a fotky v telefóne zostanú. Poškodený súbor sa odloží, nezmaže sa.": "I kopien: måltider {0}, ruter {1}, målinger {2}.\n\nNyere ruter og fotos på telefonen bliver. Den beskadigede fil lægges til side og slettes ikke."
+ "V zálohe: jedlá {0}, trasy {1}, merania {2}.\n\nNovšie trasy a fotky v telefóne zostanú. Poškodený súbor sa odloží, nezmaže sa.": "I kopien: måltider {0}, ruter {1}, målinger {2}.\n\nNyere ruter og fotos på telefonen bliver. Den beskadigede fil lægges til side og slettes ikke.",
+ "Obľúbené": "Favoritter",
+ "Vaša bežná porcia, {0} {1}": "Din sædvanlige portion, {0} {1}",
+ "Pridať medzi obľúbené": "Føj til favoritter",
+ "Odobrať z obľúbených": "Fjern fra favoritter",
+ "Zapísané: {0}, {1} kcal": "Gemt: {0}, {1} kcal",
+ "Odobraté z obľúbených: {0}": "Fjernet fra favoritter: {0}",
+ "Upraviť pred zápisom": "Rediger før du gemmer",
+ "Dať na začiatok": "Flyt øverst",
+ "Premenovať": "Omdøb",
+ "Prvé tri ponúkne aj widget na ploche, keď ho zväčšíte na výšku.": "De tre første vises også i widgetten på startskærmen, når du gør den højere.",
+ "Názov obľúbeného jedla": "Navn på favoritmåltidet",
+ "Zrušiť zápis": "Fortryd"
 }

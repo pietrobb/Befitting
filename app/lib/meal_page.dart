@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 
 import 'app_data.dart';
 import 'design.dart';
+import 'favorites.dart';
 import 'food_picker.dart';
 import 'recipes_page.dart';
 import 'today_page.dart';
@@ -42,6 +43,9 @@ class _MealPageState extends State<MealPage> {
   BefittingDb get _db => _app.db;
 
   MealEntry? _entry;
+
+  /// To isté jedlo medzi obľúbenými.
+  FavoriteEntry? _favorite;
   bool _working = false;
 
   /// Odpoveď na otázku o tuku, `null` = zatiaľ bez odpovede.
@@ -55,7 +59,12 @@ class _MealPageState extends State<MealPage> {
 
   Future<void> _load() async {
     final e = await _db.mealById(widget.id);
-    if (mounted) setState(() => _entry = e);
+    final favorites = await _db.favoriteMeals();
+    if (!mounted) return;
+    setState(() {
+      _entry = e;
+      _favorite = e == null ? null : favorites.where((f) => f.matches(e)).firstOrNull;
+    });
   }
 
   Future<void> _do(Future<void> Function() change) async {
@@ -108,12 +117,14 @@ class _MealPageState extends State<MealPage> {
   bool get _fromPot => _entry!.items.any((i) => i.source == ValueSource.own && i.state == FoodState.cooked);
 
   Future<void> _edit(MealItem i) async {
+    final usual = await _db.usualPortion(i.name, i.unit);
+    if (!mounted) return;
     final amount = await showModalBottomSheet<double>(
       context: context,
       isScrollControlled: true,
       showDragHandle: true,
       backgroundColor: Colors.white,
-      builder: (_) => _AmountSheet(i),
+      builder: (_) => _AmountSheet(i, usual),
     );
     if (amount == null) return;
     await (amount == 0 ? _remove(i) : _do(() => _db.setAmount(i, amount)));
@@ -144,6 +155,12 @@ class _MealPageState extends State<MealPage> {
       builder: (_) => _AnswerDialog(tr('Ako sa výrobok volá?'), button: tr('Uložiť')),
     );
     if (name != null && name.isNotEmpty) await _do(() => _db.renameItem(i.id, name));
+  }
+
+  Future<void> _star() async {
+    if (_favorite case final f?) return removeFavorite(ScaffoldMessenger.of(context), _app, f.favorite, _load);
+    await addFavorite(context, _app, _entry!);
+    await _load();
   }
 
   Future<void> _changeTime() async {
@@ -260,6 +277,14 @@ class _MealPageState extends State<MealPage> {
                             ),
                           ),
                         ),
+                        // Potvrdené jedlo má množstvá, za ktorými si používateľ stojí.
+                        if (confirmed && e.items.isNotEmpty)
+                          IconButton(
+                            tooltip: _favorite == null ? tr('Pridať medzi obľúbené') : tr('Odobrať z obľúbených'),
+                            color: Palette.ink,
+                            onPressed: _star,
+                            icon: Icon(_favorite == null ? Icons.star_outline_rounded : Icons.star_rounded),
+                          ),
                         IconButton(
                           tooltip: tr('Zmazať jedlo'),
                           color: Palette.ink,
@@ -522,9 +547,12 @@ class _MealPageState extends State<MealPage> {
 
 /// Množstvo položky: tri rýchle veľkosti pri odhade, presné číslo, odstránenie. Vráti 0 pri odstránení.
 class _AmountSheet extends StatefulWidget {
-  const _AmountSheet(this.item);
+  const _AmountSheet(this.item, this.usual);
 
   final MealItem item;
+
+  /// Naučená bežná porcia tejto potraviny.
+  final double? usual;
 
   @override
   State<_AmountSheet> createState() => _AmountSheetState();
@@ -574,6 +602,14 @@ class _AmountSheetState extends State<_AmountSheet> {
                     ),
                   ),
               ],
+            ),
+          if (widget.usual case final u? when u != i.grams)
+            Align(
+              alignment: Alignment.centerLeft,
+              child: ActionChip(
+                label: Text(usualText(u, i.unit), style: body(14, weight: 600)),
+                onPressed: () => Navigator.pop(context, u),
+              ),
             ),
           TextField(
             controller: _text,

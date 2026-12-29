@@ -1000,5 +1000,17 @@
  "Keď zálohu nemáte": "If you have no backup",
  "Začať odznova?": "Start over?",
  "Jedlá, merania a ciele budú prázdne, trasy sa doplnia zo svojich súborov. Poškodený súbor sa odloží, nezmaže sa.": "Meals, measurements and goals will be empty, routes will be filled in from their own files. The damaged file is set aside, not deleted.",
- "V zálohe: jedlá {0}, trasy {1}, merania {2}.\n\nNovšie trasy a fotky v telefóne zostanú. Poškodený súbor sa odloží, nezmaže sa.": "In the backup: meals {0}, routes {1}, measurements {2}.\n\nNewer routes and photos on the phone will stay. The damaged file is set aside, not deleted."
+ "V zálohe: jedlá {0}, trasy {1}, merania {2}.\n\nNovšie trasy a fotky v telefóne zostanú. Poškodený súbor sa odloží, nezmaže sa.": "In the backup: meals {0}, routes {1}, measurements {2}.\n\nNewer routes and photos on the phone will stay. The damaged file is set aside, not deleted.",
+ "Obľúbené": "Favorites",
+ "Vaša bežná porcia, {0} {1}": "Your usual portion, {0} {1}",
+ "Pridať medzi obľúbené": "Add to favorites",
+ "Odobrať z obľúbených": "Remove from favorites",
+ "Zapísané: {0}, {1} kcal": "Logged: {0}, {1} kcal",
+ "Odobraté z obľúbených: {0}": "Removed from favorites: {0}",
+ "Upraviť pred zápisom": "Edit before logging",
+ "Dať na začiatok": "Move to top",
+ "Premenovať": "Rename",
+ "Prvé tri ponúkne aj widget na ploche, keď ho zväčšíte na výšku.": "The first three also appear in the home screen widget when you make it taller.",
+ "Názov obľúbeného jedla": "Name of the favorite meal",
+ "Zrušiť zápis": "Undo"
 }

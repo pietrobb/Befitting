@@ -1,13 +1,16 @@
 import 'dart:io';
 
 import 'package:befitting_core/befitting_core.dart';
+import 'package:befitting_core/database.dart';
 import 'package:flutter/material.dart';
 
 import 'add_meal_page.dart';
 import 'app_data.dart';
 import 'backup.dart';
 import 'design.dart';
+import 'favorites.dart';
 import 'inbox.dart';
+import 'meal_page.dart';
 import 'outbox.dart';
 import 'stats_page.dart';
 import 'today_page.dart';
@@ -128,9 +131,26 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
       return true;
     }
     Navigator.popUntil(context, (r) => r.isFirst);
+    if (by.startsWith(_favorite)) {
+      setState(() => _tab = _Tab.food);
+      await _eatFavorite(app, by.substring(_favorite.length));
+      return true;
+    }
     setState(() => _tab = _Tab.movement);
     if (!(await Tracking.status()).recording && mounted) await goOut(context, app);
     return true;
+  }
+
+  static const _favorite = 'favorite:';
+
+  /// Widget môže ukazovať aj jedlo, ktoré už medzi obľúbenými nie je.
+  Future<void> _eatFavorite(AppData app, String id) async {
+    final e = (await app.db.favoriteMeals()).where((f) => f.favorite.id == id).firstOrNull;
+    if (e == null || !mounted) return;
+    final meal = await eatFavorite(ScaffoldMessenger.of(context), app, e, DateTime.now());
+    if (meal != null && mounted) {
+      await Navigator.push(context, MaterialPageRoute<void>(builder: (_) => MealPage(app, meal)));
+    }
   }
 
   /// Výška ikon v spodnom menu, aby boli popisy v jednom riadku.

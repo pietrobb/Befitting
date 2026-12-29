@@ -649,6 +649,127 @@ void main() {
     expect(await tester.runAsync(() => app.db.confirmedMeals()), 1);
   });
 
+  group('obľúbené jedlá', () {
+    Future<String> eat(String name, double amount, {bool guess = false}) async {
+      final id = await app.db.addMeal(DateTime.now(), status: MealStatus.toConfirm);
+      await app.db.addItem(
+        id,
+        FoodDraft(
+          name: name,
+          amount: amount,
+          per100: const Nutrients(kcal: 100),
+          source: ValueSource.table,
+          min: guess ? amount / 2 : null,
+          max: guess ? amount * 2 : null,
+        ),
+      );
+      await app.db.confirmMeal(id);
+      return id;
+    }
+
+    Future<List<MealEntry>> meals() => app.db.mealsOn(dayKey(app.today));
+
+    testWidgets('hviezdička pri zopakovaní, zápis jedným ťuknutím a vrátenie', (tester) async {
+      await tester.runAsync(() => eat('Vločky', 50));
+      await show(tester, () => AddMealPage(app), size: const Size(320, 1200));
+      await tester.tap(find.byTooltip('Pridať medzi obľúbené'));
+      await settle(tester);
+      await tester.enterText(find.byType(TextField).last, 'Moje raňajky');
+      await tester.tap(find.text('Uložiť'));
+      await settle(tester);
+      expect(find.text('Obľúbené'), findsOneWidget);
+      expect(find.text('Zopakovať'), findsNothing, reason: 'to isté jedlo sa neponúka dvakrát');
+      expect(tester.takeException(), isNull);
+
+      await tester.tap(find.text('Moje raňajky'));
+      await tester.tap(find.text('Moje raňajky'), warnIfMissed: false);
+      await settle(tester);
+      expect(find.byType(AddMealPage), findsNothing);
+      expect(find.text('Zapísané: Moje raňajky, 50 kcal'), findsOneWidget);
+      final eaten = (await tester.runAsync(meals))!;
+      expect(eaten.map((e) => e.meal.status), [MealStatus.confirmed, MealStatus.confirmed]);
+
+      await tester.tap(find.text('Zrušiť zápis'));
+      await settle(tester);
+      expect(await tester.runAsync(meals), hasLength(1));
+    });
+
+    testWidgets('s odhadom sa otvorí na potvrdenie, dá sa premenovať a odobrať', (tester) async {
+      await tester.runAsync(() async {
+        final e = await app.db.mealById(await eat('Ryža', 200, guess: true));
+        await app.db.saveFavorite(e!, 'Ryža', DateTime.now());
+      });
+      Future<void> choose(String what) async {
+        await tester.tap(find.byIcon(Icons.adaptive.more));
+        await settle(tester);
+        await tester.tap(find.text(what));
+        await settle(tester);
+      }
+
+      await show(tester, () => AddMealPage(app), size: const Size(320, 1200));
+      await choose('Premenovať');
+      await tester.enterText(find.byType(TextField).last, 'Miska ryže');
+      await tester.tap(find.text('Uložiť'));
+      await settle(tester);
+      await tester.tap(find.text('Miska ryže'));
+      await settle(tester);
+      expect(find.text('Sedí to takto?'), findsOneWidget);
+      await tester.tap(find.byTooltip('Späť'));
+      await settle(tester);
+
+      await tester.tap(find.text('otvoriť'));
+      await settle(tester);
+      await choose('Odobrať z obľúbených');
+      expect(find.text('Miska ryže'), findsNothing);
+      await tester.tap(find.text('Vrátiť'));
+      await settle(tester);
+      expect(find.text('Miska ryže'), findsOneWidget);
+    });
+
+    testWidgets('hviezdička v zapísanom jedle ukazuje, či je obľúbené', (tester) async {
+      final id = (await tester.runAsync(() => eat('Vločky', 50)))!;
+      await show(tester, () => MealPage(app, id));
+      await tester.tap(find.byTooltip('Pridať medzi obľúbené'));
+      await settle(tester);
+      await tester.tap(find.text('Uložiť'));
+      await settle(tester);
+      expect(tester.takeException(), isNull);
+      await tester.tap(find.byTooltip('Odobrať z obľúbených'));
+      await settle(tester);
+      expect(find.byTooltip('Pridať medzi obľúbené'), findsOneWidget);
+      expect(await tester.runAsync(app.db.favoriteMeals), isEmpty);
+    });
+
+    testWidgets('bežná porcia sa ponúkne pri výbere aj pri úprave množstva', (tester) async {
+      await tester.runAsync(() async {
+        for (final grams in [120.0, 130.0, 125.0]) {
+          await eat('Banán', grams);
+        }
+      });
+      await show(tester, () => AddMealPage(app), size: const Size(320, 1200));
+      await tester.tap(find.text('Ručne'));
+      await settle(tester);
+      await tester.enterText(find.byType(TextField), 'banan');
+      await tester.pump();
+      await tester.tap(find.text('Banán').last);
+      await settle(tester);
+      await tester.tap(find.text('Vaša bežná porcia, 125 g'));
+      await settle(tester);
+      await tester.tap(find.text('125 g'));
+      await settle(tester);
+      expect(find.textContaining('Vaša bežná porcia'), findsNothing, reason: 'už je zadaná');
+      await tester.enterText(find.byType(TextField), '300');
+      await tester.pump();
+      await tester.tap(find.text('Uložiť'));
+      await settle(tester);
+      await tester.tap(find.text('300 g'));
+      await settle(tester);
+      await tester.tap(find.text('Vaša bežná porcia, 125 g'));
+      await settle(tester);
+      expect(find.text('125 g'), findsOneWidget);
+    });
+  });
+
   group('čiarový kód', () {
     const yogurt = Product(
       '3017620422003',

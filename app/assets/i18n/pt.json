@@ -1000,5 +1000,17 @@
  "Keď zálohu nemáte": "Se você não tem backup",
  "Začať odznova?": "Começar de novo?",
  "Jedlá, merania a ciele budú prázdne, trasy sa doplnia zo svojich súborov. Poškodený súbor sa odloží, nezmaže sa.": "Refeições, medidas e metas ficarão vazias; as rotas serão completadas a partir dos próprios arquivos. O arquivo danificado fica guardado à parte, não é apagado.",
- "V zálohe: jedlá {0}, trasy {1}, merania {2}.\n\nNovšie trasy a fotky v telefóne zostanú. Poškodený súbor sa odloží, nezmaže sa.": "No backup: refeições {0}, rotas {1}, medidas {2}.\n\nAs rotas e fotos mais recentes do celular serão mantidas. O arquivo danificado fica guardado à parte, não é apagado."
+ "V zálohe: jedlá {0}, trasy {1}, merania {2}.\n\nNovšie trasy a fotky v telefóne zostanú. Poškodený súbor sa odloží, nezmaže sa.": "No backup: refeições {0}, rotas {1}, medidas {2}.\n\nAs rotas e fotos mais recentes do celular serão mantidas. O arquivo danificado fica guardado à parte, não é apagado.",
+ "Obľúbené": "Favoritos",
+ "Vaša bežná porcia, {0} {1}": "Sua porção habitual, {0} {1}",
+ "Pridať medzi obľúbené": "Adicionar aos favoritos",
+ "Odobrať z obľúbených": "Remover dos favoritos",
+ "Zapísané: {0}, {1} kcal": "Registrado: {0}, {1} kcal",
+ "Odobraté z obľúbených: {0}": "Removido dos favoritos: {0}",
+ "Upraviť pred zápisom": "Editar antes de registrar",
+ "Dať na začiatok": "Colocar no início",
+ "Premenovať": "Renomear",
+ "Prvé tri ponúkne aj widget na ploche, keď ho zväčšíte na výšku.": "Os três primeiros também aparecem no widget da tela inicial quando você aumenta a altura dele.",
+ "Názov obľúbeného jedla": "Nome da refeição favorita",
+ "Zrušiť zápis": "Desfazer"
 }

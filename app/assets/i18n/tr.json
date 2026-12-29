@@ -994,5 +994,17 @@
  "Keď zálohu nemáte": "Yedeğiniz yoksa",
  "Začať odznova?": "Baştan başlansın mı?",
  "Jedlá, merania a ciele budú prázdne, trasy sa doplnia zo svojich súborov. Poškodený súbor sa odloží, nezmaže sa.": "Öğünler, ölçümler ve hedefler boş olur, rotalar kendi dosyalarından tamamlanır. Hasarlı dosya silinmez, bir kenara konur.",
- "V zálohe: jedlá {0}, trasy {1}, merania {2}.\n\nNovšie trasy a fotky v telefóne zostanú. Poškodený súbor sa odloží, nezmaže sa.": "Yedekte: öğün {0}, rota {1}, ölçüm {2}.\n\nTelefondaki daha yeni rotalar ve fotoğraflar kalır. Hasarlı dosya silinmez, bir kenara konur."
+ "V zálohe: jedlá {0}, trasy {1}, merania {2}.\n\nNovšie trasy a fotky v telefóne zostanú. Poškodený súbor sa odloží, nezmaže sa.": "Yedekte: öğün {0}, rota {1}, ölçüm {2}.\n\nTelefondaki daha yeni rotalar ve fotoğraflar kalır. Hasarlı dosya silinmez, bir kenara konur.",
+ "Obľúbené": "Favoriler",
+ "Vaša bežná porcia, {0} {1}": "Her zamanki porsiyonunuz, {0} {1}",
+ "Pridať medzi obľúbené": "Favorilere ekle",
+ "Odobrať z obľúbených": "Favorilerden çıkar",
+ "Zapísané: {0}, {1} kcal": "Kaydedildi: {0}, {1} kcal",
+ "Odobraté z obľúbených: {0}": "Favorilerden çıkarıldı: {0}",
+ "Upraviť pred zápisom": "Kaydetmeden önce düzenle",
+ "Dať na začiatok": "Başa al",
+ "Premenovať": "Yeniden adlandır",
+ "Prvé tri ponúkne aj widget na ploche, keď ho zväčšíte na výšku.": "Ana ekran widget’ını dikey olarak büyüttüğünüzde ilk üçü orada da görünür.",
+ "Názov obľúbeného jedla": "Favori öğünün adı",
+ "Zrušiť zápis": "Geri al"
 }

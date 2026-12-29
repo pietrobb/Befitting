@@ -1006,5 +1006,17 @@
  "Keď zálohu nemáte": "Если копии нет",
  "Začať odznova?": "Начать заново?",
  "Jedlá, merania a ciele budú prázdne, trasy sa doplnia zo svojich súborov. Poškodený súbor sa odloží, nezmaže sa.": "Еда, измерения и цели будут пустыми, маршруты восстановятся из своих файлов. Повреждённый файл будет отложен, а не удалён.",
- "V zálohe: jedlá {0}, trasy {1}, merania {2}.\n\nNovšie trasy a fotky v telefóne zostanú. Poškodený súbor sa odloží, nezmaže sa.": "В копии: еда {0}, маршруты {1}, измерения {2}.\n\nБолее новые маршруты и фото в телефоне останутся. Повреждённый файл будет отложен, а не удалён."
+ "V zálohe: jedlá {0}, trasy {1}, merania {2}.\n\nNovšie trasy a fotky v telefóne zostanú. Poškodený súbor sa odloží, nezmaže sa.": "В копии: еда {0}, маршруты {1}, измерения {2}.\n\nБолее новые маршруты и фото в телефоне останутся. Повреждённый файл будет отложен, а не удалён.",
+ "Obľúbené": "Избранное",
+ "Vaša bežná porcia, {0} {1}": "Ваша обычная порция, {0} {1}",
+ "Pridať medzi obľúbené": "Добавить в избранное",
+ "Odobrať z obľúbených": "Убрать из избранного",
+ "Zapísané: {0}, {1} kcal": "Записано: {0}, {1} ккал",
+ "Odobraté z obľúbených: {0}": "Убрано из избранного: {0}",
+ "Upraviť pred zápisom": "Изменить перед записью",
+ "Dať na začiatok": "Поставить в начало",
+ "Premenovať": "Переименовать",
+ "Prvé tri ponúkne aj widget na ploche, keď ho zväčšíte na výšku.": "Первые три показывает и виджет на главном экране, если увеличить его по высоте.",
+ "Názov obľúbeného jedla": "Название избранного блюда",
+ "Zrušiť zápis": "Отменить запись"
 }

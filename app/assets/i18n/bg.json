@@ -1000,5 +1000,17 @@
  "Keď zálohu nemáte": "Ако нямате копие",
  "Začať odznova?": "Да започнете ли отначало?",
  "Jedlá, merania a ciele budú prázdne, trasy sa doplnia zo svojich súborov. Poškodený súbor sa odloží, nezmaže sa.": "Храненията, измерванията и целите ще са празни, а маршрутите ще се допълнят от своите файлове. Повреденият файл се отделя, не се изтрива.",
- "V zálohe: jedlá {0}, trasy {1}, merania {2}.\n\nNovšie trasy a fotky v telefóne zostanú. Poškodený súbor sa odloží, nezmaže sa.": "В копието: хранения {0}, маршрути {1}, измервания {2}.\n\nПо-новите маршрути и снимки в телефона ще останат. Повреденият файл се отделя, не се изтрива."
+ "V zálohe: jedlá {0}, trasy {1}, merania {2}.\n\nNovšie trasy a fotky v telefóne zostanú. Poškodený súbor sa odloží, nezmaže sa.": "В копието: хранения {0}, маршрути {1}, измервания {2}.\n\nПо-новите маршрути и снимки в телефона ще останат. Повреденият файл се отделя, не се изтрива.",
+ "Obľúbené": "Любими",
+ "Vaša bežná porcia, {0} {1}": "Обичайната ви порция, {0} {1}",
+ "Pridať medzi obľúbené": "Добавяне към любимите",
+ "Odobrať z obľúbených": "Премахване от любимите",
+ "Zapísané: {0}, {1} kcal": "Записано: {0}, {1} ккал",
+ "Odobraté z obľúbených: {0}": "Премахнато от любимите: {0}",
+ "Upraviť pred zápisom": "Редактиране преди записване",
+ "Dať na začiatok": "Преместване най-отгоре",
+ "Premenovať": "Преименуване",
+ "Prvé tri ponúkne aj widget na ploche, keď ho zväčšíte na výšku.": "Първите три се показват и в уиджета на началния екран, когато го увеличите на височина.",
+ "Názov obľúbeného jedla": "Име на любимото ястие",
+ "Zrušiť zápis": "Отмяна на записа"
 }

@@ -982,5 +982,17 @@
 "Keď zálohu nemáte",
 "Začať odznova?",
 "Jedlá, merania a ciele budú prázdne, trasy sa doplnia zo svojich súborov. Poškodený súbor sa odloží, nezmaže sa.",
-"V zálohe: jedlá {0}, trasy {1}, merania {2}.\n\nNovšie trasy a fotky v telefóne zostanú. Poškodený súbor sa odloží, nezmaže sa."
+"V zálohe: jedlá {0}, trasy {1}, merania {2}.\n\nNovšie trasy a fotky v telefóne zostanú. Poškodený súbor sa odloží, nezmaže sa.",
+"Obľúbené",
+"Vaša bežná porcia, {0} {1}",
+"Pridať medzi obľúbené",
+"Odobrať z obľúbených",
+"Zapísané: {0}, {1} kcal",
+"Odobraté z obľúbených: {0}",
+"Upraviť pred zápisom",
+"Dať na začiatok",
+"Premenovať",
+"Prvé tri ponúkne aj widget na ploche, keď ho zväčšíte na výšku.",
+"Názov obľúbeného jedla",
+"Zrušiť zápis"
 ]

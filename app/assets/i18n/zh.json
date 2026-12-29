@@ -994,5 +994,17 @@
  "Keď zálohu nemáte": "如果没有备份",
  "Začať odznova?": "要重新开始吗？",
  "Jedlá, merania a ciele budú prázdne, trasy sa doplnia zo svojich súborov. Poškodený súbor sa odloží, nezmaže sa.": "饮食、测量和目标将为空，路线会从各自的文件中补全。损坏的文件会另外保留，不会删除。",
- "V zálohe: jedlá {0}, trasy {1}, merania {2}.\n\nNovšie trasy a fotky v telefóne zostanú. Poškodený súbor sa odloží, nezmaže sa.": "备份中：饮食 {0}，路线 {1}，测量 {2}。\n\n手机中较新的路线和照片会保留。损坏的文件会另外保留，不会删除。"
+ "V zálohe: jedlá {0}, trasy {1}, merania {2}.\n\nNovšie trasy a fotky v telefóne zostanú. Poškodený súbor sa odloží, nezmaže sa.": "备份中：饮食 {0}，路线 {1}，测量 {2}。\n\n手机中较新的路线和照片会保留。损坏的文件会另外保留，不会删除。",
+ "Obľúbené": "收藏",
+ "Vaša bežná porcia, {0} {1}": "您平时的份量，{0} {1}",
+ "Pridať medzi obľúbené": "添加到收藏",
+ "Odobrať z obľúbených": "从收藏中移除",
+ "Zapísané: {0}, {1} kcal": "已记录：{0}，{1} 千卡",
+ "Odobraté z obľúbených: {0}": "已从收藏中移除：{0}",
+ "Upraviť pred zápisom": "记录前修改",
+ "Dať na začiatok": "移到最前",
+ "Premenovať": "重命名",
+ "Prvé tri ponúkne aj widget na ploche, keď ho zväčšíte na výšku.": "把主屏幕小组件拉高后，前三项也会显示在其中。",
+ "Názov obľúbeného jedla": "收藏饮食的名称",
+ "Zrušiť zápis": "撤销"
 }

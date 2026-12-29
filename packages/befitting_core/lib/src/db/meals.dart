@@ -8,6 +8,7 @@ import '../meal_ai.dart';
 import '../nutrition.dart';
 import 'database.dart';
 import 'foods.dart';
+import 'habits.dart';
 import 'stats.dart';
 import 'tables.dart';
 
@@ -310,6 +311,7 @@ extension MealsDb on BefittingDb {
       own: own,
       kept: [for (final i in before.kept) (name: i.name, amount: i.grams, unit: i.unit)],
       removed: before.removed,
+      usual: usualIn(text, await usualPortions()),
     );
     MealAnalysis parse(String answer) =>
         parseMeal(answer, own: own, text: text, photos: jpegs.isNotEmpty, mayBeEmpty: before.kept.isNotEmpty);

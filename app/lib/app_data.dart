@@ -7,6 +7,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 
+import 'favorites.dart';
 import 'language.dart';
 import 'movement.dart';
 import 'tracking.dart';
@@ -195,6 +196,9 @@ class AppData extends ChangeNotifier {
       goal: goal == null ? null : goal + bonus,
       weighed: weighed || _settings['weightSkipped'] == day,
       closed: eaten?.closed ?? false,
+      favorites: [
+        for (final f in (await db.favoriteMeals()).take(widgetFavorites)) (id: f.favorite.id, name: f.favorite.name),
+      ],
     );
     await Tracking.reminders(weigh: weighReminder, close: closeReminder);
   }

@@ -1006,5 +1006,17 @@
  "Keď zálohu nemáte": "Gdy nie masz kopii",
  "Začať odznova?": "Zacząć od nowa?",
  "Jedlá, merania a ciele budú prázdne, trasy sa doplnia zo svojich súborov. Poškodený súbor sa odloží, nezmaže sa.": "Posiłki, pomiary i cele będą puste, a trasy uzupełnią się ze swoich plików. Uszkodzony plik zostanie odłożony, nie usunięty.",
- "V zálohe: jedlá {0}, trasy {1}, merania {2}.\n\nNovšie trasy a fotky v telefóne zostanú. Poškodený súbor sa odloží, nezmaže sa.": "W kopii: posiłki {0}, trasy {1}, pomiary {2}.\n\nNowsze trasy i zdjęcia w telefonie zostaną. Uszkodzony plik zostanie odłożony, nie usunięty."
+ "V zálohe: jedlá {0}, trasy {1}, merania {2}.\n\nNovšie trasy a fotky v telefóne zostanú. Poškodený súbor sa odloží, nezmaže sa.": "W kopii: posiłki {0}, trasy {1}, pomiary {2}.\n\nNowsze trasy i zdjęcia w telefonie zostaną. Uszkodzony plik zostanie odłożony, nie usunięty.",
+ "Obľúbené": "Ulubione",
+ "Vaša bežná porcia, {0} {1}": "Twoja zwykła porcja, {0} {1}",
+ "Pridať medzi obľúbené": "Dodaj do ulubionych",
+ "Odobrať z obľúbených": "Usuń z ulubionych",
+ "Zapísané: {0}, {1} kcal": "Zapisano: {0}, {1} kcal",
+ "Odobraté z obľúbených: {0}": "Usunięto z ulubionych: {0}",
+ "Upraviť pred zápisom": "Zmień przed zapisaniem",
+ "Dať na začiatok": "Przenieś na początek",
+ "Premenovať": "Zmień nazwę",
+ "Prvé tri ponúkne aj widget na ploche, keď ho zväčšíte na výšku.": "Pierwsze trzy pokaże też widżet na ekranie głównym, gdy zwiększysz jego wysokość.",
+ "Názov obľúbeného jedla": "Nazwa ulubionego posiłku",
+ "Zrušiť zápis": "Cofnij"
 }

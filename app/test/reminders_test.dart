@@ -47,13 +47,31 @@ void main() {
   test('widget dostane dnešný súčet, odmietnuté váženie sa už nepripomína', () async {
     await app.tellPhone();
     final day = dayKey(app.today);
-    expect(sent['today'], {'day': day, 'kcal': 0, 'goal': null, 'weighed': false, 'closed': false});
+    expect(sent['today'], {
+      'day': day,
+      'kcal': 0,
+      'goal': null,
+      'weighed': false,
+      'closed': false,
+      'favorites': <Object>[],
+    });
     expect(sent['reminders'], {'weigh': null, 'close': null});
     app.skipWeight(DateTime.now());
     await app.db.setClosed(day, closed: true);
     await app.tellPhone();
     expect(sent['today'], containsPair('weighed', true));
     expect(sent['today'], containsPair('closed', true));
+  });
+
+  test('widget dostane prvé tri obľúbené jedlá', () async {
+    final meal = await app.db.addMeal(DateTime.now(), status: MealStatus.confirmed);
+    for (final name in ['A', 'B', 'C', 'D']) {
+      await app.db.saveFavorite((await app.db.mealById(meal))!, name, DateTime.now());
+    }
+    final all = await app.db.favoriteMeals();
+    await app.db.favoriteFirst(all.last.favorite.id);
+    await app.tellPhone();
+    expect(((sent['today']! as Map)['favorites'] as List).map((f) => (f as Map)['name']), ['D', 'A', 'B']);
   });
 
   test('cieľ vo widgete zvýši pohyb navyše', () async {

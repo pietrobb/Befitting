@@ -1000,5 +1000,17 @@
  "Keď zálohu nemáte": "Se non ha un backup",
  "Začať odznova?": "Ricominciare?",
  "Jedlá, merania a ciele budú prázdne, trasy sa doplnia zo svojich súborov. Poškodený súbor sa odloží, nezmaže sa.": "Pasti, misurazioni e obiettivi saranno vuoti, i percorsi verranno completati dai loro file. Il file danneggiato viene messo da parte, non eliminato.",
- "V zálohe: jedlá {0}, trasy {1}, merania {2}.\n\nNovšie trasy a fotky v telefóne zostanú. Poškodený súbor sa odloží, nezmaže sa.": "Nel backup: pasti {0}, percorsi {1}, misurazioni {2}.\n\nI percorsi e le foto più recenti nel telefono resteranno. Il file danneggiato viene messo da parte, non eliminato."
+ "V zálohe: jedlá {0}, trasy {1}, merania {2}.\n\nNovšie trasy a fotky v telefóne zostanú. Poškodený súbor sa odloží, nezmaže sa.": "Nel backup: pasti {0}, percorsi {1}, misurazioni {2}.\n\nI percorsi e le foto più recenti nel telefono resteranno. Il file danneggiato viene messo da parte, non eliminato.",
+ "Obľúbené": "Preferiti",
+ "Vaša bežná porcia, {0} {1}": "La Sua porzione abituale, {0} {1}",
+ "Pridať medzi obľúbené": "Aggiungi ai preferiti",
+ "Odobrať z obľúbených": "Rimuovi dai preferiti",
+ "Zapísané: {0}, {1} kcal": "Inserito: {0}, {1} kcal",
+ "Odobraté z obľúbených: {0}": "Rimosso dai preferiti: {0}",
+ "Upraviť pred zápisom": "Modifica prima di inserire",
+ "Dať na začiatok": "Metti all’inizio",
+ "Premenovať": "Rinomina",
+ "Prvé tri ponúkne aj widget na ploche, keď ho zväčšíte na výšku.": "I primi tre compaiono anche nel widget della schermata Home, se lo ingrandisce in altezza.",
+ "Názov obľúbeného jedla": "Nome del pasto preferito",
+ "Zrušiť zápis": "Annulla"
 }

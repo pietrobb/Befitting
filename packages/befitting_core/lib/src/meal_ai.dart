@@ -79,6 +79,8 @@ Rules:
 - Amounts stated by the user are final: copy them exactly, amount_source "user". Never change, round or merge them.
 - "2 vajcia" is a stated count: convert with a typical weight (egg without shell 55 g), amount_source "estimate".
 - Missing amount: typical portion, amount_source "estimate", with realistic amount_min and amount_max.
+- USUAL, if present, lists portions this user usually eats. When MESSAGE gives no amount, count or size for the same
+  food, use that portion as amount, amount_source "estimate". An amount visible in a photo has priority over it.
 - Drinks in ml ("3 deci" = 300 ml), everything else in g. per_100 is per 100 g, or per 100 ml for ml items.
 - list_name: only if it is the same food in the same state (raw, cooked). Otherwise null. OWN has priority over TABLE.
 - per_100 is always required. carbs are WITHOUT fiber, as on European labels. alcohol is grams of pure alcohol per 100
@@ -121,7 +123,7 @@ String get _speaks => languages[I18n.language]!.english;
 
 /// Premenlivá časť zadania. Posiela sa len jedlo a čas, nikdy váha, trasa ani meno.
 ///
-/// [kept] sú položky, ktoré používateľ zadal alebo opravil, [removed] názvy tých, čo odobral.
+/// [kept] sú položky, ktoré používateľ zadal alebo opravil, [removed] názvy tých, čo odobral, [usual] jeho bežné porcie.
 String mealPrompt(
   String text, {
   required DateTime now,
@@ -129,11 +131,14 @@ String mealPrompt(
   List<OwnFood> own = const [],
   List<({String name, double amount, FoodUnit unit})> kept = const [],
   List<String> removed = const [],
+  List<({String name, double amount, FoodUnit unit})> usual = const [],
 }) =>
     '''
 OWN: ${jsonEncode([for (final f in own) f.name])}
 Local time now: ${now.toIso8601String().substring(0, 16)}.
-${photos ? 'Photos are attached.\n' : ''}${kept.isEmpty ? '' : 'KEPT: ${jsonEncode([
+${photos ? 'Photos are attached.\n' : ''}${usual.isEmpty ? '' : 'USUAL: ${jsonEncode([
+            for (final u in usual) {'name': u.name, 'amount': u.amount, 'unit': u.unit.name},
+          ])}\n'}${kept.isEmpty ? '' : 'KEPT: ${jsonEncode([
             for (final k in kept) {'name': k.name, 'amount': k.amount, 'unit': k.unit.name},
           ])}\n'}${removed.isEmpty ? '' : 'REMOVED: ${jsonEncode(removed)}\n'}MESSAGE: ${jsonEncode(text)}
 ''';

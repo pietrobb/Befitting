@@ -6,6 +6,7 @@ export 'package:drift/drift.dart' show Value;
 export 'src/db/backup.dart';
 export 'src/db/database.dart';
 export 'src/db/foods.dart';
+export 'src/db/habits.dart';
 export 'src/db/ids.dart';
 export 'src/db/meals.dart';
 export 'src/db/stats.dart';

@@ -58,6 +58,7 @@ class MainActivity : FlutterActivity() {
                 Today(this).save(
                     call.argument<String>("day")!!, call.argument<Int>("kcal")!!, call.argument<Int>("goal"),
                     call.argument<Boolean>("weighed")!!, call.argument<Boolean>("closed")!!,
+                    call.argument<List<Map<String, String>>>("favorites")!!.map { it["id"]!! to it["name"]!! },
                 )
                 TodayWidget.refresh(this)
                 Reminders.hideDone(this)
@@ -166,10 +167,12 @@ class MainActivity : FlutterActivity() {
 
     /** Ťuknutie na widget alebo pripomienku platí raz, návrat zo zoznamu posledných appiek ho nesmie zopakovať. */
     private fun launchedBy(): String? {
-        val by = when (intent.action) {
-            TodayWidget.FOOD -> "food"
-            TodayWidget.ADD_MEAL -> "meal"
-            TodayWidget.GO_OUT -> "goOut"
+        val action = intent.action
+        val by = when {
+            action == TodayWidget.FOOD -> "food"
+            action == TodayWidget.ADD_MEAL -> "meal"
+            action == TodayWidget.GO_OUT -> "goOut"
+            action?.startsWith(TodayWidget.FAVORITE) == true -> "favorite:" + action.removePrefix(TodayWidget.FAVORITE)
             else -> null
         }
         if (by != null) intent.action = Intent.ACTION_MAIN

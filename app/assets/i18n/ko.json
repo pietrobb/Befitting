@@ -994,5 +994,17 @@
  "Keď zálohu nemáte": "백업이 없을 때",
  "Začať odznova?": "처음부터 다시 시작할까요?",
  "Jedlá, merania a ciele budú prázdne, trasy sa doplnia zo svojich súborov. Poškodený súbor sa odloží, nezmaže sa.": "식사, 측정값, 목표는 비게 되고 경로는 해당 파일에서 다시 채워집니다. 손상된 파일은 삭제하지 않고 따로 보관합니다.",
- "V zálohe: jedlá {0}, trasy {1}, merania {2}.\n\nNovšie trasy a fotky v telefóne zostanú. Poškodený súbor sa odloží, nezmaže sa.": "백업 내용: 식사 {0}, 경로 {1}, 측정값 {2}.\n\n휴대폰에 있는 더 최신 경로와 사진은 남습니다. 손상된 파일은 삭제하지 않고 따로 보관합니다."
+ "V zálohe: jedlá {0}, trasy {1}, merania {2}.\n\nNovšie trasy a fotky v telefóne zostanú. Poškodený súbor sa odloží, nezmaže sa.": "백업 내용: 식사 {0}, 경로 {1}, 측정값 {2}.\n\n휴대폰에 있는 더 최신 경로와 사진은 남습니다. 손상된 파일은 삭제하지 않고 따로 보관합니다.",
+ "Obľúbené": "즐겨찾기",
+ "Vaša bežná porcia, {0} {1}": "평소 먹는 양, {0} {1}",
+ "Pridať medzi obľúbené": "즐겨찾기에 추가",
+ "Odobrať z obľúbených": "즐겨찾기에서 제거",
+ "Zapísané: {0}, {1} kcal": "입력됨: {0}, {1} kcal",
+ "Odobraté z obľúbených: {0}": "즐겨찾기에서 제거됨: {0}",
+ "Upraviť pred zápisom": "입력 전에 수정",
+ "Dať na začiatok": "맨 위로 이동",
+ "Premenovať": "이름 바꾸기",
+ "Prvé tri ponúkne aj widget na ploche, keď ho zväčšíte na výšku.": "홈 화면 위젯의 높이를 늘리면 처음 세 개가 위젯에도 표시됩니다.",
+ "Názov obľúbeného jedla": "즐겨찾는 식사 이름",
+ "Zrušiť zápis": "실행 취소"
 }
