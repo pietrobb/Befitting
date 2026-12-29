@@ -1123,5 +1123,8 @@
  "zle": "悪い",
  "ako sa spalo": "睡眠の質",
  "nálada": "気分",
- "poznámka": "メモ"
+ "poznámka": "メモ",
+ "Hľadať v tom, čo ste už jedli": "これまでに食べたものを検索",
+ "Naposledy {0} {1}": "前回 {0} {1}",
+ "Už ste jedli": "これまでに食べたもの"
 }

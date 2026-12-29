@@ -54,25 +54,45 @@ Future<List<FoodChoice>> ownChoices(BefittingDb db) async {
   ];
 }
 
-/// Vlastné potraviny pred tabuľkou. Každé slovo sa musí nachádzať v názve.
+/// Čo používateľ už jedol, naposledy zjedené prvé, za tým ostatné recepty a vlastné potraviny.
+Future<List<FoodChoice>> knownChoices(BefittingDb db) async {
+  final own = {for (final c in (await ownChoices(db)).reversed) (plain(c.name), c.unit): c};
+  return [
+    for (final i in (await db.eatenBefore()).foods)
+      own.remove((plain(i.name), i.unit)) ??
+          (
+            name: i.name,
+            per100: i.nutrients.portion(100, of: i.grams),
+            unit: i.unit,
+            state: i.state,
+            source: i.source,
+            pack: null,
+            group: i.foodGroup,
+          ),
+    ...own.values.toList().reversed,
+  ];
+}
+
+/// Známe potraviny pred tabuľkou. Každé slovo sa musí nachádzať v názve, pri známych smie byť jedna samohláska iná.
 List<FoodChoice> searchFoods(String query, List<FoodChoice> own) {
   final words = plain(query).split(RegExp(r'\s+')).where((w) => w.isNotEmpty);
-  final all = <FoodChoice>[
-    ...own,
-    for (final f in foodTable)
-      (
-        name: tr(f.name),
-        per100: f.per100,
-        unit: FoodUnit.g,
-        state: f.state,
-        source: ValueSource.table,
-        pack: null,
-        group: groupOf(f.name),
-      ),
-  ];
+  final eaten = {
+    for (final f in own)
+      if (f.source == ValueSource.table) plain(f.name),
+  };
   return [
-    for (final f in all)
-      if (words.every(plain(f.name).contains)) f,
+    ...matching(query, own, (f) => plain(f.name)),
+    for (final f in foodTable)
+      if (plain(tr(f.name)) case final name when words.every(name.contains) && !eaten.contains(name))
+        (
+          name: tr(f.name),
+          per100: f.per100,
+          unit: FoodUnit.g,
+          state: f.state,
+          source: ValueSource.table,
+          pack: null,
+          group: groupOf(f.name),
+        ),
   ];
 }
 
@@ -88,10 +108,13 @@ List<Drink> searchDrinks(String query) {
 
 String usualText(double amount, FoodUnit unit) => tr('Vaša bežná porcia, {0} {1}', [amountText(amount), tr(unit.name)]);
 
+String lastText(double amount, FoodUnit unit) => tr('Naposledy {0} {1}', [amountText(amount), tr(unit.name)]);
+
 /// Koľko sa z potraviny zjedlo, pri bežnej porcii alebo známom balení stačí ťuknúť.
 Future<FoodDraft?> askAmount(BuildContext context, AppData app, FoodChoice f) async {
   final unit = tr(f.unit.name);
   final usual = await app.db.usualPortion(f.name, f.unit);
+  final last = usual == null ? await app.db.lastPortion(f.name, f.unit) : null;
   if (!context.mounted) return null;
   final amount = await askNumber(
     context,
@@ -106,6 +129,7 @@ Future<FoodDraft?> askAmount(BuildContext context, AppData app, FoodChoice f) as
     ]),
     quick: [
       if (usual != null) (usualText(usual, f.unit), usual),
+      if (last != null && last != f.pack) (lastText(last, f.unit), last),
       if (f.pack case final p?) ...[
         (tr('Celé balenie, {0} {1}', [amountText(p), unit]), p),
         (tr('Polovica, {0} {1}', [amountText(p / 2), unit]), p / 2),
@@ -125,7 +149,7 @@ Future<FoodDraft?> askAmount(BuildContext context, AppData app, FoodChoice f) as
 }
 
 Future<FoodDraft?> pickFood(BuildContext context, AppData app) async {
-  final own = await ownChoices(app.db);
+  final own = await knownChoices(app.db);
   if (!context.mounted) return null;
   return Navigator.push(context, MaterialPageRoute<FoodDraft>(builder: (_) => FoodPicker(app, own)));
 }

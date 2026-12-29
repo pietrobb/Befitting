@@ -146,20 +146,81 @@ extension MealsDb on BefittingDb {
   Future<int> confirmedMeals() =>
       meals.count(where: (m) => m.status.equalsValue(MealStatus.confirmed) & m.deletedAt.isNull()).getSingle();
 
-  /// Naposledy zapísané rôzne jedlá, na zopakovanie jedným ťuknutím (J8).
-  Future<List<MealEntry>> recentMeals({int limit = 8}) async {
+  /// Rôzne jedlá a potraviny z posledných tisíc potvrdených jedál, naposledy zjedené prvé (J8).
+  ///
+  /// Potravina má množstvo z posledného razu a hodnoty, ktoré používateľ medzitým mohol opraviť. Tá, ktorú zmazal, sa
+  /// už neponúka.
+  Future<({List<MealEntry> meals, List<MealItem> foods})> eatenBefore() async {
     final last = await _entries(
       select(meals)
         ..where((m) => m.status.equalsValue(MealStatus.confirmed) & m.deletedAt.isNull())
         ..orderBy([(m) => OrderingTerm.desc(m.at)])
-        ..limit(80),
+        ..limit(1000),
     );
+    final byId = {for (final f in await (select(foods)..where((f) => f.deletedAt.isNull())).get()) f.id: f};
+    final byName = {for (final f in (await ownFoods()).reversed) (plain(f.name), f.unit): f};
     final seen = <String>{};
-    return [
-      for (final e in last)
-        if (e.items.isNotEmpty && seen.add(([for (final i in e.items) i.name]..sort()).join('|'))) e,
-    ].take(limit).toList();
+    final eaten = <(String, FoodUnit), MealItem>{};
+    for (final i in last.expand((e) => e.items)) {
+      final key = (plain(i.name), i.unit);
+      if (eaten.containsKey(key) || i.name == unnamedFood || i.grams <= 0) continue;
+      final id = i.food;
+      if (id != null && byId[id] == null) continue;
+      final chosen = (i.source == ValueSource.database || i.source == ValueSource.own) && i.state != FoodState.cooked;
+      eaten[key] = _current(i, id != null ? byId[id] : (chosen ? byName[key] : null));
+    }
+    return (
+      meals: [
+        for (final e in last)
+          if (e.items.isNotEmpty && seen.add(([for (final i in e.items) i.name]..sort()).join('|'))) e,
+      ],
+      foods: [...eaten.values],
+    );
   }
+
+  static MealItem _current(MealItem i, Food? f) {
+    if (f == null || f.unit != i.unit) return i;
+    final n = f.per100.portion(i.grams);
+    return i.copyWith(
+      kcal: n.kcal,
+      protein: n.protein,
+      carbs: n.carbs,
+      fat: n.fat,
+      fiber: n.fiber,
+      alcohol: n.alcohol,
+      salt: Value(n.salt),
+    );
+  }
+
+  /// Koľko sa z potraviny zjedlo naposledy.
+  Future<double?> lastPortion(String name, FoodUnit unit) async {
+    final q = select(mealItems).join([innerJoin(meals, meals.id.equalsExp(mealItems.meal), useColumns: false)])
+      ..where(
+        meals.status.equalsValue(MealStatus.confirmed) &
+            meals.deletedAt.isNull() &
+            mealItems.deletedAt.isNull() &
+            mealItems.name.equals(name) &
+            mealItems.unit.equalsValue(unit),
+      )
+      ..orderBy([OrderingTerm.desc(meals.at)])
+      ..limit(1);
+    return (await q.getSingleOrNull())?.readTable(mealItems).grams;
+  }
+
+  /// Pridá do jedla [meal] potraviny z minula. Vybral ich používateľ, model ich nenahradí.
+  Future<void> copyItems(List<MealItem> items, String meal) => batch(
+    (b) => b.insertAll(mealItems, [
+      for (final i in items)
+        i
+            .toCompanion(false)
+            .copyWith(
+              id: const Value.absent(),
+              meal: Value(meal),
+              edited: const Value(true),
+              deletedAt: const Value(null),
+            ),
+    ]),
+  );
 
   Future<String> copyMeal(MealEntry from, DateTime at) => transaction(() async {
     final id = await addMeal(at, status: MealStatus.toConfirm);

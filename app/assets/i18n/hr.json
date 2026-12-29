@@ -1135,5 +1135,8 @@
  "zle": "loše",
  "ako sa spalo": "kako se spavalo",
  "nálada": "raspoloženje",
- "poznámka": "bilješka"
+ "poznámka": "bilješka",
+ "Hľadať v tom, čo ste už jedli": "Traži u onome što ste već jeli",
+ "Naposledy {0} {1}": "Zadnji put {0} {1}",
+ "Už ste jedli": "Već ste jeli"
 }

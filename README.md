@@ -54,7 +54,7 @@ cd app && flutter test
 cd app/android && ./gradlew :app:testFossDebugUnitTest :app:testPlayDebugUnitTest
 ```
 
-The same tests run on GitHub, started by hand from the Actions tab.
+The same tests run on GitHub after every push to `main`.
 
 ## Code
 
@@ -72,4 +72,6 @@ The same tests run on GitHub, started by hand from the Actions tab.
 
 ## License
 
-Not chosen yet. Until it is, all rights are reserved.
+Copyright © 2026 Peter Bezemek.
+
+[GNU General Public License v3.0](LICENSE). You may use, change and share the app; if you distribute a changed version, you must publish its source code under the same license. The data and fonts above keep their own licenses.

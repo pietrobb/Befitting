@@ -1129,5 +1129,8 @@
  "zle": "slecht",
  "ako sa spalo": "hoe geslapen",
  "nálada": "stemming",
- "poznámka": "notitie"
+ "poznámka": "notitie",
+ "Hľadať v tom, čo ste už jedli": "Zoeken in wat u al eerder at",
+ "Naposledy {0} {1}": "Vorige keer {0} {1}",
+ "Už ste jedli": "Al eerder gegeten"
 }

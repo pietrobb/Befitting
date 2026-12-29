@@ -30,6 +30,46 @@ void main() {
     return (await db.mealById(id))!;
   }
 
+  group('čo už bolo zjedené', () {
+    test('každá potravina raz, s posledným množstvom, naposledy zjedená prvá', () async {
+      await eat([food('Müsli', 80), food('Mlieko', 270)]);
+      await eat([food('Müsli', 60)], day: 1);
+      await db.addItem(
+        await db.addMeal(noon.add(const Duration(days: 2)), status: MealStatus.toConfirm),
+        food('Med', 9),
+      );
+      final (:meals, :foods) = await db.eatenBefore();
+      expect(foods.map((i) => (i.name, i.grams)), [('Müsli', 60), ('Mlieko', 270)], reason: 'med nie je potvrdený');
+      expect(meals.map((e) => e.items.length), [1, 2]);
+      expect(await db.lastPortion('Müsli', FoodUnit.g), 60);
+      expect(await db.lastPortion('Med', FoodUnit.g), isNull);
+    });
+
+    test('platí opravená hodnota potraviny a zmazaná sa neponúka', () async {
+      await db.saveFood(name: 'Jogurt', per100: const Nutrients(kcal: 60), source: ValueSource.database, barcode: '1');
+      await eat([
+        food('Tvaroh', 200, kcal: 180, source: ValueSource.manual),
+        food('Jogurt', 100, kcal: 60, source: ValueSource.database),
+      ]);
+      final [jogurt, tvaroh] = [...await db.ownFoods()]..sort((a, b) => a.name.compareTo(b.name));
+      for (final f in [jogurt, tvaroh]) {
+        await db.saveFood(id: f.id, name: f.name, per100: const Nutrients(kcal: 98), source: f.source);
+      }
+      expect((await db.eatenBefore()).foods.map((i) => i.kcal), [196, 98]);
+      await db.trash(db.foods, tvaroh.id, noon);
+      expect((await db.eatenBefore()).foods.map((i) => i.name), ['Jogurt']);
+    });
+
+    test('vybrané potraviny sa pridajú do jedla ako zadané používateľom', () async {
+      final e = await eat([food('Müsli', 80), food('Mlieko', 270)]);
+      final id = await db.addMeal(noon, status: MealStatus.toConfirm);
+      await db.copyItems((await db.eatenBefore()).foods, id);
+      final copy = (await db.mealById(id))!;
+      expect(copy.items.map((i) => (i.name, i.grams, i.edited)), [('Müsli', 80, true), ('Mlieko', 270, true)]);
+      expect((await db.mealById(e.meal.id))!.items, hasLength(2));
+    });
+  });
+
   group('obľúbené jedlá', () {
     test('so známymi gramami sa zapíše potvrdené a zmazanie pôvodného jedla mu neuškodí', () async {
       final e = await eat([food('Vločky', 50), food('Mlieko', 200)]);

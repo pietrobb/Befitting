@@ -1,8 +1,8 @@
 name: tests
 
-# Po každom nahratí do main sa spustia, keď sa pridá: push: { branches: [main] }.
-# Účet na GitHube 29. 12. 2026 súkromné behy pre platbu nespúšťal.
 on:
+  push:
+    branches: [main]
   workflow_dispatch:
 
 permissions:
@@ -21,7 +21,7 @@ jobs:
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
-          java-version: 17
+          java-version: 21
       - name: Flutter
         run: |
           git clone --quiet --depth 1 --branch 3.38.6 https://github.com/flutter/flutter.git "$RUNNER_TEMP/flutter"

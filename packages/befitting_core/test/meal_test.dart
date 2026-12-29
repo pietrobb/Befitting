@@ -582,12 +582,12 @@ void main() {
         answer([food('chlieb', 60), food('syr', 30)]),
       ]);
       await db.confirmMeal(id);
-      final copy = await db.copyMeal((await db.recentMeals()).single, noon.add(const Duration(days: 1)));
+      final copy = await db.copyMeal((await db.eatenBefore()).meals.single, noon.add(const Duration(days: 1)));
       await db.setAmount((await db.mealById(copy))!.items.first, 90);
       await db.confirmMeal(copy);
       expect((await db.mealById(id))!.total.kcal, 90);
       expect((await db.mealById(copy))!.total.kcal, 120);
-      expect(await db.recentMeals(), hasLength(1));
+      expect((await db.eatenBefore()).meals, hasLength(1));
       expect(await db.mealsOn('2026-05-03'), hasLength(1));
     });
 

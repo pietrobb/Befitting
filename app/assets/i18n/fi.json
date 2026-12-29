@@ -1129,5 +1129,8 @@
  "zle": "huono",
  "ako sa spalo": "unen laatu",
  "nálada": "mieliala",
- "poznámka": "muistiinpano"
+ "poznámka": "muistiinpano",
+ "Hľadať v tom, čo ste už jedli": "Hae aiemmin syödyistä",
+ "Naposledy {0} {1}": "Viimeksi {0} {1}",
+ "Už ste jedli": "Aiemmin syödyt"
 }

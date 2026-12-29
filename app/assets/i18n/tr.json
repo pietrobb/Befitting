@@ -1123,5 +1123,8 @@
  "zle": "kötü",
  "ako sa spalo": "uyku nasıldı",
  "nálada": "ruh hali",
- "poznámka": "not"
+ "poznámka": "not",
+ "Hľadať v tom, čo ste už jedli": "Daha önce yediklerinizde arayın",
+ "Naposledy {0} {1}": "Son seferinde {0} {1}",
+ "Už ste jedli": "Daha önce yedikleriniz"
 }

@@ -12,11 +12,11 @@ import 'app_data.dart';
 import 'barcode.dart';
 import 'design.dart';
 import 'draft.dart';
+import 'eaten.dart';
 import 'favorites.dart';
 import 'food_picker.dart';
 import 'inbox.dart';
 import 'meal_page.dart';
-import 'meal_search_page.dart';
 import 'photos.dart';
 import 'track_view.dart';
 import 'tracking.dart';
@@ -46,7 +46,15 @@ class _AddMealPageState extends State<AddMealPage> {
   late final _text = TextEditingController(text: widget.shared?.text);
   late final _photos = [...?widget.shared?.photos.take(_app.provider.maxImages)];
   List<FavoriteEntry> _favorites = const [];
-  List<MealEntry> _recent = const [];
+  final _query = TextEditingController();
+
+  /// Jedlá a potraviny z minula s textom na hľadanie, naposledy zjedené prvé.
+  List<(MealEntry, String)> _recent = const [];
+  List<(MealItem, String)> _foods = const [];
+
+  /// Potraviny z minula vybrané do tohto jedla.
+  final List<MealItem> _picked = [];
+
   bool _working = false;
 
   /// Zdieľaný obsah sa s rozpísaným jedlom nemieša.
@@ -69,23 +77,27 @@ class _AddMealPageState extends State<AddMealPage> {
     _loadMeals();
   }
 
-  /// Obľúbené a naposledy zapísané jedlá. Čo je medzi obľúbenými, sa na zopakovanie druhýkrát neponúka.
+  /// Obľúbené a naposledy zapísané jedlá a potraviny. Čo je medzi obľúbenými, sa na zopakovanie druhýkrát neponúka.
   Future<void> _loadMeals() async {
     final favorites = await _app.db.favoriteMeals();
-    final recent = await _app.db.recentMeals();
+    final eaten = await _app.db.eatenBefore();
     if (!mounted) return;
     setState(() {
       _favorites = favorites;
       _recent = [
-        for (final e in recent)
-          if (!favorites.any((f) => f.matches(e))) e,
+        // Samostatná potravina je v zozname potravín, medzi jedlami by vytlačila celé raňajky.
+        for (final e in eaten.meals)
+          if (e.items.length > 1 && !favorites.any((f) => f.matches(e)))
+            (e, plain(e.items.map((i) => i.name).join(' '))),
       ];
+      _foods = [for (final i in eaten.foods) (i, plain(i.name))];
     });
   }
 
   @override
   void dispose() {
     _text.dispose();
+    _query.dispose();
     widget.shared?.delete();
     super.dispose();
   }
@@ -170,6 +182,7 @@ class _AddMealPageState extends State<AddMealPage> {
       dayChosen: dayChosen,
       photoPaths: await _storePhotos(),
     );
+    await _app.db.copyItems(_picked, meal);
     _draft?.clear();
     return meal;
   }
@@ -230,6 +243,7 @@ class _AddMealPageState extends State<AddMealPage> {
 
   Future<void> _repeat(MealEntry e) async {
     final meal = await _app.db.copyMeal(e, _time);
+    await _app.db.copyItems(_picked, meal);
     if (mounted) await _open(meal);
   }
 
@@ -239,14 +253,24 @@ class _AddMealPageState extends State<AddMealPage> {
   Future<void> _eat(FavoriteEntry e, {bool review = false}) async {
     if (_eating) return;
     _eating = true;
-    final meal = await eatFavorite(ScaffoldMessenger.of(context), _app, e, _time, review: review);
+    final more = _picked.isNotEmpty;
+    final meal = await eatFavorite(ScaffoldMessenger.of(context), _app, e, _time, review: review || more);
+    if (meal != null) await _app.db.copyItems(_picked, meal);
     if (!mounted) return;
     meal == null ? Navigator.pop(context) : await _open(meal);
   }
 
-  Future<void> _find() async {
-    await Navigator.push(context, MaterialPageRoute<void>(builder: (_) => MealSearchPage(_app, day: _day)));
-    await _loadMeals();
+  /// Po výbere sa hľadaný text označí, ďalšie slovo ho hneď prepíše.
+  void _pick(MealItem i) {
+    setState(() => _picked.contains(i) ? _picked.remove(i) : _picked.add(i));
+    _query.selection = TextSelection(baseOffset: 0, extentOffset: _query.text.length);
+  }
+
+  Future<void> _addPicked() async {
+    setState(() => _working = true);
+    final meal = await _save();
+    _app.changed();
+    if (mounted) await _open(meal);
   }
 
   Future<void> _star(MealEntry e) async {
@@ -297,131 +321,172 @@ class _AddMealPageState extends State<AddMealPage> {
                 child: AbsorbPointer(absorbing: _working, child: _form()),
               ),
             ),
-            _bottom(),
+            if (_query.text.trim().isEmpty || _picked.isNotEmpty) _bottom(),
           ],
         ),
       ),
     ),
   );
 
-  Widget _form() => ListView(
-    padding: const EdgeInsets.all(20),
-    children: [
-      if (_restored)
-        Padding(
-          padding: const EdgeInsets.only(bottom: 12),
-          child: Notice(tr('Rozpísané jedlo tu na vás počkalo.'), action: tr('Začať odznova'), onAction: _startOver),
-        ),
-      if (_photos.isNotEmpty)
-        Padding(
-          padding: const EdgeInsets.only(bottom: 12),
-          child: Wrap(
-            spacing: 8,
-            runSpacing: 8,
+  Widget _form() {
+    final query = _query.text.trim();
+    return Column(
+      children: [
+        if (_foods.isNotEmpty)
+          Padding(
+            padding: const EdgeInsets.fromLTRB(20, 16, 20, 0),
+            child: EatenSearch(_query, onChange: () => setState(() {})),
+          ),
+        Expanded(
+          child: ListView(
+            key: ValueKey(query.isEmpty),
+            padding: const EdgeInsets.fromLTRB(20, 16, 20, 20),
             children: [
-              for (final p in _photos)
-                Stack(
-                  children: [
-                    ClipRRect(
-                      borderRadius: BorderRadius.circular(16),
-                      child: Image.file(File(p), width: 96, height: 96, fit: BoxFit.cover, cacheWidth: 288),
-                    ),
-                    Positioned(
-                      right: 0,
-                      top: 0,
-                      child: IconButton.filled(
-                        tooltip: tr('Odobrať fotku'),
-                        iconSize: 18,
-                        onPressed: () => _removePhoto(p),
-                        icon: const Icon(Icons.close_rounded),
-                      ),
-                    ),
-                  ],
+              // Pri hľadaní je nad klávesnicou miesta málo, výber vidno na tlačidle dole.
+              if (_picked.isNotEmpty && query.isEmpty)
+                Padding(
+                  padding: const EdgeInsets.only(bottom: 12),
+                  child: PickedFoods(_picked, onRemove: (i) => setState(() => _picked.remove(i))),
                 ),
+              ...query.isEmpty ? _entry() : _matches(query),
             ],
           ),
         ),
-      TextField(
-        controller: _text,
-        minLines: 3,
-        maxLines: 8,
-        textCapitalization: TextCapitalization.sentences,
-        style: body(17),
-        onChanged: (_) => setState(() {}),
-        decoration: InputDecoration(
-          hintText: _photos.isEmpty
-              ? tr('Napríklad: 50 g ovsených vločiek, dve vajcia, 10 g olivového oleja')
-              : tr('Dopíšte, čo z fotky nevidno: ako je to pripravené, na akom tuku, čo je v omáčke'),
-          hintMaxLines: 3,
-          filled: true,
-          fillColor: Palette.field,
-          border: OutlineInputBorder(borderRadius: BorderRadius.circular(20), borderSide: BorderSide.none),
-        ),
-      ),
-      const SizedBox(height: 10),
-      Row(
-        spacing: 8,
-        children: [
-          _tool(Icons.mic_none_rounded, tr('Diktovať'), () async {
-            await _dictate();
-            if (mounted) setState(() {});
-          }),
-          _tool(Icons.photo_camera_outlined, tr('Odfotiť'), () => _photo(ImageSource.camera)),
-          _tool(Icons.photo_library_outlined, tr('Galéria'), () => _photo(ImageSource.gallery)),
-          _tool(Icons.qr_code_scanner_rounded, tr('Kód'), _scan),
-        ],
-      ),
-      const SizedBox(height: 8),
-      Row(children: [_tool(Icons.wine_bar_outlined, tr('Alkohol'), _drink)]),
-      if (!_app.hasAi)
-        Padding(
-          padding: const EdgeInsets.only(top: 16),
-          child: Notice(
-            tr(
-              'Aby appka jedlo rozpoznala z textu alebo fotky, prihláste sa cez ChatGPT alebo zadajte kľúč AI. Bez toho sa dá jedlo zapísať ručne.',
-            ),
-            action: tr('Nastaviť AI'),
-            onAction: _setUpAi,
-          ),
-        ),
-      if (_favorites.isNotEmpty) ...[
-        const SizedBox(height: 24),
-        FavoriteList(_app, _favorites, onEat: _eat, onChange: _loadMeals),
       ],
-      if (_recent.isNotEmpty || _favorites.isNotEmpty) ...[
-        const SizedBox(height: 24),
-        Row(
+    );
+  }
+
+  List<Widget> _matches(String query) {
+    final favorites = matching(
+      query,
+      _favorites,
+      (f) => plain('${f.favorite.name} ${f.items.map((i) => i.name).join(' ')}'),
+    );
+    final foods = matching(query, _foods, (f) => f.$2);
+    final meals = matching(query, _recent, (m) => m.$2);
+    return [
+      for (final (i, _) in foods.take(30)) _food(i),
+      if (favorites.isNotEmpty) FavoriteList(_app, favorites, onEat: _eat, onChange: _loadMeals),
+      if (meals.isNotEmpty) Text(tr('Zopakovať'), style: display(20)),
+      for (final (e, _) in meals.take(30)) _meal(e),
+      if (foods.isEmpty && favorites.isEmpty && meals.isEmpty)
+        Text(tr('Také jedlo v denníku nie je.'), style: body(16)),
+    ];
+  }
+
+  Widget _food(MealItem i) => EatenFood(i, picked: _picked.contains(i), onTap: () => _pick(i));
+
+  Widget _meal(MealEntry e) => ListTile(
+    contentPadding: EdgeInsets.zero,
+    onTap: () => _repeat(e),
+    title: Text(e.title, maxLines: 2, overflow: TextOverflow.ellipsis, style: body(16, weight: 600)),
+    trailing: Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Text(grouped(e.total.kcal.round()), style: display(18)),
+        IconButton(
+          tooltip: tr('Pridať medzi obľúbené'),
+          color: Palette.ink,
+          onPressed: () => _star(e),
+          icon: const Icon(Icons.star_outline_rounded),
+        ),
+      ],
+    ),
+  );
+
+  List<Widget> _entry() => [
+    if (_restored)
+      Padding(
+        padding: const EdgeInsets.only(bottom: 12),
+        child: Notice(tr('Rozpísané jedlo tu na vás počkalo.'), action: tr('Začať odznova'), onAction: _startOver),
+      ),
+    if (_photos.isNotEmpty)
+      Padding(
+        padding: const EdgeInsets.only(bottom: 12),
+        child: Wrap(
+          spacing: 8,
+          runSpacing: 8,
           children: [
-            Expanded(child: Text(tr('Zopakovať'), style: display(20))),
-            IconButton(
-              tooltip: tr('Hľadať v jedlách'),
-              color: Palette.ink,
-              onPressed: _find,
-              icon: const Icon(Icons.search_rounded),
-            ),
+            for (final p in _photos)
+              Stack(
+                children: [
+                  ClipRRect(
+                    borderRadius: BorderRadius.circular(16),
+                    child: Image.file(File(p), width: 96, height: 96, fit: BoxFit.cover, cacheWidth: 288),
+                  ),
+                  Positioned(
+                    right: 0,
+                    top: 0,
+                    child: IconButton.filled(
+                      tooltip: tr('Odobrať fotku'),
+                      iconSize: 18,
+                      onPressed: () => _removePhoto(p),
+                      icon: const Icon(Icons.close_rounded),
+                    ),
+                  ),
+                ],
+              ),
           ],
         ),
-        for (final e in _recent)
-          ListTile(
-            contentPadding: EdgeInsets.zero,
-            onTap: () => _repeat(e),
-            title: Text(e.title, maxLines: 2, overflow: TextOverflow.ellipsis, style: body(16, weight: 600)),
-            trailing: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Text(grouped(e.total.kcal.round()), style: display(18)),
-                IconButton(
-                  tooltip: tr('Pridať medzi obľúbené'),
-                  color: Palette.ink,
-                  onPressed: () => _star(e),
-                  icon: const Icon(Icons.star_outline_rounded),
-                ),
-              ],
-            ),
-          ),
+      ),
+    TextField(
+      controller: _text,
+      minLines: 3,
+      maxLines: 8,
+      textCapitalization: TextCapitalization.sentences,
+      style: body(17),
+      onChanged: (_) => setState(() {}),
+      decoration: InputDecoration(
+        hintText: _photos.isEmpty
+            ? tr('Napríklad: 50 g ovsených vločiek, dve vajcia, 10 g olivového oleja')
+            : tr('Dopíšte, čo z fotky nevidno: ako je to pripravené, na akom tuku, čo je v omáčke'),
+        hintMaxLines: 3,
+        filled: true,
+        fillColor: Palette.field,
+        border: OutlineInputBorder(borderRadius: BorderRadius.circular(20), borderSide: BorderSide.none),
+      ),
+    ),
+    const SizedBox(height: 10),
+    Row(
+      spacing: 8,
+      children: [
+        _tool(Icons.mic_none_rounded, tr('Diktovať'), () async {
+          await _dictate();
+          if (mounted) setState(() {});
+        }),
+        _tool(Icons.photo_camera_outlined, tr('Odfotiť'), () => _photo(ImageSource.camera)),
+        _tool(Icons.photo_library_outlined, tr('Galéria'), () => _photo(ImageSource.gallery)),
+        _tool(Icons.qr_code_scanner_rounded, tr('Kód'), _scan),
       ],
+    ),
+    const SizedBox(height: 8),
+    Row(children: [_tool(Icons.wine_bar_outlined, tr('Alkohol'), _drink)]),
+    if (!_app.hasAi)
+      Padding(
+        padding: const EdgeInsets.only(top: 16),
+        child: Notice(
+          tr(
+            'Aby appka jedlo rozpoznala z textu alebo fotky, prihláste sa cez ChatGPT alebo zadajte kľúč AI. Bez toho sa dá jedlo zapísať ručne.',
+          ),
+          action: tr('Nastaviť AI'),
+          onAction: _setUpAi,
+        ),
+      ),
+    if (_favorites.isNotEmpty) ...[
+      const SizedBox(height: 24),
+      FavoriteList(_app, _favorites, onEat: _eat, onChange: _loadMeals),
     ],
-  );
+    if (_recent.isNotEmpty) ...[
+      const SizedBox(height: 24),
+      Text(tr('Zopakovať'), style: display(20)),
+      for (final (e, _) in _recent.take(8)) _meal(e),
+    ],
+    if (_foods.isNotEmpty) ...[
+      const SizedBox(height: 24),
+      Text(tr('Už ste jedli'), style: display(20)),
+      for (final (i, _) in _foods.take(30)) _food(i),
+    ],
+  ];
 
   Widget _tool(IconData icon, String label, VoidCallback onTap) => Expanded(
     child: Material(
@@ -445,7 +510,11 @@ class _AddMealPageState extends State<AddMealPage> {
   );
 
   Widget _bottom() {
-    final ready = _text.text.trim().isNotEmpty || _photos.isNotEmpty;
+    final typed = _text.text.trim().isNotEmpty || _photos.isNotEmpty;
+    // Text a fotky spracuje AI aj s vybranými potravinami, bez nich je jedlo hotové.
+    final adds = _picked.isNotEmpty && !(typed && _app.hasAi);
+    final ready = typed || adds;
+    final kcal = _picked.fold(0.0, (s, i) => s + i.kcal);
     return ColoredBox(
       color: Palette.surface,
       child: SafeArea(
@@ -465,6 +534,8 @@ class _AddMealPageState extends State<AddMealPage> {
                   style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(56)),
                   onPressed: !ready || _working
                       ? null
+                      : adds
+                      ? _addPicked
                       : _app.hasAi
                       ? _recognize
                       : _setUpAi,
@@ -485,7 +556,9 @@ class _AddMealPageState extends State<AddMealPage> {
                           ],
                         )
                       : Text(
-                          tr('Rozpoznať'),
+                          adds ? '${tr('Pridať')} · ${grouped(kcal.round())} ${tr('kcal')}' : tr('Rozpoznať'),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
                           style: body(17, weight: 700).copyWith(color: ready ? Palette.onInk : null),
                         ),
                 ),
