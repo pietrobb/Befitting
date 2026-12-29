@@ -469,6 +469,34 @@ void main() {
     expect(app.failures, isEmpty);
   });
 
+  test('telefón má čakajúce jedlá poslať sám, len kým AI kľúč neodmietla', () async {
+    final meal = await app.db.addMeal(DateTime.now(), text: 'vajcia');
+    expect(await app.mealsForAi(), 1);
+    llm.answer = const LlmException(LlmFailure.offline);
+    await app.analyze(meal);
+    expect(await app.mealsForAi(), 1);
+    llm.answer = const LlmException(LlmFailure.unauthorized);
+    await app.analyze(meal);
+    expect(await app.mealsForAi(), 0);
+    app.setModel('iny');
+    expect(await app.mealsForAi(), 1, reason: 'po zmene sa skúsi znova');
+    await app.forgetKey();
+    expect(await app.mealsForAi(), 0);
+  });
+
+  test('kto sa pridá k spracúvanému jedlu, počká na jeho výsledok a AI sa volá raz', () async {
+    var calls = 0;
+    llm.answer = (String _) {
+      calls++;
+      return eggs;
+    };
+    final meal = await app.db.addMeal(DateTime.now(), text: 'vajcia');
+    await Future.wait([app.analyze(meal), app.processWaiting()]);
+    expect(calls, 1);
+    expect(app.busy, isEmpty);
+    expect((await app.db.mealById(meal))!.meal.status, MealStatus.toConfirm);
+  });
+
   test('jedlo, ktoré AI nevie spracovať, sa samo znova neposiela ani po reštarte', () async {
     var calls = 0;
     llm.answer = (String _) {

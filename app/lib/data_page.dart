@@ -156,7 +156,7 @@ class _DataPageState extends State<DataPage> {
     final w = _app.weekly;
     if (w == null) return tr('Zašifrovaná, do priečinka, ktorý vyberiete. Uchovajú sa štyri posledné.');
     final last = w.last;
-    return tr('{0}Priečinok „{1}“, {2}. Spraví sa pri otvorení appky.', [
+    return tr('{0}Priečinok „{1}“, {2}. Spraví sa aj bez otvorenia appky.', [
       w.failed ? tr('Posledný pokus sa nepodaril. Vypnite ju a vyberte priečinok znova. ') : '',
       w.folder,
       last == null ? tr('zatiaľ žiadna záloha') : tr('naposledy {0}', [fullDate(last)]),

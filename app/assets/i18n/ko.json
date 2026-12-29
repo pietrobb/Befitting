@@ -125,7 +125,7 @@
  "Prvá záloha je v priečinku „{0}“.": "첫 백업이 “{0}” 폴더에 있습니다.",
  "Do priečinka sa nepodarilo zapísať.": "폴더에 쓰지 못했습니다.",
  "Zašifrovaná, do priečinka, ktorý vyberiete. Uchovajú sa štyri posledné.": "선택한 폴더에 암호화하여 저장합니다. 최근 네 개를 보관합니다.",
- "{0}Priečinok „{1}“, {2}. Spraví sa pri otvorení appky.": "{0}폴더 “{1}”, {2}. 앱을 열 때 만들어집니다.",
+ "{0}Priečinok „{1}“, {2}. Spraví sa aj bez otvorenia appky.": "{0}폴더 “{1}”, {2}. 앱을 열지 않아도 만들어집니다.",
  "Posledný pokus sa nepodaril. Vypnite ju a vyberte priečinok znova. ": "마지막 시도가 실패했습니다. 백업을 끄고 폴더를 다시 선택하세요. ",
  "zatiaľ žiadna záloha": "아직 백업 없음",
  "naposledy {0}": "마지막 {0}",

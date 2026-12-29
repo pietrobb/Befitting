@@ -125,7 +125,7 @@
  "Prvá záloha je v priečinku „{0}“.": "Перша копія — у папці «{0}».",
  "Do priečinka sa nepodarilo zapísať.": "Не вдалося записати в папку.",
  "Zašifrovaná, do priečinka, ktorý vyberiete. Uchovajú sa štyri posledné.": "Зашифрована, у папку, яку ви виберете. Зберігаються чотири останні.",
- "{0}Priečinok „{1}“, {2}. Spraví sa pri otvorení appky.": "{0}Папка «{1}», {2}. Створюється під час відкриття застосунку.",
+ "{0}Priečinok „{1}“, {2}. Spraví sa aj bez otvorenia appky.": "{0}Папка «{1}», {2}. Створюється і без відкриття застосунку.",
  "Posledný pokus sa nepodaril. Vypnite ju a vyberte priečinok znova. ": "Остання спроба не вдалася. Вимкніть її і виберіть папку знову. ",
  "zatiaľ žiadna záloha": "копій ще немає",
  "naposledy {0}": "востаннє {0}",

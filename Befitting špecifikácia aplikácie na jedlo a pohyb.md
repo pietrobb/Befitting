@@ -499,7 +499,7 @@ Appka nemá vlastný server. Von ide len to, čo používateľ zapne.
 - Úplná záloha: ZIP so všetkými tabuľkami v JSON a číslom verzie formátu, trasami, fotkami a nastaveniami. Nepovinné heslo ju zašifruje. Kľúč AI v nej nie je.
 - Obnova nahradí obsah appky. Predošlý stav sa odloží a dá sa vrátiť.
 - GPX: trasy bez výšok. Okruh 200 m okolo začiatku a konca každej trasy sa predvolene vynechá.
-- Automatická týždenná záloha do zvoleného priečinka, šifrovaná heslom. Spraví sa pri otvorení appky, zostávajú štyri najnovšie a neúspech ukáže obrazovka Dnes. Zabudnuté heslo sa nedá obnoviť a appka to povie pred zapnutím.
+- Automatická týždenná záloha do zvoleného priečinka, šifrovaná heslom. Spraví sa aj bez otvorenia appky, zostávajú štyri najnovšie a neúspech ukáže obrazovka Dnes. Zabudnuté heslo sa nedá obnoviť a appka to povie pred zapnutím.
 
 ### Import
 
@@ -524,7 +524,7 @@ Verzia 1.0 je hotová, keď prejdú všetky tieto testy.
 | T9 Týždeň v teréne | bežné nosenie telefónu 7 dní | zachytených aspoň 95 % prechádzok nad 10 min, žiadna jazda autom ako chôdza, 10 min chodenia po dome bez uloženej trasy |
 | T10 Stúpanie | okruh so známym prevýšením, 5 prechodov | odchýlka najviac 10 % alebo 10 m |
 | T11 Reštart | telefón reštartovaný počas dňa | ďalšia prechádzka sa zaznamená bez otvorenia appky (Android) |
-| T12 Bez internetu | 3 jedlá v režime lietadlo | po pripojení sa spracujú, nič sa nestratí |
+| T12 Bez internetu | 3 jedlá v režime lietadlo | po pripojení sa spracujú aj bez otvorenia appky, nič sa nestratí |
 | T13 Záloha | export, nová inštalácia, import | rovnaký počet záznamov aj súčty |
 | T14 Batéria | hodina záznamu, deň v pokoji | najviac 5 % a 2 % |
 

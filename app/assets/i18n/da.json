@@ -125,7 +125,7 @@
  "Prvá záloha je v priečinku „{0}“.": "Den første kopi er i mappen “{0}”.",
  "Do priečinka sa nepodarilo zapísať.": "Der kunne ikke skrives til mappen.",
  "Zašifrovaná, do priečinka, ktorý vyberiete. Uchovajú sa štyri posledné.": "Krypteret, til en mappe du vælger. De seneste fire gemmes.",
- "{0}Priečinok „{1}“, {2}. Spraví sa pri otvorení appky.": "{0}Mappe “{1}”, {2}. Laves, når appen åbnes.",
+ "{0}Priečinok „{1}“, {2}. Spraví sa aj bez otvorenia appky.": "{0}Mappe “{1}”, {2}. Laves også uden at åbne appen.",
  "Posledný pokus sa nepodaril. Vypnite ju a vyberte priečinok znova. ": "Det seneste forsøg mislykkedes. Slå den fra, og vælg mappen igen. ",
  "zatiaľ žiadna záloha": "ingen kopi endnu",
  "naposledy {0}": "senest {0}",

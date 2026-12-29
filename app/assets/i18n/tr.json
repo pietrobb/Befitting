@@ -125,7 +125,7 @@
  "Prvá záloha je v priečinku „{0}“.": "İlk yedek “{0}” klasöründe.",
  "Do priečinka sa nepodarilo zapísať.": "Klasöre yazılamadı.",
  "Zašifrovaná, do priečinka, ktorý vyberiete. Uchovajú sa štyri posledné.": "Şifreli olarak, seçtiğiniz klasöre. Son dört yedek saklanır.",
- "{0}Priečinok „{1}“, {2}. Spraví sa pri otvorení appky.": "{0}“{1}” klasörü, {2}. Uygulama açılınca yapılır.",
+ "{0}Priečinok „{1}“, {2}. Spraví sa aj bez otvorenia appky.": "{0}“{1}” klasörü, {2}. Uygulama açılmadan da yapılır.",
  "Posledný pokus sa nepodaril. Vypnite ju a vyberte priečinok znova. ": "Son deneme başarısız oldu. Kapatın ve klasörü yeniden seçin. ",
  "zatiaľ žiadna záloha": "henüz yedek yok",
  "naposledy {0}": "son {0}",

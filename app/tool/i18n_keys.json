@@ -125,7 +125,7 @@
 "Prvá záloha je v priečinku „{0}“.",
 "Do priečinka sa nepodarilo zapísať.",
 "Zašifrovaná, do priečinka, ktorý vyberiete. Uchovajú sa štyri posledné.",
-"{0}Priečinok „{1}“, {2}. Spraví sa pri otvorení appky.",
+"{0}Priečinok „{1}“, {2}. Spraví sa aj bez otvorenia appky.",
 "Posledný pokus sa nepodaril. Vypnite ju a vyberte priečinok znova. ",
 "zatiaľ žiadna záloha",
 "naposledy {0}",

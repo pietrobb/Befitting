@@ -125,7 +125,7 @@
  "Prvá záloha je v priečinku „{0}“.": "Prima copie este în dosarul „{0}”.",
  "Do priečinka sa nepodarilo zapísať.": "Nu s-a putut scrie în dosar.",
  "Zašifrovaná, do priečinka, ktorý vyberiete. Uchovajú sa štyri posledné.": "Criptată, într-un dosar pe care îl alegeți. Se păstrează ultimele patru.",
- "{0}Priečinok „{1}“, {2}. Spraví sa pri otvorení appky.": "{0}Dosarul „{1}”, {2}. Se face la deschiderea aplicației.",
+ "{0}Priečinok „{1}“, {2}. Spraví sa aj bez otvorenia appky.": "{0}Dosarul „{1}”, {2}. Se face și fără deschiderea aplicației.",
  "Posledný pokus sa nepodaril. Vypnite ju a vyberte priečinok znova. ": "Ultima încercare nu a reușit. Opriți-o și alegeți din nou dosarul. ",
  "zatiaľ žiadna záloha": "încă nicio copie",
  "naposledy {0}": "ultima {0}",

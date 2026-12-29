@@ -125,7 +125,7 @@
  "Prvá záloha je v priečinku „{0}“.": "The first backup is in the folder “{0}”.",
  "Do priečinka sa nepodarilo zapísať.": "Could not write to the folder.",
  "Zašifrovaná, do priečinka, ktorý vyberiete. Uchovajú sa štyri posledné.": "Encrypted, into a folder you choose. The last four are kept.",
- "{0}Priečinok „{1}“, {2}. Spraví sa pri otvorení appky.": "{0}Folder “{1}”, {2}. It is made when the app opens.",
+ "{0}Priečinok „{1}“, {2}. Spraví sa aj bez otvorenia appky.": "{0}Folder “{1}”, {2}. It is made even without opening the app.",
  "Posledný pokus sa nepodaril. Vypnite ju a vyberte priečinok znova. ": "The last attempt failed. Turn it off and choose the folder again. ",
  "zatiaľ žiadna záloha": "no backup yet",
  "naposledy {0}": "last {0}",

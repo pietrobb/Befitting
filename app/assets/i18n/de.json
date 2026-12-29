@@ -125,7 +125,7 @@
  "Prvá záloha je v priečinku „{0}“.": "Das erste Backup liegt im Ordner „{0}“.",
  "Do priečinka sa nepodarilo zapísať.": "In den Ordner konnte nicht geschrieben werden.",
  "Zašifrovaná, do priečinka, ktorý vyberiete. Uchovajú sa štyri posledné.": "Verschlüsselt, in einen Ordner Ihrer Wahl. Die letzten vier werden aufbewahrt.",
- "{0}Priečinok „{1}“, {2}. Spraví sa pri otvorení appky.": "{0}Ordner „{1}“, {2}. Es wird beim Öffnen der App erstellt.",
+ "{0}Priečinok „{1}“, {2}. Spraví sa aj bez otvorenia appky.": "{0}Ordner „{1}“, {2}. Es wird auch ohne Öffnen der App erstellt.",
  "Posledný pokus sa nepodaril. Vypnite ju a vyberte priečinok znova. ": "Der letzte Versuch ist fehlgeschlagen. Schalten Sie es aus und wählen Sie den Ordner neu. ",
  "zatiaľ žiadna záloha": "noch kein Backup",
  "naposledy {0}": "zuletzt {0}",

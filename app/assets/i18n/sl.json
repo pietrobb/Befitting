@@ -125,7 +125,7 @@
  "Prvá záloha je v priečinku „{0}“.": "Prva kopija je v mapi »{0}«.",
  "Do priečinka sa nepodarilo zapísať.": "Zapisovanje v mapo ni uspelo.",
  "Zašifrovaná, do priečinka, ktorý vyberiete. Uchovajú sa štyri posledné.": "Šifrirana, v mapo, ki jo izberete. Ohranijo se zadnje štiri.",
- "{0}Priečinok „{1}“, {2}. Spraví sa pri otvorení appky.": "{0}Mapa »{1}«, {2}. Naredi se ob odprtju aplikacije.",
+ "{0}Priečinok „{1}“, {2}. Spraví sa aj bez otvorenia appky.": "{0}Mapa »{1}«, {2}. Naredi se tudi brez odpiranja aplikacije.",
  "Posledný pokus sa nepodaril. Vypnite ju a vyberte priečinok znova. ": "Zadnji poskus ni uspel. Izklopite jo in znova izberite mapo. ",
  "zatiaľ žiadna záloha": "še ni kopije",
  "naposledy {0}": "zadnja {0}",

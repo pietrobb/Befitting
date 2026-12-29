@@ -59,6 +59,8 @@ void main() {
       'closed': false,
       'unconfirmed': 0,
       'favorites': <Object>[],
+      'waiting': 0,
+      'backupAt': null,
     });
     expect(sent['reminders'], {'weigh': null, 'close': null, 'confirm': 1200});
     app.skipWeight(DateTime.now());

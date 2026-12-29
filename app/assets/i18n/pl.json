@@ -125,7 +125,7 @@
  "Prvá záloha je v priečinku „{0}“.": "Pierwsza kopia jest w folderze „{0}”.",
  "Do priečinka sa nepodarilo zapísať.": "Nie udało się zapisać w folderze.",
  "Zašifrovaná, do priečinka, ktorý vyberiete. Uchovajú sa štyri posledné.": "Zaszyfrowana, w folderze, który wybierzesz. Zachowują się cztery ostatnie.",
- "{0}Priečinok „{1}“, {2}. Spraví sa pri otvorení appky.": "{0}Folder „{1}”, {2}. Tworzy się przy otwarciu aplikacji.",
+ "{0}Priečinok „{1}“, {2}. Spraví sa aj bez otvorenia appky.": "{0}Folder „{1}”, {2}. Tworzy się także bez otwierania aplikacji.",
  "Posledný pokus sa nepodaril. Vypnite ju a vyberte priečinok znova. ": "Ostatnia próba się nie udała. Wyłącz ją i wybierz folder ponownie. ",
  "zatiaľ žiadna záloha": "na razie brak kopii",
  "naposledy {0}": "ostatnia: {0}",

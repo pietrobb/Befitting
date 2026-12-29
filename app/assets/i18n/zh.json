@@ -125,7 +125,7 @@
  "Prvá záloha je v priečinku „{0}“.": "第一个备份在文件夹“{0}”中。",
  "Do priečinka sa nepodarilo zapísať.": "无法写入文件夹。",
  "Zašifrovaná, do priečinka, ktorý vyberiete. Uchovajú sa štyri posledné.": "加密后存入您选择的文件夹，保留最近四个。",
- "{0}Priečinok „{1}“, {2}. Spraví sa pri otvorení appky.": "{0}文件夹“{1}”，{2}。打开应用时创建。",
+ "{0}Priečinok „{1}“, {2}. Spraví sa aj bez otvorenia appky.": "{0}文件夹“{1}”，{2}。不打开应用也会创建。",
  "Posledný pokus sa nepodaril. Vypnite ju a vyberte priečinok znova. ": "上次尝试失败。请将其关闭，然后重新选择文件夹。 ",
  "zatiaľ žiadna záloha": "还没有备份",
  "naposledy {0}": "上次 {0}",

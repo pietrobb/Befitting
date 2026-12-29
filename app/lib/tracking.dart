@@ -64,6 +64,7 @@ class TrackingStatus {
 }
 
 abstract final class Tracking {
+  /// Keď práve beží práca bez obrazovky, telefón ju najprv ukončí a odpovie až potom. Dáta tak má otvorené vždy len jeden.
   static Future<TrackingStatus> status() async =>
       TrackingStatus(await _channel.invokeMapMethod<String, Object?>('status') ?? const {});
 
@@ -108,7 +109,8 @@ abstract final class Tracking {
   /// Zmaže napočítané kroky, denník batérie a dočasné súbory, ktoré vedie natívna časť.
   static Future<void> forgetSteps() => _channel.invokeMethod('forgetSteps');
 
-  /// Čo telefón potrebuje vedieť bez otvorenej appky: widget na ploche a či treba pripomínať.
+  /// Čo telefón potrebuje vedieť bez otvorenej appky: widget na ploche, či treba pripomínať, koľko jedál čaká na AI
+  /// a kedy má prísť týždenná záloha.
   static Future<void> today({
     required String day,
     required int kcal,
@@ -117,6 +119,8 @@ abstract final class Tracking {
     required bool closed,
     required int unconfirmed,
     required List<({String id, String name})> favorites,
+    required int waiting,
+    required DateTime? backupAt,
   }) => _channel.invokeMethod('today', {
     'day': day,
     'kcal': kcal,
@@ -127,7 +131,20 @@ abstract final class Tracking {
     'favorites': [
       for (final f in favorites) {'id': f.id, 'name': f.name},
     ],
+    'waiting': waiting,
+    'backupAt': backupAt?.millisecondsSinceEpoch,
   });
+
+  /// Práca, ktorú si telefón vypýta sám: [work] dostane `meals` alebo `backup` a vráti, či ju treba skúsiť znova.
+  /// Po [stop] musí byť databáza zatvorená.
+  static void onWork(Future<bool> Function(String job) work, {Future<void> Function()? stop}) =>
+      _channel.setMethodCallHandler(
+        (call) async => switch (call.method) {
+          'work' => await work(call.arguments as String),
+          'stop' => await stop?.call(),
+          _ => throw MissingPluginException(call.method),
+        },
+      );
 
   /// Časy pripomienok v minútach od polnoci, `null` = vypnutá.
   static Future<void> reminders({int? weigh, int? close, int? confirm}) =>
