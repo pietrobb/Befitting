@@ -24,4 +24,5 @@
     <string name="folder_chosen">valgt mappe</string>
     <string name="scan_hint">Ret mod stregkoden.\nLyset tændes med knappen for højere lydstyrke.</string>
     <string name="widget_kcal">%1$s kcal</string>
+    <string name="health_privacy">Befitting læser skridt, vægt, puls og søvn fra Health Connect, og kun det, du tillader. Appen viser dem i dagbogen og statistikken, og vægten bruges også i beregningerne. Dataene bliver på denne telefon og i de sikkerhedskopier, du laver. Appen sender dem ingen steder hen og skriver intet til Health Connect. Du slår læsningen fra i appen i menuen Health Connect, hvor du også kan slette de overtagne data.</string>
 </resources>

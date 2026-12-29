@@ -24,4 +24,5 @@
     <string name="folder_chosen">gekozen map</string>
     <string name="scan_hint">Richt op de streepjescode.\nMet de knop volume omhoog zet u het licht aan.</string>
     <string name="widget_kcal">%1$s kcal</string>
+    <string name="health_privacy">Befitting leest stappen, gewicht, hartslag en slaap uit Health Connect, en alleen wat u toestaat. De app toont ze in het dagboek en de statistieken, en het gewicht wordt ook in de berekeningen gebruikt. De gegevens blijven op deze telefoon en in de back-ups die u maakt. De app stuurt ze nergens heen en schrijft niets naar Health Connect. Het lezen zet u in de app uit in het menu Health Connect, daar kunt u de overgenomen gegevens ook verwijderen.</string>
 </resources>

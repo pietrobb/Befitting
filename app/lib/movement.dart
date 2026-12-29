@@ -22,6 +22,9 @@ class Movement extends ChangeNotifier {
   Map<Track, double?> energy = const {};
   Map<String, int> _steps = const {};
 
+  /// Údaje z Health Connect podľa dní, prázdne bez súhlasu používateľa.
+  Map<DateTime, HealthDay> health = const {};
+
   List<KnownRoute> _named = const [];
 
   /// Tvary na porovnanie trás, počítajú sa až pri prvom pohľade na trasu.
@@ -54,6 +57,7 @@ class Movement extends ChangeNotifier {
       ]);
       final e = {for (final t in found) t: saved.containsKey(t) ? saved[t] : known[t]};
       _steps = {...await _db.steps(), ...s.stepDays};
+      health = await _db.healthByDay();
       final named = await _db.namedRoutes();
       if (!listEquals(named, _named)) _names.clear();
       _named = named;
@@ -87,7 +91,8 @@ class Movement extends ChangeNotifier {
   double energyOn(DateTime day) => tracksOn(day).fold(0, (s, t) => s + (t.hasDistance ? energy[t] ?? 0 : 0));
 
   /// Všetky kroky dňa, aj mimo trás. `null`, keď ich nemal kto rátať.
-  int? stepsOn(DateTime day) => dayKey(day) == status?.today ? status!.stepsToday : _steps[dayKey(day)];
+  int? stepsOn(DateTime day) =>
+      moreSteps(dayKey(day) == status?.today ? status!.stepsToday : _steps[dayKey(day)], health[day]?.steps);
 
   /// Pomenovaná trasa, po ktorej sa išlo, `null` = žiadna známa.
   KnownRoute? nameOf(Track t) => _names.putIfAbsent(t, () {

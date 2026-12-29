@@ -24,4 +24,5 @@
     <string name="folder_chosen">valittu kansio</string>
     <string name="scan_hint">Kohdista viivakoodiin.\nValo syttyy äänenvoimakkuuden lisäyspainikkeella.</string>
     <string name="widget_kcal">%1$s kcal</string>
+    <string name="health_privacy">Befitting lukee Health Connectista askeleet, painon, sykkeen ja unen, ja vain sen, minkä sallit. Sovellus näyttää ne päiväkirjassa ja tilastoissa, ja painoa käytetään myös laskelmissa. Tiedot pysyvät tässä puhelimessa ja tekemissäsi varmuuskopioissa. Sovellus ei lähetä niitä minnekään eikä kirjoita Health Connectiin mitään. Lukemisen voit poistaa käytöstä sovelluksen Health Connect -valikossa, jossa voit myös poistaa haetut tiedot.</string>
 </resources>

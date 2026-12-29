@@ -13,6 +13,7 @@ import 'package:befitting/favorites.dart';
 import 'package:befitting/food_picker.dart';
 import 'package:befitting/food_values.dart';
 import 'package:befitting/goal_card.dart';
+import 'package:befitting/health_page.dart';
 import 'package:befitting/history_page.dart';
 import 'package:befitting/language.dart';
 import 'package:befitting/manual_page.dart';
@@ -107,7 +108,12 @@ void main() {
     MapLibrePlatform.createInstance = FakeMap.new;
     TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger.setMockMethodCallHandler(
       const MethodChannel('befitting/tracking'),
-      (call) async => call.method == 'status'
+      (call) async => call.method == 'healthState'
+          ? {
+              'state': 'ready',
+              'granted': ['steps', 'heart', 'sleep'],
+            }
+          : call.method == 'status'
           ? {
               'stepCounter': true,
               'today': dayKey(app.today),
@@ -154,6 +160,17 @@ void main() {
         ].join('\n'),
       );
     }
+    await app.db.saveHealthDays([
+      for (var i = 0; i < 9; i++)
+        HealthDay(
+          day: dayKey(app.today.subtract(Duration(days: i))),
+          sleepMin: 440 + i,
+          restingBpm: 58,
+          minBpm: 48,
+          maxBpm: 150,
+        ),
+    ]);
+    app.healthOn = true;
     final oats = (await app.db.mealById(last))!;
     await app.db.saveFavorite(MealEntry(oats.meal, [oats.items.first]), 'Ovsené vločky', DateTime.now());
     final before = DateTime.now().subtract(const Duration(days: 5));
@@ -294,6 +311,7 @@ void main() {
         ('Poškodené dáta', () => TroublePage(dir, 'SqliteException(26)', onRetry: () async {})),
         ('Pripomienky', () => RemindersPage(app)),
         ('Sledovanie', () => TrackingSettingsPage(app)),
+        ('Health Connect', () => HealthPage(app)),
         ('Jazyk', () => LanguagePage(app)),
         ('Kôš', () => TrashPage(app)),
         ('Podrobnosti', () => RoutesPage(app, day: app.today)),

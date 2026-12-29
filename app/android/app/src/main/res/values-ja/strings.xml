@@ -24,4 +24,5 @@
     <string name="folder_chosen">選んだフォルダ</string>
     <string name="scan_hint">バーコードに向けてください。\n音量を上げるボタンでライトがつきます。</string>
     <string name="widget_kcal">%1$s kcal</string>
+    <string name="health_privacy">Befitting は Health Connect から歩数、体重、心拍数、睡眠を読み取りますが、許可されたものだけです。日記と統計に表示し、体重は計算にも使います。データはこのスマートフォンと、あなたが作るバックアップにだけ残ります。アプリはデータをどこにも送信せず、Health Connect に何も書き込みません。読み取りはアプリの Health Connect メニューでオフにでき、取り込んだデータもそこで削除できます。</string>
 </resources>

@@ -6,6 +6,7 @@ import 'package:drift/drift.dart';
 import '../i18n.dart';
 import 'database.dart';
 import 'stats.dart';
+import 'tables.dart';
 
 /// Verzia tvaru zálohy. Zvýši sa, keď ju staršia appka už neprečíta. Od verzie 2 je databáza rozdelená na časti.
 const backupFormat = 2;
@@ -103,7 +104,7 @@ extension BackupDb on BefittingDb {
     final r = await customSelect('''
       SELECT (SELECT count(*) FROM meals WHERE deleted_at IS NULL) AS meals,
              (SELECT count(*) FROM activities WHERE deleted_at IS NULL) AS tracks,
-             (SELECT count(*) FROM body_measures WHERE deleted_at IS NULL) AS measures,
+             (SELECT count(*) FROM body_measures WHERE $validMeasure) AS measures,
              (SELECT count(*) FROM photos p JOIN meals m ON m.id = p.meal
               WHERE p.deleted_at IS NULL AND m.deleted_at IS NULL) AS photos''').getSingle();
     return (
@@ -135,9 +136,10 @@ extension BackupDb on BefittingDb {
     return [...r.data.keys.skip(1)];
   }
 
-  /// Oprava starého merania.
-  Future<void> fixMeasure(String id, double value) =>
-      (update(bodyMeasures)..where((m) => m.id.equals(id))).write(BodyMeasuresCompanion(value: Value(value)));
+  /// Oprava starého merania. Opravené prevzaté je už vlastné, ďalšie načítanie ho neprepíše.
+  Future<void> fixMeasure(String id, double value) => (update(bodyMeasures)..where((m) => m.id.equals(id))).write(
+    BodyMeasuresCompanion(value: Value(value), source: const Value(RecordSource.manual)),
+  );
 }
 
 /// Stĺpce, v ktorých sú len slová appky. Názvy jedál sa neprekladajú.
@@ -175,16 +177,19 @@ Map<String, String> _csv(DateTime today) => {
       FROM activities WHERE deleted_at IS NULL GROUP BY day),
     body AS (
       SELECT day, avg(CASE kind WHEN 'weight' THEN value END) kg, avg(CASE kind WHEN 'waist' THEN value END) cm
-      FROM body_measures WHERE deleted_at IS NULL GROUP BY day),
+      FROM body_measures WHERE $validMeasure GROUP BY day),
     every AS (
       SELECT day FROM eaten UNION SELECT day FROM moved UNION SELECT day FROM body
-      UNION SELECT day FROM step_days UNION SELECT day FROM days)
+      UNION SELECT day FROM step_days UNION SELECT day FROM health_days UNION SELECT day FROM days)
     SELECT e.day AS "deň", CASE WHEN e.day IN (${closedDays(today)}) THEN 'áno' ELSE 'nie' END AS "uzavretý",
            t.kcal AS "príjem kcal", t.protein AS "bielkoviny g", t.carbs AS "sacharidy g", t.fat AS "tuky g",
            t.fiber AS "vláknina g", t.alcohol AS "alkohol g", t.salt AS "soľ g", b.kg AS "váha kg", b.cm AS "pás cm",
-           s.steps AS "kroky", v.m / 1000 AS "trasy km", v.up AS "stúpanie m", v.kcal AS "energia trás kcal"
+           nullif(max(coalesce(s.steps, -1), coalesce(h.steps, -1)), -1) AS "kroky",
+           v.m / 1000 AS "trasy km", v.up AS "stúpanie m", v.kcal AS "energia trás kcal",
+           h.sleep_min / 60.0 AS "spánok h", h.resting_bpm AS "pokojový tep"
     FROM every e LEFT JOIN eaten t ON t.day = e.day LEFT JOIN moved v ON v.day = e.day
          LEFT JOIN body b ON b.day = e.day LEFT JOIN step_days s ON s.day = e.day
+         LEFT JOIN health_days h ON h.day = e.day
     ORDER BY e.day''',
   'jedla.csv':
       '''
@@ -206,7 +211,7 @@ Map<String, String> _csv(DateTime today) => {
       '''
     SELECT day AS "deň", ${_time('at')} AS "čas", CASE kind WHEN 'weight' THEN 'váha' ELSE 'pás' END AS "miera",
            value AS "hodnota", CASE kind WHEN 'weight' THEN 'kg' ELSE 'cm' END AS "jednotka"
-    FROM body_measures WHERE deleted_at IS NULL ORDER BY at''',
+    FROM body_measures WHERE $validMeasure ORDER BY at''',
   'aktivity.csv':
       '''
     SELECT day AS "deň", ${_time('at')} AS "začiatok", (end_at - at) / 60000 AS "trvanie min",

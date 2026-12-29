@@ -186,6 +186,8 @@ class _StatsPageState extends State<StatsPage> {
     if (d.intake.values.any((i) => i.kcal > 0)) ...[_intake(d), ?_nutrients(d), _parts(d)],
     if (d.intake.values.any((i) => i.alcoholG >= 1)) _alcohol(d),
     if (d.waist.isNotEmpty) _waist(d),
+    ?_sleep(d),
+    ?_heart(d),
     _movement(d),
   ];
 
@@ -522,6 +524,65 @@ class _StatsPageState extends State<StatsPage> {
           line: d.waist,
           format: number,
           label: tr('Pás od {0} do {1} cm', [number(v.first), number(v.last)]),
+        ),
+      ],
+    ]);
+  }
+
+  /// Hodnota [of] z Health Connect po dňoch obdobia, dni bez nej chýbajú.
+  Map<DateTime, double> _health(_Data d, int? Function(HealthDay) of) => {
+    for (var i = 0; i < d.period.days; i++)
+      if (d.from.add(Duration(days: i)) case final day)
+        if (_app.movement.health[day] case final h?)
+          if (of(h) case final v?) day: v.toDouble(),
+  };
+
+  Widget? _sleep(_Data d) {
+    final nights = _health(d, (h) => h.sleepMin);
+    final mean = _mean(nights.values);
+    if (mean == null) return null;
+    final weekly = d.period == StatsPeriod.year;
+    return _card(Colors.white, [
+      Text(tr('Spánok, priemer za noc'), style: body(15, weight: 600)),
+      _big(lengthText(Duration(minutes: mean.round())), '', size: 30),
+      const SizedBox(height: 10),
+      BarChart(
+        _bars(
+          d,
+          size: weekly ? 7 : 1,
+          value: (days) => switch (_mean([for (final day in days) ?nights[day]])) {
+            final v? => v / 60,
+            _ => null,
+          },
+        ),
+        color: Palette.sky,
+        unit: 'h',
+        line: mean / 60,
+      ),
+    ]);
+  }
+
+  /// Pokojový tep, a keď ho hodinky nedávajú, priemer dňa.
+  Widget? _heart(_Data d) {
+    final resting = _health(d, (h) => h.restingBpm);
+    final byDay = resting.isEmpty ? _health(d, (h) => h.meanBpm) : resting;
+    final mean = _mean(byDay.values);
+    if (mean == null) return null;
+    final low = _health(d, (h) => h.minBpm).values;
+    final high = _health(d, (h) => h.maxBpm).values;
+    return _card(Colors.white, [
+      Text(resting.isEmpty ? tr('Priemerný tep') : tr('Pokojový tep'), style: body(15, weight: 600)),
+      _big('${mean.round()}', 'tepov/min', size: 30),
+      if (low.isNotEmpty && high.isNotEmpty)
+        Text(tr('Najnižší {0}, najvyšší {1}', [low.reduce(min).round(), high.reduce(max).round()]), style: body(13)),
+      if (byDay.length > 1) ...[
+        const SizedBox(height: 8),
+        TrendChart(
+          from: d.from,
+          to: d.to,
+          dots: byDay,
+          line: byDay,
+          label: tr('Tep od {0} do {1}', [byDay.values.first.round(), byDay.values.last.round()]),
         ),
       ],
     ]);

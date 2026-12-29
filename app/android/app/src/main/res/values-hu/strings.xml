@@ -24,4 +24,5 @@
     <string name="folder_chosen">kiválasztott mappa</string>
     <string name="scan_hint">Irányítsa a vonalkódra.\nA fényt a hangerő fel gombbal kapcsolhatja be.</string>
     <string name="widget_kcal">%1$s kcal</string>
+    <string name="health_privacy">A Befitting lépéseket, testsúlyt, pulzust és alvást olvas a Health Connectből, és csak azt, amit engedélyez. A naplóban és a statisztikában mutatja őket, a testsúlyt a számításokhoz is használja. Az adatok ezen a telefonon és az Ön által készített mentésekben maradnak. Az app sehová sem küldi el őket, és semmit sem ír a Health Connectbe. Az olvasást az app Health Connect menüjében kapcsolhatja ki, ott az átvett adatokat is törölheti.</string>
 </resources>

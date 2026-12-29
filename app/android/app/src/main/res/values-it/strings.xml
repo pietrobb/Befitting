@@ -24,4 +24,5 @@
     <string name="folder_chosen">cartella scelta</string>
     <string name="scan_hint">Inquadri il codice a barre.\nAccenda la luce con il tasto volume su.</string>
     <string name="widget_kcal">%1$s kcal</string>
+    <string name="health_privacy">Befitting legge da Health Connect passi, peso, battito e sonno, e solo ciò che Lei consente. Li mostra nel diario e nelle statistiche, e il peso serve anche per i calcoli. I dati restano su questo telefono e nei backup che Lei crea. L\'app non li invia da nessuna parte e non scrive nulla in Health Connect. La lettura si disattiva nell\'app dal menu Health Connect, dove può anche eliminare i dati importati.</string>
 </resources>

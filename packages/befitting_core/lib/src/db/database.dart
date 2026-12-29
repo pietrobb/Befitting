@@ -14,6 +14,13 @@ import 'tables.dart';
 
 part 'database.g.dart';
 
+/// Podmienka na platné meranie. Prevzaté z Health Connect platí len v deň bez vlastného, inak by sa to isté váženie
+/// rátalo dvakrát.
+const validMeasure = '''
+body_measures.deleted_at IS NULL AND (body_measures.source <> 'health' OR NOT EXISTS (
+  SELECT 1 FROM body_measures own WHERE own.day = body_measures.day AND own.kind = body_measures.kind
+    AND own.source <> 'health' AND own.deleted_at IS NULL))''';
+
 @DriftDatabase(
   tables: [
     Profiles,
@@ -31,6 +38,7 @@ part 'database.g.dart';
     TrackPoints,
     KnownRoutes,
     StepDays,
+    HealthDays,
     ChangeLogs,
   ],
 )
@@ -42,7 +50,7 @@ class BefittingDb extends _$BefittingDb {
   static const trashDays = 30;
 
   @override
-  int get schemaVersion => 9;
+  int get schemaVersion => 10;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -74,6 +82,7 @@ class BefittingDb extends _$BefittingDb {
         await m.addColumn(schema.mealItems, schema.mealItems.salt);
         await m.addColumn(schema.favoriteItems, schema.favoriteItems.salt);
       },
+      from9To10: (m, schema) => m.createTable(schema.healthDays),
     ),
     beforeOpen: (details) async {
       await customStatement('PRAGMA foreign_keys = ON');
@@ -155,7 +164,7 @@ class BefittingDb extends _$BefittingDb {
   });
 
   SimpleSelectStatement<$BodyMeasuresTable, BodyMeasure> _weights() =>
-      select(bodyMeasures)..where((m) => m.kind.equalsValue(MeasureKind.weight) & m.deletedAt.isNull());
+      select(bodyMeasures)..where((m) => m.kind.equalsValue(MeasureKind.weight) & const CustomExpression(validMeasure));
 
   /// Váha platná vo chvíli [ms]: posledná dovtedy zapísaná, inak prvá neskoršia.
   Future<double?> weightAt(int ms) async {
@@ -176,7 +185,7 @@ class BefittingDb extends _$BefittingDb {
   /// Posledné merania od najnovšieho, najviac jedno ručné za deň.
   Future<List<BodyMeasure>> measures(MeasureKind kind, {int limit = 60}) =>
       (select(bodyMeasures)
-            ..where((m) => m.kind.equalsValue(kind) & m.deletedAt.isNull())
+            ..where((m) => m.kind.equalsValue(kind) & const CustomExpression(validMeasure))
             ..orderBy([(m) => OrderingTerm.desc(m.at)])
             ..limit(limit))
           .get();

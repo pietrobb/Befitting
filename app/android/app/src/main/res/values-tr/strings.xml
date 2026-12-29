@@ -24,4 +24,5 @@
     <string name="folder_chosen">seçilen klasör</string>
     <string name="scan_hint">Barkoda doğrultun.\nIşık, ses açma tuşuyla yanar.</string>
     <string name="widget_kcal">%1$s kcal</string>
+    <string name="health_privacy">Befitting, Health Connect\'ten adımları, kiloyu, nabzı ve uykuyu okur, o da yalnızca izin verdiklerinizi. Bunları günlükte ve istatistiklerde gösterir, kilo hesaplamalarda da kullanılır. Veriler bu telefonda ve sizin aldığınız yedeklerde kalır. Uygulama onları hiçbir yere göndermez ve Health Connect\'e hiçbir şey yazmaz. Okumayı uygulamadaki Health Connect menüsünden kapatabilir, alınan verileri de orada silebilirsiniz.</string>
 </resources>

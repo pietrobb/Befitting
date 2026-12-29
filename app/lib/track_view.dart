@@ -34,7 +34,7 @@ String _date(Track t) {
   return today ? tr('dnes') : shortDate(d, now);
 }
 
-String _length(Duration d) =>
+String lengthText(Duration d) =>
     d.inHours == 0 ? '${d.inMinutes} ${tr('min')}' : tr('{0} h {1} min', [d.inHours, d.inMinutes % 60]);
 
 class TrackDetail extends StatelessWidget {
@@ -230,7 +230,7 @@ class TrackRow extends StatelessWidget {
         ),
         title: Text(name ?? trackTitle(t), maxLines: 2, overflow: TextOverflow.ellipsis, style: body(16, weight: 700)),
         subtitle: Text('${_date(t)} ${hourMinute(t.localStart)}', style: body(13)),
-        trailing: Text(bare ? _length(t.moving) : kmText(t.distanceM), style: display(20)),
+        trailing: Text(bare ? lengthText(t.moving) : kmText(t.distanceM), style: display(20)),
       ),
     );
   }

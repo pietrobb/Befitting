@@ -24,4 +24,5 @@
     <string name="folder_chosen">gewählter Ordner</string>
     <string name="scan_hint">Richten Sie die Kamera auf den Barcode.\nLicht schalten Sie mit der Lauter-Taste ein.</string>
     <string name="widget_kcal">%1$s kcal</string>
+    <string name="health_privacy">Befitting liest Schritte, Gewicht, Puls und Schlaf aus Health Connect, und nur das, was Sie erlauben. Die App zeigt sie im Tagebuch und in der Statistik, das Gewicht fließt auch in die Berechnungen ein. Die Daten bleiben auf diesem Telefon und in den Backups, die Sie erstellen. Die App sendet sie nirgendwohin und schreibt nichts in Health Connect. Das Lesen schalten Sie in der App im Menü Health Connect aus, dort löschen Sie auch die übernommenen Daten.</string>
 </resources>

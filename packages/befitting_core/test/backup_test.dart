@@ -77,6 +77,7 @@ void main() {
     await db.addMeal(at, text: 'nepotvrdené');
     await db.setClosed('2026-05-01', closed: true);
     await db.saveSteps({'2026-05-01': 7000, '2026-05-02': 10});
+    await db.saveHealthDays(const [HealthDay(day: '2026-05-01', steps: 8000, sleepMin: 420)]);
     await db.saveTrack(track());
     await db.into(db.knownRoutes).insert(KnownRoutesCompanion.insert(name: 'okruh', shape: 'x'));
     final r = await db.into(db.recipes).insertReturning(RecipesCompanion.insert(name: 'polievka', cookedGrams: 800));
@@ -280,7 +281,7 @@ void main() {
     final files = await db.csvFiles(today);
     List<String> lines(String name) => files[name]!.substring(1).trimRight().split('\r\n');
     expect(lines('dni.csv').first, startsWith('deň;uzavretý;príjem kcal;'));
-    expect(lines('dni.csv')[1], startsWith('2026-05-01;áno;150;5,13;28,8;0,6;0;0;;98,2;101;7000;'));
+    expect(lines('dni.csv')[1], startsWith('2026-05-01;áno;150;5,13;28,8;0,6;0;0;;98,2;101;8000;'));
     expect(lines('dni.csv')[2], startsWith('2026-05-02;nie;;'));
     expect(lines('jedla.csv'), hasLength(2)); // len potvrdené
     expect(lines('jedla.csv')[1], '2026-05-01;2026-05-01 12:30;obed;"chlieb; ""domáci""";150;5,13;28,8;0,6;0;0;');

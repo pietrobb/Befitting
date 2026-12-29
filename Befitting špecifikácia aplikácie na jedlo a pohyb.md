@@ -112,7 +112,8 @@ Tlačidlo „Idem von“ sa opýta, ako sa ide, preskočí overenie a spustí z�
 - **P7 Úspora batérie.** Sprievodca nastavením výnimky pre telefóny Sony, Samsung a Xiaomi.
 - **P8 Spotreba.** Cieľ je najviac 5 % batérie za hodinu záznamu a 2 % za deň v pokoji. Hodnoty sa overia v prvej etape.
 - **P9 Úpravy.** Trasa sa dá orezať, rozdeliť, zmazať alebo pridať ručne. Orezanie aj rozdelenie sa len pripíše k záznamu, pôvodné body zostanú a dá sa vrátiť. Ručný zápis má trvanie a nepovinnú dĺžku a stúpanie; body a energia chôdze sú z nich odhad, bez dĺžky sa ráta len čas.
-- **P10 Kroky.** Denný počet krokov sa berie zo systému a nikdy sa nespočíta dvakrát.
+- **P10 Kroky.** Denný počet krokov sa berie zo systému a nikdy sa nespočíta dvakrát. Kroky telefónu a Health Connect sa nesčítajú, platí vyššie číslo.
+- **P16 Health Connect.** Vypnutý, kým ho používateľ nezapne v menu a v otázke systému nepovolí jednotlivé druhy údajov. Appka len číta, pri otvorení, najviac 29 dní dozadu: kroky, prvú váhu dňa, tep a spánok. Vlastná váha má v ten deň prednosť a zmazané prevzaté meranie sa nevráti. Noc patrí dňu, v ktorom sa človek zobudil. Kroky, tep ani spánok nemenia energiu dňa. Pri vypnutí sa prevzaté údaje dajú zmazať.
 - **P11 Mapa.** Podklad z OpenStreetMap s uvedením zdroja. Bez internetu sa trasa zobrazí aj bez podkladu. Pod mapou sú štatistiky celého dňa alebo vybranej trasy; trasa sa vyberá ťuknutím na jej čiaru alebo na čas začiatku. Vybraná trasa je na mape sama. Obrazovka Pohyb kreslí vždy len jednu trasu dňa, na začiatku poslednú, medzi ostatnými sa prepína časom začiatku.
 - **P12 Pohyb doma.** Ak sa používateľ počas záznamu nevzdiali aspoň 50 m od miesta, kde začal, trasa sa neuloží. Zapíše sa len čas a kroky ako „pohyb doma“, bez vzdialenosti, stúpania a energie. Vzdialenosť od začiatku sa posudzuje len z bodov s presnosťou do 30 m, aby skákanie GPS v budove nevyrobilo prechádzku. Záznam spustený tlačidlom „Idem von“ sa pred zahodením trasy opýta.
 - **P13 Cieľ a súčty.** Obrazovka Pohyb ukazuje body za námahu od pondelka oproti cieľu 150 a kilometre pešo za jedno zvolené obdobie: týždeň, mesiac alebo rok. Naraz svieti len jedno obdobie. Pri trase je hlavný čas v pohybe, celkový čas je menším písmom. Každá sekunda záznamu patrí práve na jedno miesto: pomaly + chôdza + beh = čas v pohybe a s časom státia dá celkový čas. Časy sú na sekundy. Pred prvou polohou z GPS a po poslednej rozhodujú kroky; bez krokomera a na kolesách je to samostatný čas „bez GPS“.
@@ -429,6 +430,7 @@ Všetko je v jednej databáze SQLite v telefóne. Hodnoty jedla sa ukladajú pri
 | track\_point | aktivita, čas, poloha, presnosť, tlak, výška |
 | known\_route | názov, vzorová trasa, priemerné stúpanie |
 | step\_day | dátum, kroky, zdroj |
+| health\_day | dátum, kroky, spánok, tep z Health Connect |
 | change\_log | tabuľka, záznam, čas, pôvodná hodnota |
 
 ### Pravidlá
@@ -491,7 +493,7 @@ Appka nemá vlastný server. Von ide len to, čo používateľ zapne.
 | Open Food Facts | čiarový kód | pri skenovaní |
 | Open Food Facts | údaje a fotky obalu, meno a heslo účtu, náhodné označenie inštalácie | len pri výrobku, ktorý používateľ uloží s voľbou „Pridať aj do verejnej databázy“ |
 | Zdroj máp a výšok | číslo mapovej dlaždice, teda približná oblasť | pri prezeraní mapy, dá sa vypnúť |
-| Health Connect, Apple Health | len typy, ktoré používateľ povolí | priebežne |
+| Health Connect, Apple Health | len typy, ktoré používateľ povolí, len čítanie | pri otvorení appky |
 
 ### Export
 

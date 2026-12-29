@@ -7364,6 +7364,392 @@ class StepDaysCompanion extends UpdateCompanion<StepDay> {
   }
 }
 
+class $HealthDaysTable extends HealthDays with TableInfo<$HealthDaysTable, HealthDay> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $HealthDaysTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _dayMeta = const VerificationMeta('day');
+  @override
+  late final GeneratedColumn<String> day = GeneratedColumn<String>(
+    'day',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _stepsMeta = const VerificationMeta('steps');
+  @override
+  late final GeneratedColumn<int> steps = GeneratedColumn<int>(
+    'steps',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _sleepMinMeta = const VerificationMeta('sleepMin');
+  @override
+  late final GeneratedColumn<int> sleepMin = GeneratedColumn<int>(
+    'sleep_min',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _restingBpmMeta = const VerificationMeta('restingBpm');
+  @override
+  late final GeneratedColumn<int> restingBpm = GeneratedColumn<int>(
+    'resting_bpm',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _meanBpmMeta = const VerificationMeta('meanBpm');
+  @override
+  late final GeneratedColumn<int> meanBpm = GeneratedColumn<int>(
+    'mean_bpm',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _minBpmMeta = const VerificationMeta('minBpm');
+  @override
+  late final GeneratedColumn<int> minBpm = GeneratedColumn<int>(
+    'min_bpm',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _maxBpmMeta = const VerificationMeta('maxBpm');
+  @override
+  late final GeneratedColumn<int> maxBpm = GeneratedColumn<int>(
+    'max_bpm',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [day, steps, sleepMin, restingBpm, meanBpm, minBpm, maxBpm];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'health_days';
+  @override
+  VerificationContext validateIntegrity(Insertable<HealthDay> instance, {bool isInserting = false}) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('day')) {
+      context.handle(_dayMeta, day.isAcceptableOrUnknown(data['day']!, _dayMeta));
+    } else if (isInserting) {
+      context.missing(_dayMeta);
+    }
+    if (data.containsKey('steps')) {
+      context.handle(_stepsMeta, steps.isAcceptableOrUnknown(data['steps']!, _stepsMeta));
+    }
+    if (data.containsKey('sleep_min')) {
+      context.handle(_sleepMinMeta, sleepMin.isAcceptableOrUnknown(data['sleep_min']!, _sleepMinMeta));
+    }
+    if (data.containsKey('resting_bpm')) {
+      context.handle(_restingBpmMeta, restingBpm.isAcceptableOrUnknown(data['resting_bpm']!, _restingBpmMeta));
+    }
+    if (data.containsKey('mean_bpm')) {
+      context.handle(_meanBpmMeta, meanBpm.isAcceptableOrUnknown(data['mean_bpm']!, _meanBpmMeta));
+    }
+    if (data.containsKey('min_bpm')) {
+      context.handle(_minBpmMeta, minBpm.isAcceptableOrUnknown(data['min_bpm']!, _minBpmMeta));
+    }
+    if (data.containsKey('max_bpm')) {
+      context.handle(_maxBpmMeta, maxBpm.isAcceptableOrUnknown(data['max_bpm']!, _maxBpmMeta));
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {day};
+  @override
+  HealthDay map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return HealthDay(
+      day: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}day'])!,
+      steps: attachedDatabase.typeMapping.read(DriftSqlType.int, data['${effectivePrefix}steps']),
+      sleepMin: attachedDatabase.typeMapping.read(DriftSqlType.int, data['${effectivePrefix}sleep_min']),
+      restingBpm: attachedDatabase.typeMapping.read(DriftSqlType.int, data['${effectivePrefix}resting_bpm']),
+      meanBpm: attachedDatabase.typeMapping.read(DriftSqlType.int, data['${effectivePrefix}mean_bpm']),
+      minBpm: attachedDatabase.typeMapping.read(DriftSqlType.int, data['${effectivePrefix}min_bpm']),
+      maxBpm: attachedDatabase.typeMapping.read(DriftSqlType.int, data['${effectivePrefix}max_bpm']),
+    );
+  }
+
+  @override
+  $HealthDaysTable createAlias(String alias) {
+    return $HealthDaysTable(attachedDatabase, alias);
+  }
+}
+
+class HealthDay extends DataClass implements Insertable<HealthDay> {
+  final String day;
+  final int? steps;
+
+  /// Noc patrí dňu, v ktorom sa človek zobudil.
+  final int? sleepMin;
+  final int? restingBpm;
+  final int? meanBpm;
+  final int? minBpm;
+  final int? maxBpm;
+  const HealthDay({
+    required this.day,
+    this.steps,
+    this.sleepMin,
+    this.restingBpm,
+    this.meanBpm,
+    this.minBpm,
+    this.maxBpm,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['day'] = Variable<String>(day);
+    if (!nullToAbsent || steps != null) {
+      map['steps'] = Variable<int>(steps);
+    }
+    if (!nullToAbsent || sleepMin != null) {
+      map['sleep_min'] = Variable<int>(sleepMin);
+    }
+    if (!nullToAbsent || restingBpm != null) {
+      map['resting_bpm'] = Variable<int>(restingBpm);
+    }
+    if (!nullToAbsent || meanBpm != null) {
+      map['mean_bpm'] = Variable<int>(meanBpm);
+    }
+    if (!nullToAbsent || minBpm != null) {
+      map['min_bpm'] = Variable<int>(minBpm);
+    }
+    if (!nullToAbsent || maxBpm != null) {
+      map['max_bpm'] = Variable<int>(maxBpm);
+    }
+    return map;
+  }
+
+  HealthDaysCompanion toCompanion(bool nullToAbsent) {
+    return HealthDaysCompanion(
+      day: Value(day),
+      steps: steps == null && nullToAbsent ? const Value.absent() : Value(steps),
+      sleepMin: sleepMin == null && nullToAbsent ? const Value.absent() : Value(sleepMin),
+      restingBpm: restingBpm == null && nullToAbsent ? const Value.absent() : Value(restingBpm),
+      meanBpm: meanBpm == null && nullToAbsent ? const Value.absent() : Value(meanBpm),
+      minBpm: minBpm == null && nullToAbsent ? const Value.absent() : Value(minBpm),
+      maxBpm: maxBpm == null && nullToAbsent ? const Value.absent() : Value(maxBpm),
+    );
+  }
+
+  factory HealthDay.fromJson(Map<String, dynamic> json, {ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return HealthDay(
+      day: serializer.fromJson<String>(json['day']),
+      steps: serializer.fromJson<int?>(json['steps']),
+      sleepMin: serializer.fromJson<int?>(json['sleepMin']),
+      restingBpm: serializer.fromJson<int?>(json['restingBpm']),
+      meanBpm: serializer.fromJson<int?>(json['meanBpm']),
+      minBpm: serializer.fromJson<int?>(json['minBpm']),
+      maxBpm: serializer.fromJson<int?>(json['maxBpm']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'day': serializer.toJson<String>(day),
+      'steps': serializer.toJson<int?>(steps),
+      'sleepMin': serializer.toJson<int?>(sleepMin),
+      'restingBpm': serializer.toJson<int?>(restingBpm),
+      'meanBpm': serializer.toJson<int?>(meanBpm),
+      'minBpm': serializer.toJson<int?>(minBpm),
+      'maxBpm': serializer.toJson<int?>(maxBpm),
+    };
+  }
+
+  HealthDay copyWith({
+    String? day,
+    Value<int?> steps = const Value.absent(),
+    Value<int?> sleepMin = const Value.absent(),
+    Value<int?> restingBpm = const Value.absent(),
+    Value<int?> meanBpm = const Value.absent(),
+    Value<int?> minBpm = const Value.absent(),
+    Value<int?> maxBpm = const Value.absent(),
+  }) => HealthDay(
+    day: day ?? this.day,
+    steps: steps.present ? steps.value : this.steps,
+    sleepMin: sleepMin.present ? sleepMin.value : this.sleepMin,
+    restingBpm: restingBpm.present ? restingBpm.value : this.restingBpm,
+    meanBpm: meanBpm.present ? meanBpm.value : this.meanBpm,
+    minBpm: minBpm.present ? minBpm.value : this.minBpm,
+    maxBpm: maxBpm.present ? maxBpm.value : this.maxBpm,
+  );
+  HealthDay copyWithCompanion(HealthDaysCompanion data) {
+    return HealthDay(
+      day: data.day.present ? data.day.value : this.day,
+      steps: data.steps.present ? data.steps.value : this.steps,
+      sleepMin: data.sleepMin.present ? data.sleepMin.value : this.sleepMin,
+      restingBpm: data.restingBpm.present ? data.restingBpm.value : this.restingBpm,
+      meanBpm: data.meanBpm.present ? data.meanBpm.value : this.meanBpm,
+      minBpm: data.minBpm.present ? data.minBpm.value : this.minBpm,
+      maxBpm: data.maxBpm.present ? data.maxBpm.value : this.maxBpm,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('HealthDay(')
+          ..write('day: $day, ')
+          ..write('steps: $steps, ')
+          ..write('sleepMin: $sleepMin, ')
+          ..write('restingBpm: $restingBpm, ')
+          ..write('meanBpm: $meanBpm, ')
+          ..write('minBpm: $minBpm, ')
+          ..write('maxBpm: $maxBpm')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(day, steps, sleepMin, restingBpm, meanBpm, minBpm, maxBpm);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is HealthDay &&
+          other.day == this.day &&
+          other.steps == this.steps &&
+          other.sleepMin == this.sleepMin &&
+          other.restingBpm == this.restingBpm &&
+          other.meanBpm == this.meanBpm &&
+          other.minBpm == this.minBpm &&
+          other.maxBpm == this.maxBpm);
+}
+
+class HealthDaysCompanion extends UpdateCompanion<HealthDay> {
+  final Value<String> day;
+  final Value<int?> steps;
+  final Value<int?> sleepMin;
+  final Value<int?> restingBpm;
+  final Value<int?> meanBpm;
+  final Value<int?> minBpm;
+  final Value<int?> maxBpm;
+  final Value<int> rowid;
+  const HealthDaysCompanion({
+    this.day = const Value.absent(),
+    this.steps = const Value.absent(),
+    this.sleepMin = const Value.absent(),
+    this.restingBpm = const Value.absent(),
+    this.meanBpm = const Value.absent(),
+    this.minBpm = const Value.absent(),
+    this.maxBpm = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  HealthDaysCompanion.insert({
+    required String day,
+    this.steps = const Value.absent(),
+    this.sleepMin = const Value.absent(),
+    this.restingBpm = const Value.absent(),
+    this.meanBpm = const Value.absent(),
+    this.minBpm = const Value.absent(),
+    this.maxBpm = const Value.absent(),
+    this.rowid = const Value.absent(),
+  }) : day = Value(day);
+  static Insertable<HealthDay> custom({
+    Expression<String>? day,
+    Expression<int>? steps,
+    Expression<int>? sleepMin,
+    Expression<int>? restingBpm,
+    Expression<int>? meanBpm,
+    Expression<int>? minBpm,
+    Expression<int>? maxBpm,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (day != null) 'day': day,
+      if (steps != null) 'steps': steps,
+      if (sleepMin != null) 'sleep_min': sleepMin,
+      if (restingBpm != null) 'resting_bpm': restingBpm,
+      if (meanBpm != null) 'mean_bpm': meanBpm,
+      if (minBpm != null) 'min_bpm': minBpm,
+      if (maxBpm != null) 'max_bpm': maxBpm,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  HealthDaysCompanion copyWith({
+    Value<String>? day,
+    Value<int?>? steps,
+    Value<int?>? sleepMin,
+    Value<int?>? restingBpm,
+    Value<int?>? meanBpm,
+    Value<int?>? minBpm,
+    Value<int?>? maxBpm,
+    Value<int>? rowid,
+  }) {
+    return HealthDaysCompanion(
+      day: day ?? this.day,
+      steps: steps ?? this.steps,
+      sleepMin: sleepMin ?? this.sleepMin,
+      restingBpm: restingBpm ?? this.restingBpm,
+      meanBpm: meanBpm ?? this.meanBpm,
+      minBpm: minBpm ?? this.minBpm,
+      maxBpm: maxBpm ?? this.maxBpm,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (day.present) {
+      map['day'] = Variable<String>(day.value);
+    }
+    if (steps.present) {
+      map['steps'] = Variable<int>(steps.value);
+    }
+    if (sleepMin.present) {
+      map['sleep_min'] = Variable<int>(sleepMin.value);
+    }
+    if (restingBpm.present) {
+      map['resting_bpm'] = Variable<int>(restingBpm.value);
+    }
+    if (meanBpm.present) {
+      map['mean_bpm'] = Variable<int>(meanBpm.value);
+    }
+    if (minBpm.present) {
+      map['min_bpm'] = Variable<int>(minBpm.value);
+    }
+    if (maxBpm.present) {
+      map['max_bpm'] = Variable<int>(maxBpm.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('HealthDaysCompanion(')
+          ..write('day: $day, ')
+          ..write('steps: $steps, ')
+          ..write('sleepMin: $sleepMin, ')
+          ..write('restingBpm: $restingBpm, ')
+          ..write('meanBpm: $meanBpm, ')
+          ..write('minBpm: $minBpm, ')
+          ..write('maxBpm: $maxBpm, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
 class $ChangeLogsTable extends ChangeLogs with TableInfo<$ChangeLogsTable, ChangeLog> {
   @override
   final GeneratedDatabase attachedDatabase;
@@ -7678,6 +8064,7 @@ abstract class _$BefittingDb extends GeneratedDatabase {
   late final $ActivitiesTable activities = $ActivitiesTable(this);
   late final $TrackPointsTable trackPoints = $TrackPointsTable(this);
   late final $StepDaysTable stepDays = $StepDaysTable(this);
+  late final $HealthDaysTable healthDays = $HealthDaysTable(this);
   late final $ChangeLogsTable changeLogs = $ChangeLogsTable(this);
   late final Index foodsBarcode = Index('foods_barcode', 'CREATE INDEX foods_barcode ON foods (barcode)');
   late final Index recipeItemsRecipe = Index(
@@ -7724,6 +8111,7 @@ abstract class _$BefittingDb extends GeneratedDatabase {
     activities,
     trackPoints,
     stepDays,
+    healthDays,
     changeLogs,
     foodsBarcode,
     recipeItemsRecipe,
@@ -12160,6 +12548,193 @@ typedef $$StepDaysTableProcessedTableManager =
       StepDay,
       PrefetchHooks Function()
     >;
+typedef $$HealthDaysTableCreateCompanionBuilder =
+    HealthDaysCompanion Function({
+      required String day,
+      Value<int?> steps,
+      Value<int?> sleepMin,
+      Value<int?> restingBpm,
+      Value<int?> meanBpm,
+      Value<int?> minBpm,
+      Value<int?> maxBpm,
+      Value<int> rowid,
+    });
+typedef $$HealthDaysTableUpdateCompanionBuilder =
+    HealthDaysCompanion Function({
+      Value<String> day,
+      Value<int?> steps,
+      Value<int?> sleepMin,
+      Value<int?> restingBpm,
+      Value<int?> meanBpm,
+      Value<int?> minBpm,
+      Value<int?> maxBpm,
+      Value<int> rowid,
+    });
+
+class $$HealthDaysTableFilterComposer extends Composer<_$BefittingDb, $HealthDaysTable> {
+  $$HealthDaysTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get day => $composableBuilder(column: $table.day, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<int> get steps => $composableBuilder(column: $table.steps, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<int> get sleepMin =>
+      $composableBuilder(column: $table.sleepMin, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<int> get restingBpm =>
+      $composableBuilder(column: $table.restingBpm, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<int> get meanBpm =>
+      $composableBuilder(column: $table.meanBpm, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<int> get minBpm =>
+      $composableBuilder(column: $table.minBpm, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<int> get maxBpm =>
+      $composableBuilder(column: $table.maxBpm, builder: (column) => ColumnFilters(column));
+}
+
+class $$HealthDaysTableOrderingComposer extends Composer<_$BefittingDb, $HealthDaysTable> {
+  $$HealthDaysTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get day =>
+      $composableBuilder(column: $table.day, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<int> get steps =>
+      $composableBuilder(column: $table.steps, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<int> get sleepMin =>
+      $composableBuilder(column: $table.sleepMin, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<int> get restingBpm =>
+      $composableBuilder(column: $table.restingBpm, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<int> get meanBpm =>
+      $composableBuilder(column: $table.meanBpm, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<int> get minBpm =>
+      $composableBuilder(column: $table.minBpm, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<int> get maxBpm =>
+      $composableBuilder(column: $table.maxBpm, builder: (column) => ColumnOrderings(column));
+}
+
+class $$HealthDaysTableAnnotationComposer extends Composer<_$BefittingDb, $HealthDaysTable> {
+  $$HealthDaysTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get day => $composableBuilder(column: $table.day, builder: (column) => column);
+
+  GeneratedColumn<int> get steps => $composableBuilder(column: $table.steps, builder: (column) => column);
+
+  GeneratedColumn<int> get sleepMin => $composableBuilder(column: $table.sleepMin, builder: (column) => column);
+
+  GeneratedColumn<int> get restingBpm => $composableBuilder(column: $table.restingBpm, builder: (column) => column);
+
+  GeneratedColumn<int> get meanBpm => $composableBuilder(column: $table.meanBpm, builder: (column) => column);
+
+  GeneratedColumn<int> get minBpm => $composableBuilder(column: $table.minBpm, builder: (column) => column);
+
+  GeneratedColumn<int> get maxBpm => $composableBuilder(column: $table.maxBpm, builder: (column) => column);
+}
+
+class $$HealthDaysTableTableManager
+    extends
+        RootTableManager<
+          _$BefittingDb,
+          $HealthDaysTable,
+          HealthDay,
+          $$HealthDaysTableFilterComposer,
+          $$HealthDaysTableOrderingComposer,
+          $$HealthDaysTableAnnotationComposer,
+          $$HealthDaysTableCreateCompanionBuilder,
+          $$HealthDaysTableUpdateCompanionBuilder,
+          (HealthDay, BaseReferences<_$BefittingDb, $HealthDaysTable, HealthDay>),
+          HealthDay,
+          PrefetchHooks Function()
+        > {
+  $$HealthDaysTableTableManager(_$BefittingDb db, $HealthDaysTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () => $$HealthDaysTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () => $$HealthDaysTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () => $$HealthDaysTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> day = const Value.absent(),
+                Value<int?> steps = const Value.absent(),
+                Value<int?> sleepMin = const Value.absent(),
+                Value<int?> restingBpm = const Value.absent(),
+                Value<int?> meanBpm = const Value.absent(),
+                Value<int?> minBpm = const Value.absent(),
+                Value<int?> maxBpm = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => HealthDaysCompanion(
+                day: day,
+                steps: steps,
+                sleepMin: sleepMin,
+                restingBpm: restingBpm,
+                meanBpm: meanBpm,
+                minBpm: minBpm,
+                maxBpm: maxBpm,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String day,
+                Value<int?> steps = const Value.absent(),
+                Value<int?> sleepMin = const Value.absent(),
+                Value<int?> restingBpm = const Value.absent(),
+                Value<int?> meanBpm = const Value.absent(),
+                Value<int?> minBpm = const Value.absent(),
+                Value<int?> maxBpm = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => HealthDaysCompanion.insert(
+                day: day,
+                steps: steps,
+                sleepMin: sleepMin,
+                restingBpm: restingBpm,
+                meanBpm: meanBpm,
+                minBpm: minBpm,
+                maxBpm: maxBpm,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0.map((e) => (e.readTable(table), BaseReferences(db, table, e))).toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$HealthDaysTableProcessedTableManager =
+    ProcessedTableManager<
+      _$BefittingDb,
+      $HealthDaysTable,
+      HealthDay,
+      $$HealthDaysTableFilterComposer,
+      $$HealthDaysTableOrderingComposer,
+      $$HealthDaysTableAnnotationComposer,
+      $$HealthDaysTableCreateCompanionBuilder,
+      $$HealthDaysTableUpdateCompanionBuilder,
+      (HealthDay, BaseReferences<_$BefittingDb, $HealthDaysTable, HealthDay>),
+      HealthDay,
+      PrefetchHooks Function()
+    >;
 typedef $$ChangeLogsTableCreateCompanionBuilder =
     ChangeLogsCompanion Function({
       Value<int> id,
@@ -12325,5 +12900,6 @@ class $BefittingDbManager {
   $$ActivitiesTableTableManager get activities => $$ActivitiesTableTableManager(_db, _db.activities);
   $$TrackPointsTableTableManager get trackPoints => $$TrackPointsTableTableManager(_db, _db.trackPoints);
   $$StepDaysTableTableManager get stepDays => $$StepDaysTableTableManager(_db, _db.stepDays);
+  $$HealthDaysTableTableManager get healthDays => $$HealthDaysTableTableManager(_db, _db.healthDays);
   $$ChangeLogsTableTableManager get changeLogs => $$ChangeLogsTableTableManager(_db, _db.changeLogs);
 }

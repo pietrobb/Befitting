@@ -26,6 +26,7 @@ class MainActivity : FlutterActivity() {
     private var scanning: MethodChannel.Result? = null
     private var choosing: MethodChannel.Result? = null
     private var worker: Worker? = null
+    private val health by lazy { Health(this) }
 
     /** Čaká na miesto, ktoré používateľ vyberie: čo uložiť, alebo `null` pri otváraní súboru. */
     private var picking: Pair<File?, MethodChannel.Result>? = null
@@ -39,6 +40,7 @@ class MainActivity : FlutterActivity() {
 
     override fun cleanUpFlutterEngine(flutterEngine: FlutterEngine) {
         worker?.let(Background::screenOff)
+        health.close()
         super.cleanUpFlutterEngine(flutterEngine)
     }
 
@@ -107,7 +109,7 @@ class MainActivity : FlutterActivity() {
                 cacheDir.listFiles().orEmpty().forEach { it.deleteRecursively() }
                 result.success(null)
             }
-            else -> if (!callWithoutScreen(this, call, result)) result.notImplemented()
+            else -> if (!health.call(call, result) && !callWithoutScreen(this, call, result)) result.notImplemented()
         }
     }
 
@@ -189,6 +191,7 @@ class MainActivity : FlutterActivity() {
     @Deprecated("FlutterActivity nemá novšiu náhradu")
     override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
         super.onActivityResult(requestCode, resultCode, data)
+        if (requestCode == Health.REQUEST) return health.asked()
         if (requestCode == FILE) return picked(data?.data.takeIf { resultCode == Activity.RESULT_OK })
         if (requestCode == FOLDER) {
             val folder = data?.data.takeIf { resultCode == Activity.RESULT_OK }
@@ -205,6 +208,11 @@ class MainActivity : FlutterActivity() {
         val said = data?.getStringArrayListExtra(RecognizerIntent.EXTRA_RESULTS)?.firstOrNull()
         dictation?.success(if (resultCode == Activity.RESULT_OK) said else null)
         dictation = null
+    }
+
+    override fun onRequestPermissionsResult(requestCode: Int, permissions: Array<out String>, grantResults: IntArray) {
+        super.onRequestPermissionsResult(requestCode, permissions, grantResults)
+        if (requestCode == Health.REQUEST) health.asked()
     }
 
     private companion object {
