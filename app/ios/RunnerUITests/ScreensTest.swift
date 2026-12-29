@@ -21,7 +21,7 @@ final class ScreensTest: AppCase {
     shot("05 štatistiky")
     for (n, page) in [
       "Moje údaje a ciele", "Potraviny a recepty", "AI a kľúč", "Sledovanie pohybu", "Pripomienky", "Jazyk",
-      "Dáta a zálohy",
+      "Dáta a zálohy", "O appke",
     ].enumerated() {
       menu(page)
       shot("\(n + 10) \(page)")
