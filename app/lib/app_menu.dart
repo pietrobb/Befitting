@@ -6,6 +6,7 @@ import 'app_data.dart';
 import 'data_page.dart';
 import 'design.dart';
 import 'language.dart';
+import 'meal_search_page.dart';
 import 'profile_page.dart';
 import 'recipes_page.dart';
 import 'reminders_page.dart';
@@ -25,6 +26,7 @@ class AppMenu extends StatelessWidget {
     onSelected: (page) => Navigator.push(context, MaterialPageRoute<void>(builder: (_) => page())),
     itemBuilder: (_) => [
       _item(Icons.person_outline_rounded, tr('Moje údaje a ciele'), () => ProfilePage(app)),
+      _item(Icons.search_rounded, tr('Hľadať v jedlách'), () => MealSearchPage(app)),
       _item(Icons.soup_kitchen_outlined, tr('Potraviny a recepty'), () => FoodsPage(app)),
       _item(Icons.auto_awesome_outlined, tr('AI a kľúč'), () => AiPage(app)),
       _item(Icons.directions_walk_rounded, tr('Sledovanie pohybu'), () => TrackingSettingsPage(app)),

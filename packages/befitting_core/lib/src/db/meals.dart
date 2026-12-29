@@ -102,6 +102,14 @@ extension MealsDb on BefittingDb {
   Future<MealEntry?> mealById(String id) async =>
       (await _entries(select(meals)..where((m) => m.id.equals(id) & m.deletedAt.isNull()))).firstOrNull;
 
+  /// Jedlá v poradí [ids].
+  Future<List<MealEntry>> mealsByIds(List<String> ids) async {
+    final found = {
+      for (final e in await _entries(select(meals)..where((m) => m.id.isIn(ids) & m.deletedAt.isNull()))) e.meal.id: e,
+    };
+    return [for (final id in ids) ?found[id]];
+  }
+
   Future<bool> hasPhotos(String meal) async =>
       await photos.count(where: (p) => p.meal.equals(meal) & p.deletedAt.isNull()).getSingle() > 0;
 

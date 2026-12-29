@@ -10,6 +10,7 @@ import 'package:befitting/food_picker.dart';
 import 'package:befitting/food_values.dart';
 import 'package:befitting/inbox.dart';
 import 'package:befitting/meal_page.dart';
+import 'package:befitting/meal_search_page.dart';
 import 'package:befitting/outbox.dart';
 import 'package:befitting/photos.dart';
 import 'package:befitting/profile_page.dart';
@@ -678,7 +679,7 @@ void main() {
       await tester.tap(find.text('Uložiť'));
       await settle(tester);
       expect(find.text('Obľúbené'), findsOneWidget);
-      expect(find.text('Zopakovať'), findsNothing, reason: 'to isté jedlo sa neponúka dvakrát');
+      expect(find.text('Vločky'), findsNothing, reason: 'to isté jedlo sa neponúka dvakrát');
       expect(tester.takeException(), isNull);
 
       await tester.tap(find.text('Moje raňajky'));
@@ -768,6 +769,59 @@ void main() {
       await settle(tester);
       expect(find.text('125 g'), findsOneWidget);
     });
+  });
+
+  testWidgets('hľadanie v histórii: bez diakritiky, po častiach, otvorenie aj zopakovanie do prezeraného dňa', (
+    tester,
+  ) async {
+    await tester.runAsync(() async {
+      for (var i = 1; i <= 40; i++) {
+        final id = await app.db.addMeal(DateTime.now().subtract(Duration(days: i)), status: MealStatus.confirmed);
+        await app.db.addItem(
+          id,
+          FoodDraft(
+            name: i == 40 ? 'Šošovica' : 'Ryža $i',
+            amount: 100,
+            per100: const Nutrients(kcal: 116),
+            source: ValueSource.table,
+          ),
+        );
+      }
+    });
+    final yesterday = app.today.subtract(const Duration(days: 1));
+    app.showDay(yesterday);
+    await show(tester, () => AddMealPage(app), size: const Size(320, 1700));
+    await tester.tap(find.byTooltip('Hľadať v jedlách'));
+    await settle(tester);
+    expect(find.text('Ryža 1'), findsOneWidget);
+    expect(find.text('Ryža 39'), findsNothing);
+    for (var i = 0; i < 2; i++) {
+      await tester.drag(find.byType(ListView), const Offset(0, -3000));
+      await settle(tester);
+    }
+    expect(find.text('Ryža 39'), findsOneWidget);
+    await tester.enterText(find.byType(TextField), 'sosov');
+    await settle(tester);
+    expect(find.text('Šošovica'), findsOneWidget);
+    expect(find.textContaining('Ryža'), findsNothing);
+
+    await tester.tap(find.text('Šošovica'));
+    await settle(tester);
+    expect(find.text('Zapísané jedlo'), findsOneWidget);
+    await tester.tap(find.byTooltip('Späť'));
+    await settle(tester);
+    await tester.tap(find.byTooltip('Zopakovať'));
+    await settle(tester);
+    await tester.tap(find.text('Potvrdiť jedlo'));
+    await settle(tester);
+    expect(find.text('otvoriť'), findsOneWidget, reason: 'po potvrdení späť na úvod');
+    final meals = (await tester.runAsync(() => app.db.mealsOn(dayKey(yesterday))))!;
+    expect(meals.map((e) => e.title), unorderedEquals(['Ryža 1', 'Šošovica']));
+
+    await show(tester, () => MealSearchPage(app));
+    await tester.enterText(find.byType(TextField), 'pizza');
+    await settle(tester);
+    expect(find.text('Také jedlo v denníku nie je.'), findsOneWidget);
   });
 
   group('čiarový kód', () {

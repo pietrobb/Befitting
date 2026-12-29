@@ -1012,5 +1012,8 @@
  "Premenovať": "Rename",
  "Prvé tri ponúkne aj widget na ploche, keď ho zväčšíte na výšku.": "The first three also appear in the home screen widget when you make it taller.",
  "Názov obľúbeného jedla": "Name of the favorite meal",
- "Zrušiť zápis": "Undo"
+ "Zrušiť zápis": "Undo",
+ "Hľadať v jedlách": "Search meals",
+ "Zatiaľ nie je zapísané žiadne jedlo.": "No meals logged yet.",
+ "Také jedlo v denníku nie je.": "There is no such meal in the diary."
 }

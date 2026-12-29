@@ -17,6 +17,7 @@ import 'package:befitting/history_page.dart';
 import 'package:befitting/language.dart';
 import 'package:befitting/manual_page.dart';
 import 'package:befitting/meal_page.dart';
+import 'package:befitting/meal_search_page.dart';
 import 'package:befitting/measures_page.dart';
 import 'package:befitting/outbox.dart';
 import 'package:befitting/product_page.dart';
@@ -249,6 +250,7 @@ void main() {
         ('Merania', () => MeasuresPage(app)),
         ('Váženie', () => WeighPage(app, daily: true)),
         ('História', () => HistoryPage(app)),
+        ('Hľadanie jedál', () => MealSearchPage(app)),
         ('Ručný pohyb', () => ManualPage(app)),
         ('AI', () => AiPage(app)),
         ('Zálohy', () => DataPage(app)),

@@ -16,6 +16,7 @@ import 'favorites.dart';
 import 'food_picker.dart';
 import 'inbox.dart';
 import 'meal_page.dart';
+import 'meal_search_page.dart';
 import 'photos.dart';
 import 'track_view.dart';
 import 'tracking.dart';
@@ -40,11 +41,7 @@ class _AddMealPageState extends State<AddMealPage> {
   late DateTime _day = _app.day;
   bool get _today => _day == _app.today;
 
-  DateTime get _time {
-    final now = DateTime.now();
-    // Pred 4:00 by čas patril ešte predošlému dňu.
-    return _today ? now : DateTime(_day.year, _day.month, _day.day, now.hour < 4 ? 12 : now.hour, now.minute);
-  }
+  DateTime get _time => _app.timeOn(_day);
 
   late final _text = TextEditingController(text: widget.shared?.text);
   late final _photos = [...?widget.shared?.photos.take(_app.provider.maxImages)];
@@ -247,6 +244,11 @@ class _AddMealPageState extends State<AddMealPage> {
     meal == null ? Navigator.pop(context) : await _open(meal);
   }
 
+  Future<void> _find() async {
+    await Navigator.push(context, MaterialPageRoute<void>(builder: (_) => MealSearchPage(_app, day: _day)));
+    await _loadMeals();
+  }
+
   Future<void> _star(MealEntry e) async {
     await addFavorite(context, _app, e);
     await _loadMeals();
@@ -386,9 +388,19 @@ class _AddMealPageState extends State<AddMealPage> {
         const SizedBox(height: 24),
         FavoriteList(_app, _favorites, onEat: _eat, onChange: _loadMeals),
       ],
-      if (_recent.isNotEmpty) ...[
+      if (_recent.isNotEmpty || _favorites.isNotEmpty) ...[
         const SizedBox(height: 24),
-        Text(tr('Zopakovať'), style: display(20)),
+        Row(
+          children: [
+            Expanded(child: Text(tr('Zopakovať'), style: display(20))),
+            IconButton(
+              tooltip: tr('Hľadať v jedlách'),
+              color: Palette.ink,
+              onPressed: _find,
+              icon: const Icon(Icons.search_rounded),
+            ),
+          ],
+        ),
         for (final e in _recent)
           ListTile(
             contentPadding: EdgeInsets.zero,

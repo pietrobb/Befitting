@@ -1006,5 +1006,8 @@
  "Premenovať": "이름 바꾸기",
  "Prvé tri ponúkne aj widget na ploche, keď ho zväčšíte na výšku.": "홈 화면 위젯의 높이를 늘리면 처음 세 개가 위젯에도 표시됩니다.",
  "Názov obľúbeného jedla": "즐겨찾는 식사 이름",
- "Zrušiť zápis": "실행 취소"
+ "Zrušiť zápis": "실행 취소",
+ "Hľadať v jedlách": "식사 검색",
+ "Zatiaľ nie je zapísané žiadne jedlo.": "아직 입력한 식사가 없습니다.",
+ "Také jedlo v denníku nie je.": "일기에 그런 식사가 없습니다."
 }

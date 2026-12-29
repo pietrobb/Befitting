@@ -1012,5 +1012,8 @@
  "Premenovať": "Преименуване",
  "Prvé tri ponúkne aj widget na ploche, keď ho zväčšíte na výšku.": "Първите три се показват и в уиджета на началния екран, когато го увеличите на височина.",
  "Názov obľúbeného jedla": "Име на любимото ястие",
- "Zrušiť zápis": "Отмяна на записа"
+ "Zrušiť zápis": "Отмяна на записа",
+ "Hľadať v jedlách": "Търсене в храненията",
+ "Zatiaľ nie je zapísané žiadne jedlo.": "Все още няма записано хранене.",
+ "Také jedlo v denníku nie je.": "Няма такова хранене в дневника."
 }

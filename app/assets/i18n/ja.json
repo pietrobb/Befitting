@@ -1006,5 +1006,8 @@
  "Premenovať": "名前を変更",
  "Prvé tri ponúkne aj widget na ploche, keď ho zväčšíte na výšku.": "ホーム画面のウィジェットを縦に広げると、最初の3つがそこにも表示されます。",
  "Názov obľúbeného jedla": "お気に入りの食事の名前",
- "Zrušiť zápis": "元に戻す"
+ "Zrušiť zápis": "元に戻す",
+ "Hľadať v jedlách": "食事を検索",
+ "Zatiaľ nie je zapísané žiadne jedlo.": "まだ記録した食事はありません。",
+ "Také jedlo v denníku nie je.": "そのような食事は日記にありません。"
 }

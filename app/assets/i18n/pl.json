@@ -1018,5 +1018,8 @@
  "Premenovať": "Zmień nazwę",
  "Prvé tri ponúkne aj widget na ploche, keď ho zväčšíte na výšku.": "Pierwsze trzy pokaże też widżet na ekranie głównym, gdy zwiększysz jego wysokość.",
  "Názov obľúbeného jedla": "Nazwa ulubionego posiłku",
- "Zrušiť zápis": "Cofnij"
+ "Zrušiť zápis": "Cofnij",
+ "Hľadať v jedlách": "Szukaj w posiłkach",
+ "Zatiaľ nie je zapísané žiadne jedlo.": "Nie zapisano jeszcze żadnego posiłku.",
+ "Také jedlo v denníku nie je.": "Nie ma takiego posiłku w dzienniku."
 }

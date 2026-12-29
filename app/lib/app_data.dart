@@ -144,6 +144,12 @@ class AppData extends ChangeNotifier {
     return line;
   }
 
+  /// Čas jedla zapisovaného teraz do dňa [day]. Pred 4:00 by čas patril ešte predošlému dňu.
+  DateTime timeOn(DateTime day) {
+    final now = DateTime.now();
+    return day == today ? now : DateTime(day.year, day.month, day.day, now.hour < 4 ? 12 : now.hour, now.minute);
+  }
+
   static String dayKeyOf(DateTime local) => dayKey(dayOf(local.toUtc(), local.timeZoneOffset));
 
   // Váha

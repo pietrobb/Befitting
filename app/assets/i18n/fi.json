@@ -1012,5 +1012,8 @@
  "Premenovať": "Nimeä uudelleen",
  "Prvé tri ponúkne aj widget na ploche, keď ho zväčšíte na výšku.": "Kolme ensimmäistä näkyy myös aloitusnäytön widgetissä, kun suurennat sitä korkeussuunnassa.",
  "Názov obľúbeného jedla": "Suosikkiaterian nimi",
- "Zrušiť zápis": "Kumoa"
+ "Zrušiť zápis": "Kumoa",
+ "Hľadať v jedlách": "Hae aterioista",
+ "Zatiaľ nie je zapísané žiadne jedlo.": "Yhtään ateriaa ei ole vielä kirjattu.",
+ "Také jedlo v denníku nie je.": "Päiväkirjassa ei ole sellaista ateriaa."
 }
