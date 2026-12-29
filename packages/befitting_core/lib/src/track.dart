@@ -386,7 +386,7 @@ class Track {
       ? _results.climbing
       : switch (byHand?.ascentM) {
           final up? => Climb(ascentM: up, descentM: up),
-          _ => heights == null ? null : climb(heights!, step: fromTerrain ? terrainStepM : 2),
+          _ => heights == null ? null : climb(heights!, step: fromTerrain ? terrainStepM : barometerStepM),
         };
 
   /// Úseky na výpočet energie chôdze, dlhé aspoň 25 m. Bez výšok majú sklon nula.

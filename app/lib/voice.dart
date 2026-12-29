@@ -101,7 +101,9 @@ List<Cue> cuesFor(TrackingStatus s, Track? t, List<Track> all, DateTime now) {
         if (_sameDay(t.localStart, now) && sameDay.length == 2) const ('second_walk', {}),
         if (uphill && climb.descentM >= _hillM && t.closedLoop) const ('hilly_loop', {}),
         if (uphill) const ('elevation_found', {}),
-        if (uphill) ('walk_saved', {'km': (t.distanceM / 1000).toStringAsFixed(1).replaceAll('.', I18n.decimal)}),
+        // „Do kopca“ platí, len keď sa skončilo citeľne vyššie, než sa začalo.
+        if (climb != null && climb.ascentM - climb.descentM >= _hillM)
+          ('walk_saved', {'km': (t.distanceM / 1000).toStringAsFixed(1).replaceAll('.', I18n.decimal)}),
       ];
   }
 }

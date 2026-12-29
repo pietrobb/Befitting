@@ -11,8 +11,8 @@ const running = TrackingStatus({'enabled': true, 'serviceRunning': true});
 const stopped = TrackingStatus({'enabled': true});
 final now = DateTime(2026, 12, 27, 18);
 
-/// Okruh dlhý asi [km], v polovici [topM] metrov nad štartom.
-Track walk(DateTime at, {double topM = 0, double km = 2}) {
+/// Okruh dlhý asi [km], v polovici [topM] a na konci [endM] metrov nad štartom.
+Track walk(DateTime at, {double topM = 0, double endM = 0, double km = 2}) {
   final start = at.millisecondsSinceEpoch;
   final r = km * 1000 / (2 * pi) / 111195;
   final b = StringBuffer('S;$start;0;${at.timeZoneOffset.inMinutes}\n');
@@ -20,7 +20,7 @@ Track walk(DateTime at, {double topM = 0, double km = 2}) {
     final a = 2 * pi * i / 120;
     final t = start + i * 15000;
     b.writeln('P;$t;${r * sin(a)};${r * cos(a)};5;;');
-    b.writeln('B;$t;${1013.25 - topM / 8.3 * sin(a / 2)}');
+    b.writeln('B;$t;${1013.25 - (topM * sin(a / 2) + endM * i / 120) / 8.3}');
   }
   b.writeln('E;${start + 1800000};WALK;still');
   return Track.parse('$start', '$b');
@@ -46,8 +46,11 @@ void main() {
   });
 
   test('hláška platí len pri splnenej podmienke', () {
-    expect(situations(running, hill), ['hilly_loop', 'elevation_found', 'walk_saved']);
+    expect(situations(running, hill), ['hilly_loop', 'elevation_found']);
     expect(situations(running, flat), isEmpty);
+    expect(situations(running, walk(morning, endM: 60)), ['elevation_found', 'walk_saved']);
+    expect(situations(running, walk(morning, endM: -60)), isEmpty);
+    expect(situations(running, walk(morning, topM: 80, endM: -60)), isNot(contains('walk_saved')));
     expect(situations(running, flat, [flat, hill]), ['second_walk']);
     expect(situations(running, hill, [flat, hill]), isNot(contains('second_walk')));
     expect(situations(running, Track.parse('x', 'S;0;1;60\n')), ['walk_start']);
@@ -67,7 +70,7 @@ void main() {
 
   test('čísla sa doplnia z trasy', () {
     final v = Voice(pack);
-    final long = walk(morning, topM: 80, km: 5.2);
+    final long = walk(morning, endM: 80, km: 5.2);
     final saved = cuesFor(running, long, [long], now).where((c) => c.$1 == 'walk_saved').toList();
     expect(v.say('a', saved, now), 'Nanajvýš náležitá prechádzka. 5,2 km, do kopca.');
     final indoor = Track.parse('x', 'S;0;0;60\nE;720000;INDOOR;still\n');
@@ -90,7 +93,8 @@ void main() {
   });
 
   test('tá istá hláška sa inej trase zopakuje až po 14 dňoch, aj po reštarte', () {
-    final cues = cuesFor(running, hill, [hill], now);
+    final higher = walk(morning, topM: 80, endM: 40);
+    final cues = cuesFor(running, higher, [higher], now);
     var v = Voice(pack);
     final first = v.say('a', cues, now);
     expect(first, startsWith('Čo ide hore'));

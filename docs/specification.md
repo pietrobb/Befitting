@@ -215,7 +215,7 @@ h = 44330 \left(1 - \left(\frac{p}{p_0}\right)^{0.1903}\right)
 ```
 
 - The pressure is read once a second and smoothed with a 30-second median. A shorter window is not enough: in a pocket and in wind the pressure jumps and produces hills.
-- Ascent is added only after a change of at least 2 m, so that noise does not produce hills.
+- Ascent is added only after a change of at least 3 m in pressure smoothed over one minute, so that noise does not produce hills.
 - A change of weather is corrected by the height model at the start and end of the route.
 - Without a barometer the height is taken from the terrain model. Height from GPS alone is not used.
 

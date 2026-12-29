@@ -18,10 +18,14 @@ class Climb {
 double altitudeM(double hPa, [double p0 = 1013.25]) => 44330 * (1 - pow(hPa / p0, 0.1903).toDouble());
 
 /// Polovica okna, z ktorého sa berie medián. Vo vrecku a vo vetre tlak skáče aj o 10 m za sekundu;
-/// pri okne 5 s z toho na skutočnej prechádzke bolo 118 m stúpania namiesto 26 m.
-const _halfWindowMs = 15000;
+/// pri okne 5 s z toho na skutočnej prechádzke bolo 118 m stúpania namiesto 26 m a pri 30 s malo
+/// klesanie o 60 m navyše 35 m stúpania.
+const _halfWindowMs = 30000;
 
-/// Výška nad začiatkom trasy v metroch pre každú vzorku tlaku: medián z 30 sekúnd.
+/// Menšia zmena výšky podľa barometra sa do stúpania neráta.
+const barometerStepM = 3.0;
+
+/// Výška nad začiatkom trasy v metroch pre každú vzorku tlaku: medián z minúty.
 ///
 /// Pri uzavretom okruhu je výška na začiatku a na konci rovnaká, rozdiel je teda zmena počasia
 /// a rozpočíta sa rovnomerne. Výškový model, ktorý opraví aj ostatné trasy, zatiaľ nie je.
@@ -44,7 +48,7 @@ List<double>? relief(List<PressureSample> samples, {required bool closedLoop}) {
 }
 
 /// Stúpanie a klesanie z výšok [relief], započíta sa až zmena aspoň [step] metrov.
-Climb climb(List<double> relief, {double step = 2}) {
+Climb climb(List<double> relief, {double step = barometerStepM}) {
   var up = 0.0;
   var down = 0.0;
   var ref = relief.first;
