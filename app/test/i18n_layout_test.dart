@@ -382,8 +382,8 @@ void main() {
         }
         slovak();
         if (dark) {
-          // Linux vyhladzuje písmo tak, že meranie za farbu tenkého textu vezme len jeho okraje.
-          if (!Platform.isLinux) {
+          // Linux aj macOS vyhladzujú písmo tak, že meranie za farbu tenkého textu vezme len jeho okraje.
+          if (Platform.isWindows) {
             final read = await textContrastGuideline.evaluate(tester);
             // To isté sa všade stane tenkému znaku %.
             final thin = read.reason?.contains('label: "%"') ?? false;
