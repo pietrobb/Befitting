@@ -108,13 +108,14 @@ void main() {
   test('tá istá hláška sa inej trase zopakuje až po 14 dňoch, aj po reštarte', () {
     final higher = walk(morning, topM: 80, endM: 40);
     final cues = cuesFor(running, higher, [higher], now);
-    var v = Voice(pack);
+    final few = linesOf([('walk_saved', 'Uložená'), ('elevation_found', 'Stúpanie'), ('hilly_loop', 'Okruh')]);
+    var v = Voice(few);
     final first = v.say('a', cues, now);
-    expect(first, startsWith('Čo ide hore'));
+    expect(first, 'Okruh');
     expect(v.say('a', cues, now), first);
-    expect(v.say('b', cues, now), startsWith('Satelity'));
-    v = Voice(pack)..restore(v.memory);
-    expect(v.say('c', cues, now), startsWith('Nanajvýš'));
+    expect(v.say('b', cues, now), 'Stúpanie');
+    v = Voice(few)..restore(v.memory);
+    expect(v.say('c', cues, now), 'Uložená');
     expect(v.say('d', cues, now.add(const Duration(days: 13))), isNull);
     expect(v.say('d', cues, now.add(const Duration(days: 14))), first);
   });
@@ -129,9 +130,10 @@ void main() {
   test('pes sa spomenie len tomu, kto ho má', () {
     final cues = cuesFor(running, flat, [flat, hill], now);
     final v = Voice(pack);
-    expect(v.say('a', cues, now), isNull);
+    String all() => [for (var i = 0; i < 10; i++) v.say('$i', cues, now)].join();
+    expect(all(), isNot(contains('Pes')));
     v.hasDog = true;
-    expect(v.say('a', cues, now), startsWith('Druhá prechádzka dnes. Pes'));
+    expect(v.say('so psom', cues, now), startsWith('Druhá prechádzka dnes. Pes'));
     expect((Voice(pack)..restore(v.memory)).hasDog, isTrue);
   });
 
@@ -164,20 +166,15 @@ void main() {
 
   test('„tučko“ len s dovolením a pri nadváhe', () {
     const room = [('little_room', <String, String>{})];
-    for (final p in [Persona.komornik, Persona.hrdina]) {
+    for (final p in [Persona.komornik, Persona.hrdina, Persona.krcmar]) {
       final v = everyone()..chosen = p;
-      expect(v.say('a', room, now), isNull);
+      String all() => [for (var i = 0; i < 20; i++) v.say('$i', room, now)].join();
+      expect(all(), allOf(isNotEmpty, isNot(contains('tučko'))));
       v.teasing = true;
-      expect(v.say('a', room, now), isNull);
+      expect(all(), isNot(contains('tučko')));
       v.heavy = true;
-      expect(v.say('a', room, now), contains('tučko'));
+      expect(all(), contains('tučko'));
     }
-    // Krčmár má do tej istej situácie aj hlášky, ktoré o postave nie sú.
-    final v = everyone()..chosen = Persona.krcmar;
-    String all() => [for (var i = 0; i < 20; i++) v.say('$i', room, now)].join();
-    expect(all(), isNot(anyOf(contains('tučko'), contains('bruško'))));
-    v.teasing = v.heavy = true;
-    expect(all(), allOf(contains('tučko'), contains('bruško')));
   });
 
   test('kto v jazyku appky nemá hlášky, toho zastúpi komorník', () {

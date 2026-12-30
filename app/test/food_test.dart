@@ -1659,6 +1659,7 @@ void main() {
     }
 
     const run = 'Chcete výdatnejšiu večeru? Choďte si zabehať.';
+    app.voice.chosen = Persona.nobody;
     await eat(871.0 + app.movement.energyOn(app.today).round() - 300);
     expect(find.text('300 kcal'), findsOneWidget);
     expect(find.text(run), findsNothing);

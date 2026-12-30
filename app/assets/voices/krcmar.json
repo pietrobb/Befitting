@@ -428,8 +428,8 @@
     {
       "situation": "walk_start",
       "situation_sk": "Tlačidlo „Idem von“",
-      "en": "The book's open and the road's waiting like a creditor before payday. Off you go. I'm counting every step, and as a rule I only count money.",
-      "sk": "Kniha je otvorená a cesta čaká ako veriteľ pred výplatou. Choďte. Ja rátam každý krok, a to ja inak rátam len peniaze.",
+      "en": "The ledger's open and the road's waiting like a creditor before payday. Off you go. I'm counting every step, and as a rule I only count money.",
+      "sk": "Účtovná kniha je otvorená a cesta čaká ako veriteľ pred výplatou. Choďte. Ja rátam každý krok, a to ja inak rátam len peniaze.",
       "strong_language": false
     },
     {
@@ -456,8 +456,8 @@
     {
       "situation": "walk_done",
       "situation_sk": "Skončená prechádzka",
-      "en": "{km} km. It's no trek to California, but I know folks who in a whole year never got farther than from the bar to the spittoon.",
-      "sk": "{km} km. Nie je to cesta do Kalifornie, ale poznám ľudí, čo sa za celý rok nedostali ďalej než od pultu k pľuvadlu.",
+      "en": "It's no trek to California, but {km} km counts. I know folks who in a whole year never got farther than from the bar to the spittoon.",
+      "sk": "Cesta do Kalifornie to nie je, ale {km} km sa ráta. Poznám ľudí, čo sa za celý rok nedostali ďalej než od pultu k pľuvadlu.",
       "strong_language": false
     },
     {

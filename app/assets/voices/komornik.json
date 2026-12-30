@@ -331,6 +331,675 @@
       "sk": "Želáte si výdatnejšiu večeru? Choďte si zabehať, tučko.",
       "strong_language": false,
       "personal": true
+    },
+    {
+      "situation": "morning_weigh_in",
+      "situation_sk": "Ranné váženie",
+      "en": "The scale is ready. I recommend exhaling, though, as we both know, it does not help.",
+      "sk": "Váha je pripravená. Odporúčam vydýchnuť, hoci to, ako obaja vieme, nepomáha.",
+      "strong_language": false
+    },
+    {
+      "situation": "morning_weigh_in",
+      "situation_sk": "Ranné váženie",
+      "en": "The scale, if you please. In my former post a great many things were weighed this way, seldom voluntarily.",
+      "sk": "Váha, prosím. V mojom bývalom zamestnaní sa takto vážilo všeličo, no zriedka dobrovoľne.",
+      "strong_language": false
+    },
+    {
+      "situation": "morning_weigh_in",
+      "situation_sk": "Ranné váženie",
+      "en": "The morning weigh-in. You may remove the dressing gown. Do keep the dignity.",
+      "sk": "Ranné váženie. Župan smiete odložiť, dôstojnosť si, prosím, ponechajte.",
+      "strong_language": false
+    },
+    {
+      "situation": "morning_weigh_in",
+      "situation_sk": "Ranné váženie",
+      "en": "Whatever it says, tea will be served on time.",
+      "sk": "Nech ukáže čokoľvek, čaj bude načas.",
+      "strong_language": false
+    },
+    {
+      "situation": "morning_weigh_in",
+      "situation_sk": "Ranné váženie",
+      "en": "I took the liberty of warning the scale in advance. It says it will cope.",
+      "sk": "Dovolil som si váhu upozorniť vopred. Vraj to zvládne.",
+      "strong_language": false,
+      "personal": true
+    },
+    {
+      "situation": "first_entry",
+      "situation_sk": "Úplne prvý záznam",
+      "en": "Your first meal is on record. I have taken the liberty of opening a file on you.",
+      "sk": "Prvé jedlo je zapísané. Dovolil som si založiť vám spis.",
+      "strong_language": false
+    },
+    {
+      "situation": "first_entry",
+      "situation_sk": "Úplne prvý záznam",
+      "en": "Congratulations on the first entry. From now on, nobody can claim to have known nothing.",
+      "sk": "Blahoželám k prvému záznamu. Odteraz už nikto nemôže tvrdiť, že o ničom nevedel.",
+      "strong_language": false
+    },
+    {
+      "situation": "first_entry",
+      "situation_sk": "Úplne prvý záznam",
+      "en": "The diary is open. I have recorded everything and, as ever, seen nothing.",
+      "sk": "Denník je otvorený. Zapísal som všetko a nevidel som, ako vždy, nič.",
+      "strong_language": false
+    },
+    {
+      "situation": "first_entry",
+      "situation_sk": "Úplne prvý záznam",
+      "en": "You eat, I take notes. A similar arrangement once lasted me twelve years and one trial.",
+      "sk": "Vy jete, ja zapisujem. Podobná dohoda mi raz vydržala dvanásť rokov a jeden súdny proces.",
+      "strong_language": false
+    },
+    {
+      "situation": "first_entry",
+      "situation_sk": "Úplne prvý záznam",
+      "en": "I shall guard your first entry like my former employer's secrets. Better, that is.",
+      "sk": "Váš prvý záznam budem strážiť ako tajomstvá bývalého zamestnávateľa. Teda lepšie.",
+      "strong_language": false
+    },
+    {
+      "situation": "fat_missing",
+      "situation_sk": "Chýba tuk v zázname",
+      "en": "The record shows no fat. I should hate to suggest the pan is withholding something.",
+      "sk": "V zázname chýba tuk. Nerád by som naznačoval, že panvica niečo zatajuje.",
+      "strong_language": false
+    },
+    {
+      "situation": "fat_missing",
+      "situation_sk": "Chýba tuk v zázname",
+      "en": "May I ask about butter? This is not an interrogation. At an interrogation there would be a lamp.",
+      "sk": "Smiem sa spýtať na maslo? Nie je to výsluch. Pri výsluchu by svietila lampa.",
+      "strong_language": false
+    },
+    {
+      "situation": "fat_missing",
+      "situation_sk": "Chýba tuk v zázname",
+      "en": "A meal with no fat. Either a miracle or an oversight. I keep no record of miracles in this house.",
+      "sk": "Jedlo bez tuku. Buď zázrak, alebo opomenutie. Zázraky v tejto domácnosti neevidujem.",
+      "strong_language": false
+    },
+    {
+      "situation": "fat_missing",
+      "situation_sk": "Chýba tuk v zázname",
+      "en": "Oil or butter? A nod will do. I shall file it as an anonymous tip.",
+      "sk": "Olej alebo maslo? Stačí kývnuť. Zapíšem to ako anonymný tip.",
+      "strong_language": false
+    },
+    {
+      "situation": "fat_missing",
+      "situation_sk": "Chýba tuk v zázname",
+      "en": "A question about fat, if I may. The answer stays between us and the calorie table.",
+      "sk": "Otázka na tuk, ak smiem. Odpoveď zostane medzi nami a kalorickou tabuľkou.",
+      "strong_language": false
+    },
+    {
+      "situation": "fat_added",
+      "situation_sk": "Doplnený olej",
+      "en": "One spoon of oil added. Thank you. Honesty is seldom worn in these circles.",
+      "sk": "Lyžica oleja doplnená. Ďakujem. Poctivosť sa v týchto kruhoch nosí zriedka.",
+      "strong_language": false
+    },
+    {
+      "situation": "fat_added",
+      "situation_sk": "Doplnený olej",
+      "en": "Ten grams of oil. Recorded, signed, filed. No witnesses required.",
+      "sk": "Desať gramov oleja. Zapísané, podpísané, založené. Svedkov netreba.",
+      "strong_language": false
+    },
+    {
+      "situation": "fat_added",
+      "situation_sk": "Doplnený olej",
+      "en": "The oil is in the books. Allow me to admire how little room so many calories require.",
+      "sk": "Olej je v knihách. Dovoľte mi obdivovať, ako málo miesta zaberie toľko kalórií.",
+      "strong_language": false
+    },
+    {
+      "situation": "fat_added",
+      "situation_sk": "Doplnený olej",
+      "en": "One spoonful. I have seen smaller things change an entire verdict.",
+      "sk": "Jedna lyžica. Videl som menšie veci zmeniť celý rozsudok.",
+      "strong_language": false
+    },
+    {
+      "situation": "fat_added",
+      "situation_sk": "Doplnený olej",
+      "en": "Thank you. The accounts balance again, which is more than I could say of my previous workplace.",
+      "sk": "Ďakujem. Účty opäť sedia, čo som o svojom predošlom pracovisku povedať nemohol.",
+      "strong_language": false
+    },
+    {
+      "situation": "label_read",
+      "situation_sk": "Prečítaný obal",
+      "en": "The label has been read. Including the small print, which rather hoped to go unnoticed.",
+      "sk": "Obal je prečítaný. Aj to malé písmo, ktoré dúfalo, že si ho nikto nevšimne.",
+      "strong_language": false
+    },
+    {
+      "situation": "label_read",
+      "situation_sk": "Prečítaný obal",
+      "en": "Ingredients read. I shall refrain from comment. Which is, incidentally, a comment.",
+      "sk": "Zloženie je prečítané. Zdržím sa komentára. To je, mimochodom, tiež komentár.",
+      "strong_language": false
+    },
+    {
+      "situation": "label_read",
+      "situation_sk": "Prečítaný obal",
+      "en": "A photograph sufficed. Such information used to take a crowbar and two hours.",
+      "sk": "Stačila fotografia. Kedysi sme na také informácie potrebovali páčidlo a dve hodiny.",
+      "strong_language": false
+    },
+    {
+      "situation": "label_read",
+      "situation_sk": "Prečítaný obal",
+      "en": "Packaging studied. I shall now remove it discreetly. You never saw it.",
+      "sk": "Obal preštudovaný. Teraz ho diskrétne odnesiem. Vy ste ho nikdy nevideli.",
+      "strong_language": false
+    },
+    {
+      "situation": "label_read",
+      "situation_sk": "Prečítaný obal",
+      "en": "Done. I read quickly. One had to finish other people's post before the owner returned.",
+      "sk": "Hotovo. Čítam rýchlo. Cudziu poštu bolo kedysi treba dočítať, kým sa nevrátil majiteľ.",
+      "strong_language": false
+    },
+    {
+      "situation": "offline",
+      "situation_sk": "Bez internetu",
+      "en": "No connection. I shall hold the meal. I have experience with things that must briefly not exist.",
+      "sk": "Sme bez spojenia. Jedlo uschovám. Mám prax s vecami, ktoré musia chvíľu neexistovať.",
+      "strong_language": false
+    },
+    {
+      "situation": "offline",
+      "situation_sk": "Bez internetu",
+      "en": "No signal. In the East End we had a word for this. I shan't repeat it. It was short and apt.",
+      "sk": "Žiadny signál. V East Ende sme na to mali výraz. Nezopakujem ho. Bol krátky a výstižný.",
+      "strong_language": false
+    },
+    {
+      "situation": "offline",
+      "situation_sk": "Bez internetu",
+      "en": "The internet is silent. I shall note the meal in pencil, as in the old days. Pencil is easier to deny.",
+      "sk": "Internet mlčí. Jedlo si poznačím ceruzkou, ako za starých čias. Ceruzka sa ľahšie popiera.",
+      "strong_language": false
+    },
+    {
+      "situation": "offline",
+      "situation_sk": "Bez internetu",
+      "en": "The connection has dropped. Nothing is lost. It is merely that nobody knows yet. Ideal.",
+      "sk": "Spojenie vypadlo. Nič sa nestratilo, len o tom zatiaľ nikto nevie. Ideálny stav.",
+      "strong_language": false
+    },
+    {
+      "situation": "offline",
+      "situation_sk": "Bez internetu",
+      "en": "I am placing the entry in the safe until the internet returns. I do, naturally, know the combination.",
+      "sk": "Odkladám zápis do trezoru, kým sa internet nevráti. Kombináciu, pochopiteľne, poznám.",
+      "strong_language": false
+    },
+    {
+      "situation": "little_room",
+      "situation_sk": "Do cieľa zostáva menej než 300 kcal",
+      "en": "The reserve is thinning. I shall take the liberty of setting out your shoes. Discreetly, by the door.",
+      "sk": "Rezerva sa tenčí. Dovolím si pripraviť vám topánky. Nenápadne, pri dverách.",
+      "strong_language": false
+    },
+    {
+      "situation": "little_room",
+      "situation_sk": "Do cieľa zostáva menej než 300 kcal",
+      "en": "A modest remainder. A walk would enlarge it legally, which in my experience is a novelty.",
+      "sk": "Zostáva skromný zvyšok. Prechádzka ho rozšíri legálne, čo je v mojej praxi novinka.",
+      "strong_language": false
+    },
+    {
+      "situation": "little_room",
+      "situation_sk": "Do cieľa zostáva menej než 300 kcal",
+      "en": "The day goes on, the budget does not. I propose a short outing. I am holding the door.",
+      "sk": "Deň pokračuje, rozpočet sa kráti. Navrhujem krátku vychádzku. Dvere držím.",
+      "strong_language": false
+    },
+    {
+      "situation": "little_room",
+      "situation_sk": "Do cieľa zostáva menej než 300 kcal",
+      "en": "The calories are running out faster than the day. The solution is in the hall and has laces.",
+      "sk": "Kalórií ubúda rýchlejšie než dňa. Riešenie stojí v predsieni a má šnúrky.",
+      "strong_language": false
+    },
+    {
+      "situation": "little_room",
+      "situation_sk": "Do cieľa zostáva menej než 300 kcal",
+      "en": "The goal is near. May I remind you the pavement will hold you? I have checked.",
+      "sk": "Do cieľa je blízko. Smiem pripomenúť, že chodník vás unesie? Overil som si to.",
+      "strong_language": false,
+      "personal": true
+    },
+    {
+      "situation": "over_goal",
+      "situation_sk": "Prekročený denný cieľ",
+      "en": "The goal has been exceeded. The world stands, the china is intact. We carry on.",
+      "sk": "Cieľ je prekročený. Svet stojí, porcelán je celý. Pokračujeme.",
+      "strong_language": false
+    },
+    {
+      "situation": "over_goal",
+      "situation_sk": "Prekročený denný cieľ",
+      "en": "We have passed today's limit. I shall record it without adjectives.",
+      "sk": "Dnešný limit je za nami. Zapíšem to bez prídavných mien.",
+      "strong_language": false
+    },
+    {
+      "situation": "over_goal",
+      "situation_sk": "Prekročený denný cieľ",
+      "en": "Over the goal. May I point out that tomorrow starts from zero and I have no memory.",
+      "sk": "Nad cieľom. Pripomínam, že zajtra sa začína od nuly a ja nemám pamäť.",
+      "strong_language": false
+    },
+    {
+      "situation": "over_goal",
+      "situation_sk": "Prekročený denný cieľ",
+      "en": "We have left the goal behind. Should anyone ask, you were with me all day.",
+      "sk": "Cieľ sme nechali za sebou. Ak sa niekto opýta, celý deň ste boli so mnou.",
+      "strong_language": false
+    },
+    {
+      "situation": "over_goal",
+      "situation_sk": "Prekročený denný cieľ",
+      "en": "You have exceeded the goal. I suggest nothing dramatic. Drama is bad for the furniture.",
+      "sk": "Prekročili ste cieľ. Navrhujem nerobiť nič dramatické. Dráma škodí nábytku.",
+      "strong_language": false
+    },
+    {
+      "situation": "protein_reached",
+      "situation_sk": "Splnené bielkoviny",
+      "en": "The protein goal is met. Permit me a discreet round of applause. In gloves it makes no sound.",
+      "sk": "Bielkoviny sú splnené. Dovolím si diskrétne zatlieskať. V rukavičkách to nie je počuť.",
+      "strong_language": false
+    },
+    {
+      "situation": "protein_reached",
+      "situation_sk": "Splnené bielkoviny",
+      "en": "I knew gentlemen who would have hired you for such discipline with protein. I advise against it.",
+      "sk": "Poznal som pánov, ktorí by vás za takú disciplínu s bielkovinami zamestnali. Neodporúčam.",
+      "strong_language": false
+    },
+    {
+      "situation": "protein_reached",
+      "situation_sk": "Splnené bielkoviny",
+      "en": "You may stop chewing with such determination. There is protein enough.",
+      "sk": "Môžete prestať žuť s takým odhodlaním. Bielkovín je dosť.",
+      "strong_language": false
+    },
+    {
+      "situation": "protein_reached",
+      "situation_sk": "Splnené bielkoviny",
+      "en": "Protein goal achieved. You may spend the rest of the day as a person, not a bodybuilder.",
+      "sk": "Cieľ bielkovín splnený. Zvyšok dňa smiete stráviť ako človek, nie ako kulturista.",
+      "strong_language": false
+    },
+    {
+      "situation": "protein_reached",
+      "situation_sk": "Splnené bielkoviny",
+      "en": "For the record: the protein goal is met, but I shall still be the one carrying the luggage.",
+      "sk": "Pre poriadok: bielkoviny sú splnené, no kufre budem aj tak nosiť ja.",
+      "strong_language": false
+    },
+    {
+      "situation": "day_closed",
+      "situation_sk": "Uzavretý deň",
+      "en": "I have asked the refrigerator to receive no callers until morning. It has promised discretion.",
+      "sk": "Chladničku som požiadal, aby do rána nikoho neprijímala. Prisľúbila diskrétnosť.",
+      "strong_language": false
+    },
+    {
+      "situation": "day_closed",
+      "situation_sk": "Uzavretý deň",
+      "en": "The day is written up. A clean case. No traces, apart from crumbs.",
+      "sk": "Dnešok je spísaný. Čistý prípad. Žiadne stopy, okrem omrviniek.",
+      "strong_language": false
+    },
+    {
+      "situation": "day_closed",
+      "situation_sk": "Uzavretý deň",
+      "en": "Good night. The diary is locked. I hold the key, which ought to reassure you. Or the reverse.",
+      "sk": "Dobrú noc. Denník je zamknutý. Kľúč mám ja, čo by vás malo upokojiť. Alebo naopak.",
+      "strong_language": false
+    },
+    {
+      "situation": "day_closed",
+      "situation_sk": "Uzavretý deň",
+      "en": "Closed. The cutlery is counted, the calories likewise. Both tally, which seldom happens to me.",
+      "sk": "Uzavreté. Príbory spočítané, kalórie tiež. Oboje sedí, čo sa mi nestáva často.",
+      "strong_language": false
+    },
+    {
+      "situation": "day_closed",
+      "situation_sk": "Uzavretý deň",
+      "en": "The kitchen is closed. Good night to you and to your appetite. To the latter more firmly.",
+      "sk": "Kuchyňa má záverečnú. Dobrú noc vám aj vášmu apetítu. Jemu dôraznejšie.",
+      "strong_language": false
+    },
+    {
+      "situation": "walk_start",
+      "situation_sk": "Tlačidlo „Idem von“",
+      "en": "Excellent. I have held the door and I am counting the steps. The rest, I fear, is up to you.",
+      "sk": "Výborne. Dvere som podržal, kroky počítam. Zvyšok je, obávam sa, na vás.",
+      "strong_language": false
+    },
+    {
+      "situation": "walk_start",
+      "situation_sk": "Tlačidlo „Idem von“",
+      "en": "The outing has begun. I took the liberty of ordering the fresh air in advance.",
+      "sk": "Vychádzka sa začala. Čerstvý vzduch som si dovolil objednať vopred.",
+      "strong_language": false
+    },
+    {
+      "situation": "walk_start",
+      "situation_sk": "Tlačidlo „Idem von“",
+      "en": "We are going out. I do not know the route. A pleasant change. I usually knew the escape route too.",
+      "sk": "Ideme von. Trasu nepoznám, čo je príjemná zmena. Obvykle som poznal aj únikovú.",
+      "strong_language": false
+    },
+    {
+      "situation": "walk_start",
+      "situation_sk": "Tlačidlo „Idem von“",
+      "en": "I have noted the time of departure. The time of return I leave open, optimistically.",
+      "sk": "Zapísal som čas odchodu. Čas návratu nechávam otvorený, s optimizmom.",
+      "strong_language": false
+    },
+    {
+      "situation": "walk_start",
+      "situation_sk": "Tlačidlo „Idem von“",
+      "en": "Off for a walk. I have informed the sofa you will return. It took the news coldly.",
+      "sk": "Na prechádzku. Gauč som informoval, že sa vrátite. Prijal to chladne.",
+      "strong_language": false
+    },
+    {
+      "situation": "walk_done",
+      "situation_sk": "Skončená prechádzka",
+      "en": "Completed on time and without witnesses. {km} km. Exemplary work.",
+      "sk": "Dokončené včas a bez svedkov. {km} km. Ukážková práca.",
+      "strong_language": false
+    },
+    {
+      "situation": "walk_done",
+      "situation_sk": "Skončená prechádzka",
+      "en": "{km} km added to the record. Nobody followed you. Apart from me, that is.",
+      "sk": "Do záznamu pribudlo {km} km. Nikto vás nesledoval. Teda okrem mňa.",
+      "strong_language": false
+    },
+    {
+      "situation": "walk_done",
+      "situation_sk": "Skončená prechádzka",
+      "en": "An ordinary walk, you say. Nothing in my file is ordinary. {km} km.",
+      "sk": "Obyčajná prechádzka, vravíte. V mojom spise nie je nič obyčajné. {km} km.",
+      "strong_language": false
+    },
+    {
+      "situation": "walk_done",
+      "situation_sk": "Skončená prechádzka",
+      "en": "Walk concluded. I have recorded the distance, the time and one admiring nod.",
+      "sk": "Prechádzka skončená. Zaznamenal som vzdialenosť, čas a jedno obdivné prikývnutie.",
+      "strong_language": false
+    },
+    {
+      "situation": "walk_done",
+      "situation_sk": "Skončená prechádzka",
+      "en": "I record every metre. Thorough records once cost me five years. The habit remained.",
+      "sk": "Zapisujem každý meter. Dôkladné záznamy ma raz stáli päť rokov. Zvyk mi zostal.",
+      "strong_language": false
+    },
+    {
+      "situation": "long_walk",
+      "situation_sk": "Dlhá prechádzka",
+      "en": "{km} km. For such a distance we used to take a car. Usually someone else's.",
+      "sk": "{km} km. Na takú vzdialenosť sme kedysi brali auto. Väčšinou cudzie.",
+      "strong_language": false
+    },
+    {
+      "situation": "long_walk",
+      "situation_sk": "Dlhá prechádzka",
+      "en": "That is no longer a walk, that is a relocation. {km} km, recorded with respect.",
+      "sk": "To už nie je prechádzka, to je premiestnenie. {km} km zapisujem s úctou.",
+      "strong_language": false
+    },
+    {
+      "situation": "long_walk",
+      "situation_sk": "Dlhá prechádzka",
+      "en": "I have taken the liberty of cancelling today's guilt. After {km} km you shall not need it.",
+      "sk": "Vaše dnešné výčitky som si dovolil zrušiť. Po {km} km ich nebudete potrebovať.",
+      "strong_language": false
+    },
+    {
+      "situation": "long_walk",
+      "situation_sk": "Dlhá prechádzka",
+      "en": "Such a feat calls for a standing ovation. I am always standing, of course, but this time I mean it.",
+      "sk": "Takýto výkon si žiada potlesk postojačky. Stojím, pravda, vždy, ale teraz úprimne.",
+      "strong_language": false
+    },
+    {
+      "situation": "long_walk",
+      "situation_sk": "Dlhá prechádzka",
+      "en": "After {km} km, I venture your trousers will notice before you do.",
+      "sk": "Po {km} km odhadujem, že nohavice si to všimnú skôr než vy.",
+      "strong_language": false,
+      "personal": true
+    },
+    {
+      "situation": "steep_climb",
+      "situation_sk": "Prudké stúpanie",
+      "en": "Ascent completed. I merely observe that a lift would have been less dignified.",
+      "sk": "Stúpanie zdolané. Poznamenávam len, že výťah by bol menej dôstojný.",
+      "strong_language": false
+    },
+    {
+      "situation": "steep_climb",
+      "situation_sk": "Prudké stúpanie",
+      "en": "I used to carry safes up staircases. A hill is worse. Stairs at least have a banister.",
+      "sk": "Kedysi som nosil po schodoch trezory. Kopec je horší. Schody majú aspoň zábradlie.",
+      "strong_language": false
+    },
+    {
+      "situation": "steep_climb",
+      "situation_sk": "Prudké stúpanie",
+      "en": "A steep ascent. I have known judges considerably less inclined.",
+      "sk": "Strmé stúpanie. Poznal som sudcov, ktorí boli naklonení oveľa menej.",
+      "strong_language": false
+    },
+    {
+      "situation": "steep_climb",
+      "situation_sk": "Prudké stúpanie",
+      "en": "Uphill, and without complaint. I noted the complaints on your behalf. There are three.",
+      "sk": "Hore kopcom, a bez sťažností. Sťažnosti som si dovolil zapísať za vás. Sú tri.",
+      "strong_language": false
+    },
+    {
+      "situation": "steep_climb",
+      "situation_sk": "Prudké stúpanie",
+      "en": "If I may be candid for a moment: that was, with respect, a most ill-mannered hill. Congratulations.",
+      "sk": "Ak smiem byť na okamih úprimný: to bol, s dovolením, mimoriadne nezdvorilý kopec. Blahoželám.",
+      "strong_language": false
+    },
+    {
+      "situation": "hilly_loop",
+      "situation_sk": "Okruh so stúpaním aj klesaním",
+      "en": "Loop closed. You have returned to the scene, and yet there is nothing to hold against you.",
+      "sk": "Okruh uzavretý. Vrátili ste sa na miesto činu, a predsa vám niet čo vyčítať.",
+      "strong_language": false
+    },
+    {
+      "situation": "hilly_loop",
+      "situation_sk": "Okruh so stúpaním aj klesaním",
+      "en": "Up, down and back to the start. In accounting that would be zero. In the legs it is not.",
+      "sk": "Hore, dole a späť na začiatok. V účtovníctve by to bola nula. V nohách nie.",
+      "strong_language": false
+    },
+    {
+      "situation": "hilly_loop",
+      "situation_sk": "Okruh so stúpaním aj klesaním",
+      "en": "You have called on the hill from both sides. A courtesy few find the time to pay.",
+      "sk": "Kopec ste navštívili z oboch strán. Zdvorilosť, na akú si málokto nájde čas.",
+      "strong_language": false
+    },
+    {
+      "situation": "hilly_loop",
+      "situation_sk": "Okruh so stúpaním aj klesaním",
+      "en": "You left and returned to the very same spot. I know of nothing better for an alibi.",
+      "sk": "Odišli ste a vrátili ste sa na to isté miesto. Pre alibi nič lepšie nepoznám.",
+      "strong_language": false
+    },
+    {
+      "situation": "hilly_loop",
+      "situation_sk": "Okruh so stúpaním aj klesaním",
+      "en": "Everything is back in its place. Nothing missing, nothing added. Only the calves have questions.",
+      "sk": "Všetko je na pôvodnom mieste. Nič nezmizlo, nič nepribudlo, len lýtka majú otázky.",
+      "strong_language": false
+    },
+    {
+      "situation": "second_walk",
+      "situation_sk": "Druhá prechádzka za deň",
+      "en": "I begin to suspect you are doing this on purpose. A second outing in one day.",
+      "sk": "Začínam mať podozrenie, že to robíte úmyselne. Druhá vychádzka za deň.",
+      "strong_language": false
+    },
+    {
+      "situation": "second_walk",
+      "situation_sk": "Druhá prechádzka za deň",
+      "en": "Out again. The neighbours will start to think you are casing something.",
+      "sk": "Opäť von. Susedia si začnú myslieť, že niečo obhliadate.",
+      "strong_language": false
+    },
+    {
+      "situation": "second_walk",
+      "situation_sk": "Druhá prechádzka za deň",
+      "en": "Twice in one day. I had no time to polish the shoes, for which I blame the shoes exclusively.",
+      "sk": "Druhýkrát za deň. Topánky som nestihol vyleštiť, čo si dovolím vyčítať výlučne im.",
+      "strong_language": false
+    },
+    {
+      "situation": "second_walk",
+      "situation_sk": "Druhá prechádzka za deň",
+      "en": "Another walk. I am amending the schedule. The item 'sofa' is postponed indefinitely.",
+      "sk": "Ďalšia prechádzka. Upravujem rozvrh. Položku „gauč“ presúvam na neurčito.",
+      "strong_language": false
+    },
+    {
+      "situation": "second_walk",
+      "situation_sk": "Druhá prechádzka za deň",
+      "en": "Leaving again. The door handle is still warm.",
+      "sk": "Znova odchádzame. Kľučka je ešte teplá.",
+      "strong_language": false
+    },
+    {
+      "situation": "indoor_movement",
+      "situation_sk": "Pohyb doma",
+      "en": "{minutes} around the flat. Nobody saw a thing. I did, and I wrote it down.",
+      "sk": "{minutes} po byte. Nikto nič nevidel. Ja áno, a zapísal som to.",
+      "strong_language": false
+    },
+    {
+      "situation": "indoor_movement",
+      "situation_sk": "Pohyb doma",
+      "en": "Indoor walking, {minutes}. I used to pace the very same route before every raid.",
+      "sk": "Chôdza v interiéri, {minutes}. Rovnakú trasu som absolvoval pred každou raziou.",
+      "strong_language": false
+    },
+    {
+      "situation": "indoor_movement",
+      "situation_sk": "Pohyb doma",
+      "en": "The flat does, may I mention, have a door. But {minutes} between the walls counts as well.",
+      "sk": "Byt má, dovolím si pripomenúť, aj dvere. Medzi stenami sa však ráta tiež: {minutes}.",
+      "strong_language": false
+    },
+    {
+      "situation": "indoor_movement",
+      "situation_sk": "Pohyb doma",
+      "en": "Around the flat, {minutes}. The furniture gave way most reluctantly. I shall have a word with it.",
+      "sk": "Po byte, {minutes}. Nábytok vám ustupoval len veľmi neochotne. Pohovorím s ním.",
+      "strong_language": false
+    },
+    {
+      "situation": "indoor_movement",
+      "situation_sk": "Pohyb doma",
+      "en": "A domestic outing, {minutes}. Weather settled, views familiar, escort discreet.",
+      "sk": "Domáca vychádzka, {minutes}. Počasie stále, výhľad známy, sprievod diskrétny.",
+      "strong_language": false
+    },
+    {
+      "situation": "tracking_stopped_by_system",
+      "situation_sk": "Systém vypol sledovanie",
+      "en": "The telephone has stopped tracking you. I have not, but my testimony does not count in the diary.",
+      "sk": "Telefón prestal sledovať váš pohyb. Ja nie, no moje svedectvo sa do denníka neráta.",
+      "strong_language": false
+    },
+    {
+      "situation": "tracking_stopped_by_system",
+      "situation_sk": "Systém vypol sledovanie",
+      "en": "The system has cut off tracking. Do switch it on. Without it I am guessing, and guessing is undignified.",
+      "sk": "Systém prerušil sledovanie. Zapnite ho, prosím. Bez neho len hádam a hádať je nedôstojné.",
+      "strong_language": false
+    },
+    {
+      "situation": "tracking_stopped_by_system",
+      "situation_sk": "Systém vypol sledovanie",
+      "en": "The telephone has decided to see nothing. I know the approach, but from a device it is cheek. Switch it on.",
+      "sk": "Telefón sa rozhodol nič nevidieť. Ten prístup poznám, no od prístroja je to drzosť. Zapnite sledovanie.",
+      "strong_language": false
+    },
+    {
+      "situation": "tracking_stopped_by_system",
+      "situation_sk": "Systém vypol sledovanie",
+      "en": "Movement tracking has gone dark. Kindly switch it on. I have lost sight of you, and I dislike that.",
+      "sk": "Sledovanie pohybu zhaslo. Prosím o zapnutie. Stratil som vás z dohľadu a to nemám rád.",
+      "strong_language": false
+    },
+    {
+      "situation": "tracking_stopped_by_system",
+      "situation_sk": "Systém vypol sledovanie",
+      "en": "I am counting the steps myself, the telephone having stopped. At the seventieth the tea interrupted me. Do switch it on.",
+      "sk": "Kroky počítam zatiaľ sám, telefón prestal. Pri sedemdesiatom ma však vyrušil čaj. Zapnite ho, prosím.",
+      "strong_language": false
+    },
+    {
+      "situation": "monthly_overview",
+      "situation_sk": "Mesačný prehľad",
+      "en": "The monthly review. Sweets placed in the top three. I shall refrain from congratulating them.",
+      "sk": "Mesačný prehľad. Sladké sa umiestnilo v prvej trojke. Dovolím si mu neblahoželať.",
+      "strong_language": false
+    },
+    {
+      "situation": "monthly_overview",
+      "situation_sk": "Mesačný prehľad",
+      "en": "Sweets stand out in the monthly review. I imply nothing. I merely raise an eyebrow. Slightly.",
+      "sk": "V prehľade za mesiac vyniká sladké. Nič nenaznačujem. Len dvíham obočie. Mierne.",
+      "strong_language": false
+    },
+    {
+      "situation": "monthly_overview",
+      "situation_sk": "Mesačný prehľad",
+      "en": "Sweets have built themselves quite a position this month. I know families who took longer.",
+      "sk": "Za mesiac si u vás sladké vybudovalo postavenie. Poznám rodiny, ktorým to trvalo dlhšie.",
+      "strong_language": false
+    },
+    {
+      "situation": "monthly_overview",
+      "situation_sk": "Mesačný prehľad",
+      "en": "Sweets are in the top three. I propose that from next month we stop calling them 'a little something'.",
+      "sk": "Sladké je v prvej trojke. Navrhujem, aby sme mu od budúceho mesiaca prestali hovoriť „drobnosť“.",
+      "strong_language": false
+    },
+    {
+      "situation": "monthly_overview",
+      "situation_sk": "Mesačný prehľad",
+      "en": "Sweets are among the top three. I have ordered a sturdier chair. Purely as a precaution.",
+      "sk": "Medzi prvými tromi je sladké. Dovolil som si objednať pevnejšiu stoličku. Čisto preventívne.",
+      "strong_language": false,
+      "personal": true
     }
   ]
 }
