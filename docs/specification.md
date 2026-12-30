@@ -11,7 +11,7 @@ The app should answer one question: why your weight is moving or standing still.
 - **A meal in 20 seconds.** Dictated text or a photo, one confirmation, done.
 - **Movement without tapping.** Walking is recognised and recorded by itself, including the ascent.
 - **Every number has an origin.** Each value shows whether it comes from a label, a database, an AI estimate or was entered by hand.
-- **Measurement beats estimate.** The goal is adjusted to the real expenditure. Recorded movement raises it only by what exceeds the usual movement already included in it.
+- **Measurement beats estimate.** The goal is adjusted to the real expenditure. Each day starts at the goal for a sedentary day, and all recorded movement is added to it, so the planned deficit stays the same every day. The starting goal never falls below the safe intake limit.
 - **The data belongs to the user.** No account, ads or analytics. Everything can be exported.
 - **A matter-of-fact tone.** The app shows numbers, it does not scold and gives no badges.
 

@@ -981,6 +981,8 @@
  "Šliapnite na to.": "さあ、お乗りください。",
  "Opraviť alebo zmazať sa dá meranie za posledných 7 dní.": "直近7日間の測定は修正または削除できます。",
  "Z jedla je odobraté: {0}": "食事から外しました：{0}",
+ "Cieľ bez pohybu": "運動なしの目標",
+ "Počíta s vaším bežným pohybom. Deň sa začína na {0} kcal a zaznamenaný pohyb cieľ zvyšuje.": "普段の運動を含みます。1 日は {0} kcal から始まり、記録された運動の分だけ目標が増えます。",
  "Cieľ zvýšený za pohyb": "運動による目標の増加",
  "Bežný pohyb za {0} kcal je už v dennom cieli, zvyšuje ho len to, čo je navyše.": "普段の運動 {0} kcal は1日の目標に含まれています。それを超えた分だけ目標が増えます。",
  "Dáta sa neotvorili": "データを開けませんでした",

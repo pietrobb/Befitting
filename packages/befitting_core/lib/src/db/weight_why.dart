@@ -255,7 +255,7 @@ extension WeightWhyDb on BefittingDb {
     final from = today.subtract(const Duration(days: 28));
     final p = await profile();
     final resting = await restingAt(DateTime(today.year, today.month, today.day, 12));
-    final included = (await usualOn(today, today: today))?.movement;
+    final usual = await usualOn(today, today: today);
     return explainWeight(
       today: today,
       weights: await measuresByDay(MeasureKind.weight, from, today),
@@ -269,7 +269,9 @@ extension WeightWhyDb on BefittingDb {
               resting: resting,
               movement: movement,
             ).spent.toDouble(),
-      goal: p.goalKcal == null ? null : (movement) => p.goalKcal! + goalBonus(movement: movement, included: included),
+      goal: p.goalKcal == null
+          ? null
+          : (movement) => DayGoal(p.goalKcal!, usual: usual, sex: p.sex, movement: movement).kcal.toDouble(),
     );
   }
 }

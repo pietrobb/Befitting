@@ -981,6 +981,8 @@
  "Šliapnite na to.": "请站上来。",
  "Opraviť alebo zmazať sa dá meranie za posledných 7 dní.": "最近 7 天的测量可以更正或删除。",
  "Z jedla je odobraté: {0}": "已从这餐中移除：{0}",
+ "Cieľ bez pohybu": "不含运动的目标",
+ "Počíta s vaším bežným pohybom. Deň sa začína na {0} kcal a zaznamenaný pohyb cieľ zvyšuje.": "已计入您平时的运动。每天从 {0} 千卡开始，记录到的运动会提高目标。",
  "Cieľ zvýšený za pohyb": "因运动提高的目标",
  "Bežný pohyb za {0} kcal je už v dennom cieli, zvyšuje ho len to, čo je navyše.": "平时的运动 {0} 千卡已包含在每日目标中，只有超出的部分才会提高目标。",
  "Dáta sa neotvorili": "数据无法打开",

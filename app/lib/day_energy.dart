@@ -11,7 +11,7 @@ class DayEnergyCard extends StatelessWidget {
     required this.usual,
     required this.eaten,
     required this.planned,
-    required this.bonus,
+    required this.goal,
     required this.open,
     required this.onProfile,
     super.key,
@@ -29,8 +29,8 @@ class DayEnergyCard extends StatelessWidget {
   /// Bežná spotreba mínus denný cieľ, `null` bez cieľa.
   final int? planned;
 
-  /// O koľko je cieľ dňa vyšší za pohyb, `null` bez cieľa.
-  final int? bonus;
+  /// `null` = cieľ nie je zadaný.
+  final DayGoal? goal;
 
   /// Deň ešte trvá.
   final bool open;
@@ -64,7 +64,6 @@ class DayEnergyCard extends StatelessWidget {
   );
 
   List<Widget> _rows(DayEnergy e, UsualDay u) {
-    final included = u.movement.round();
     final balance = eaten == null ? null : e.spent - eaten!;
     return [
       _row(tr('V pokoji, aj celý deň v posteli'), _kcal(e.resting)),
@@ -80,12 +79,15 @@ class DayEnergyCard extends StatelessWidget {
         (planned ?? 0) < 0 ? tr('Nastavený prebytok') : tr('Nastavený deficit'),
         planned == null ? tr('zadať') : _kcal(planned!.abs()),
       ),
-      if ((bonus ?? 0) > 0) _row(tr('Cieľ zvýšený za pohyb'), '+ ${_kcal(bonus!)}'),
-      if (bonus != null && e.movement > 0 && included > 0)
-        Text(
-          tr('Bežný pohyb za {0} kcal je už v dennom cieli, zvyšuje ho len to, čo je navyše.', [grouped(included)]),
-          style: body(13),
-        ),
+      if (goal case final g?) ...[
+        _row(tr('Cieľ bez pohybu'), _kcal(g.base)),
+        if (g.added > 0) _row(tr('Cieľ zvýšený za pohyb'), '+ ${_kcal(g.added)}'),
+        if (e.movement > 0 && g.covered > 0)
+          Text(
+            tr('Bežný pohyb za {0} kcal je už v dennom cieli, zvyšuje ho len to, čo je navyše.', [grouped(g.covered)]),
+            style: body(13),
+          ),
+      ],
       Text(
         u.measured == null
             ? tr(

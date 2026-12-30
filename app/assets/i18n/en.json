@@ -987,6 +987,8 @@
  "Šliapnite na to.": "Step on it.",
  "Opraviť alebo zmazať sa dá meranie za posledných 7 dní.": "Measurements from the last 7 days can be corrected or deleted.",
  "Z jedla je odobraté: {0}": "Removed from the meal: {0}",
+ "Cieľ bez pohybu": "Goal without activity",
+ "Počíta s vaším bežným pohybom. Deň sa začína na {0} kcal a zaznamenaný pohyb cieľ zvyšuje.": "Includes your usual activity. The day starts at {0} kcal and recorded activity raises the goal.",
  "Cieľ zvýšený za pohyb": "Goal raised for activity",
  "Bežný pohyb za {0} kcal je už v dennom cieli, zvyšuje ho len to, čo je navyše.": "Your usual activity of {0} kcal is already in the daily goal, only what goes beyond it raises the goal.",
  "Dáta sa neotvorili": "The data did not open",

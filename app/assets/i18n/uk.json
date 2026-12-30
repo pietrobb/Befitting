@@ -993,6 +993,8 @@
  "Šliapnite na to.": "Сміливо ставайте.",
  "Opraviť alebo zmazať sa dá meranie za posledných 7 dní.": "Виправити або видалити можна вимірювання за останні 7 днів.",
  "Z jedla je odobraté: {0}": "Вилучено зі страви: {0}",
+ "Cieľ bez pohybu": "Ціль без руху",
+ "Počíta s vaším bežným pohybom. Deň sa začína na {0} kcal a zaznamenaný pohyb cieľ zvyšuje.": "Враховує ваш звичайний рух. День починається з {0} ккал, а записаний рух збільшує ціль.",
  "Cieľ zvýšený za pohyb": "Ціль збільшено за рух",
  "Bežný pohyb za {0} kcal je už v dennom cieli, zvyšuje ho len to, čo je navyše.": "Звичайний рух на {0} ккал уже враховано в денній цілі, її збільшує лише те, що понад це.",
  "Dáta sa neotvorili": "Дані не відкрилися",

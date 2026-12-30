@@ -987,6 +987,8 @@
  "Šliapnite na to.": "Op på vægten.",
  "Opraviť alebo zmazať sa dá meranie za posledných 7 dní.": "Målinger fra de seneste 7 dage kan rettes eller slettes.",
  "Z jedla je odobraté: {0}": "Fjernet fra måltidet: {0}",
+ "Cieľ bez pohybu": "Mål uden bevægelse",
+ "Počíta s vaším bežným pohybom. Deň sa začína na {0} kcal a zaznamenaný pohyb cieľ zvyšuje.": "Regner med din almindelige bevægelse. Dagen starter på {0} kcal, og registreret bevægelse hæver målet.",
  "Cieľ zvýšený za pohyb": "Mål hævet for bevægelse",
  "Bežný pohyb za {0} kcal je už v dennom cieli, zvyšuje ho len to, čo je navyše.": "Almindelig bevægelse på {0} kcal er allerede med i dagsmålet, kun det ekstra hæver det.",
  "Dáta sa neotvorili": "Dataene kunne ikke åbnes",

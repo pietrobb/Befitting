@@ -987,6 +987,8 @@
  "Šliapnite na to.": "Stap er maar op.",
  "Opraviť alebo zmazať sa dá meranie za posledných 7 dní.": "Metingen van de laatste 7 dagen kunnen worden verbeterd of verwijderd.",
  "Z jedla je odobraté: {0}": "Uit de maaltijd gehaald: {0}",
+ "Cieľ bez pohybu": "Doel zonder beweging",
+ "Počíta s vaším bežným pohybom. Deň sa začína na {0} kcal a zaznamenaný pohyb cieľ zvyšuje.": "Houdt rekening met uw gewone beweging. De dag begint op {0} kcal en geregistreerde beweging verhoogt het doel.",
  "Cieľ zvýšený za pohyb": "Doel verhoogd door beweging",
  "Bežný pohyb za {0} kcal je už v dennom cieli, zvyšuje ho len to, čo je navyše.": "Gewone beweging van {0} kcal zit al in het dagdoel, alleen wat daar bovenop komt verhoogt het.",
  "Dáta sa neotvorili": "De gegevens gingen niet open",

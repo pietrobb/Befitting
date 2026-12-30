@@ -81,7 +81,7 @@ void main() {
     expect(((sent['today']! as Map)['favorites'] as List).map((f) => (f as Map)['name']), ['D', 'A', 'B']);
   });
 
-  test('cieľ vo widgete zvýši pohyb navyše', () async {
+  test('cieľ vo widgete začína bez pohybu a zvýši ho celý pohyb', () async {
     await app.db.setWeight(100, DateTime.now());
     await app.db.saveProfile(
       (await app.db.profile()).copyWith(
@@ -92,7 +92,7 @@ void main() {
       ),
     );
     await app.tellPhone();
-    expect(sent['today'], containsPair('goal', 2000));
+    expect(sent['today'], containsPair('goal', 2000 - 329));
     await app.db
         .into(app.db.activities)
         .insert(

@@ -981,6 +981,8 @@
  "Šliapnite na to.": "Lépjen rá bátran.",
  "Opraviť alebo zmazať sa dá meranie za posledných 7 dní.": "Az utolsó 7 nap mérései javíthatók vagy törölhetők.",
  "Z jedla je odobraté: {0}": "Kivéve az étkezésből: {0}",
+ "Cieľ bez pohybu": "Cél mozgás nélkül",
+ "Počíta s vaším bežným pohybom. Deň sa začína na {0} kcal a zaznamenaný pohyb cieľ zvyšuje.": "A szokásos mozgásával számol. A nap {0} kcal értékről indul, és a rögzített mozgás emeli a célt.",
  "Cieľ zvýšený za pohyb": "A cél emelése a mozgásért",
  "Bežný pohyb za {0} kcal je už v dennom cieli, zvyšuje ho len to, čo je navyše.": "A szokásos, {0} kcal értékű mozgás már benne van a napi célban, csak az ezen felüli emeli.",
  "Dáta sa neotvorili": "Az adatok nem nyíltak meg",

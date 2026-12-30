@@ -93,6 +93,7 @@ class _ProfilePageState extends State<ProfilePage> {
 
     final (spent, measured) = (_usual?.kcal, _usual?.measured);
     final goal = p.goalKcal;
+    final still = goal == null ? null : DayGoal(goal, usual: _usual, sex: p.sex, movement: 0).kcal;
     final warnings = goal == null || p.sex == null || _weight == null
         ? const <GoalWarning>{}
         : goalWarnings(p.sex!, goalKcal: goal, spentKcal: spent ?? goal, weightKg: _weight!);
@@ -153,6 +154,13 @@ class _ProfilePageState extends State<ProfilePage> {
         goal == null ? null : '${grouped(goal.round())} ${tr('kcal')}',
         () => ask(tr('Kalórie za deň'), 'kcal', goal, 500, 10000, (v) => p.copyWith(goalKcal: Value(v))),
       ),
+      if (still != null && still < goal!.round())
+        Text(
+          tr('Počíta s vaším bežným pohybom. Deň sa začína na {0} kcal a zaznamenaný pohyb cieľ zvyšuje.', [
+            grouped(still),
+          ]),
+          style: body(14),
+        ),
       SettingsValue(
         tr('Bielkoviny za deň'),
         p.goalProteinG == null ? null : '${p.goalProteinG!.round()} ${tr('g')}',

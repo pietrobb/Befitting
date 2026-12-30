@@ -204,7 +204,7 @@ class _TodayPageState extends State<TodayPage> with WidgetsBindingObserver {
     final open = _meals.length - eaten.length;
     final total = eaten.fold(const Nutrients(), (s, m) => s + m.total);
     final goal = _profile?.goalKcal;
-    final bonus = goalBonus(movement: _moved, included: _usual?.movement);
+    final dayGoal = goal == null ? null : DayGoal(goal, usual: _usual, sex: _profile?.sex, movement: _moved);
     final line = _app.say('today ${dayKey(_day)}${_closed ? ' closed' : ''}', _cues());
     return AnnotatedRegion<SystemUiOverlayStyle>(
       value: Palette.overlay,
@@ -232,7 +232,7 @@ class _TodayPageState extends State<TodayPage> with WidgetsBindingObserver {
                               constraints: const BoxConstraints(maxWidth: 420),
                               child: Cloche(
                                 meals: [for (final m in eaten) m.total.kcal],
-                                goal: goal == null ? null : goal + bonus,
+                                goal: dayGoal?.kcal.toDouble(),
                                 onGoal: () => _push(ProfilePage(_app)),
                               ),
                             ),
@@ -264,7 +264,7 @@ class _TodayPageState extends State<TodayPage> with WidgetsBindingObserver {
                                   eaten: eaten.isEmpty && !_closed ? null : total.kcal.round(),
                                   usual: _usual,
                                   planned: goal == null || _usual == null ? null : _usual!.kcal.round() - goal.round(),
-                                  bonus: goal == null ? null : bonus,
+                                  goal: dayGoal,
                                   open: _day == _app.today && !_closed,
                                   onProfile: () => _push(ProfilePage(_app)),
                                 ),

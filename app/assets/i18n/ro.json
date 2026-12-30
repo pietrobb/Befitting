@@ -993,6 +993,8 @@
  "Šliapnite na to.": "Urcați cu încredere.",
  "Opraviť alebo zmazať sa dá meranie za posledných 7 dní.": "Se pot corecta sau șterge măsurătorile din ultimele 7 zile.",
  "Z jedla je odobraté: {0}": "Scos din masă: {0}",
+ "Cieľ bez pohybu": "Obiectiv fără mișcare",
+ "Počíta s vaším bežným pohybom. Deň sa začína na {0} kcal a zaznamenaný pohyb cieľ zvyšuje.": "Ține cont de mișcarea dvs. obișnuită. Ziua începe la {0} kcal, iar mișcarea înregistrată mărește obiectivul.",
  "Cieľ zvýšený za pohyb": "Obiectiv mărit pentru mișcare",
  "Bežný pohyb za {0} kcal je už v dennom cieli, zvyšuje ho len to, čo je navyše.": "Mișcarea obișnuită de {0} kcal este deja în obiectivul zilnic, îl mărește doar ce este în plus.",
  "Dáta sa neotvorili": "Datele nu s-au deschis",

@@ -987,6 +987,8 @@
  "Šliapnite na to.": "Allez, on monte.",
  "Opraviť alebo zmazať sa dá meranie za posledných 7 dní.": "Les mesures des 7 derniers jours peuvent être corrigées ou supprimées.",
  "Z jedla je odobraté: {0}": "Retiré du repas : {0}",
+ "Cieľ bez pohybu": "Objectif sans activité",
+ "Počíta s vaším bežným pohybom. Deň sa začína na {0} kcal a zaznamenaný pohyb cieľ zvyšuje.": "Tient compte de votre activité habituelle. La journée commence à {0} kcal et l’activité enregistrée relève l’objectif.",
  "Cieľ zvýšený za pohyb": "Objectif relevé pour l’activité",
  "Bežný pohyb za {0} kcal je už v dennom cieli, zvyšuje ho len to, čo je navyše.": "L’activité habituelle de {0} kcal est déjà dans l’objectif quotidien, seul ce qui la dépasse l’augmente.",
  "Dáta sa neotvorili": "Les données ne se sont pas ouvertes",
