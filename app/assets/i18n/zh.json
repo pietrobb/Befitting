@@ -791,7 +791,7 @@
  "Fit happens, pane.": "Fit happens，先生。",
  "Telefón ma prepustil. Ráčite ma vziať späť?": "手机把我解雇了。可否请您重新聘用？",
  "Mám na to pustiť psy?": "要我放狗吗？",
- "Olej prehovoril. Osemdesiatosem kalórií. Stačila jedna lyžica.": "油招供了。八十八千卡。一勺就够了。",
+ "Olej prehovoril. {kcal} kalórií. Stačila jedna lyžica.": "油招供了。{kcal}千卡。一勺就够了。",
  "Syr tvrdí, že tam nebol. Mám svedka.": "奶酪说它从没去过那里。我有证人。",
  "„Trochu“ masla. V mojom bývalom povolaní sa pre „trochu“ začínali vojny.": "“一点点”黄油。在我从前的行当里，“一点点”足以引发战争。",
  "Obal podpísal úplné priznanie.": "包装已签署完整的供词。",

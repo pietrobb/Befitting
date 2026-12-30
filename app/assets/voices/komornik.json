@@ -70,8 +70,8 @@
     {
       "situation": "fat_added",
       "situation_sk": "Doplnený olej",
-      "en": "The oil talked. Eighty-eight calories. It took one spoon.",
-      "sk": "Olej prehovoril. Osemdesiatosem kalórií. Stačila jedna lyžica.",
+      "en": "The oil talked. {kcal} calories. It took one spoon.",
+      "sk": "Olej prehovoril. {kcal} kalórií. Stačila jedna lyžica.",
       "strong_language": false
     },
     {

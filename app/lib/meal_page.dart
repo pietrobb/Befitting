@@ -83,17 +83,18 @@ class _MealPageState extends State<MealPage> {
       _entry!.items.isNotEmpty &&
       fatMissing(_entry!.meal.originalText ?? '', _entry!.items.map((i) => i.name));
 
+  static final _oil = foodTable.firstWhere((f) => f.name == 'Slnečnicový olej').per100;
+
   Future<void> _addFat(double grams) async {
     _fat = grams;
     if (grams == 0) return setState(() {});
-    final oil = foodTable.firstWhere((f) => f.name == 'Slnečnicový olej');
     await _do(
       () => _db.addItem(
         widget.id,
         FoodDraft(
           name: tr('Olej na prípravu'),
           amount: grams,
-          per100: oil.per100,
+          per100: _oil,
           source: ValueSource.table,
           group: FoodGroup.fats,
         ),
@@ -262,7 +263,7 @@ class _MealPageState extends State<MealPage> {
     final fat = _asksFat;
     final line = _app.say('meal ${widget.id} ${fat ? 'fat' : _fat ?? ''}', [
       if (fat) const ('fat_missing', {}),
-      if (_fat == 10) const ('fat_added', {}),
+      if (_fat == 10) ('fat_added', {'kcal': '${_oil.portion(10).kcal.round()}'}),
       if (!confirmed && e.items.any((i) => i.source == ValueSource.packaging)) const ('label_read', {}),
       if (!confirmed && e.items.any((i) => i.source == ValueSource.database && plain(i.name).contains('jogurt')))
         const ('barcode_found', {}),

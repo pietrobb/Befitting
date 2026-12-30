@@ -164,7 +164,7 @@ void main() {
 
   test('„tučko“ len s dovolením a pri nadváhe', () {
     const room = [('little_room', <String, String>{})];
-    for (final p in [Persona.komornik, Persona.hrdina, Persona.krcmar]) {
+    for (final p in [Persona.komornik, Persona.hrdina]) {
       final v = everyone()..chosen = p;
       expect(v.say('a', room, now), isNull);
       v.teasing = true;
@@ -172,6 +172,12 @@ void main() {
       v.heavy = true;
       expect(v.say('a', room, now), contains('tučko'));
     }
+    // Krčmár má do tej istej situácie aj hlášky, ktoré o postave nie sú.
+    final v = everyone()..chosen = Persona.krcmar;
+    String all() => [for (var i = 0; i < 20; i++) v.say('$i', room, now)].join();
+    expect(all(), isNot(anyOf(contains('tučko'), contains('bruško'))));
+    v.teasing = v.heavy = true;
+    expect(all(), allOf(contains('tučko'), contains('bruško')));
   });
 
   test('kto v jazyku appky nemá hlášky, toho zastúpi komorník', () {

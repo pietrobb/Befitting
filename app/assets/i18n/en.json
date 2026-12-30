@@ -797,7 +797,7 @@
  "Fit happens, pane.": "Fit happens, sir.",
  "Telefón ma prepustil. Ráčite ma vziať späť?": "The telephone has dismissed me. Might one be reinstated?",
  "Mám na to pustiť psy?": "Shall I release the hounds?",
- "Olej prehovoril. Osemdesiatosem kalórií. Stačila jedna lyžica.": "The oil talked. Eighty-eight calories. It took one spoon.",
+ "Olej prehovoril. {kcal} kalórií. Stačila jedna lyžica.": "The oil talked. {kcal} calories. It took one spoon.",
  "Syr tvrdí, že tam nebol. Mám svedka.": "The cheese says it was never there. I have a witness.",
  "„Trochu“ masla. V mojom bývalom povolaní sa pre „trochu“ začínali vojny.": "A “bit” of butter. In my former trade, a “bit” started wars.",
  "Obal podpísal úplné priznanie.": "The packet has signed a full confession.",

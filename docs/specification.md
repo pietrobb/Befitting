@@ -338,7 +338,7 @@ The butler once served in a less respectable house in London's East End. Now and
 
 | Situation | English | Slovak |
 | --- | --- | --- |
-| Oil added | The oil talked. Eighty-eight calories. It took one spoon. | Olej prehovoril. Osemdesiatosem kalórií. Stačila jedna lyžica. |
+| Oil added | The oil talked. {kcal} calories. It took one spoon. | Olej prehovoril. {kcal} kalórií. Stačila jedna lyžica. |
 | Grams of cheese missing | The cheese says it was never there. I have a witness. | Syr tvrdí, že tam nebol. Mám svedka. |
 | “A bit” of butter | A “bit” of butter. In my former trade, a “bit” started wars. | „Trochu“ masla. V mojom bývalom povolaní sa pre „trochu“ začínali vojny. |
 | Label read | The packet has signed a full confession. | Obal podpísal úplné priznanie. |
