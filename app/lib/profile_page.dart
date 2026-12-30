@@ -3,11 +3,13 @@ import 'package:befitting_core/database.dart';
 import 'package:flutter/material.dart';
 
 import 'app_data.dart';
+import 'commentator.dart';
 import 'design.dart';
 import 'goal_plan_view.dart';
 import 'measures_page.dart';
 import 'settings_ui.dart';
 import 'track_view.dart';
+import 'voice.dart' show personaName;
 import 'ask_number.dart';
 
 /// Násobok pokojovej spotreby podľa bežného dňa aj s pohybom, ktorý k nemu patrí.
@@ -203,21 +205,21 @@ class _ProfilePageState extends State<ProfilePage> {
         today: _app.today,
         onGoal: (kcal) => _save(p.copyWith(goalKcal: Value(kcal))),
       ),
-      SettingsTitle(tr('Komorník')),
+      SettingsTitle(tr('Komentátor')),
+      SettingsAction(
+        Icons.theater_comedy_outlined,
+        personaName(_app.voice.who),
+        tr('Vybrať, kto komentuje váš deň a čo si smie dovoliť.'),
+        () async {
+          await Navigator.push(context, MaterialPageRoute<void>(builder: (_) => CommentatorPage(_app)));
+          if (mounted) setState(() {});
+        },
+      ),
       SettingsSwitch(
         tr('Pýtať sa každý deň na váhu'),
         _app.askWeight,
         (on) => setState(() => _app.askWeight = on),
         note: tr('Pri prvom otvorení dňa. Vypnite, ak chcete sledovať len pohyb.'),
-      ),
-      SettingsSwitch(
-        tr('Mám psa'),
-        _app.voice.hasDog,
-        (on) => setState(() {
-          _app.voice.hasDog = on;
-          _app.saveVoice();
-        }),
-        note: tr('Komorník ho smie spomenúť.'),
       ),
     ];
   }

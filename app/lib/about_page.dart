@@ -8,7 +8,7 @@ import 'design.dart';
 import 'settings_ui.dart';
 
 /// Rovnaká ako v pubspec.yaml, stráži to test.
-const appVersion = '0.2.5';
+const appVersion = '0.2.7';
 
 const _source = 'https://github.com/pietrobb/Befitting';
 const _fonts = {

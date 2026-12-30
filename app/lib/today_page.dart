@@ -5,12 +5,12 @@ import 'package:befitting_core/befitting_core.dart';
 import 'package:befitting_core/database.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:flutter_svg/flutter_svg.dart';
 
 import 'ai_consent.dart';
 import 'app_data.dart';
 import 'app_menu.dart';
 import 'cloche.dart';
+import 'commentator.dart';
 import 'data_page.dart';
 import 'day_bar.dart';
 import 'day_energy.dart';
@@ -102,6 +102,7 @@ class _TodayPageState extends State<TodayPage> with WidgetsBindingObserver {
       for (final m in await _app.db.mealsOn(dayKey(_day.subtract(const Duration(days: 1)))))
         if (m.meal.status == MealStatus.confirmed) m,
     ];
+    await _app.checkBody();
     await _app.movement.refresh();
     final usual = await _app.db.usualOn(_day, today: _app.today);
     if (!mounted || day != dayKey(_day)) return;
@@ -188,10 +189,14 @@ class _TodayPageState extends State<TodayPage> with WidgetsBindingObserver {
     _app.changed();
   }
 
-  List<Cue> _cues() => [
+  /// [left]: denný cieľ mínus zjedené v dni, ktorý ešte trvá.
+  List<Cue> _cues(int? left, double protein) => [
     if (_closed) const ('day_closed', {}),
     if (_meals.any((m) => _app.failures[m.meal.id]?.failure == LlmFailure.offline)) const ('offline', {}),
     if (_allMeals == 1 && _meals.any((m) => m.meal.status == MealStatus.confirmed)) const ('first_entry', {}),
+    if (left != null && left < 0) const ('over_goal', {}),
+    if (_profile?.goalProteinG case final goal? when _day == _app.today && protein >= goal)
+      const ('protein_reached', {}),
   ];
 
   @override
@@ -206,7 +211,13 @@ class _TodayPageState extends State<TodayPage> with WidgetsBindingObserver {
     final goal = _profile?.goalKcal;
     final dayGoal = goal == null ? null : DayGoal(goal, usual: _usual, sex: _profile?.sex, movement: _moved);
     final running = _day == _app.today && !_closed;
-    final line = _app.say('today ${dayKey(_day)}${_closed ? ' closed' : ''}', _cues());
+    final left = dayGoal == null ? null : dayGoal.kcal - total.kcal.round();
+    final line = _app.say(
+      'today ${dayKey(_day)}${_closed ? ' closed' : ''}',
+      _cues(running ? left : null, total.protein),
+    );
+    final small = running && left != null && RoomLeft.isLittle(left);
+    final room = small ? _app.say('room ${dayKey(_day)}', const [('little_room', {})]) : null;
     return AnnotatedRegion<SystemUiOverlayStyle>(
       value: Palette.overlay,
       child: ColoredBox(
@@ -225,7 +236,10 @@ class _TodayPageState extends State<TodayPage> with WidgetsBindingObserver {
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
                         Padding(padding: const EdgeInsets.fromLTRB(8, 8, 8, 0), child: _header()),
-                        Padding(padding: const EdgeInsets.fromLTRB(20, 8, 20, 0), child: Butler(line)),
+                        Padding(
+                          padding: const EdgeInsets.fromLTRB(20, 8, 20, 0),
+                          child: Commentator(line, _app.voice.who),
+                        ),
                         Padding(
                           padding: const EdgeInsets.fromLTRB(20, 8, 20, 10),
                           child: Center(
@@ -236,8 +250,8 @@ class _TodayPageState extends State<TodayPage> with WidgetsBindingObserver {
                                 spacing: 14,
                                 children: [
                                   // Starší deň bez zápisu nehovorí, že sa nejedlo.
-                                  if (dayGoal != null && (running || eaten.isNotEmpty || _closed))
-                                    RoomLeft(dayGoal.kcal - total.kcal.round(), open: running),
+                                  if (left != null && (running || eaten.isNotEmpty || _closed))
+                                    RoomLeft(left, open: running, line: room),
                                   Cloche(
                                     meals: [for (final m in eaten) m.total.kcal],
                                     goal: dayGoal?.kcal.toDouble(),
@@ -433,56 +447,6 @@ class _TodayPageState extends State<TodayPage> with WidgetsBindingObserver {
       onTap: () => _open(e),
     );
   }
-}
-
-/// Komorník s hláškou v bubline. Bez hlášky mlčí a miesto nezaberá.
-class Butler extends StatelessWidget {
-  const Butler(this.line, {this.bubble, super.key});
-
-  final String? line;
-
-  /// Podklad hlášky, `null` = farba karty.
-  final Color? bubble;
-
-  @override
-  Widget build(BuildContext context) => line == null
-      ? const SizedBox.shrink()
-      : Row(
-          crossAxisAlignment: CrossAxisAlignment.end,
-          spacing: 14,
-          children: [
-            SvgPicture(
-              SvgAssetLoader('assets/people/komornik.svg', colorMapper: Palette.dark ? const _LighterCoat() : null),
-              width: 84,
-              semanticsLabel: tr('Komorník'),
-            ),
-            Expanded(
-              child: Container(
-                margin: const EdgeInsets.only(bottom: 6),
-                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-                decoration: BoxDecoration(
-                  color: bubble ?? Palette.surface,
-                  borderRadius: const BorderRadius.only(
-                    topLeft: Radius.circular(20),
-                    topRight: Radius.circular(20),
-                    bottomRight: Radius.circular(20),
-                    bottomLeft: Radius.circular(4),
-                  ),
-                ),
-                child: Text(line!, style: voice.copyWith(fontSize: 18)),
-              ),
-            ),
-          ],
-        );
-}
-
-/// Tmavý kabát by na tmavej obrazovke nebolo vidno.
-class _LighterCoat extends ColorMapper {
-  const _LighterCoat();
-
-  @override
-  Color substitute(String? id, String elementName, String attributeName, Color color) =>
-      elementName == 'path' && attributeName == 'fill' && color == Palette.onAccent ? const Color(0xFF7A6496) : color;
 }
 
 class _Protein extends StatelessWidget {

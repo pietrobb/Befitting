@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'dart:io';
 import 'dart:math';
 
@@ -6,7 +7,16 @@ import 'package:befitting/voice.dart';
 import 'package:befitting_core/befitting_core.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-final pack = File('assets/voices/komornik.json').readAsStringSync();
+String packOf(Persona p) => File('assets/voices/${p.name}.json').readAsStringSync();
+final pack = packOf(Persona.komornik);
+Voice everyone() => Voice(pack, {
+  for (final p in [Persona.hrdina, Persona.krcmar, Persona.kazatel]) p: packOf(p),
+});
+String linesOf(List<(String, String)> lines) => jsonEncode({
+  'lines': [
+    for (final (situation, sk) in lines) {'situation': situation, 'sk': sk},
+  ],
+});
 const running = TrackingStatus({'enabled': true, 'serviceRunning': true});
 const stopped = TrackingStatus({'enabled': true});
 final now = DateTime(2026, 12, 27, 18);
@@ -35,23 +45,26 @@ void main() {
   final hill = walk(morning, topM: 80);
   final flat = walk(DateTime(2026, 12, 27, 15));
 
-  test('súbor má jedinečné situácie a rovnaké premenné v oboch jazykoch', () {
-    final names = RegExp('"situation": "(.*)"').allMatches(pack).map((m) => m[1]).toList();
-    expect(names, hasLength(45));
-    expect(names.toSet(), hasLength(45));
-    List<String?> vars(String lang) => [
-      for (final m in RegExp('"$lang": "(.*)"').allMatches(pack)) RegExp(r'\{\w+\}').stringMatch(m[1]!),
-    ];
-    expect(vars('sk'), vars('en'));
+  test('hlášky sa v súbore neopakujú, majú rovnaké premenné a drsné aj slušné znenie', () {
+    for (final p in Persona.values.where((p) => p != Persona.nobody)) {
+      final lines = (jsonDecode(packOf(p)) as Map)['lines'] as List;
+      expect({for (final l in lines) l['sk']}, hasLength(lines.length), reason: p.name);
+      Set<String> vars(Object? text) => {for (final m in RegExp(r'\{\w+\}').allMatches(text! as String)) m[0]!};
+      for (final l in lines) {
+        expect(vars(l['sk']), vars(l['en']), reason: l['sk'] as String);
+        expect(l['strong_language'] == true, l['sk_clean'] != null && l['en_clean'] != null, reason: l['sk'] as String);
+      }
+    }
   });
 
   test('hláška platí len pri splnenej podmienke', () {
-    expect(situations(running, hill), ['hilly_loop', 'elevation_found']);
-    expect(situations(running, flat), isEmpty);
-    expect(situations(running, walk(morning, endM: 60)), ['elevation_found', 'walk_saved']);
-    expect(situations(running, walk(morning, endM: -60)), isEmpty);
+    expect(situations(running, hill), ['hilly_loop', 'steep_climb', 'elevation_found', 'walk_done']);
+    expect(situations(running, flat), ['walk_done']);
+    expect(situations(running, walk(morning, km: 5.2)), ['long_walk', 'walk_done']);
+    expect(situations(running, walk(morning, endM: 60)), ['steep_climb', 'elevation_found', 'walk_saved', 'walk_done']);
+    expect(situations(running, walk(morning, endM: -60)), ['walk_done']);
     expect(situations(running, walk(morning, topM: 80, endM: -60)), isNot(contains('walk_saved')));
-    expect(situations(running, flat, [flat, hill]), ['second_walk']);
+    expect(situations(running, flat, [flat, hill]), ['second_walk', 'walk_done']);
     expect(situations(running, hill, [flat, hill]), isNot(contains('second_walk')));
     expect(situations(running, Track.parse('x', 'S;0;1;60\n')), ['walk_start']);
     expect(situations(running, Track.parse('x', 'S;0;0;60\n')), isEmpty);
@@ -61,7 +74,7 @@ void main() {
 
   test('„druhá prechádzka dnes“ na druhý deň neplatí', () {
     final cues = cuesFor(running, flat, [flat, hill], now.add(const Duration(days: 1)));
-    expect(cues, isEmpty);
+    expect(cues.map((c) => c.$1), ['walk_done']);
   });
 
   test('zastavenie systémom má prednosť pred pochvalou', () {
@@ -120,6 +133,57 @@ void main() {
     v.hasDog = true;
     expect(v.say('a', cues, now), startsWith('Druhá prechádzka dnes. Pes'));
     expect((Voice(pack)..restore(v.memory)).hasDog, isTrue);
+  });
+
+  test('každá hláška zoznamu odznie skôr, než sa prvá zopakuje', () {
+    final v = Voice(linesOf([for (var i = 0; i < 20; i++) ('day_closed', 'H$i')]));
+    final said = [
+      for (var day = 0; day < 20; day++) v.say('$day', const [('day_closed', {})], now.add(Duration(days: day))),
+    ];
+    expect(said.toSet(), {for (var i = 0; i < 20; i++) 'H$i'});
+    expect(v.say('20', const [('day_closed', {})], now.add(const Duration(days: 20))), 'H0');
+  });
+
+  test('komentátor sa dá vymeniť, voľba prežije reštart a nikto mlčí', () {
+    final v = everyone()..chosen = Persona.hrdina;
+    const closed = [('day_closed', <String, String>{})];
+    expect(v.say('a', closed, now), startsWith('Kuchyňa zaistená'));
+    expect((everyone()..restore(v.memory)).who, Persona.hrdina);
+    v.chosen = Persona.nobody;
+    expect(v.say('a', closed, now), isNull);
+    expect((everyone()..restore('{"said":{}}')).who, Persona.komornik);
+  });
+
+  test('drsné slovo zaznie len s dovolením', () {
+    final v = everyone()..chosen = Persona.krcmar;
+    const closed = [('day_closed', <String, String>{})];
+    expect(v.say('a', closed, now), isNot(contains('bastard')));
+    v.rough = true;
+    expect(v.say('a', closed, now), contains('bastard'));
+  });
+
+  test('„tučko“ len s dovolením a pri nadváhe', () {
+    const room = [('little_room', <String, String>{})];
+    for (final p in [Persona.komornik, Persona.hrdina, Persona.krcmar]) {
+      final v = everyone()..chosen = p;
+      expect(v.say('a', room, now), isNull);
+      v.teasing = true;
+      expect(v.say('a', room, now), isNull);
+      v.heavy = true;
+      expect(v.say('a', room, now), contains('tučko'));
+    }
+  });
+
+  test('kto v jazyku appky nemá hlášky, toho zastúpi komorník', () {
+    addTearDown(() => I18n.use('sk', const {}));
+    final v = everyone()..chosen = Persona.hrdina;
+    I18n.use('en', const {});
+    expect(v.who, Persona.hrdina);
+    expect(v.say('a', const [('day_closed', {})], now), startsWith('Kitchen secured'));
+    I18n.use('de', const {'Deň je uzavretý. Kuchyňa taktiež.': 'Der Tag ist geschlossen.'});
+    expect(v.choices, [Persona.komornik, Persona.nobody]);
+    expect(v.say('b', const [('day_closed', {})], now), 'Der Tag ist geschlossen.');
+    expect(v.canTease, isFalse);
   });
 
   test('poškodená pamäť appku nezhodí', () {

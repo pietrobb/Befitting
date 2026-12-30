@@ -16,6 +16,7 @@ import java.util.UUID
  *     P;čas;šírka;dĺžka;presnosť m;výška GPS|;rýchlosť m/s|
  *     B;čas;tlak hPa      K;čas;počet nových krokov
  *     N;čas;šírka;dĺžka;presnosť m   približná poloha z Wi-Fi a sietí, nepatrí do trasy
+ *     R;čas;tep za minútu zo snímača
  *     M;čas;stav;dôvod    E;koniec;WALK|INDOOR|ASK|UNPLACED;dôvod
  *     Z;čas;výška m       výška terénu pri trase bez barometra, doplní ju appka pred E
  *     T;od;do             používateľ trasu orezal, pripisuje ho appka až za E
@@ -51,6 +52,7 @@ class TrackStore(private val dir: File) {
             is Effect.TrackRough -> e.fix.run { buffer.append("N;$timeMs;$lat;$lon;$accuracyM\n"); timeMs }
             is Effect.TrackPressure -> { buffer.append("B;${e.timeMs};${e.hPa}\n"); e.timeMs }
             is Effect.TrackSteps -> { buffer.append("K;${e.timeMs};${e.count}\n"); e.timeMs }
+            is Effect.TrackHeart -> { buffer.append("R;${e.timeMs};${e.bpm}\n"); e.timeMs }
             is Effect.StateChanged -> { buffer.append("M;${e.timeMs};${e.state};${e.reason}\n"); flush(); e.timeMs }
             is Effect.TrackEnd -> { end(e); return }
             is Effect.TrackBegin -> return

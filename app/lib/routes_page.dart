@@ -169,6 +169,7 @@ class _RoutesPageState extends State<RoutesPage> {
     TrackDetail(
       t,
       energyKcal: _movement.energy[t],
+      heartEnergyKcal: _movement.heartEnergyOf(t),
       onWeight: _movement.setWeight,
       onDelete: () => _delete(t),
       edits: _edits(t),

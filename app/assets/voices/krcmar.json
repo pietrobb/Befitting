@@ -1,0 +1,69 @@
+{
+  "format": 1,
+  "id": "krcmar",
+  "name_sk": "Krčmár z pohraničia",
+  "name_en": "The Saloon Keeper",
+  "lines": [
+    {
+      "situation": "morning_weigh_in",
+      "situation_sk": "Ranné váženie",
+      "en": "Mount the scale, and let the damned truth speak unrehearsed.",
+      "sk": "Stúpte na váhu a nech tá preklatá pravda prehovorí bez prípravy.",
+      "strong_language": false
+    },
+    {
+      "situation": "fat_added",
+      "situation_sk": "Doplnený olej",
+      "en": "That oil crept in by the back door and dined on your account.",
+      "sk": "Ten olej sa vkradol zadnými dverami a večeral na váš účet.",
+      "strong_language": false
+    },
+    {
+      "situation": "grams_missing",
+      "situation_sk": "Chýbajú gramy",
+      "en": "“A handful”, he says. Whose hand, a child’s or a blacksmith’s?",
+      "sk": "Vraj „hrsť“. Čia ruka, dieťaťa alebo kováča?",
+      "strong_language": false
+    },
+    {
+      "situation": "steep_climb",
+      "situation_sk": "Prudké stúpanie",
+      "en": "A hill, by God, laid there by some bastard with a grudge against knees.",
+      "sk": "Kopec, na moj dušu, a položil ho tam nejaký bastard so zášťou voči kolenám.",
+      "strong_language": true,
+      "en_clean": "A hill, by my oath, laid there by some villain with a grudge against knees.",
+      "sk_clean": "Kopec, na moj dušu, a položil ho tam niekto so zášťou voči kolenám."
+    },
+    {
+      "situation": "long_walk",
+      "situation_sk": "Dlhá prechádzka",
+      "en": "{km} km afoot and nobody chasing you. I call that character.",
+      "sk": "{km} km pešo a nikto vás nenaháňal. Tomu hovorím charakter.",
+      "strong_language": false
+    },
+    {
+      "situation": "day_closed",
+      "situation_sk": "Uzavretý deň",
+      "en": "The ledger is shut. Let no bastard bring me another biscuit tonight.",
+      "sk": "Kniha je zatvorená. Nech mi dnes už žiadny bastard nenosí sušienky.",
+      "strong_language": true,
+      "en_clean": "The ledger is shut. Let nobody bring me another biscuit tonight.",
+      "sk_clean": "Kniha je zatvorená. Nech mi dnes už nikto nenosí sušienky."
+    },
+    {
+      "situation": "data_28_days",
+      "situation_sk": "28 dní údajov",
+      "en": "Four weeks of honest sums. In this town, rarer than virtue.",
+      "sk": "Štyri týždne poctivých súčtov. V tomto meste vzácnejšie než cnosť.",
+      "strong_language": false
+    },
+    {
+      "situation": "little_room",
+      "situation_sk": "Do cieľa zostáva menej než 300 kcal",
+      "en": "Fancy something bigger for dinner? Go for a run, chubby.",
+      "sk": "Chcel by si si dať niečo výdatnejšie na večeru? Choď si zabehať, tučko.",
+      "strong_language": false,
+      "personal": true
+    }
+  ]
+}

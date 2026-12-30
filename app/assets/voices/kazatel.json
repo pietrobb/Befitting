@@ -1,0 +1,57 @@
+{
+  "format": 1,
+  "id": "kazatel",
+  "name_sk": "Kazateľ z hôr",
+  "name_en": "The Mountain Preacher",
+  "lines": [
+    {
+      "situation": "morning_weigh_in",
+      "situation_sk": "Ranné váženie",
+      "en": "Friend, I have met men who feared neither law nor thunder, and every one of them hesitated before a bathroom scale.",
+      "sk": "Priateľu, poznal som mužov, ktorí sa nebáli zákona ani hromu, a každý z nich zaváhal pred kúpeľňovou váhou.",
+      "strong_language": false
+    },
+    {
+      "situation": "walk_start",
+      "situation_sk": "Tlačidlo „Idem von“",
+      "en": "There is a road outside your door, and it has been telling folks you would not come. Let us go and correct the record.",
+      "sk": "Pred vašimi dverami je cesta a tá rozpráva ľuďom, že neprídete. Poďme to uviesť na pravú mieru.",
+      "strong_language": false
+    },
+    {
+      "situation": "steep_climb",
+      "situation_sk": "Prudké stúpanie",
+      "en": "That hill does not hate you, friend. It has simply not been introduced to your determination.",
+      "sk": "Ten kopec vás nemá v nenávisti, priateľu. Len mu ešte nikto nepredstavil vašu vytrvalosť.",
+      "strong_language": false
+    },
+    {
+      "situation": "fat_missing",
+      "situation_sk": "Chýba tuk v zázname",
+      "en": "I would never call a man a liar over a spoonful of oil. I would merely ask him twice.",
+      "sk": "Nikdy by som človeka nenazval klamárom pre lyžicu oleja. Len by som sa ho opýtal dvakrát.",
+      "strong_language": false
+    },
+    {
+      "situation": "returned_after_gap",
+      "situation_sk": "Návrat po vynechaných dňoch",
+      "en": "You were gone a while. I did not worry. I kept your place in the book.",
+      "sk": "Boli ste chvíľu preč. Nebál som sa o vás. V knihe som vám držal miesto.",
+      "strong_language": false
+    },
+    {
+      "situation": "day_closed",
+      "situation_sk": "Uzavretý deň",
+      "en": "What is written is written, and what is in the refrigerator shall abide there until morning.",
+      "sk": "Čo je napísané, je napísané, a čo je v chladničke, nech v nej zotrvá do rána.",
+      "strong_language": false
+    },
+    {
+      "situation": "week_completed",
+      "situation_sk": "Splnený týždeň",
+      "en": "Seven days you said you would, and seven days you did. I have seen churches built on less.",
+      "sk": "Sedem dní ste sľubovali a sedem dní ste dodržali. Videl som kostoly postavené na menej.",
+      "strong_language": false
+    }
+  ]
+}

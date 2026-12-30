@@ -12,6 +12,7 @@ export 'src/food_facts.dart';
 export 'src/food_groups.dart';
 export 'src/goal_plan.dart';
 export 'src/gpx.dart';
+export 'src/heart.dart';
 export 'src/i18n.dart';
 export 'src/known_route.dart';
 export 'src/llm.dart';

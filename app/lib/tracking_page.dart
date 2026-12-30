@@ -290,7 +290,18 @@ class _TrackingPageState extends State<TrackingPage> with WidgetsBindingObserver
               top: top + 68,
               child: Align(
                 alignment: Alignment.centerLeft,
-                child: _pill(Icon(Icons.circle, size: 10, color: _stateColor(s)), s.headline),
+                child: Wrap(
+                  spacing: 8,
+                  runSpacing: 6,
+                  children: [
+                    _pill(Icon(Icons.circle, size: 10, color: _stateColor(s)), s.headline),
+                    if (s.recording && s.heart.name != null)
+                      _pill(
+                        Icon(Icons.favorite_rounded, size: 18, color: Palette.tomato, semanticLabel: tr('Tep')),
+                        s.heart.bpm == null ? '–' : '${s.heart.bpm}',
+                      ),
+                  ],
+                ),
               ),
             ),
           if (many)

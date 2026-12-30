@@ -3,7 +3,6 @@
   "id": "komornik",
   "name_sk": "Komorník",
   "name_en": "The Butler",
-  "version_1_0": true,
   "lines": [
     {
       "situation": "morning_weigh_in",
@@ -324,6 +323,14 @@
       "en": "Google Fit has left the building. We kept the silver.",
       "sk": "Google Fit odišiel. Striebro sme si nechali.",
       "strong_language": false
+    },
+    {
+      "situation": "little_room",
+      "situation_sk": "Do cieľa zostáva menej než 300 kcal",
+      "en": "Would you care for a more substantial dinner? Do go for a run, chubby.",
+      "sk": "Želáte si výdatnejšiu večeru? Choďte si zabehať, tučko.",
+      "strong_language": false,
+      "personal": true
     }
   ]
 }

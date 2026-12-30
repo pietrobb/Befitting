@@ -53,7 +53,7 @@ class Cloche extends StatelessWidget {
 
 /// Riadok nad poklopom: koľko sa dá ešte zjesť, aby zostal nastavený deficit.
 class RoomLeft extends StatelessWidget {
-  const RoomLeft(this.kcal, {required this.open, super.key});
+  const RoomLeft(this.kcal, {required this.open, this.line, super.key});
 
   /// Denný cieľ mínus zjedené, záporné nad cieľom.
   final int kcal;
@@ -61,8 +61,12 @@ class RoomLeft extends StatelessWidget {
   /// Deň ešte trvá.
   final bool open;
 
+  /// Čo k malému zvyšku hovorí komentátor, `null` = obyčajný text.
+  final String? line;
+
   /// Pod touto hodnotou sa na výdatnú večeru treba ešte hýbať.
   static const little = 300;
+  static bool isLittle(int kcal) => kcal >= 0 && kcal < little;
 
   @override
   Widget build(BuildContext context) => MergeSemantics(
@@ -95,8 +99,8 @@ class RoomLeft extends StatelessWidget {
               ),
             ],
           ),
-          if (open && kcal >= 0 && kcal < little)
-            Text(tr('Chcete výdatnejšiu večeru? Choďte si zabehať.'), style: voice.copyWith(fontSize: 16)),
+          if (open && isLittle(kcal))
+            Text(line ?? tr('Chcete výdatnejšiu večeru? Choďte si zabehať.'), style: voice.copyWith(fontSize: 16)),
         ],
       ),
     ),

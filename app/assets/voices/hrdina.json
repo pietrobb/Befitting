@@ -1,0 +1,86 @@
+{
+  "format": 1,
+  "id": "hrdina",
+  "name_sk": "Unavený hrdina",
+  "name_en": "The Tired Hero",
+  "lines": [
+    {
+      "situation": "steep_climb",
+      "situation_sk": "Prudké stúpanie",
+      "en": "Of course there’s a hill. There’s always a hill.",
+      "sk": "Jasné, že je tam kopec. Vždy je tam kopec.",
+      "strong_language": false
+    },
+    {
+      "situation": "long_walk",
+      "situation_sk": "Dlhá prechádzka",
+      "en": "I only went out for bread.",
+      "sk": "Ja som šiel len po chlieb.",
+      "strong_language": false
+    },
+    {
+      "situation": "morning_weigh_in",
+      "situation_sk": "Ranné váženie",
+      "en": "One number. In and out. Nobody gets hurt.",
+      "sk": "Jedno číslo. Dnu a von. Nikomu sa nič nestane.",
+      "strong_language": false
+    },
+    {
+      "situation": "gps_weak",
+      "situation_sk": "Slabý signál GPS",
+      "en": "Lost the satellites. Going by smell.",
+      "sk": "Satelity sú preč. Idem podľa čuchu.",
+      "strong_language": false
+    },
+    {
+      "situation": "battery_low",
+      "situation_sk": "Slabá batéria",
+      "en": "Nine percent. I’ve had worse Mondays.",
+      "sk": "Deväť percent. Mal som aj horšie pondelky.",
+      "strong_language": false
+    },
+    {
+      "situation": "restored_after_reboot",
+      "situation_sk": "Obnovené po reštarte",
+      "en": "They switched me off. Big mistake. I had notes.",
+      "sk": "Vypli ma. Veľká chyba. Mal som poznámky.",
+      "strong_language": false
+    },
+    {
+      "situation": "five_days_closed",
+      "situation_sk": "Piaty uzavretý deň",
+      "en": "Day five. Supplies holding. Morale acceptable.",
+      "sk": "Piaty deň. Zásoby držia. Morálka prijateľná.",
+      "strong_language": false
+    },
+    {
+      "situation": "day_closed",
+      "situation_sk": "Uzavretý deň",
+      "en": "Kitchen secured. Nobody goes back in.",
+      "sk": "Kuchyňa zaistená. Nikto sa tam nevracia.",
+      "strong_language": false
+    },
+    {
+      "situation": "data_14_days",
+      "situation_sk": "14 dní údajov",
+      "en": "Two weeks of evidence. Now we’re getting somewhere.",
+      "sk": "Dva týždne dôkazov. Konečne sa niekam hýbeme.",
+      "strong_language": false
+    },
+    {
+      "situation": "data_28_days",
+      "situation_sk": "28 dní údajov",
+      "en": "We’ve got the number. Somebody wake the butler.",
+      "sk": "Máme to číslo. Zobuďte niekto komorníka.",
+      "strong_language": false
+    },
+    {
+      "situation": "little_room",
+      "situation_sk": "Do cieľa zostáva menej než 300 kcal",
+      "en": "Fancy something bigger for dinner? Go for a run, chubby.",
+      "sk": "Chcel by si si dať niečo výdatnejšie na večeru? Choď si zabehať, tučko.",
+      "strong_language": false,
+      "personal": true
+    }
+  ]
+}

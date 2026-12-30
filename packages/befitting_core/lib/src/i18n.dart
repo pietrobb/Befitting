@@ -46,6 +46,9 @@ abstract final class I18n {
 
   static Object? _find(String key) => _language == 'sk' ? null : _texts[key] ?? _english[key];
 
+  /// Či má zvolený jazyk vlastné znenie textu, nie náhradné anglické.
+  static bool knows(String text) => _language == 'sk' || _texts.containsKey(text);
+
   /// Desatinná čiarka alebo bodka.
   static String get decimal => const {'en', 'ja', 'zh', 'ko', 'hi', 'th'}.contains(_language) ? '.' : ',';
 }

@@ -6,6 +6,7 @@ import 'package:flutter/material.dart';
 import 'about_page.dart';
 import 'ai_page.dart';
 import 'app_data.dart';
+import 'commentator.dart';
 import 'data_page.dart';
 import 'design.dart';
 import 'health_page.dart';
@@ -32,6 +33,7 @@ class AppMenu extends StatelessWidget {
     onSelected: (page) => Navigator.push(context, MaterialPageRoute<void>(builder: (_) => page())),
     itemBuilder: (_) => [
       _item(Icons.person_outline_rounded, tr('Moje údaje a ciele'), () => ProfilePage(app)),
+      _item(Icons.theater_comedy_outlined, tr('Komentátor'), () => CommentatorPage(app)),
       _item(Icons.search_rounded, tr('Hľadať v jedlách'), () => MealSearchPage(app)),
       _item(Icons.soup_kitchen_outlined, tr('Potraviny a recepty'), () => FoodsPage(app)),
       _item(Icons.auto_awesome_outlined, tr('AI a kľúč'), () => AiPage(app)),

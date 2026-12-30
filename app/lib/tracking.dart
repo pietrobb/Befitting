@@ -14,6 +14,27 @@ class TrackingProblem {
   final String? fix;
 }
 
+/// Snímač tepu. [state] je `ready`, `off`, `denied` alebo `missing`.
+class HeartStatus {
+  const HeartStatus(this._raw);
+
+  final Map<Object?, Object?> _raw;
+
+  String get state => _raw['state'] as String? ?? 'missing';
+
+  /// Vybraný snímač, `null` = žiadny.
+  String? get name => _raw['name'] as String?;
+  bool get connected => _raw['connected'] == true;
+  bool get searching => _raw['searching'] == true;
+
+  /// Tep za minútu práve teraz.
+  int? get bpm => _raw['bpm'] as int?;
+  List<({String address, String name})> get found => [
+    for (final f in (_raw['found'] as List?) ?? const [])
+      (address: (f as Map)['address'] as String, name: f['name'] as String),
+  ];
+}
+
 class TrackingStatus {
   const TrackingStatus(this._raw);
 
@@ -34,6 +55,8 @@ class TrackingStatus {
 
   /// `null`, keď kroky nemá kto rátať.
   int? get stepsToday => enabled && _is('activity') && _is('stepCounter') ? stepDays[today] ?? 0 : null;
+
+  HeartStatus get heart => HeartStatus(_raw['heart'] as Map? ?? const {});
 
   /// Systém zastavil službu, ktorá mala bežať.
   bool get stoppedBySystem => enabled && !_is('serviceRunning');
@@ -73,6 +96,12 @@ abstract final class Tracking {
       await _channel.invokeMethod<bool>('goOut', sport.name.toUpperCase()) ?? false;
   static Future<void> stop() => _channel.invokeMethod('stop');
   static Future<void> fix(String what) => _channel.invokeMethod('fix', what);
+
+  /// Snímač tepu: `open` a `close` obrazovky, `search`, `pick`, `forget`, `allow`, `turnOn`, inak len stav.
+  static Future<HeartStatus> heart(String what, {String? address, String? name}) async => HeartStatus(
+    await _channel.invokeMapMethod<Object?, Object?>('heart', {'do': what, 'address': address, 'name': name}) ??
+        const {},
+  );
 
   /// Otázka na povolenie upozornení. Ukáže sa len raz, ďalšie volania nespravia nič.
   static Future<void> askNotifications() => _channel.invokeMethod('askNotifications');

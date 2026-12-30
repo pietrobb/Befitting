@@ -66,7 +66,10 @@ class AppData extends ChangeNotifier {
       await keys.clear();
     }
     final db = BefittingDb.file(File('${dir.path}/$databaseFile'));
-    final voice = Voice(await rootBundle.loadString('assets/voices/komornik.json'));
+    Future<String> pack(Persona p) => rootBundle.loadString('assets/voices/${p.name}.json');
+    final voice = Voice(await pack(Persona.komornik), {
+      for (final p in [Persona.hrdina, Persona.krcmar, Persona.kazatel]) p: await pack(p),
+    });
     final app = AppData(dir, db, voice, keys: keys, llm: llm);
     try {
       await useLook(app.darkLook);
@@ -103,6 +106,7 @@ class AppData extends ChangeNotifier {
     _readSettings();
     final memory = File('${dir.path}/voice.json');
     voice.restore(memory.existsSync() ? memory.readAsStringSync() : '{"said":{}}');
+    await checkBody();
     failures.clear();
     await useLook(darkLook);
     await useLanguage(language);
@@ -149,6 +153,13 @@ class AppData extends ChangeNotifier {
     File('${to.path}.tmp')
       ..writeAsStringSync(text, flush: true)
       ..renameSync(to.path);
+  }
+
+  /// Vtipy o postave sa smú ozvať, len keď výška a posledná váha znamenajú nadváhu.
+  Future<void> checkBody() async {
+    final height = (await db.profile()).heightCm;
+    final weight = await db.weightAt(DateTime.now().millisecondsSinceEpoch);
+    voice.heavy = height != null && weight != null && weight >= overweightKg(height);
   }
 
   /// Hláška k udalosti, pamäť sa uloží len pri zmene.

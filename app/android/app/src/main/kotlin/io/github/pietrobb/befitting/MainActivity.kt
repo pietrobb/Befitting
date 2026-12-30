@@ -2,6 +2,7 @@ package io.github.pietrobb.befitting
 
 import android.annotation.SuppressLint
 import android.app.Activity
+import android.bluetooth.BluetoothAdapter
 import android.content.ActivityNotFoundException
 import android.content.Intent
 import android.net.Uri
@@ -14,6 +15,7 @@ import io.flutter.embedding.engine.FlutterEngine
 import io.flutter.plugin.common.MethodCall
 import io.flutter.plugin.common.MethodChannel
 import io.github.pietrobb.befitting.tracking.Diag
+import io.github.pietrobb.befitting.tracking.HeartSensor
 import io.github.pietrobb.befitting.tracking.Tracking
 import io.github.pietrobb.befitting.tracking.TrackingService
 import java.io.File
@@ -41,6 +43,7 @@ class MainActivity : FlutterActivity() {
     override fun cleanUpFlutterEngine(flutterEngine: FlutterEngine) {
         worker?.let(Background::screenOff)
         health.close()
+        HeartSensor.of(this).run { endSearch(); release(HEART_USER) }
         super.cleanUpFlutterEngine(flutterEngine)
     }
 
@@ -101,6 +104,7 @@ class MainActivity : FlutterActivity() {
                     runOnUiThread { done.fold({ result.success(null) }, { result.error("gallery", it.message, null) }) }
                 }
             }
+            "heart" -> { heart(call); result.success(HeartSensor.of(this).state()) }
             "forgetSteps" -> {
                 Tracking.stepDays(this).forget(this)
                 Diag.file(this).delete()
@@ -135,6 +139,33 @@ class MainActivity : FlutterActivity() {
             "battery" -> startActivity(Intent(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS, app))
             "gpsOn" -> startActivity(Intent(Settings.ACTION_LOCATION_SOURCE_SETTINGS))
             "settings" -> startActivity(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, app))
+        }
+    }
+
+    /** Obrazovka snímača tepu. Jej stav si pýta sama každú sekundu. */
+    private fun heart(call: MethodCall) {
+        val sensor = HeartSensor.of(this)
+        when (call.argument<String>("do")) {
+            "open" -> sensor.use(HEART_USER)
+            "close" -> { sensor.endSearch(); sensor.release(HEART_USER) }
+            "search" -> sensor.search()
+            "pick" -> sensor.pick(call.argument<String>("address")!!, call.argument<String>("name")!!)
+            "forget" -> sensor.forget()
+            "allow" -> {
+                val before = asked.getBoolean("bluetooth", false)
+                // Po druhom odmietnutí systém otázku už neukáže, vtedy pomôžu len nastavenia.
+                if (before && HeartSensor.PERMISSIONS.none(::shouldShowRequestPermissionRationale)) {
+                    fix("settings")
+                } else {
+                    asked.edit().putBoolean("bluetooth", true).apply()
+                    ask(*HeartSensor.PERMISSIONS)
+                }
+            }
+            "turnOn" -> try {
+                startActivity(Intent(BluetoothAdapter.ACTION_REQUEST_ENABLE))
+            } catch (e: SecurityException) {
+                startActivity(Intent(Settings.ACTION_BLUETOOTH_SETTINGS))
+            }
         }
     }
 
@@ -220,6 +251,7 @@ class MainActivity : FlutterActivity() {
         const val FILE = 7302
         const val SCAN = 7303
         const val FOLDER = 7304
+        const val HEART_USER = "screen"
     }
 
     private fun pick(intent: Intent, file: File?, result: MethodChannel.Result) {

@@ -44,6 +44,7 @@ class TrackDetail extends StatelessWidget {
     required this.onDecide,
     required this.onWeight,
     this.energyKcal,
+    this.heartEnergyKcal,
     this.edits = const [],
     super.key,
   });
@@ -55,6 +56,9 @@ class TrackDetail extends StatelessWidget {
 
   /// `null`, kým nie je známa váha.
   final double? energyKcal;
+
+  /// Odhad energie podľa tepu, `null` = nie je z čoho.
+  final double? heartEnergyKcal;
   final VoidCallback onDelete;
   final void Function(bool keep) onDecide;
 
@@ -131,6 +135,20 @@ class TrackDetail extends StatelessWidget {
               if (walk && t.byHand == null) _Tile(tr('Kroky'), grouped(t.steps), '', Palette.skyTint),
             ],
           ),
+        if (t.heart case final h?) ...[
+          Row(
+            spacing: 8,
+            children: [
+              _Tile(tr('Priemerný tep'), '${h.mean.round()}', 'tepov/min', Palette.tomatoTint),
+              _Tile(tr('Najvyšší tep'), '${h.top}', 'tepov/min', Palette.tomatoTint),
+            ],
+          ),
+          if (heartEnergyKcal case final kcal?)
+            Text(
+              tr('Podľa tepu by to bolo asi {0} kcal. Je to hrubý odhad, do cieľa sa neráta.', [grouped(kcal.round())]),
+              style: body(13),
+            ),
+        ],
         if ((bare ? null : t.pace.topMps) case final top?) ...[
           Row(
             spacing: 8,

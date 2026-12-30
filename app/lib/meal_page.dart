@@ -4,13 +4,13 @@ import 'package:flutter/material.dart';
 
 import 'ai_consent.dart';
 import 'app_data.dart';
+import 'commentator.dart';
 import 'design.dart';
 import 'favorites.dart';
 import 'food_picker.dart';
 import 'food_values.dart';
 import 'macros.dart';
 import 'recipes_page.dart';
-import 'today_page.dart';
 import 'track_view.dart';
 import 'ask_number.dart';
 
@@ -436,7 +436,7 @@ class _MealPageState extends State<MealPage> {
         if (line != null)
           Padding(
             padding: const EdgeInsets.only(top: 12),
-            child: Butler(line, bubble: Palette.field),
+            child: Commentator(line, _app.voice.who, bubble: Palette.field),
           ),
       ],
     );
