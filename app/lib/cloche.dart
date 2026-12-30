@@ -23,13 +23,13 @@ class Cloche extends StatelessWidget {
     return GestureDetector(
       onTap: onGoal,
       child: AspectRatio(
-        aspectRatio: 350 / 186,
+        aspectRatio: 350 / _ClochePainter.height,
         child: CustomPaint(
           painter: _ClochePainter(meals, goal),
           child: FractionallySizedBox(
             widthFactor: 0.52,
-            heightFactor: 0.5,
-            alignment: const Alignment(0, 0.52),
+            heightFactor: 0.59,
+            alignment: const Alignment(0, 0.32),
             child: Column(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
@@ -51,6 +51,48 @@ class Cloche extends StatelessWidget {
   }
 }
 
+/// Riadok nad poklopom: koľko sa dá ešte zjesť, aby zostal nastavený deficit.
+class RoomLeft extends StatelessWidget {
+  const RoomLeft(this.kcal, {required this.open, super.key});
+
+  /// Denný cieľ mínus zjedené, záporné nad cieľom.
+  final int kcal;
+
+  /// Deň ešte trvá.
+  final bool open;
+
+  @override
+  Widget build(BuildContext context) => MergeSemantics(
+    child: Container(
+      padding: const EdgeInsets.fromLTRB(18, 8, 18, 8),
+      decoration: BoxDecoration(color: Palette.pinkSoft, borderRadius: BorderRadius.circular(20)),
+      child: Row(
+        spacing: 10,
+        children: [
+          Expanded(
+            child: Text(
+              kcal < 0
+                  ? tr('Nad denným cieľom')
+                  : open
+                  ? tr('Ešte môžete zjesť')
+                  : tr('Do cieľa zostalo'),
+              style: body(16, weight: 600),
+            ),
+          ),
+          Icon(Icons.arrow_forward_rounded, size: 22, color: Palette.ink),
+          Text.rich(
+            TextSpan(
+              text: grouped(kcal.abs()),
+              style: display(28, weight: 800),
+              children: [TextSpan(text: ' ${tr('kcal')}', style: body(15, weight: 600).copyWith(letterSpacing: 0))],
+            ),
+          ),
+        ],
+      ),
+    ),
+  );
+}
+
 class _ClochePainter extends CustomPainter {
   _ClochePainter(this.meals, this.goal);
 
@@ -58,11 +100,14 @@ class _ClochePainter extends CustomPainter {
   final double? goal;
   final bool _dark = Palette.dark;
 
+  /// Výška kresby pri šírke 350.
+  static const height = 158.0;
+
   @override
   void paint(Canvas canvas, Size size) {
     canvas.scale(size.width / 350);
+    canvas.translate(0, height - 186);
     final ink = Paint()..color = Palette.ink;
-    canvas.drawCircle(const Offset(175, 18), 9, ink);
     canvas.drawArc(
       Rect.fromCircle(center: const Offset(175, 164), radius: 134),
       pi,

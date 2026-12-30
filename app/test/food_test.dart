@@ -1608,6 +1608,8 @@ void main() {
     expect(find.text('585 kcal'), findsOneWidget, reason: '1 880 × 1,375 − 2 000');
     expect(find.text('z 1\u00A0671 kcal'), findsOneWidget, reason: '2 000 bez bežného pohybu 329');
     expect(find.text('Cieľ zvýšený za pohyb'), findsNothing);
+    expect(find.text('Ešte môžete zjesť'), findsOneWidget);
+    expect(find.text('871 kcal'), findsOneWidget, reason: '1 671 − 800');
 
     Future<void> walk(double meters) async {
       // Nie cez saveByHand: obnovenie trás beží vo falošnom čase a v runAsync by sa ho nedočkalo.
@@ -1633,9 +1635,23 @@ void main() {
       expect(moved, greaterThan(30));
       expect(find.text('z ${grouped(1671 + moved)} kcal'), findsOneWidget, reason: 'ráta sa celá prechádzka');
       expect(find.text('+ ${grouped(moved)} kcal'), findsNWidgets(2), reason: 'vo výdaji aj v cieli');
+      expect(find.text('${grouped(871 + moved)} kcal'), findsOneWidget, reason: 'o prechádzku sa dá zjesť viac');
     }
     expect(find.textContaining('je už v dennom cieli'), findsNothing);
     expect(find.text('585 kcal'), findsOneWidget, reason: 'nastavený deficit sa pohybom nemení');
+
+    await tester.runAsync(() async {
+      final id = await app.db.addMeal(DateTime.now(), status: MealStatus.toConfirm);
+      await app.db.addItem(
+        id,
+        FoodDraft(name: 'Hostina', amount: 100, per100: const Nutrients(kcal: 5000), source: ValueSource.manual),
+      );
+      await app.db.confirmMeal(id);
+    });
+    app.changed();
+    await settle(tester);
+    expect(find.text('Ešte môžete zjesť'), findsNothing);
+    expect(find.text('Nad denným cieľom'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 

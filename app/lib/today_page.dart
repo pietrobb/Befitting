@@ -205,6 +205,7 @@ class _TodayPageState extends State<TodayPage> with WidgetsBindingObserver {
     final total = eaten.fold(const Nutrients(), (s, m) => s + m.total);
     final goal = _profile?.goalKcal;
     final dayGoal = goal == null ? null : DayGoal(goal, usual: _usual, sex: _profile?.sex, movement: _moved);
+    final running = _day == _app.today && !_closed;
     final line = _app.say('today ${dayKey(_day)}${_closed ? ' closed' : ''}', _cues());
     return AnnotatedRegion<SystemUiOverlayStyle>(
       value: Palette.overlay,
@@ -230,10 +231,19 @@ class _TodayPageState extends State<TodayPage> with WidgetsBindingObserver {
                           child: Center(
                             child: ConstrainedBox(
                               constraints: const BoxConstraints(maxWidth: 420),
-                              child: Cloche(
-                                meals: [for (final m in eaten) m.total.kcal],
-                                goal: dayGoal?.kcal.toDouble(),
-                                onGoal: () => _push(ProfilePage(_app)),
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.stretch,
+                                spacing: 14,
+                                children: [
+                                  // Starší deň bez zápisu nehovorí, že sa nejedlo.
+                                  if (dayGoal != null && (running || eaten.isNotEmpty || _closed))
+                                    RoomLeft(dayGoal.kcal - total.kcal.round(), open: running),
+                                  Cloche(
+                                    meals: [for (final m in eaten) m.total.kcal],
+                                    goal: dayGoal?.kcal.toDouble(),
+                                    onGoal: () => _push(ProfilePage(_app)),
+                                  ),
+                                ],
                               ),
                             ),
                           ),
@@ -265,7 +275,7 @@ class _TodayPageState extends State<TodayPage> with WidgetsBindingObserver {
                                   usual: _usual,
                                   planned: goal == null || _usual == null ? null : _usual!.kcal.round() - goal.round(),
                                   goal: dayGoal,
-                                  open: _day == _app.today && !_closed,
+                                  open: running,
                                   onProfile: () => _push(ProfilePage(_app)),
                                 ),
                                 const SizedBox(height: 4),
