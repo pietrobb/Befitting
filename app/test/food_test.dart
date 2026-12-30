@@ -1640,16 +1640,34 @@ void main() {
     expect(find.textContaining('je už v dennom cieli'), findsNothing);
     expect(find.text('585 kcal'), findsOneWidget, reason: 'nastavený deficit sa pohybom nemení');
 
-    await tester.runAsync(() async {
-      final id = await app.db.addMeal(DateTime.now(), status: MealStatus.toConfirm);
-      await app.db.addItem(
-        id,
-        FoodDraft(name: 'Hostina', amount: 100, per100: const Nutrients(kcal: 5000), source: ValueSource.manual),
-      );
-      await app.db.confirmMeal(id);
-    });
-    app.changed();
-    await settle(tester);
+    Future<void> eat(double kcal) async {
+      await tester.runAsync(() async {
+        final id = await app.db.addMeal(DateTime.now(), status: MealStatus.toConfirm);
+        await app.db.addItem(
+          id,
+          FoodDraft(
+            name: 'Hostina',
+            amount: 100,
+            per100: Nutrients(kcal: kcal),
+            source: ValueSource.manual,
+          ),
+        );
+        await app.db.confirmMeal(id);
+      });
+      app.changed();
+      await settle(tester);
+    }
+
+    const run = 'Chcete výdatnejšiu večeru? Choďte si zabehať.';
+    await eat(871.0 + app.movement.energyOn(app.today).round() - 300);
+    expect(find.text('300 kcal'), findsOneWidget);
+    expect(find.text(run), findsNothing);
+    await eat(1);
+    expect(find.text('299 kcal'), findsOneWidget);
+    expect(find.text(run), findsOneWidget);
+
+    await eat(5000);
+    expect(find.text(run), findsNothing, reason: 'nad cieľom sa nekarhá');
     expect(find.text('Ešte môžete zjesť'), findsNothing);
     expect(find.text('Nad denným cieľom'), findsOneWidget);
     expect(tester.takeException(), isNull);

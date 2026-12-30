@@ -61,32 +61,42 @@ class RoomLeft extends StatelessWidget {
   /// Deň ešte trvá.
   final bool open;
 
+  /// Pod touto hodnotou sa na výdatnú večeru treba ešte hýbať.
+  static const little = 300;
+
   @override
   Widget build(BuildContext context) => MergeSemantics(
     child: Container(
       padding: const EdgeInsets.fromLTRB(18, 8, 18, 8),
       decoration: BoxDecoration(color: Palette.pinkSoft, borderRadius: BorderRadius.circular(20)),
-      child: Row(
-        spacing: 10,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Expanded(
-            child: Text(
-              kcal < 0
-                  ? tr('Nad denným cieľom')
-                  : open
-                  ? tr('Ešte môžete zjesť')
-                  : tr('Do cieľa zostalo'),
-              style: body(16, weight: 600),
-            ),
+          Row(
+            spacing: 10,
+            children: [
+              Expanded(
+                child: Text(
+                  kcal < 0
+                      ? tr('Nad denným cieľom')
+                      : open
+                      ? tr('Ešte môžete zjesť')
+                      : tr('Do cieľa zostalo'),
+                  style: body(16, weight: 600),
+                ),
+              ),
+              Icon(Icons.arrow_forward_rounded, size: 22, color: Palette.ink),
+              Text.rich(
+                TextSpan(
+                  text: grouped(kcal.abs()),
+                  style: display(28, weight: 800),
+                  children: [TextSpan(text: ' ${tr('kcal')}', style: body(15, weight: 600).copyWith(letterSpacing: 0))],
+                ),
+              ),
+            ],
           ),
-          Icon(Icons.arrow_forward_rounded, size: 22, color: Palette.ink),
-          Text.rich(
-            TextSpan(
-              text: grouped(kcal.abs()),
-              style: display(28, weight: 800),
-              children: [TextSpan(text: ' ${tr('kcal')}', style: body(15, weight: 600).copyWith(letterSpacing: 0))],
-            ),
-          ),
+          if (open && kcal >= 0 && kcal < little)
+            Text(tr('Chcete výdatnejšiu večeru? Choďte si zabehať.'), style: voice.copyWith(fontSize: 16)),
         ],
       ),
     ),
