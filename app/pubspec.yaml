@@ -1,7 +1,7 @@
 name: befitting
 description: Osobný denník jedla a pohybu.
 publish_to: none
-version: 0.2.12+15
+version: 0.2.12+16
 
 environment:
   sdk: ^3.10.7

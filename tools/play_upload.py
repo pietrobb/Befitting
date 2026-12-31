@@ -1,6 +1,8 @@
-"""Nahrá texty, obrázky a AAB do Google Play ako koncept interného testu. Ostré vydanie sa odosiela v Play Console.
+"""Nahrá AAB do Google Play ako koncept interného testu. Ostré vydanie sa odosiela v Play Console.
 
-python tools/play_upload.py <kľúč servisného účtu.json> <súbor.aab> <kontaktný e-mail>
+python tools/play_upload.py <kľúč servisného účtu.json> <súbor.aab> [kontaktný e-mail]
+
+S e-mailom nahrá aj texty a obrázky záznamu v obchode.
 """
 
 import json
@@ -14,12 +16,15 @@ from googleapiclient.http import MediaFileUpload
 PACKAGE = "io.github.pietrobb.befitting"
 ROOT = Path(__file__).resolve().parents[1]
 NOTES = {
-    "en-US": "First version on Google Play. Snap, say, scan or tap your meal, and see what you really burn.",
-    "sk": "Prvá verzia na Google Play. Jedlo odfoťte, povedzte, naskenujte alebo ťuknite a uvidíte, čo naozaj spálite.",
+    "en-US": "• Four commentators to choose from, with hundreds of new lines in 26 languages\n"
+    "• The food screen shows how much you can still eat today\n"
+    "• The daily goal starts from a sedentary day and adds all recorded movement\n"
+    "• Optional Bluetooth heart rate sensor\n"
+    "• Fixed: age on New Year's Eve, and system buttons covering the edge in landscape",
 }
 
 
-def main(key, aab, email):
+def main(key, aab, email=None):
     credentials = service_account.Credentials.from_service_account_file(
         key, scopes=["https://www.googleapis.com/auth/androidpublisher"]
     )
@@ -42,6 +47,8 @@ def main(key, aab, email):
     edits.tracks().update(**edit, track="internal", body={"track": "internal", "releases": [release]}).execute()
     edits.commit(**edit).execute()
     print("zostava nahratá, verzia", bundle["versionCode"], bundle["sha256"], flush=True)
+    if email is None:
+        return
 
     edit = start()
     edits.details().update(
