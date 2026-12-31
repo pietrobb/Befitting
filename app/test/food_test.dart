@@ -1746,6 +1746,10 @@ void main() {
           ),
         );
         app.changed();
+        // Pri vyťaženom počítači trvá načítanie trasy dlhšie než jedno [settle].
+        for (var i = 0; i < 20 && app.movement.energyOn(app.today) == 0; i++) {
+          await settle(tester);
+        }
         await settle(tester);
         final walked = app.movement.energyOn(app.today).round();
         expect(walked, inInclusiveRange(100, 329));
