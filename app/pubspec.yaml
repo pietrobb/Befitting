@@ -41,6 +41,7 @@ flutter:
   uses-material-design: true
   assets:
     - assets/voices/
+    - assets/voice_lines/
     - assets/i18n/
     - assets/people/
     - assets/fonts/OFL-BricolageGrotesque.txt

@@ -57,6 +57,27 @@ void main() {
     }
   });
 
+  test('jazyk má preložené všetky hlášky alebo zatiaľ žiadnu', () {
+    Map<String, Object?> read(String path) => jsonDecode(File(path).readAsStringSync()) as Map<String, Object?>;
+    List<String> slots(String text) => [for (final m in RegExp(r'\{\w+\}').allMatches(text)) m[0]!]..sort();
+    final done = read('assets/i18n/en.json');
+    final source = {
+      for (final p in Persona.values.where((p) => p != Persona.nobody))
+        for (final l in read('assets/voices/${p.name}.json')['lines'] as List)
+          for (final text in [l['sk'], l['sk_clean']])
+            if (text is String && !done.containsKey(text)) text,
+    };
+    for (final language in languages.keys.where((l) => l != 'sk' && l != 'en')) {
+      final lines = read('assets/voice_lines/$language.json');
+      if (lines.isEmpty) continue;
+      expect(lines.keys.toSet(), source, reason: language);
+      for (final MapEntry(:key, :value) in lines.entries) {
+        expect((value as String).trim(), isNotEmpty, reason: '$language: $key');
+        expect(slots(value), slots(key), reason: '$language: $key');
+      }
+    }
+  });
+
   test('hláška platí len pri splnenej podmienke', () {
     expect(situations(running, hill), ['hilly_loop', 'steep_climb', 'elevation_found', 'walk_done']);
     expect(situations(running, flat), ['walk_done']);
