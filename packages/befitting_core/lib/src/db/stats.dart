@@ -150,11 +150,13 @@ extension StatsDb on BefittingDb {
   }
 
   /// Pokojová spotreba za deň podľa výšky, veku a váhy platnej vo chvíli [at], `null` pri neúplných údajoch.
-  Future<double?> restingAt(DateTime at) async {
+  ///
+  /// Vek je podľa dňa [day], lebo ten sa končí až po polnoci a na Silvestra by [at] bolo už v ďalšom roku.
+  Future<double?> restingAt(DateTime at, {DateTime? day}) async {
     final p = await profile();
     final weight = await weightAt(at.millisecondsSinceEpoch);
     if (p.sex == null || p.birthYear == null || p.heightCm == null || weight == null) return null;
-    return restingKcal(p.sex!, weightKg: weight, heightCm: p.heightCm!, age: at.year - p.birthYear!);
+    return restingKcal(p.sex!, weightKg: weight, heightCm: p.heightCm!, age: (day ?? at).year - p.birthYear!);
   }
 
   /// Bežná denná spotreba platná v dni [day]: zmeraná z denníka, a kým na to nie je dosť údajov, odhadnutá.
@@ -162,7 +164,7 @@ extension StatsDb on BefittingDb {
   /// Deň mimo dnešného merania má vlastné z obdobia, do ktorého patrí. Vtedy bola iná váha aj pohyb a zmeraný deň
   /// má zostať zmeraný, aj keď sa potom prestalo zapisovať.
   Future<UsualDay?> usualOn(DateTime day, {required DateTime today}) async {
-    final resting = await restingAt(DateTime(day.year, day.month, day.day + 1, 4));
+    final resting = await restingAt(DateTime(day.year, day.month, day.day + 1, 4), day: day);
     var measured = await expenditureOn(today);
     if (!_measures(measured, day)) measured = await _expenditureAround(day, today);
     if (measured != null) {
