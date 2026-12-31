@@ -3,6 +3,9 @@
 python tools/play_upload.py <kľúč servisného účtu.json> <súbor.aab> [kontaktný e-mail]
 
 S e-mailom nahrá aj texty a obrázky záznamu v obchode.
+
+Pozor: potvrdenie úpravy pošle na kontrolu aj všetko, čo v Publishing overview čaká na odoslanie.
+Pred spustením tam nesmie ostať nič, čo ešte nemá ísť von.
 """
 
 import json
@@ -19,6 +22,7 @@ NOTES = {
     "en-US": "• Four commentators to choose from, with hundreds of new lines in 26 languages\n"
     "• The food screen shows how much you can still eat today\n"
     "• The daily goal starts from a sedentary day and adds all recorded movement\n"
+    "• Browsing past days also shows your weight on that day; tap it for a chart\n"
     "• Optional Bluetooth heart rate sensor\n"
     "• Fixed: age on New Year's Eve, and system buttons covering the edge in landscape",
 }
