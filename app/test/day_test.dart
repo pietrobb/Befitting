@@ -5,6 +5,7 @@ import 'package:befitting/add_meal_page.dart';
 import 'package:befitting/app_data.dart';
 import 'package:befitting/day_bar.dart';
 import 'package:befitting/design.dart';
+import 'package:befitting/charts.dart';
 import 'package:befitting/history_page.dart';
 import 'package:befitting/routes_page.dart';
 import 'package:befitting/settings_ui.dart';
@@ -15,6 +16,7 @@ import 'package:befitting/track_view.dart';
 import 'package:befitting/tracking_page.dart';
 import 'package:befitting/trim_page.dart';
 import 'package:befitting/voice.dart';
+import 'package:befitting/weigh_page.dart';
 import 'package:befitting_core/befitting_core.dart';
 import 'package:befitting_core/database.dart';
 import 'package:drift/native.dart';
@@ -486,6 +488,61 @@ void main() {
     await settle(tester);
     expect(find.byType(TrackDetail), findsOneWidget);
     expect(find.text('1,7 km', findRichText: true), findsOneWidget);
+    await close(tester);
+  });
+
+  testWidgets('váha na Jedle patrí prezeranému dňu a ťuknutím ukáže graf', (tester) async {
+    Future<void> weigh(int days, double kg) async {
+      final d = ago(days);
+      await tester.runAsync(() => app.db.setWeight(kg, DateTime(d.year, d.month, d.day, 7)));
+    }
+
+    Finder button(String text) => find.widgetWithText(FilledButton, text);
+    Future<void> openDay(int days) async {
+      app.showDay(ago(days));
+      await settle(tester);
+    }
+
+    await show(tester, Scaffold(body: TodayPage(app, onMovement: () {})));
+    await tester.tap(button('Váha')); // Bez histórie rovno zápis.
+    await settle(tester);
+    expect(find.byType(WeighPage), findsOneWidget);
+    await tester.tap(find.byTooltip('Zavrieť'));
+    await settle(tester);
+
+    await weigh(100, 101.5);
+    await weigh(2, 98.4);
+    await weigh(0, 97.9);
+    await openDay(0);
+    app.changed();
+    await settle(tester);
+    expect(button('97,9 kg'), findsOneWidget);
+    await openDay(1);
+    expect(button('≈ 98,4 kg'), findsOneWidget); // Včera sa nevážilo.
+    await openDay(2);
+    expect(button('98,4 kg'), findsOneWidget);
+    await openDay(101);
+    expect(button('Váha'), findsOneWidget); // Dovtedy žiadna, neskoršia sa nevydáva za vtedajšiu.
+    await openDay(100);
+    await tester.tap(button('101,5 kg'));
+    await settle(tester);
+    TrendChart chart() => tester.widget<TrendChart>(find.byType(TrendChart));
+    expect(chart().mark, ago(100));
+    expect(chart().dots, {ago(100): 101.5});
+    expect(find.text('Zadať váhu'), findsNothing); // Zapisuje sa len dnešná.
+    await tester.tap(find.text('Rok'));
+    await settle(tester);
+    expect(chart().dots, hasLength(3));
+    await tester.pageBack();
+    await settle(tester);
+
+    await openDay(0);
+    await tester.tap(button('97,9 kg'));
+    await settle(tester);
+    expect(chart().dots, hasLength(2));
+    await tester.tap(find.text('Zadať váhu'));
+    await settle(tester);
+    expect(find.byType(WeighPage), findsOneWidget);
     await close(tester);
   });
 

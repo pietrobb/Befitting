@@ -202,6 +202,16 @@ class BefittingDb extends _$BefittingDb {
             ..limit(limit))
           .get();
 
+  /// Posledné meranie najneskôr v dni [day], `null` = dovtedy žiadne.
+  Future<BodyMeasure?> lastMeasure(MeasureKind kind, String day) =>
+      (select(bodyMeasures)
+            ..where(
+              (m) => m.kind.equalsValue(kind) & m.day.isSmallerOrEqualValue(day) & const CustomExpression(validMeasure),
+            )
+            ..orderBy([(m) => OrderingTerm.desc(m.day), (m) => OrderingTerm.desc(m.at)])
+            ..limit(1))
+          .getSingleOrNull();
+
   Future<Profile> profile() async =>
       await (select(profiles)..limit(1)).getSingleOrNull() ??
       await into(profiles).insertReturning(ProfilesCompanion.insert());

@@ -14,6 +14,7 @@ class TrendChart extends StatelessWidget {
     required this.line,
     required this.label,
     this.format = _whole,
+    this.mark,
     super.key,
   });
 
@@ -21,6 +22,9 @@ class TrendChart extends StatelessWidget {
   final DateTime to;
   final Map<DateTime, double> dots;
   final Map<DateTime, double> line;
+
+  /// Deň vyznačený zvislou čiarou.
+  final DateTime? mark;
 
   /// Opis pre čítačku obrazovky.
   final String label;
@@ -70,21 +74,33 @@ class _TrendPainter extends CustomPainter {
       t.paint(canvas, Offset(0, (y - t.height / 2).clamp(0, size.height - t.height)));
       t.dispose();
     }
+    if (c.mark case final day?) {
+      final x = at(day, low).dx;
+      canvas.drawLine(
+        Offset(x, 0),
+        Offset(x, size.height),
+        Paint()
+          ..color = Palette.tomato
+          ..strokeWidth = 2,
+      );
+    }
     final dot = Paint()..color = Palette.sky;
     for (final MapEntry(:key, :value) in c.dots.entries) {
       canvas.drawCircle(at(key, value), days > 60 ? 2 : 3.5, dot);
     }
     final points = [for (final MapEntry(:key, :value) in c.line.entries) at(key, value)];
-    if (points.length < 2) return;
-    canvas.drawPath(
-      Path()..addPolygon(points, false),
-      Paint()
-        ..color = Palette.ink
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = 3
-        ..strokeCap = StrokeCap.round
-        ..strokeJoin = StrokeJoin.round,
-    );
+    if (points.length > 1) {
+      canvas.drawPath(
+        Path()..addPolygon(points, false),
+        Paint()
+          ..color = Palette.ink
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 3
+          ..strokeCap = StrokeCap.round
+          ..strokeJoin = StrokeJoin.round,
+      );
+    }
+    if (c.dots[c.mark] case final v?) canvas.drawCircle(at(c.mark!, v), 6, Paint()..color = Palette.tomato);
   }
 
   @override

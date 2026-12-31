@@ -356,6 +356,7 @@ void main() {
           ),
         ),
         ('Merania', () => MeasuresPage(app)),
+        ('Váha dňa', () => MeasuresPage(app, day: app.today)),
         ('Váženie', () => WeighPage(app, daily: true)),
         ('História', () => HistoryPage(app)),
         ('Hľadanie jedál', () => MealSearchPage(app)),

@@ -18,6 +18,7 @@ import 'day_note.dart';
 import 'design.dart';
 import 'macros.dart';
 import 'meal_page.dart';
+import 'measures_page.dart';
 import 'profile_page.dart';
 import 'settings_ui.dart';
 import 'track_view.dart';
@@ -43,7 +44,12 @@ class _TodayPageState extends State<TodayPage> with WidgetsBindingObserver {
   List<MealEntry> _meals = const [];
   TrackingStatus? _status;
   Profile? _profile;
-  double? _weight;
+
+  /// Váha platná v prezeranom dni.
+  BodyMeasure? _weight;
+
+  /// Či je zapísaná aspoň jedna váha, hoci aj z iného dňa.
+  bool _weighed = false;
   bool _closed = false;
   Day? _note;
 
@@ -93,7 +99,8 @@ class _TodayPageState extends State<TodayPage> with WidgetsBindingObserver {
     final closed = await _app.db.isClosed(day, today: _app.today);
     final note = await _app.db.dayNote(day);
     final profile = await _app.db.profile();
-    final weight = (await _app.db.measures(MeasureKind.weight, limit: 1)).firstOrNull?.value;
+    final weight = await _app.db.lastMeasure(MeasureKind.weight, day);
+    final weighed = (await _app.db.measures(MeasureKind.weight, limit: 1)).isNotEmpty;
     final all = await _app.db.confirmedMeals();
     final unconfirmed = await _app.db.unconfirmed();
     final monday = DateTime(_day.year, _day.month, _day.day - _day.weekday + 1);
@@ -114,6 +121,7 @@ class _TodayPageState extends State<TodayPage> with WidgetsBindingObserver {
       _note = note;
       _profile = profile;
       _weight = weight;
+      _weighed = weighed;
       _allMeals = all;
       _unconfirmed = unconfirmed;
       _weekAlcohol = weekAlcohol;
@@ -408,9 +416,9 @@ class _TodayPageState extends State<TodayPage> with WidgetsBindingObserver {
           minimumSize: const Size(0, 44),
           padding: const EdgeInsets.symmetric(horizontal: 16),
         ),
-        onPressed: () => _push(WeighPage(_app)),
+        onPressed: () => _push(_weighed ? MeasuresPage(_app, day: _day) : WeighPage(_app)),
         child: Text(
-          _weight == null ? tr('Váha') : '${number(_weight!)} ${tr('kg')}',
+          _weight == null ? tr('Váha') : measureText(_weight!, _day),
           style: body(15, weight: 700).copyWith(color: Palette.onAccent),
         ),
       ),
