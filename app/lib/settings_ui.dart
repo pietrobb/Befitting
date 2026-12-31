@@ -21,9 +21,13 @@ class SettingsScaffold extends StatelessWidget {
     ),
     body: children == null
         ? null
-        : ListView(
-            padding: EdgeInsets.fromLTRB(20, 4, 20, 24 + MediaQuery.paddingOf(context).bottom),
-            children: children!,
+        : SafeArea(
+            top: false,
+            bottom: false,
+            child: ListView(
+              padding: EdgeInsets.fromLTRB(20, 4, 20, 24 + MediaQuery.paddingOf(context).bottom),
+              children: children!,
+            ),
           ),
   );
 }

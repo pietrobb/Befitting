@@ -126,84 +126,88 @@ class _TrackingPageState extends State<TrackingPage> with WidgetsBindingObserver
         value: Palette.overlay,
         child: Scaffold(
           backgroundColor: Palette.mintPage,
-          body: Column(
-            children: [
-              Expanded(
-                child: DaySwipe(
-                  _app,
-                  child: LayoutBuilder(
-                    builder: (context, box) => SingleChildScrollView(
-                      controller: _scroll,
-                      physics: const ClampingScrollPhysics(),
-                      child: Stack(
-                        children: [
-                          SizedBox(
-                            height: hero,
-                            width: double.infinity,
-                            child: _hero(s, walks, picked, top, today: today),
-                          ),
-                          Container(
-                            margin: EdgeInsets.only(top: hero - 28),
-                            constraints: BoxConstraints(minHeight: max(0, box.maxHeight - hero + 28)),
-                            padding: const EdgeInsets.fromLTRB(20, 18, 20, 20),
-                            decoration: BoxDecoration(
-                              color: Palette.surface,
-                              borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
+          body: SafeArea(
+            top: false,
+            bottom: false,
+            child: Column(
+              children: [
+                Expanded(
+                  child: DaySwipe(
+                    _app,
+                    child: LayoutBuilder(
+                      builder: (context, box) => SingleChildScrollView(
+                        controller: _scroll,
+                        physics: const ClampingScrollPhysics(),
+                        child: Stack(
+                          children: [
+                            SizedBox(
+                              height: hero,
+                              width: double.infinity,
+                              child: _hero(s, walks, picked, top, today: today),
                             ),
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.stretch,
-                              spacing: 14,
-                              children: [
-                                if (today)
-                                  for (final p in s.problems) ProblemRow(p, () => _do(() => fixProblem(context, p))),
-                                if (today && !s.enabled)
-                                  Notice(
-                                    tr('Chôdza sa nezaznamenáva sama a kroky sa nerátajú.'),
-                                    action: tr('Zapnúť automatické sledovanie'),
-                                    onAction: () => _do(() => Tracking.setEnabled(true)),
+                            Container(
+                              margin: EdgeInsets.only(top: hero - 28),
+                              constraints: BoxConstraints(minHeight: max(0, box.maxHeight - hero + 28)),
+                              padding: const EdgeInsets.fromLTRB(20, 18, 20, 20),
+                              decoration: BoxDecoration(
+                                color: Palette.surface,
+                                borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
+                              ),
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.stretch,
+                                spacing: 14,
+                                children: [
+                                  if (today)
+                                    for (final p in s.problems) ProblemRow(p, () => _do(() => fixProblem(context, p))),
+                                  if (today && !s.enabled)
+                                    Notice(
+                                      tr('Chôdza sa nezaznamenáva sama a kroky sa nerátajú.'),
+                                      action: tr('Zapnúť automatické sledovanie'),
+                                      onAction: () => _do(() => Tracking.setEnabled(true)),
+                                    ),
+                                  if (tracks.isEmpty)
+                                    Text(
+                                      today
+                                          ? tr('Zatiaľ žiadna trasa. Vyjdite von, zapíše sa sama.')
+                                          : tr('V tento deň nie je žiadna trasa.'),
+                                      style: body(17),
+                                    ),
+                                  DaySummary(
+                                    picked == null ? tracks : [picked],
+                                    title: picked == null ? tr('Celý deň') : _titleOf(picked),
+                                    wholeDay: picked == null,
+                                    energy: _movement.energy,
+                                    steps: picked == null ? _movement.stepsOn(day) : _stepsOf(picked),
+                                    onWeight: _movement.setWeight,
                                   ),
-                                if (tracks.isEmpty)
-                                  Text(
-                                    today
-                                        ? tr('Zatiaľ žiadna trasa. Vyjdite von, zapíše sa sama.')
-                                        : tr('V tento deň nie je žiadna trasa.'),
-                                    style: body(17),
-                                  ),
-                                DaySummary(
-                                  picked == null ? tracks : [picked],
-                                  title: picked == null ? tr('Celý deň') : _titleOf(picked),
-                                  wholeDay: picked == null,
-                                  energy: _movement.energy,
-                                  steps: picked == null ? _movement.stepsOn(day) : _stepsOf(picked),
-                                  onWeight: _movement.setWeight,
-                                ),
-                                for (final t in tracks)
-                                  TrackRow(
-                                    t,
-                                    name: _movement.nameOf(t)?.name,
-                                    selected: t == picked,
-                                    onTap: () => _open(t),
-                                  ),
-                                if (line != null) Text(line, style: voice),
-                                GoalCard(_movement.tracks, day: day, today: _app.today, onDay: _app.showDay),
-                                _link(Icons.edit_note_rounded, tr('Pridať pohyb ručne'), () => ManualPage(_app)),
-                                if (_movement.tracks.isNotEmpty)
-                                  _link(
-                                    Icons.format_list_bulleted_rounded,
-                                    tr('Všetky trasy'),
-                                    () => HistoryPage(_app),
-                                  ),
-                              ],
+                                  for (final t in tracks)
+                                    TrackRow(
+                                      t,
+                                      name: _movement.nameOf(t)?.name,
+                                      selected: t == picked,
+                                      onTap: () => _open(t),
+                                    ),
+                                  if (line != null) Text(line, style: voice),
+                                  GoalCard(_movement.tracks, day: day, today: _app.today, onDay: _app.showDay),
+                                  _link(Icons.edit_note_rounded, tr('Pridať pohyb ručne'), () => ManualPage(_app)),
+                                  if (_movement.tracks.isNotEmpty)
+                                    _link(
+                                      Icons.format_list_bulleted_rounded,
+                                      tr('Všetky trasy'),
+                                      () => HistoryPage(_app),
+                                    ),
+                                ],
+                              ),
                             ),
-                          ),
-                        ],
+                          ],
+                        ),
                       ),
                     ),
                   ),
                 ),
-              ),
-              _goOutBar(s),
-            ],
+                _goOutBar(s),
+              ],
+            ),
           ),
         ),
       );

@@ -7,6 +7,7 @@ import 'package:befitting/day_bar.dart';
 import 'package:befitting/design.dart';
 import 'package:befitting/history_page.dart';
 import 'package:befitting/routes_page.dart';
+import 'package:befitting/settings_ui.dart';
 import 'package:befitting/food_picker.dart';
 import 'package:befitting/today_page.dart';
 import 'package:befitting/track_art.dart';
@@ -499,6 +500,33 @@ void main() {
     await tester.tap(find.byType(TrackRow).last);
     await settle(tester);
     expect(find.text('6. 2. 2025'), findsOneWidget);
+    await close(tester);
+  });
+
+  testWidgets('naležato nič nezasahuje pod systémové tlačidlá na bokoch', (tester) async {
+    save(today, 8);
+    save(today, 10);
+    Future<void> sideways(Widget page, List<Finder> inside) async {
+      await show(tester, page);
+      tester.view.physicalSize = const Size(800, 1200);
+      tester.view.padding = tester.view.viewPadding = const FakeViewPadding(left: 48, right: 48);
+      await settle(tester);
+      for (final f in inside) {
+        final box = tester.getRect(f.first);
+        expect(box.left, greaterThanOrEqualTo(48), reason: '$f');
+        expect(box.right, lessThanOrEqualTo(752), reason: '$f');
+      }
+    }
+
+    await sideways(TrackingPage(app), [
+      find.byTooltip('Predchádzajúci deň'),
+      find.byType(DayBar),
+      find.byType(TrackChip),
+      find.byType(TrackRow),
+      find.bySubtype<FilledButton>(),
+    ]);
+    await sideways(HistoryPage(app), [find.byType(TrackRow)]);
+    await sideways(const SettingsScaffold('Menu', [SettingsTitle('Nadpis')]), [find.byType(SettingsTitle)]);
     await close(tester);
   });
 

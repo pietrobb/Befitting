@@ -93,8 +93,8 @@ class _MealSearchPageState extends State<MealSearchPage> {
     body: _all == null
         ? null
         : _found.isEmpty
-        ? Padding(
-            padding: const EdgeInsets.all(20),
+        ? SafeArea(
+            minimum: const EdgeInsets.all(20),
             child: Text(
               _all!.isEmpty ? tr('Zatiaľ nie je zapísané žiadne jedlo.') : tr('Také jedlo v denníku nie je.'),
               style: body(16),
