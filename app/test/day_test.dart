@@ -238,7 +238,7 @@ void main() {
     await close(tester);
   });
 
-  testWidgets('Pohyb kreslí vždy jednu trasu dňa, poslednú alebo vybranú', (tester) async {
+  testWidgets('Pohyb: prepína sa celý deň a jeho trasy, s nimi aj čísla; kreslí sa vždy jedna', (tester) async {
     save(today, 8);
     save(today, 10, minutes: 20);
     save(today, 12, minutes: 5, end: 'INDOOR');
@@ -248,13 +248,38 @@ void main() {
       return paints.map((p) => p.painter).whereType<RoutePainter>().single.tracks.single.localStart.hour;
     }
 
+    Finder inSummary(String text) =>
+        find.descendant(of: find.byType(DaySummary), matching: find.text(text, findRichText: true));
+    bool selected(String label) => tester.widget<TrackChip>(find.widgetWithText(TrackChip, label)).selected;
+
     await show(tester, TrackingPage(app));
-    expect(find.byType(TrackChip), findsNWidgets(2));
+    expect(find.byType(TrackChip), findsNWidgets(3));
     expect(tester.getTopLeft(find.byType(TrackChip).first).dx, 20);
+    expect(selected('Celý deň'), isTrue);
     expect(drawn(), 10);
+    for (final text in ['Celý deň', '2,5 km', 'Kroky za deň', '4\u00A0321']) {
+      expect(inSummary(text), findsOneWidget, reason: text);
+    }
+    await tester.tapAt(const Offset(160, 220));
+    await settle(tester);
+    expect(selected('Celý deň'), isTrue); // mapa celého dňa
+    expect(find.byType(TrackDetail), findsNothing);
+    await tester.pageBack();
+    await settle(tester);
+
     await tester.tap(find.widgetWithText(TrackChip, '8:00'));
     await settle(tester);
     expect(drawn(), 8);
+    for (final text in ['Prechádzka 8:00 – 8:10', '0,84 km', 'Kroky', '1\u00A0080']) {
+      expect(inSummary(text), findsOneWidget, reason: text);
+    }
+    expect(inSummary('Kroky za deň'), findsNothing);
+    await tester.tap(find.widgetWithText(TrackChip, 'Celý deň'));
+    await settle(tester);
+    expect(inSummary('2,5 km'), findsOneWidget);
+
+    await tester.tap(find.widgetWithText(TrackChip, '8:00'));
+    await settle(tester);
     await tester.tapAt(const Offset(160, 220));
     await settle(tester);
     expect(find.byType(RoutesPage), findsOneWidget);

@@ -1,8 +1,11 @@
+import 'dart:io';
+
 import 'package:befitting_core/befitting_core.dart';
 import 'package:flutter/material.dart';
 
 import 'app_data.dart';
 import 'design.dart';
+import 'heart_page.dart';
 import 'settings_ui.dart';
 import 'track_view.dart';
 import 'tracking.dart';
@@ -58,11 +61,21 @@ class _TrackingSettingsPageState extends State<TrackingSettingsPage> with Widget
             },
             note: tr('Bez toho sa trasa zapíše len po ťuknutí na „Idem von“ a kroky za deň sa nerátajú.'),
           ),
+          if (!Platform.isIOS)
+            SettingsAction(
+              Icons.favorite_border_rounded,
+              tr('Snímač tepu'),
+              s.heart.name ?? tr('Hrudný pás alebo náramok s Bluetooth'),
+              () async {
+                await Navigator.push(context, MaterialPageRoute<void>(builder: (_) => const HeartPage()));
+                await movement.refresh();
+              },
+            ),
           SettingsTitle(tr('Povolenia')),
           if (s.problems.isEmpty) Text(tr('Všetko potrebné je povolené.'), style: body(15)),
           for (final p in s.problems)
             ProblemRow(p, () async {
-              await Tracking.fix(p.fix!);
+              await fixProblem(context, p);
               await movement.refresh();
             }),
           SettingsTitle(tr('Batéria')),
@@ -85,6 +98,32 @@ class _TrackingSettingsPageState extends State<TrackingSettingsPage> with Widget
       },
     );
   }
+}
+
+/// Google žiada, aby appka pred otázkou na polohu „vždy“ sama vysvetlila, načo ju zbiera.
+Future<void> fixProblem(BuildContext context, TrackingProblem problem) async {
+  if (problem.fix == 'background' && !Platform.isIOS) {
+    final agreed = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: Text(tr('Poloha aj pri zavretej appke')),
+        content: SingleChildScrollView(
+          child: Text(
+            tr(
+              'Befitting zaznamenáva polohu, aby sám uložil trasu, vzdialenosť a stúpanie vašej chôdze, aj keď je appka zavretá alebo ju nepoužívate. Trasy zostávajú v telefóne.',
+            ),
+            style: body(16),
+          ),
+        ),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(context), child: Text(tr('Zrušiť'))),
+          TextButton(onPressed: () => Navigator.pop(context, true), child: Text(tr('Pokračovať'))),
+        ],
+      ),
+    );
+    if (agreed != true) return;
+  }
+  await Tracking.fix(problem.fix!);
 }
 
 /// Čo sledovaniu bráni a tlačidlo na nápravu.

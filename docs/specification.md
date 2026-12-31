@@ -11,7 +11,7 @@ The app should answer one question: why your weight is moving or standing still.
 - **A meal in 20 seconds.** Dictated text or a photo, one confirmation, done.
 - **Movement without tapping.** Walking is recognised and recorded by itself, including the ascent.
 - **Every number has an origin.** Each value shows whether it comes from a label, a database, an AI estimate or was entered by hand.
-- **Measurement beats estimate.** The goal is adjusted to the real expenditure. Recorded movement raises it only by what exceeds the usual movement already included in it.
+- **Measurement beats estimate.** The goal is adjusted to the real expenditure. Each day starts at the goal for a sedentary day, and all recorded movement is added to it, so the planned deficit stays the same every day. The starting goal never falls below the safe intake limit.
 - **The data belongs to the user.** No account, ads or analytics. Everything can be exported.
 - **A matter-of-fact tone.** The app shows numbers, it does not scold and gives no badges.
 
@@ -215,7 +215,7 @@ h = 44330 \left(1 - \left(\frac{p}{p_0}\right)^{0.1903}\right)
 ```
 
 - The pressure is read once a second and smoothed with a 30-second median. A shorter window is not enough: in a pocket and in wind the pressure jumps and produces hills.
-- Ascent is added only after a change of at least 2 m, so that noise does not produce hills.
+- Ascent is added only after a change of at least 3 m in pressure smoothed over one minute, so that noise does not produce hills.
 - A change of weather is corrected by the height model at the start and end of the route.
 - Without a barometer the height is taken from the terrain model. Height from GPS alone is not used.
 
@@ -338,7 +338,7 @@ The butler once served in a less respectable house in London's East End. Now and
 
 | Situation | English | Slovak |
 | --- | --- | --- |
-| Oil added | The oil talked. Eighty-eight calories. It took one spoon. | Olej prehovoril. Osemdesiatosem kalórií. Stačila jedna lyžica. |
+| Oil added | The oil talked. {kcal} calories. It took one spoon. | Olej prehovoril. {kcal} kalórií. Stačila jedna lyžica. |
 | Grams of cheese missing | The cheese says it was never there. I have a witness. | Syr tvrdí, že tam nebol. Mám svedka. |
 | “A bit” of butter | A “bit” of butter. In my former trade, a “bit” started wars. | „Trochu“ masla. V mojom bývalom povolaní sa pre „trochu“ začínali vojny. |
 | Label read | The packet has signed a full confession. | Obal podpísal úplné priznanie. |

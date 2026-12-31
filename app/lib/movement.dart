@@ -24,6 +24,27 @@ class Movement extends ChangeNotifier {
 
   /// Energia trás, `null` bez váhy.
   Map<Track, double?> energy = const {};
+
+  Profile? _profile;
+
+  /// Odhad energie trasy podľa tepu, len na porovnanie. `null`, keď tep alebo údaje o používateľovi nestačia.
+  double? heartEnergyOf(Track t) {
+    if (t.heart case final h?) {
+      if (_profile case Profile(:final sex?, :final birthYear?, :final heightCm?) when weight != null) {
+        final age = t.localStart.year - birthYear;
+        return heartKcal(
+          h,
+          duration: t.duration,
+          sex: sex,
+          weightKg: weight!,
+          age: age,
+          restingPerDay: restingKcal(sex, weightKg: weight!, heightCm: heightCm, age: age),
+        );
+      }
+    }
+    return null;
+  }
+
   Map<String, int> _steps = const {};
 
   /// Údaje z Health Connect podľa dní, prázdne bez súhlasu používateľa.
@@ -54,6 +75,7 @@ class Movement extends ChangeNotifier {
       final found = await Tracking.tracks(s.tracksDir);
       final b = await Tracking.battery(s.tracksDir);
       final w = await _db.weightAt(DateTime.now().millisecondsSinceEpoch);
+      final profile = await _db.profile();
       final known = w == weight ? energy : const <Track, double?>{};
       final saved = await _db.saveTracks([
         for (final t in found)
@@ -71,6 +93,7 @@ class Movement extends ChangeNotifier {
       tracks = found;
       battery = b;
       weight = w;
+      _profile = profile;
       energy = e;
       notifyListeners();
       unawaited(_terrain.fill(s.tracksDir, found).then((changed) => changed ? refresh() : null));

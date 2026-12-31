@@ -5,6 +5,7 @@ import 'day.dart';
 import 'dead_reckoning.dart';
 import 'effort.dart';
 import 'energy.dart';
+import 'heart.dart';
 import 'known_route.dart';
 import 'pace.dart';
 import 'terrain.dart';
@@ -40,6 +41,7 @@ typedef _Raw = ({
   List<PressureSample> pressures,
   List<HeightSample> terrain,
   List<int> stepTimes,
+  List<HeartSample> heart,
   Track? whole,
 });
 
@@ -54,6 +56,7 @@ typedef _Results = ({
   bool fromTerrain,
   RideCost joules,
   String? shape,
+  HeartSummary? heart,
 });
 
 /// Trasa prečítaná zo súboru `.track`. Formát opisuje TrackStore.kt.
@@ -88,6 +91,7 @@ class Track {
     final pressures = <PressureSample>[];
     final terrain = <HeightSample>[];
     final steps = <int>[];
+    final heart = <HeartSample>[];
     (int, int)? kept;
     ({int from, int to, String group})? part;
     ({double? meters, double? ascentM})? byHand;
@@ -117,6 +121,8 @@ class Track {
             terrain.add((timeMs: int.parse(t), m: double.parse(m)));
           case ['K', final t, final n]:
             steps.addAll(List.filled(int.parse(n), last = int.parse(t)));
+          case ['R', final t, final n]:
+            heart.add((timeMs: int.parse(t), bpm: int.parse(n)));
           case ['E', final t, final k, final r]:
             kind = TrackKind.values.byName(k.toLowerCase());
             end = int.parse(t);
@@ -141,6 +147,7 @@ class Track {
       pressures: [...pressures.where((p) => p.timeMs <= until)],
       terrain: terrain,
       stepTimes: [...steps.where((s) => s <= until)]..sort(),
+      heart: [...heart.where((h) => h.timeMs <= until)],
       whole: null,
     );
     var all = Track._(
@@ -187,6 +194,14 @@ class Track {
         fromTerrain: json['terrain'] == true,
         joules: (perKg: number('joules')!, fixed: number('fixed')!),
         shape: json['shape'] as String?,
+        heart: switch (number('bpm')) {
+          final mean? => HeartSummary(
+            mean: mean,
+            top: json['bpmTop'] as int,
+            measured: Duration(milliseconds: json['bpmMs'] as int),
+          ),
+          _ => null,
+        },
       ),
     );
   }
@@ -212,6 +227,7 @@ class Track {
     'joules': joulesPerKg,
     'fixed': _joules.fixed,
     'shape': ?RouteShape.of(this)?.encode(),
+    if (heart case final h?) ...{'bpm': h.mean, 'bpmTop': h.top, 'bpmMs': h.measured.inMilliseconds},
   };
 
   final _Raw Function() _load;
@@ -237,6 +253,7 @@ class Track {
       pressures: [...pressures.where((p) => inside(p.timeMs))],
       terrain: [..._raw.terrain.where((h) => inside(h.timeMs))],
       stepTimes: [...stepTimes.where(inside)],
+      heart: [..._raw.heart.where((h) => inside(h.timeMs))],
       whole: whole,
     );
     return Track._(
@@ -364,6 +381,9 @@ class Track {
   /// Čas skutočného pohybu.
   Duration get moving => _results?.moving ?? pace.moving;
 
+  /// Tep zo snímača, `null` = nemeral sa.
+  late final HeartSummary? heart = hasResults ? _results!.heart : HeartSummary.of(_raw.heart);
+
   /// Body za námahu.
   late final double effort = _results?.effort ?? effortOf(this);
 
@@ -386,7 +406,7 @@ class Track {
       ? _results.climbing
       : switch (byHand?.ascentM) {
           final up? => Climb(ascentM: up, descentM: up),
-          _ => heights == null ? null : climb(heights!, step: fromTerrain ? terrainStepM : 2),
+          _ => heights == null ? null : climb(heights!, step: fromTerrain ? terrainStepM : barometerStepM),
         };
 
   /// Úseky na výpočet energie chôdze, dlhé aspoň 25 m. Bez výšok majú sklon nula.

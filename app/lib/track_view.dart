@@ -44,6 +44,7 @@ class TrackDetail extends StatelessWidget {
     required this.onDecide,
     required this.onWeight,
     this.energyKcal,
+    this.heartEnergyKcal,
     this.edits = const [],
     super.key,
   });
@@ -55,6 +56,9 @@ class TrackDetail extends StatelessWidget {
 
   /// `null`, kým nie je známa váha.
   final double? energyKcal;
+
+  /// Odhad energie podľa tepu, `null` = nie je z čoho.
+  final double? heartEnergyKcal;
   final VoidCallback onDelete;
   final void Function(bool keep) onDecide;
 
@@ -131,6 +135,20 @@ class TrackDetail extends StatelessWidget {
               if (walk && t.byHand == null) _Tile(tr('Kroky'), grouped(t.steps), '', Palette.skyTint),
             ],
           ),
+        if (t.heart case final h?) ...[
+          Row(
+            spacing: 8,
+            children: [
+              _Tile(tr('Priemerný tep'), '${h.mean.round()}', 'tepov/min', Palette.tomatoTint),
+              _Tile(tr('Najvyšší tep'), '${h.top}', 'tepov/min', Palette.tomatoTint),
+            ],
+          ),
+          if (heartEnergyKcal case final kcal?)
+            Text(
+              tr('Podľa tepu by to bolo asi {0} kcal. Je to hrubý odhad, do cieľa sa neráta.', [grouped(kcal.round())]),
+              style: body(13),
+            ),
+        ],
         if ((bare ? null : t.pace.topMps) case final top?) ...[
           Row(
             spacing: 8,
@@ -278,14 +296,26 @@ class TrackChip extends StatelessWidget {
   );
 }
 
-/// Súčet celého dňa.
+/// Súčet celého dňa, alebo čísla jednej jeho trasy.
 class DaySummary extends StatelessWidget {
-  const DaySummary(this.tracks, {required this.energy, required this.steps, required this.onWeight, super.key});
+  const DaySummary(
+    this.tracks, {
+    required this.energy,
+    required this.steps,
+    required this.onWeight,
+    this.title,
+    this.wholeDay = true,
+    super.key,
+  });
 
   final List<Track> tracks;
   final Map<Track, double?> energy;
 
-  /// Všetky kroky dňa, aj mimo trás. `null` = nerátali sa.
+  /// Za čo čísla sú.
+  final String? title;
+  final bool wholeDay;
+
+  /// Všetky kroky dňa, aj mimo trás, alebo len kroky trasy. `null` = nerátali sa.
   final int? steps;
   final ValueChanged<double> onWeight;
 
@@ -302,13 +332,20 @@ class DaySummary extends StatelessWidget {
     final measured = tracks.where((t) => t.hasDistance);
     final noWeight = measured.any((t) => energy[t] == null);
     final kcal = measured.fold(0.0, (s, t) => s + (energy[t] ?? 0));
-    final stepsTile = _Tile(tr('Kroky za deň'), steps == null ? null : grouped(steps!), '', Palette.skyTint);
+    final stepsTile = _Tile(
+      wholeDay ? tr('Kroky za deň') : tr('Kroky'),
+      steps == null ? null : grouped(steps!),
+      '',
+      Palette.skyTint,
+    );
     if (tracks.isEmpty) return Row(children: [stepsTile]);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       spacing: 14,
       children: [
+        if (title != null) Text(title!, style: display(20)),
         Row(
+          spacing: 12,
           children: [
             Expanded(
               child: FittedBox(
@@ -354,7 +391,7 @@ class DaySummary extends StatelessWidget {
                 'm',
                 Palette.mintTint,
               ),
-            stepsTile,
+            if (wholeDay || steps != null) stepsTile,
           ],
         ),
       ],

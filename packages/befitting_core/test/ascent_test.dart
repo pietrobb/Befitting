@@ -37,10 +37,10 @@ void main() {
   });
 
   test('sto metrov hore a dole', () {
-    // Vyhladenie zreže vrchol a zmena pod 2 m sa nepočíta, preto chýba asi 3 %.
+    // Vyhladenie zreže vrchol a zmena pod 3 m sa nepočíta, preto chýba asi 4 %.
     final c = climbOf(record(3600, hill), closedLoop: false)!;
-    expect(c.ascentM, closeTo(100, 3));
-    expect(c.descentM, closeTo(100, 3));
+    expect(c.ascentM, closeTo(100, 4));
+    expect(c.descentM, closeTo(100, 4));
   });
 
   test('šum na rovine nevyrobí kopce', () {
@@ -56,6 +56,17 @@ void main() {
     expect(c.descentM, closeTo(26, 6));
   });
 
+  test('klesanie vo vetre nevyrobí stúpanie', () {
+    // Ako na skutočnej prechádzke 29. 12. 2026: každú minútu poryv, v ktorom telefón 20 s ukazuje o 10 m nižšie.
+    final s = [
+      for (final p in record(720, (p) => 300 - 60 * p))
+        PressureSample(p.timeMs, p.hPa + (p.timeMs ~/ 20000 % 3 == 1 ? 1.2 : 0)),
+    ];
+    final c = climbOf(s, closedLoop: false)!;
+    expect(c.ascentM, lessThan(10));
+    expect(c.descentM, closeTo(60, 10));
+  });
+
   test('kopec so šumom splní T10: najviac 10 %', () {
     final c = climbOf(record(3600, hill, noise: 0.04), closedLoop: false)!;
     expect(c.ascentM, closeTo(100, 10));
@@ -66,13 +77,13 @@ void main() {
     final raw = climbOf(samples, closedLoop: false)!;
     final fixed = climbOf(samples, closedLoop: true)!;
     expect((raw.descentM - raw.ascentM).abs(), greaterThan(6));
-    expect(fixed.ascentM, closeTo(100, 2));
-    expect(fixed.descentM, closeTo(100, 2));
+    expect(fixed.ascentM, closeTo(100, 3));
+    expect(fixed.descentM, closeTo(100, 3));
   });
 
   test('nezmyselne veľký rozdiel na okruhu sa za počasie nepovažuje', () {
     final c = climbOf(record(3600, (p) => 300 + 60 * p), closedLoop: true)!;
-    expect(c.ascentM, closeTo(60, 2));
+    expect(c.ascentM, closeTo(60, 3));
   });
 
   test('jednotlivý výpadok senzora odfiltruje medián', () {

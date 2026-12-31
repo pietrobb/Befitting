@@ -57,6 +57,9 @@ double? goalForPace(LossPace pace, Sex sex, {required double spentKcal, required
 /// Hranica podváhy pre dospelých podľa Svetovej zdravotníckej organizácie, BMI 18,5.
 double underweightKg(double heightCm) => 18.5 * pow(heightCm / 100, 2);
 
+/// Nadváha pre dospelých podľa Svetovej zdravotníckej organizácie, od BMI 25.
+double overweightKg(double heightCm) => 25 * pow(heightCm / 100, 2).toDouble();
+
 /// Ako denný cieľ sedí so zmeranou spotrebou. [unset] = cieľ nie je zadaný.
 enum GoalFit { unset, slow, good, fast }
 

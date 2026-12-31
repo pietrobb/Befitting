@@ -18,9 +18,15 @@ String phoneLanguage(List<Locale> phone) => phone
     .map((l) => l.languageCode == 'no' || l.languageCode == 'nn' ? 'nb' : l.languageCode)
     .firstWhere(languages.containsKey, orElse: () => 'en');
 
-Future<Map<String, Object?>> _texts(String language) async => language == 'sk'
-    ? const {}
-    : jsonDecode(await rootBundle.loadString('assets/i18n/$language.json')) as Map<String, Object?>;
+Future<Map<String, Object?>> _read(String asset) async =>
+    jsonDecode(await rootBundle.loadString(asset)) as Map<String, Object?>;
+
+/// Texty appky aj s hláškami komentátorov. Anglické hlášky sú priamo pri slovenských v `assets/voices`.
+Future<Map<String, Object?>> _texts(String language) async => switch (language) {
+  'sk' => const {},
+  'en' => await _read('assets/i18n/en.json'),
+  _ => {...await _read('assets/i18n/$language.json'), ...await _read('assets/voice_lines/$language.json')},
+};
 
 /// Prepne celú appku. [choice] `null` alebo neznámy = podľa telefónu.
 Future<void> useLanguage(String? choice) async {

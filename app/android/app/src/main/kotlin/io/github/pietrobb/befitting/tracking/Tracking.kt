@@ -139,6 +139,7 @@ object Tracking {
             "barometer" to (sensors.getDefaultSensor(Sensor.TYPE_PRESSURE) != null),
             "stepCounter" to (sensors.getDefaultSensor(Sensor.TYPE_STEP_COUNTER) != null),
             "significantMotion" to (sensors.getDefaultSensor(Sensor.TYPE_SIGNIFICANT_MOTION) != null),
+            "heart" to HeartSensor.of(context).state(),
             "today" to StepDays.dayOf(System.currentTimeMillis()).toString(),
             "stepDays" to stepDays(context).days.mapKeys { it.key.toString() },
             "phone" to "${Build.MANUFACTURER} ${Build.MODEL}, Android ${Build.VERSION.RELEASE}",

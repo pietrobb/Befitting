@@ -12,7 +12,7 @@ class TrackFiles {
   TrackFiles(this.dir, this.store);
 
   /// Zvýšte pri každej zmene výpočtov, ktoré ukladá [Track.toJson].
-  static const version = 2;
+  static const version = 3;
 
   /// Od toľkých zmenených súborov sa počíta mimo hlavného vlákna, po dávkach, aby zatvorenie appky nezahodilo všetko.
   static const _many = 6;

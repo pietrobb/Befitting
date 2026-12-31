@@ -44,6 +44,7 @@ class TrackingService : Service(), SensorEventListener, LocationListener {
     private lateinit var files: TrackWorker
     private lateinit var machine: MotionMachine
     private lateinit var stepDays: StepDays
+    private lateinit var heart: HeartSensor
 
     private var stepCounter: Sensor? = null
     private var pressure: Sensor? = null
@@ -54,6 +55,7 @@ class TrackingService : Service(), SensorEventListener, LocationListener {
     private var lastStepEventMs = 0L
     private var lastPressureMs = 0L
     private var lastFlushMs = 0L
+    private var lastHeartMs = 0L
     private var sensorsOn = false
     private val located = mutableSetOf<String>()
     private var savingSteps = false
@@ -85,6 +87,8 @@ class TrackingService : Service(), SensorEventListener, LocationListener {
         clockOffsetMs = System.currentTimeMillis() - SystemClock.elapsedRealtime()
         files = Tracking.files(this)
         stepDays = Tracking.stepDays(this)
+        heart = HeartSensor.of(this)
+        heart.onBeat = ::addHeart
         val debuggable = applicationInfo.flags and ApplicationInfo.FLAG_DEBUGGABLE != 0
         machine = MotionMachine(hasSteps = stepCounter != null || debuggable)
         Diag.log(this, "service_create", Diag.lastExit(this))
@@ -134,6 +138,8 @@ class TrackingService : Service(), SensorEventListener, LocationListener {
         sensors.unregisterListener(this)
         significantMotion?.let { sensors.cancelTriggerSensor(motionTrigger, it) }
         locations.removeUpdates(this)
+        heart.onBeat = null
+        heart.release(HEART_USER)
         if (wakeLock.isHeld) wakeLock.release()
         Diag.log(this, "service_destroy", machine.state.name)
         instance = null
@@ -164,6 +170,7 @@ class TrackingService : Service(), SensorEventListener, LocationListener {
             locations.removeUpdates(this)
             pressure?.let { sensors.unregisterListener(this, it) }
         }
+        if (machine.state == State.RECORDING || machine.state == State.PAUSED) heart.use(HEART_USER) else heart.release(HEART_USER)
         handler.removeCallbacks(tick)
         handler.removeCallbacks(linger)
         if (machine.state == State.IDLE) {
@@ -260,6 +267,13 @@ class TrackingService : Service(), SensorEventListener, LocationListener {
 
     private fun addSteps(t: Long, count: Int) {
         if (count > 0) handle(machine.onSteps(t, count))
+    }
+
+    private fun addHeart(bpm: Int) {
+        val t = now()
+        if (t - lastHeartMs < HEART_PERIOD_MS) return
+        lastHeartMs = t
+        handle(machine.onHeart(t, bpm))
     }
 
     override fun onAccuracyChanged(sensor: Sensor?, accuracy: Int) = Unit
@@ -368,6 +382,8 @@ class TrackingService : Service(), SensorEventListener, LocationListener {
         private const val GPS_PERIOD_MS = 5_000L
         private const val ROUGH_PERIOD_MS = 30_000L
         private const val PRESSURE_PERIOD_US = 1_000_000
+        private const val HEART_PERIOD_MS = 4_500L // Snímač hlási tep každú sekundu, do súboru stačí každých 5.
+        private const val HEART_USER = "tracking"
         private const val LINGER_MS = 5 * 60_000L
         private const val MOTION_CHECK_MS = 60_000L
         private const val MAX_WAKE_MS = 60_000L

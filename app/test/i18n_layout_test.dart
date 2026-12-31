@@ -9,6 +9,7 @@ import 'package:befitting/ai_page.dart';
 import 'package:befitting/alcohol.dart';
 import 'package:befitting/app_data.dart';
 import 'package:befitting/cloche.dart';
+import 'package:befitting/commentator.dart';
 import 'package:befitting/data_page.dart';
 import 'package:befitting/day_note.dart';
 import 'package:befitting/design.dart';
@@ -19,6 +20,7 @@ import 'package:befitting/food_picker.dart';
 import 'package:befitting/food_values.dart';
 import 'package:befitting/goal_card.dart';
 import 'package:befitting/health_page.dart';
+import 'package:befitting/heart_page.dart';
 import 'package:befitting/history_page.dart';
 import 'package:befitting/language.dart';
 import 'package:befitting/look.dart';
@@ -39,6 +41,7 @@ import 'package:befitting/stats_page.dart';
 import 'package:befitting/today_page.dart';
 import 'package:befitting/track_view.dart';
 import 'package:befitting/tracking_page.dart';
+import 'package:befitting/tracking.dart';
 import 'package:befitting/tracking_settings_page.dart';
 import 'package:befitting/trash_page.dart';
 import 'package:befitting/trim_page.dart';
@@ -89,6 +92,7 @@ class _OpenedState extends State<_Opened> {
 void main() {
   late Directory dir;
   late AppData app;
+  var heart = const <String, Object?>{};
 
   setUpAll(() async {
     for (final (family, file) in [
@@ -108,7 +112,10 @@ void main() {
     app = AppData(
       dir,
       BefittingDb(NativeDatabase.memory()),
-      Voice(File('assets/voices/komornik.json').readAsStringSync()),
+      Voice(File('assets/voices/komornik.json').readAsStringSync(), {
+        for (final p in [Persona.hrdina, Persona.krcmar, Persona.kazatel])
+          p: File('assets/voices/${p.name}.json').readAsStringSync(),
+      }),
       keys: NoKeys(),
     );
     MapLibrePlatform.createInstance = FakeMap.new;
@@ -119,6 +126,8 @@ void main() {
               'state': 'ready',
               'granted': ['steps', 'heart', 'sleep'],
             }
+          : call.method == 'heart'
+          ? heart
           : call.method == 'status'
           ? {
               'stepCounter': true,
@@ -316,6 +325,36 @@ void main() {
         ),
         ('Účet databázy', () => _Opened((context) => askFactsAccount(context, app))),
         ('Údaje', () => ProfilePage(app)),
+        ('Komentátor', () => CommentatorPage(app)),
+        for (final (name, state) in const [
+          ('nájdený', {'state': 'ready', 'name': 'HW9', 'connected': true, 'bpm': 124}),
+          ('stratený', {'state': 'ready', 'name': 'HW9'}),
+          ('bez tepu', {'state': 'ready', 'name': 'HW9', 'connected': true}),
+          ('hľadanie', {'state': 'ready', 'searching': true}),
+          ('žiadny', {'state': 'ready'}),
+          ('bez povolenia', {'state': 'denied'}),
+          ('vypnuté Bluetooth', {'state': 'off'}),
+          ('bez Bluetooth', {'state': 'missing'}),
+        ])
+          (
+            'Snímač tepu $name',
+            () {
+              heart = state;
+              return const HeartPage();
+            },
+          ),
+        (
+          'Trasa s tepom',
+          () => SingleChildScrollView(
+            child: TrackDetail(
+              Track.parse('x', 'S;0;1;60\nR;0;120\nR;5000;124\nE;600000;INDOOR;x\n'),
+              heartEnergyKcal: 1240,
+              onDelete: () {},
+              onDecide: (_) {},
+              onWeight: (_) {},
+            ),
+          ),
+        ),
         ('Merania', () => MeasuresPage(app)),
         ('Váženie', () => WeighPage(app, daily: true)),
         ('História', () => HistoryPage(app)),
@@ -323,6 +362,7 @@ void main() {
         ('Ručný pohyb', () => ManualPage(app)),
         ('AI', () => AiPage(app)),
         ('Súhlas s AI', () => _Opened((context) => askAiConsent(context, app))),
+        ('Poloha na pozadí', () => _Opened((context) => fixProblem(context, const TrackingProblem('', 'background')))),
         ('O appke', () => const AboutPage()),
         ('Zálohy', () => DataPage(app)),
         ('Poškodené dáta', () => TroublePage(dir, 'SqliteException(26)', onRetry: () async {})),
@@ -399,6 +439,11 @@ void main() {
             final png = await tester.runAsync(() => image!.toByteData(format: ImageByteFormat.png));
             File('$to/$name.png').writeAsBytesSync(png!.buffer.asUint8List());
           }
+        }
+        if (widget is HeartPage && heart['state'] == 'ready' && heart['searching'] != true) {
+          await tester.tap(find.byIcon(Icons.bluetooth_searching_rounded));
+          await settle(tester);
+          slovak();
         }
         if (widget is StatsPage) {
           await tester.tap(find.text(tr('Týždeň')));

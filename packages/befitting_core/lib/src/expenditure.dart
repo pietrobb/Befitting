@@ -168,12 +168,36 @@ class DayEnergy {
   int get spent => resting + everyday + movement;
 }
 
-/// O koľko kcal sa zvýši cieľ dňa, aby pri väčšom pohybe zostal nastavený deficit.
+/// Cieľ jedného dňa: cieľ dňa posediačky a k nemu celý zaznamenaný pohyb. Nastavený deficit tak platí každý deň.
 ///
-/// [included] je pohyb, ktorý je už v bežnej spotrebe, a teda aj v cieli; `null` = nevie sa. Pod cieľ sa
-/// neklesá ani v deň bez pohybu.
-int goalBonus({required double movement, required double? included}) =>
-    included == null ? 0 : max(0, movement.round() - included.round());
+/// Nastavený denný cieľ počíta s bežným pohybom, ten sa z neho preto najprv odráta. V celých kcal ako [DayEnergy].
+class DayGoal {
+  const DayGoal._(this.base, this.added, this.covered);
+
+  /// [usual] je `null`, kým sa bežná spotreba nedá určiť. Vtedy sa nevie, koľko pohybu v cieli je, a cieľ sa nemení.
+  factory DayGoal(double goal, {required UsualDay? usual, required Sex? sex, required double movement}) {
+    final whole = goal.round();
+    if (usual == null) return DayGoal._(whole, 0, 0);
+    final included = usual.movement.round();
+    // Kto je na nohách aj bez zaznamenanej chôdze, bežný pohyb vydá tak či tak. Ostatným cieľ v tichý deň klesne,
+    // ale nie pod bezpečný príjem.
+    final floor = usual._onFeet ? whole : min<int>(whole, lowIntakeKcal(sex ?? Sex.female).round());
+    final base = max<int>(whole - included, floor);
+    final covered = base - (whole - included);
+    return DayGoal._(base, max(0, movement.round() - covered), covered);
+  }
+
+  /// Cieľ dňa bez zaznamenaného pohybu.
+  final int base;
+
+  /// O koľko ho zaznamenaný pohyb zvýšil.
+  final int added;
+
+  /// Pohyb, ktorý je už v [base], a preto cieľ nezvyšuje.
+  final int covered;
+
+  int get kcal => base + added;
+}
 
 /// Pod týmto denným príjmom appka varuje a sama ho nenavrhne.
 double lowIntakeKcal(Sex sex) => sex == Sex.male ? 1500 : 1200;

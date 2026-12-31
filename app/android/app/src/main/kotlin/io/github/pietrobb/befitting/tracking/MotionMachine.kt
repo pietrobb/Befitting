@@ -53,6 +53,7 @@ sealed interface Effect {
     data class TrackRough(val fix: Fix) : Effect
     data class TrackPressure(val timeMs: Long, val hPa: Float) : Effect
     data class TrackSteps(val timeMs: Long, val count: Int) : Effect
+    data class TrackHeart(val timeMs: Long, val bpm: Int) : Effect
     data class TrackEnd(val endMs: Long, val kind: TrackKind, val reason: String) : Effect
 }
 
@@ -239,6 +240,10 @@ class MotionMachine(private val hasSteps: Boolean = true) {
             State.IDLE -> emptyList()
         }
     }
+
+    /** Tep patrí k záznamu aj počas pauzy, stav nemení. */
+    fun onHeart(t: Long, bpm: Int): List<Effect> =
+        if (state == State.RECORDING || state == State.PAUSED) listOf(Effect.TrackHeart(t, bpm)) else emptyList()
 
     fun onTick(t: Long): List<Effect> {
         if (state == State.CANDIDATE) {

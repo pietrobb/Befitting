@@ -1,7 +1,7 @@
 name: befitting
 description: Osobný denník jedla a pohybu.
 publish_to: none
-version: 0.2.0+2
+version: 0.2.11+14
 
 environment:
   sdk: ^3.10.7
@@ -40,9 +40,10 @@ dev_dependencies:
 flutter:
   uses-material-design: true
   assets:
-    - assets/voices/komornik.json
+    - assets/voices/
+    - assets/voice_lines/
     - assets/i18n/
-    - assets/people/komornik.svg
+    - assets/people/
     - assets/fonts/OFL-BricolageGrotesque.txt
     - assets/fonts/OFL-Figtree.txt
     - assets/fonts/OFL-PlayfairDisplay.txt

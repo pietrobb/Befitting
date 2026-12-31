@@ -1,0 +1,1274 @@
+{
+  "format": 1,
+  "id": "hrdina",
+  "name_sk": "Unavený hrdina",
+  "name_en": "The Tired Hero",
+  "lines": [
+    {
+      "situation": "steep_climb",
+      "situation_sk": "Prudké stúpanie",
+      "en": "Of course there’s a hill. There’s always a hill.",
+      "sk": "Jasné, že je tam kopec. Vždy je tam kopec.",
+      "strong_language": false
+    },
+    {
+      "situation": "long_walk",
+      "situation_sk": "Dlhá prechádzka",
+      "en": "I only went out for bread.",
+      "sk": "Ja som šiel len po chlieb.",
+      "strong_language": false
+    },
+    {
+      "situation": "morning_weigh_in",
+      "situation_sk": "Ranné váženie",
+      "en": "One number. In and out. Nobody gets hurt.",
+      "sk": "Jedno číslo. Dnu a von. Nikomu sa nič nestane.",
+      "strong_language": false
+    },
+    {
+      "situation": "gps_weak",
+      "situation_sk": "Slabý signál GPS",
+      "en": "Lost the satellites. Going by smell.",
+      "sk": "Satelity sú preč. Idem podľa čuchu.",
+      "strong_language": false
+    },
+    {
+      "situation": "battery_low",
+      "situation_sk": "Slabá batéria",
+      "en": "Nine percent. I’ve had worse Mondays.",
+      "sk": "Deväť percent. Mal som aj horšie pondelky.",
+      "strong_language": false
+    },
+    {
+      "situation": "restored_after_reboot",
+      "situation_sk": "Obnovené po reštarte",
+      "en": "They switched me off. Big mistake. I had notes.",
+      "sk": "Vypli ma. Veľká chyba. Mal som poznámky.",
+      "strong_language": false
+    },
+    {
+      "situation": "five_days_closed",
+      "situation_sk": "Piaty uzavretý deň",
+      "en": "Day five. Supplies holding. Morale acceptable.",
+      "sk": "Piaty deň. Zásoby držia. Morálka prijateľná.",
+      "strong_language": false
+    },
+    {
+      "situation": "day_closed",
+      "situation_sk": "Uzavretý deň",
+      "en": "Kitchen secured. Nobody goes back in.",
+      "sk": "Kuchyňa zaistená. Nikto sa tam nevracia.",
+      "strong_language": false
+    },
+    {
+      "situation": "data_14_days",
+      "situation_sk": "14 dní údajov",
+      "en": "Two weeks of evidence. Now we’re getting somewhere.",
+      "sk": "Dva týždne dôkazov. Konečne sa niekam hýbeme.",
+      "strong_language": false
+    },
+    {
+      "situation": "data_28_days",
+      "situation_sk": "28 dní údajov",
+      "en": "We’ve got the number. Somebody wake the butler.",
+      "sk": "Máme to číslo. Zobuďte niekto komorníka.",
+      "strong_language": false
+    },
+    {
+      "situation": "little_room",
+      "situation_sk": "Do cieľa zostáva menej než 300 kcal",
+      "en": "Fancy something bigger for dinner? Go for a run, chubby.",
+      "sk": "Chcel by si si dať niečo výdatnejšie na večeru? Choď si zabehať, tučko.",
+      "strong_language": false,
+      "personal": true
+    },
+    {
+      "situation": "morning_weigh_in",
+      "situation_sk": "Ranné váženie",
+      "en": "Morning. The scale. Haven't had my coffee and I'm already facing the enemy.",
+      "sk": "Ráno. Váha. Ešte som nemal kávu a už stojím zoči-voči nepriateľovi.",
+      "strong_language": false
+    },
+    {
+      "situation": "morning_weigh_in",
+      "situation_sk": "Ranné váženie",
+      "en": "The scale's just an informant. Gives a number and shuts up. Better than most I've known.",
+      "sk": "Váha je len informátor. Povie číslo a mlčí. Lepší než väčšina tých, čo som poznal.",
+      "strong_language": false
+    },
+    {
+      "situation": "morning_weigh_in",
+      "situation_sk": "Ranné váženie",
+      "en": "I wanted a quiet morning. Instead I'm standing in front of a scale. Typical.",
+      "sk": "Chcel som pokojné ráno. Namiesto toho stojím pred váhou. Typické.",
+      "strong_language": false
+    },
+    {
+      "situation": "morning_weigh_in",
+      "situation_sk": "Ranné váženie",
+      "en": "Good news: the scale doesn't shoot back. Best I've got so far today.",
+      "sk": "Dobrá správa: váha nestrieľa. Lepšiu dnes zatiaľ nemám.",
+      "strong_language": false
+    },
+    {
+      "situation": "morning_weigh_in",
+      "situation_sk": "Ranné váženie",
+      "en": "Step on. She'll hold. She's built for worse. I hope.",
+      "sk": "Stúpni si na ňu. Vydrží. Je stavaná na horšie veci. Dúfam.",
+      "strong_language": false,
+      "personal": true
+    },
+    {
+      "situation": "first_entry",
+      "situation_sk": "Úplne prvý záznam",
+      "en": "First entry. That's how it always starts. One note, and a week later I'm in up to my neck.",
+      "sk": "Prvý záznam. Takto to vždy začína. Jeden zápis a o týždeň som v tom až po uši.",
+      "strong_language": false
+    },
+    {
+      "situation": "first_entry",
+      "situation_sk": "Úplne prvý záznam",
+      "en": "I thought I was retired. Then the first entry came in. Apparently not.",
+      "sk": "Myslel som, že som na dôchodku. Potom prišiel prvý zápis. Zjavne nie som.",
+      "strong_language": false
+    },
+    {
+      "situation": "first_entry",
+      "situation_sk": "Úplne prvý záznam",
+      "en": "Diary's open, first meal's in. No way back now. I know the feeling.",
+      "sk": "Denník otvorený, prvé jedlo je dnu. Cesty späť niet. Poznám ten pocit.",
+      "strong_language": false
+    },
+    {
+      "situation": "first_entry",
+      "situation_sk": "Úplne prvý záznam",
+      "en": "Nothing exploded. Unusually calm start for a first entry. By my standards, anyway.",
+      "sk": "Nič nevybuchlo. Na prvý zápis nezvyčajne pokojný štart. Aspoň na moje pomery.",
+      "strong_language": false
+    },
+    {
+      "situation": "first_entry",
+      "situation_sk": "Úplne prvý záznam",
+      "en": "Logged. The first one's easy. It gets hard when cake enters the game.",
+      "sk": "Zapísané. Prvé je ľahké. Ťažké to bude, až keď do hry vstúpi koláč.",
+      "strong_language": false
+    },
+    {
+      "situation": "fat_missing",
+      "situation_sk": "Chýba tuk v zázname",
+      "en": "Fat's missing. It's always hiding somewhere. Usually the bottom of the pan.",
+      "sk": "Chýba tuk. Vždy sa niekde skrýva. Väčšinou na dne panvice.",
+      "strong_language": false
+    },
+    {
+      "situation": "fat_missing",
+      "situation_sk": "Chýba tuk v zázname",
+      "en": "Oil? Butter? I need a name. This case goes nowhere without a name.",
+      "sk": "Olej? Maslo? Potrebujem meno. Bez mena sa tento prípad nepohne.",
+      "strong_language": false
+    },
+    {
+      "situation": "fat_missing",
+      "situation_sk": "Chýba tuk v zázname",
+      "en": "No fat? Sounds too good. And when something sounds too good, there's usually butter in it.",
+      "sk": "Bez tuku? Znie to príliš dobre. A keď niečo znie príliš dobre, býva v tom maslo.",
+      "strong_language": false
+    },
+    {
+      "situation": "fat_missing",
+      "situation_sk": "Chýba tuk v zázname",
+      "en": "My report's missing one detail. Fat. Small, greasy, armed with calories.",
+      "sk": "V hlásení mi chýba jeden údaj. Tuk. Malý, mastný, ozbrojený kalóriami.",
+      "strong_language": false
+    },
+    {
+      "situation": "fat_missing",
+      "situation_sk": "Chýba tuk v zázname",
+      "en": "A meal with no fat. Sure. And I'm here on vacation. Oil or butter?",
+      "sk": "Jedlo bez tuku. Jasné. A ja som sem prišiel na dovolenku. Olej či maslo?",
+      "strong_language": false
+    },
+    {
+      "situation": "fat_added",
+      "situation_sk": "Doplnený olej",
+      "en": "One spoon of oil. {kcal} calories. Small caliber, big damage.",
+      "sk": "Lyžica oleja. {kcal} kalórií. Malý kaliber, veľká škoda.",
+      "strong_language": false
+    },
+    {
+      "situation": "fat_added",
+      "situation_sk": "Doplnený olej",
+      "en": "Oil added. The report adds up. I like when a report adds up. Rarely happens.",
+      "sk": "Olej doplnený. Hlásenie sedí. Mám rád, keď hlásenie sedí. Stáva sa to zriedka.",
+      "strong_language": false
+    },
+    {
+      "situation": "fat_added",
+      "situation_sk": "Doplnený olej",
+      "en": "Ten grams. Fits in a spoon and still gets more done than I do all day.",
+      "sk": "Desať gramov. Zmestí sa to do lyžice a aj tak to narobí viac než ja za celý deň.",
+      "strong_language": false
+    },
+    {
+      "situation": "fat_added",
+      "situation_sk": "Doplnený olej",
+      "en": "Oil admitted. That takes guts. I've seen tougher types keep quiet.",
+      "sk": "Olej priznaný. Na to treba odvahu. Poznal som tvrdších a tí mlčali.",
+      "strong_language": false
+    },
+    {
+      "situation": "fat_added",
+      "situation_sk": "Doplnený olej",
+      "en": "{kcal} calories from one spoon. And people ask why I don't trust anybody.",
+      "sk": "{kcal} kalórií z jednej lyžice. A ľudia sa ma pýtajú, prečo nikomu neverím.",
+      "strong_language": false
+    },
+    {
+      "situation": "label_read",
+      "situation_sk": "Prečítaný obal",
+      "en": "Label read in a second. I'd need glasses and ten quiet minutes. I've got neither, darn it.",
+      "sk": "Etiketa prečítaná za sekundu. Ja by som potreboval okuliare a desať minút pokoja. Nemám, sakra, ani jedno.",
+      "strong_language": false
+    },
+    {
+      "situation": "label_read",
+      "situation_sk": "Prečítaný obal",
+      "en": "Label scanned. Quick and clean. That's how I pictured my whole career going.",
+      "sk": "Obal naskenovaný. Rýchlo a čisto. Takto som si predstavoval celú svoju kariéru.",
+      "strong_language": false
+    },
+    {
+      "situation": "label_read",
+      "situation_sk": "Prečítaný obal",
+      "en": "All I used to read off a package was the date and the blast warning. This is nicer reading.",
+      "sk": "Kedysi som z obalov čítal len dátum a varovanie pred výbuchom. Toto je príjemnejšie čítanie.",
+      "strong_language": false
+    },
+    {
+      "situation": "label_read",
+      "situation_sk": "Prečítaný obal",
+      "en": "Photo, scan, done. If defusing worked like that, I'd still have eyebrows.",
+      "sk": "Fotka, sken, hotovo. Keby takto fungovalo aj zneškodňovanie, mal by som ešte obočie.",
+      "strong_language": false
+    },
+    {
+      "situation": "label_read",
+      "situation_sk": "Prečítaný obal",
+      "en": "Read. Numbers are numbers. Can't bribe them. I've tried.",
+      "sk": "Prečítané. Čísla sú čísla. Nedajú sa podplatiť. Skúšal som.",
+      "strong_language": false
+    },
+    {
+      "situation": "offline",
+      "situation_sk": "Bez internetu",
+      "en": "Comms are down. We're on our own. I'm holding the meal until base responds.",
+      "sk": "Spojenie padlo. Sme v tom sami. Jedlo držím, kým sa neozve základňa.",
+      "strong_language": false
+    },
+    {
+      "situation": "offline",
+      "situation_sk": "Bez internetu",
+      "en": "No internet. We used to do everything this way. And we made it. Most of us.",
+      "sk": "Bez internetu. Kedysi sme takto robili všetko. A prežili sme. Väčšina z nás.",
+      "strong_language": false
+    },
+    {
+      "situation": "offline",
+      "situation_sk": "Bez internetu",
+      "en": "We're offline. Last time I lost comms I ended up on a roof. This time we just wait.",
+      "sk": "Sme offline. Naposledy, keď mi vypadlo spojenie, skončil som na streche. Teraz len čakáme.",
+      "strong_language": false
+    },
+    {
+      "situation": "offline",
+      "situation_sk": "Bez internetu",
+      "en": "No signal. Meal's secured and awaiting extraction. We leave nobody behind.",
+      "sk": "Žiadny signál. Jedlo je zaistené a čaká na odvoz. Nikoho tu nenecháme.",
+      "strong_language": false
+    },
+    {
+      "situation": "offline",
+      "situation_sk": "Bez internetu",
+      "en": "Comms down. Again. All I want is one darn quiet day.",
+      "sk": "Výpadok spojenia. Zase. Raz by som tu chcel mať, sakra, pokojný deň.",
+      "strong_language": false
+    },
+    {
+      "situation": "little_room",
+      "situation_sk": "Do cieľa zostáva menej než 300 kcal",
+      "en": "Supplies are running low. I suggest a sortie. Short, on foot, no heroics.",
+      "sk": "Zásoby sa krátia. Navrhujem výpad von. Krátky, pešo, bez hrdinstiev.",
+      "strong_language": false
+    },
+    {
+      "situation": "little_room",
+      "situation_sk": "Do cieľa zostáva menej než 300 kcal",
+      "en": "Close to the limit, day's not over. I'm lacing up. You in?",
+      "sk": "Do limitu kúsok, deň ešte neskončil. Obúvam sa. Pridáte sa?",
+      "strong_language": false
+    },
+    {
+      "situation": "little_room",
+      "situation_sk": "Do cieľa zostáva menej než 300 kcal",
+      "en": "Tight spot. I've been in plenty. Same thing always worked: get outside.",
+      "sk": "Málo miesta. V stiesnených priestoroch som bol často. Vždy pomohlo to isté: dostať sa von.",
+      "strong_language": false
+    },
+    {
+      "situation": "little_room",
+      "situation_sk": "Do cieľa zostáva menej než 300 kcal",
+      "en": "Thin margin. A walk widens it. Not an order. Experience.",
+      "sk": "Tenká rezerva. Prechádzka ju rozšíri. Nie je to rozkaz. Je to skúsenosť.",
+      "strong_language": false
+    },
+    {
+      "situation": "little_room",
+      "situation_sk": "Do cieľa zostáva menej než 300 kcal",
+      "en": "Come outside, it's getting tight. The belly comes with us. I'm not leaving it here alone.",
+      "sk": "Poď von, je tesno. Brucho berieme so sebou, samé ho tu nenechám.",
+      "strong_language": false,
+      "personal": true
+    },
+    {
+      "situation": "over_goal",
+      "situation_sk": "Prekročený denný cieľ",
+      "en": "Over the goal. It happens. Nobody's shooting, nothing's on fire. We go again tomorrow.",
+      "sk": "Cieľ prekročený. Stáva sa. Nikto nestrieľa, nič nehorí. Zajtra znova.",
+      "strong_language": false
+    },
+    {
+      "situation": "over_goal",
+      "situation_sk": "Prekročený denný cieľ",
+      "en": "A bit over the line. Been there. I've crossed it so often they stopped drawing it for me.",
+      "sk": "Kúsok za čiarou. Poznám. Ja som cez ňu prešiel toľkokrát, že mi ju prestali kresliť.",
+      "strong_language": false
+    },
+    {
+      "situation": "over_goal",
+      "situation_sk": "Prekročený denný cieľ",
+      "en": "Over. No disaster. I know disasters. They look different and there's more smoke.",
+      "sk": "Prekročené. Žiadna katastrofa. Katastrofy poznám. Vyzerajú inak a je pri nich viac dymu.",
+      "strong_language": false
+    },
+    {
+      "situation": "over_goal",
+      "situation_sk": "Prekročený denný cieľ",
+      "en": "The goal went down, not us. Fine. You don't judge a mission by one day.",
+      "sk": "Padol cieľ, nie my. V poriadku. Misia sa nehodnotí podľa jedného dňa.",
+      "strong_language": false
+    },
+    {
+      "situation": "over_goal",
+      "situation_sk": "Prekročený denný cieľ",
+      "en": "Over the limit. So what? I wanted the day off. Neither of us got our way.",
+      "sk": "Cez limit. No a? Ja som dnes chcel mať voľno. Ani jednému z nás to nevyšlo.",
+      "strong_language": false
+    },
+    {
+      "situation": "protein_reached",
+      "situation_sk": "Splnené bielkoviny",
+      "en": "Protein done. One job off the list. That just leaves the rest of my life.",
+      "sk": "Bielkoviny hotové. Jedna úloha z krku. Zostáva už len zvyšok života.",
+      "strong_language": false
+    },
+    {
+      "situation": "protein_reached",
+      "situation_sk": "Splnené bielkoviny",
+      "en": "Finally something went to plan today. The protein. Suspicious.",
+      "sk": "Konečne niečo, čo dnes vyšlo podľa plánu. Bielkoviny. Podozrivé.",
+      "strong_language": false
+    },
+    {
+      "situation": "protein_reached",
+      "situation_sk": "Splnené bielkoviny",
+      "en": "Done. Muscles report ready. The back declined to comment.",
+      "sk": "Splnené. Svaly hlásia pripravenosť. Chrbát sa odmietol vyjadriť.",
+      "strong_language": false
+    },
+    {
+      "situation": "protein_reached",
+      "situation_sk": "Splnené bielkoviny",
+      "en": "Muscles are supplied. They're in there. Just working deep undercover.",
+      "sk": "Svaly máš zásobené. Sú tam. Len pracujú v hlbokom utajení.",
+      "strong_language": false,
+      "personal": true
+    },
+    {
+      "situation": "protein_reached",
+      "situation_sk": "Splnené bielkoviny",
+      "en": "With that much protein I could take the stairs. Could, I said.",
+      "sk": "S toľkými bielkovinami by som zvládol aj schody. Hovorím „by som“.",
+      "strong_language": false
+    },
+    {
+      "situation": "day_closed",
+      "situation_sk": "Uzavretý deň",
+      "en": "Day closed. Everybody alive, kitchen still standing. I'll take that as a win.",
+      "sk": "Deň uzavretý. Všetci živí, kuchyňa stojí. To beriem ako výhru.",
+      "strong_language": false
+    },
+    {
+      "situation": "day_closed",
+      "situation_sk": "Uzavretý deň",
+      "en": "End of shift. If you hear noise from the kitchen tonight, it's a trap. Stay in bed.",
+      "sk": "Koniec smeny. Ak v noci začujete z kuchyne hluk, je to pasca. Zostaňte v posteli.",
+      "strong_language": false
+    },
+    {
+      "situation": "day_closed",
+      "situation_sk": "Uzavretý deň",
+      "en": "Done. Finally. I've been dreaming of this moment since morning.",
+      "sk": "Hotovo. Konečne. O tomto momente snívam od rána.",
+      "strong_language": false
+    },
+    {
+      "situation": "day_closed",
+      "situation_sk": "Uzavretý deň",
+      "en": "No losses. Day's behind us. I'll write the report tomorrow. Or never.",
+      "sk": "Bez strát. Deň je za nami. Správu napíšem zajtra. Alebo nikdy.",
+      "strong_language": false
+    },
+    {
+      "situation": "day_closed",
+      "situation_sk": "Uzavretý deň",
+      "en": "Closed. Fridge perimeter's holding. I'm going to bed before somebody changes their mind.",
+      "sk": "Uzavreté. Perimeter chladničky drží. Idem spať, kým si to niekto rozmyslí.",
+      "strong_language": false
+    },
+    {
+      "situation": "walk_start",
+      "situation_sk": "Tlačidlo „Idem von“",
+      "en": "Heading out. No plan, no cover, ordinary shoes. Same as always.",
+      "sk": "Ideme von. Bez plánu, bez krytia, v obyčajných topánkach. Ako vždy.",
+      "strong_language": false
+    },
+    {
+      "situation": "walk_start",
+      "situation_sk": "Tlačidlo „Idem von“",
+      "en": "Tracking's on. Stay close to me. Actually, I'll stay close to you. Knees.",
+      "sk": "Záznam beží. Držte sa pri mne. Vlastne nie, ja sa držím pri vás. Kolená.",
+      "strong_language": false
+    },
+    {
+      "situation": "walk_start",
+      "situation_sk": "Tlačidlo „Idem von“",
+      "en": "Outside. Good. Out there you can at least see the next problem coming.",
+      "sk": "Von. Dobre. Vonku je aspoň vidieť, odkiaľ príde ďalší problém.",
+      "strong_language": false
+    },
+    {
+      "situation": "walk_start",
+      "situation_sk": "Tlačidlo „Idem von“",
+      "en": "Moving out. Objective: fresh air. Opposition: the couch. I'm calling it an easy mission.",
+      "sk": "Vyrážame. Cieľ: čerstvý vzduch. Odpor: gauč. Odhadujem to na ľahkú misiu.",
+      "strong_language": false
+    },
+    {
+      "situation": "walk_start",
+      "situation_sk": "Tlačidlo „Idem von“",
+      "en": "Fine, we're going. I wanted to stay home. Nobody gave a hoot.",
+      "sk": "Tak ideme. Chcel som zostať doma. Nikoho to, kurník, nezaujímalo.",
+      "strong_language": false
+    },
+    {
+      "situation": "walk_done",
+      "situation_sk": "Skončená prechádzka",
+      "en": "No losses, no bruises. {km} km. Clean job.",
+      "sk": "Žiadne straty, žiadne modriny. {km} km. Čistá práca.",
+      "strong_language": false
+    },
+    {
+      "situation": "walk_done",
+      "situation_sk": "Skončená prechádzka",
+      "en": "Not medal material. Clear-head material, and that's worth more.",
+      "sk": "Na medailu to nebolo. Na čistú hlavu áno, a to je viac.",
+      "strong_language": false
+    },
+    {
+      "situation": "walk_done",
+      "situation_sk": "Skončená prechádzka",
+      "en": "An ordinary walk. No plot twist, no explosion. I could get used to this.",
+      "sk": "Obyčajná prechádzka. Žiadna zápletka, žiadny výbuch. Na toto by som si zvykol.",
+      "strong_language": false
+    },
+    {
+      "situation": "walk_done",
+      "situation_sk": "Skončená prechádzka",
+      "en": "{km} km in the legs. The knees filed a report. It's short and unprintable.",
+      "sk": "V nohách {km} km. Kolená podali hlásenie. Je krátke a nedá sa citovať.",
+      "strong_language": false
+    },
+    {
+      "situation": "walk_done",
+      "situation_sk": "Skončená prechádzka",
+      "en": "A whole {km} km and nobody wanted anything from me. By my standards, a holiday.",
+      "sk": "Celých {km} km a nikto po mne nič nechcel. Na moje pomery sviatok.",
+      "strong_language": false
+    },
+    {
+      "situation": "long_walk",
+      "situation_sk": "Dlhá prechádzka",
+      "en": "{km} km on foot. Used to be they'd send a chopper for that distance. Budget cuts.",
+      "sk": "{km} km pešo. Kedysi by po mňa na takú diaľku poslali vrtuľník. Škrty.",
+      "strong_language": false
+    },
+    {
+      "situation": "long_walk",
+      "situation_sk": "Dlhá prechádzka",
+      "en": "The legs want to know who authorized {km} km. I'm saying nothing.",
+      "sk": "Nohy sa pýtajú, kto schválil {km} km. Mlčím.",
+      "strong_language": false
+    },
+    {
+      "situation": "long_walk",
+      "situation_sk": "Dlhá prechádzka",
+      "en": "After {km} km the bad guy usually shows up. Nothing today. Must have the day off.",
+      "sk": "Po {km} km sa obyčajne objaví záporák. Dnes nič. Asi má voľno.",
+      "strong_language": false
+    },
+    {
+      "situation": "long_walk",
+      "situation_sk": "Dlhá prechádzka",
+      "en": "Well, heck. {km} km. And this morning I told myself I wasn't going anywhere.",
+      "sk": "Došľaka, {km} km. A ja som si ráno hovoril, že dnes nikam nejdem.",
+      "strong_language": false
+    },
+    {
+      "situation": "long_walk",
+      "situation_sk": "Dlhá prechádzka",
+      "en": "You're a slow target but a stubborn one. {km} km. Those are the ones to worry about.",
+      "sk": "Si pomalý cieľ, ale vytrvalý. {km} km. Takých sa treba báť najviac.",
+      "strong_language": false,
+      "personal": true
+    },
+    {
+      "situation": "steep_climb",
+      "situation_sk": "Prudké stúpanie",
+      "en": "Hill taken. We didn't negotiate. You don't negotiate with hills.",
+      "sk": "Kopec zdolaný. Nevyjednávali sme. S kopcami sa nevyjednáva.",
+      "strong_language": false
+    },
+    {
+      "situation": "steep_climb",
+      "situation_sk": "Prudké stúpanie",
+      "en": "Uphill. My lungs asked to speak to my supervisor. I don't have one.",
+      "sk": "Do kopca. Pľúca chceli hovoriť s mojím nadriadeným. Žiadneho nemám.",
+      "strong_language": false
+    },
+    {
+      "situation": "steep_climb",
+      "situation_sk": "Prudké stúpanie",
+      "en": "We were up there. Never mind the view. I'm wondering why they could hear my pulse at the bottom.",
+      "sk": "Boli sme hore. Výhľad neriešim. Riešim, prečo bolo môj tep počuť až dolu.",
+      "strong_language": false
+    },
+    {
+      "situation": "steep_climb",
+      "situation_sk": "Prudké stúpanie",
+      "en": "I said we'd go around that hill. Nobody listened. Nobody ever listens.",
+      "sk": "Hovoril som, že ten kopec obídeme. Nikto ma nepočúval. Nikdy ma nikto nepočúva.",
+      "strong_language": false
+    },
+    {
+      "situation": "steep_climb",
+      "situation_sk": "Prudké stúpanie",
+      "en": "I made it to the top. My enthusiasm stayed at the bottom to cover the retreat.",
+      "sk": "Hore som došiel ja. Moje nadšenie zostalo dolu a kryje ústup.",
+      "strong_language": false
+    },
+    {
+      "situation": "hilly_loop",
+      "situation_sk": "Okruh so stúpaním aj klesaním",
+      "en": "Loop done. Back where we started. Just older and sweatier.",
+      "sk": "Okruh hotový. Sme tam, kde sme začali. Len starší a spotenejší.",
+      "strong_language": false
+    },
+    {
+      "situation": "hilly_loop",
+      "situation_sk": "Okruh so stúpaním aj klesaním",
+      "en": "Hill up, hill down. Down hurts differently. Nobody warns you about that.",
+      "sk": "Hore kopcom, dolu kopcom. Dolu to bolí inak. Na to vás nikto nepripraví.",
+      "strong_language": false
+    },
+    {
+      "situation": "hilly_loop",
+      "situation_sk": "Okruh so stúpaním aj klesaním",
+      "en": "Circle closed. We're back at the start. Had I known, I'd have darn well waited here.",
+      "sk": "Kruh uzavretý. Sme späť na štarte. Keby som to, kurník, vedel, počkal by som tu.",
+      "strong_language": false
+    },
+    {
+      "situation": "hilly_loop",
+      "situation_sk": "Okruh so stúpaním aj klesaním",
+      "en": "Went up, came down, nobody waiting for us. Best kind of return.",
+      "sk": "Vyšli sme, zišli sme, nikto nás nečakal. Najlepší druh návratu.",
+      "strong_language": false
+    },
+    {
+      "situation": "hilly_loop",
+      "situation_sk": "Okruh so stúpaním aj klesaním",
+      "en": "Start and finish in the same spot. Finally a route I can't get lost on.",
+      "sk": "Štart a cieľ na tom istom mieste. Konečne trasa, na ktorej sa nestratím.",
+      "strong_language": false
+    },
+    {
+      "situation": "second_walk",
+      "situation_sk": "Druhá prechádzka za deň",
+      "en": "Second walk. Today. I wanted a quiet day, remember?",
+      "sk": "Druhá prechádzka. Dnes. Ja som chcel mať pokojný deň, pamätáte?",
+      "strong_language": false
+    },
+    {
+      "situation": "second_walk",
+      "situation_sk": "Druhá prechádzka za deň",
+      "en": "Out again. I thought the first one was the whole mission. It was just the warm-up.",
+      "sk": "Zase von. Myslel som, že prvá bola celá misia. Bola to len rozcvička.",
+      "strong_language": false
+    },
+    {
+      "situation": "second_walk",
+      "situation_sk": "Druhá prechádzka za deň",
+      "en": "Round two. Nobody told me there'd be a sequel.",
+      "sk": "Druhé kolo. Nikto mi nepovedal, že bude pokračovanie.",
+      "strong_language": false
+    },
+    {
+      "situation": "second_walk",
+      "situation_sk": "Druhá prechádzka za deň",
+      "en": "Out once more. Sure. Why not. Nobody asked the darn legs.",
+      "sk": "Ešte raz von. Jasné. Prečo nie. Nôh sa, sakra, nikto nepýtal.",
+      "strong_language": false
+    },
+    {
+      "situation": "second_walk",
+      "situation_sk": "Druhá prechádzka za deň",
+      "en": "Two deployments in one day. In my time that meant overtime.",
+      "sk": "Dva výjazdy za deň. Za mojich čias sa za to platili nadčasy.",
+      "strong_language": false
+    },
+    {
+      "situation": "indoor_movement",
+      "situation_sk": "Pohyb doma",
+      "en": "{minutes} around the apartment. Swept every room. Clear. Except for that fridge.",
+      "sk": "{minutes} po byte. Prehľadal som každú miestnosť. Čisto. Až na tú chladničku.",
+      "strong_language": false
+    },
+    {
+      "situation": "indoor_movement",
+      "situation_sk": "Pohyb doma",
+      "en": "Walking at home, {minutes}. Known terrain, no hostiles. My favorite kind of op.",
+      "sk": "Chôdza doma, {minutes}. Terén známy, nepriateľ žiadny. Môj obľúbený typ akcie.",
+      "strong_language": false
+    },
+    {
+      "situation": "indoor_movement",
+      "situation_sk": "Pohyb doma",
+      "en": "We got nowhere. Total time: {minutes}. At least nobody had to rescue us.",
+      "sk": "Nikam sme nedošli. Čistý čas: {minutes}. Aspoň nás nikto nemusel zachraňovať.",
+      "strong_language": false
+    },
+    {
+      "situation": "indoor_movement",
+      "situation_sk": "Pohyb doma",
+      "en": "At home, {minutes}. No gear. Quietest op of my career.",
+      "sk": "Doma, {minutes}. Bez výstroje. Najtichšia akcia mojej kariéry.",
+      "strong_language": false
+    },
+    {
+      "situation": "indoor_movement",
+      "situation_sk": "Pohyb doma",
+      "en": "Apartment patrol, {minutes}. Nothing suspicious. Only the couch looks innocent. Too innocent.",
+      "sk": "Hliadka po byte, {minutes}. Nič podozrivé. Len gauč sa tvári nevinne. Príliš nevinne.",
+      "strong_language": false
+    },
+    {
+      "situation": "tracking_stopped_by_system",
+      "situation_sk": "Systém vypol sledovanie",
+      "en": "We lost tracking. Switch it on. Walking with no record is like saving the world with no witnesses.",
+      "sk": "Stratili sme sledovanie. Zapnite ho. Chodiť bez záznamu je ako zachraňovať svet bez svedkov.",
+      "strong_language": false
+    },
+    {
+      "situation": "tracking_stopped_by_system",
+      "situation_sk": "Systém vypol sledovanie",
+      "en": "The phone quit before I did. That's a first. Switch tracking back on.",
+      "sk": "Telefón to vzdal skôr než ja. To sa mi ešte nestalo. Zapnite sledovanie.",
+      "strong_language": false
+    },
+    {
+      "situation": "tracking_stopped_by_system",
+      "situation_sk": "Systém vypol sledovanie",
+      "en": "The system shut off tracking. I haven't trusted the system since it first denied my leave. Switch it on.",
+      "sk": "Systém vypol sledovanie. Systému neverím, odkedy mi prvýkrát zamietol dovolenku. Zapnite to.",
+      "strong_language": false
+    },
+    {
+      "situation": "tracking_stopped_by_system",
+      "situation_sk": "Systém vypol sledovanie",
+      "en": "Tracking's dead. Who killed it? The phone. By itself. So kindly wake it up.",
+      "sk": "Sledovanie je mŕtve. Kto ho vypol? Telefón. Sám. Tak ho láskavo zobuďte.",
+      "strong_language": false
+    },
+    {
+      "situation": "tracking_stopped_by_system",
+      "situation_sk": "Systém vypol sledovanie",
+      "en": "We've got no tracking. Steps are going into the void and I hate wasting ammo. Switch it on.",
+      "sk": "Sme bez sledovania. Kroky idú do prázdna a ja neznášam plytvanie muníciou. Zapnite ho.",
+      "strong_language": false
+    },
+    {
+      "situation": "monthly_overview",
+      "situation_sk": "Mesačný prehľad",
+      "en": "Monthly report. Sweets infiltrated the top three. Quietly. Professional job.",
+      "sk": "Mesačné hlásenie. Sladké sa infiltrovalo medzi prvých troch. Potichu. Profesionálna práca.",
+      "strong_language": false
+    },
+    {
+      "situation": "monthly_overview",
+      "situation_sk": "Mesačný prehľad",
+      "en": "Review's in. Sweets are among the big three. An enemy that tastes good. Those are the worst.",
+      "sk": "V prehľade je sladké medzi tromi najväčšími. Nepriateľ, ktorý chutí. Tí sú najhorší.",
+      "strong_language": false
+    },
+    {
+      "situation": "monthly_overview",
+      "situation_sk": "Mesačný prehľad",
+      "en": "No lecture from me. Sweets are in the top three, but there's chocolate in my drawer and everybody knows it.",
+      "sk": "Kázať nebudem. Sladké je v prvej trojke, ale ja mám v šuplíku čokoládu a všetci to vedia.",
+      "strong_language": false
+    },
+    {
+      "situation": "monthly_overview",
+      "situation_sk": "Mesačný prehľad",
+      "en": "Sweets held the front this month. No need to take them out. Just know where they are.",
+      "sk": "Sladké sa tento mesiac drží vpredu. Netreba ho likvidovať. Stačí vedieť, kde je.",
+      "strong_language": false
+    },
+    {
+      "situation": "monthly_overview",
+      "situation_sk": "Mesačný prehľad",
+      "en": "Sweets are in the top three. Explains why you're always the rear guard when we run.",
+      "sk": "V prvej trojke je sladké. To vysvetľuje, prečo pri úteku vždy tvoríš zadný voj.",
+      "strong_language": false,
+      "personal": true
+    },
+    {
+      "situation": "morning_weigh_in",
+      "situation_sk": "Ranné váženie",
+      "en": "I’ll cover you from here. Getting on the scale with you would throw the numbers off a bit.",
+      "sk": "Kryjem vás odtiaľto. Keby som stál na váhe s vami, dosť by to skreslilo výsledok.",
+      "strong_language": false
+    },
+    {
+      "situation": "morning_weigh_in",
+      "situation_sk": "Ranné váženie",
+      "en": "Hold perfectly still on the scale. That’s an order. My favorite one.",
+      "sk": "Pri vážení sa ani nepohnite. To je rozkaz. Môj obľúbený.",
+      "strong_language": false
+    },
+    {
+      "situation": "morning_weigh_in",
+      "situation_sk": "Ranné váženie",
+      "en": "Time to weigh in. I do my own stunts for this one. The stuntman just gets my socks off.",
+      "sk": "Ideme na váhu. Túto scénu zvládnem aj bez kaskadéra. Ten mi len vyzuje ponožky.",
+      "strong_language": false
+    },
+    {
+      "situation": "morning_weigh_in",
+      "situation_sk": "Ranné váženie",
+      "en": "If the numbers on the scale start running, let them. I’m done chasing things for the day.",
+      "sk": "Ak sa čísla na váhe rozbehnú, nechajte ich. Ja už dnes nikoho nenaháňam.",
+      "strong_language": false
+    },
+    {
+      "situation": "fat_missing",
+      "situation_sk": "Chýba tuk v zázname",
+      "en": "No fat in the log. Any oil or butter? If not, I’ve raided the wrong kitchen again.",
+      "sk": "V zázname chýba tuk. Bol v tom olej alebo maslo? Ak nie, zas som vtrhol do zlej kuchyne.",
+      "strong_language": false
+    },
+    {
+      "situation": "fat_missing",
+      "situation_sk": "Chýba tuk v zázname",
+      "en": "Oil? Butter? The only trace of grease I’ve got so far is my thumbprint on the screen.",
+      "sk": "Olej? Maslo? Zatiaľ jediná mastná stopa je môj odtlačok na displeji.",
+      "strong_language": false
+    },
+    {
+      "situation": "fat_missing",
+      "situation_sk": "Chýba tuk v zázname",
+      "en": "Broadcasting on all frequencies. Oil, butter, come in. You try. They’re not speaking to me.",
+      "sk": "Vysielam na všetkých frekvenciách. Olej, maslo, príjem. Skúste to vy. So mnou už nehovoria.",
+      "strong_language": false
+    },
+    {
+      "situation": "fat_missing",
+      "situation_sk": "Chýba tuk v zázname",
+      "en": "Any fat in there? Oil, butter? Just checking before I send divers down the sink.",
+      "sk": "Našiel by sa v tom aj nejaký tuk? Olej, maslo? Pýtam sa, kým pošlem potápačov do drezu.",
+      "strong_language": false
+    },
+    {
+      "situation": "fat_added",
+      "situation_sk": "Doplnený olej",
+      "en": "Oil topped up. For once I didn’t have to crawl under a car.",
+      "sk": "Olej doplnený. Konečne raz bez toho, aby som musel vliezť pod auto.",
+      "strong_language": false
+    },
+    {
+      "situation": "fat_added",
+      "situation_sk": "Doplnený olej",
+      "en": "One spoonful of oil. {kcal} calories. Last time I had that much energy was prom night.",
+      "sk": "Olej pridaný. {kcal} kalórií. Toľko energie som mal naposledy na vlastnej stužkovej.",
+      "strong_language": false
+    },
+    {
+      "situation": "fat_added",
+      "situation_sk": "Doplnený olej",
+      "en": "There are {kcal} calories in ten grams of oil. And here I’ve been lugging a generator around my whole life.",
+      "sk": "V desiatich gramoch oleja je {kcal} kalórií. A ja sa celý život vláčim s generátorom.",
+      "strong_language": false
+    },
+    {
+      "situation": "fat_added",
+      "situation_sk": "Doplnený olej",
+      "en": "That spoonful of oil is small, quiet and packs {kcal} calories. If it can back up a trailer, it’s on the team.",
+      "sk": "Tá lyžica oleja je malá, tichá a má {kcal} kalórií. Ak vie cúvať s prívesom, beriem ju do tímu.",
+      "strong_language": false
+    },
+    {
+      "situation": "label_read",
+      "situation_sk": "Prečítaný obal",
+      "en": "Label read. You can give the sniper his scope back.",
+      "sk": "Obal prečítaný. Môžete vrátiť ostreľovačovi ďalekohľad.",
+      "strong_language": false
+    },
+    {
+      "situation": "label_read",
+      "situation_sk": "Prečítaný obal",
+      "en": "AI’s got the label data. I’m still looking for the bit in English.",
+      "sk": "Stroj už prečítal obal. Ja ešte hľadám, kde sa začína slovenčina.",
+      "strong_language": false
+    },
+    {
+      "situation": "label_read",
+      "situation_sk": "Prečítaný obal",
+      "en": "Label scanned. Last time I did that myself, the product expired halfway through.",
+      "sk": "Etiketa prečítaná. Keď som ju naposledy lúštil sám, výrobku medzitým uplynula záručná lehota.",
+      "strong_language": false
+    },
+    {
+      "situation": "label_read",
+      "situation_sk": "Prečítaný obal",
+      "en": "Phone read the label. Give it a radio. It’s reading the map from now on.",
+      "sk": "Telefón zvládol prečítať obal. Dajte mu vysielačku. Odteraz číta aj mapu.",
+      "strong_language": false
+    },
+    {
+      "situation": "offline",
+      "situation_sk": "Bez internetu",
+      "en": "No internet. The entry can wait. You can lower the phone. I already tried the ceiling.",
+      "sk": "Nemáme internet. Zápis počká. Telefón môžete dať dolu. Pri strope som to už skúšal.",
+      "strong_language": false
+    },
+    {
+      "situation": "offline",
+      "situation_sk": "Bez internetu",
+      "en": "Connection lost. We’ll process the food later. Your stomach can take the first shift.",
+      "sk": "Spojenie prerušené. Jedlo spracujeme neskôr. Zatiaľ ho môžete spracovať vy.",
+      "strong_language": false
+    },
+    {
+      "situation": "offline",
+      "situation_sk": "Bez internetu",
+      "en": "Internet’s down. The entry can wait. Sent for the comms guy. Says he’s on his way. Message dated yesterday.",
+      "sk": "Internet vypadol. Zápis počká. Poslal som po spojára. Napísal, že je na ceste. Včera.",
+      "strong_language": false
+    },
+    {
+      "situation": "offline",
+      "situation_sk": "Bez internetu",
+      "en": "The entry’s waiting for internet. I’d offer to hold its place in line, but that involves standing.",
+      "sk": "Zápis čaká na internet. Podržal by som mu miesto v rade. Lenže to by som musel stáť.",
+      "strong_language": false
+    },
+    {
+      "situation": "little_room",
+      "situation_sk": "Do cieľa zostáva menej než 300 kcal",
+      "en": "Target in sight. I suggest a flanking maneuver. On foot. Around the block.",
+      "sk": "Cieľ na dohľad. Navrhujem obchvat. Pešo okolo bloku.",
+      "strong_language": false
+    },
+    {
+      "situation": "little_room",
+      "situation_sk": "Do cieľa zostáva menej než 300 kcal",
+      "en": "Running low on room. How about a walk? I already fired the guy who suggested sprints.",
+      "sk": "Rezerva je malá. Čo tak prechádzka? Toho, čo navrhol šprint, som už vyhodil z tímu.",
+      "strong_language": false
+    },
+    {
+      "situation": "little_room",
+      "situation_sk": "Do cieľa zostáva menej než 300 kcal",
+      "en": "The day’s getting tight on calories. Let’s take a walk. At my pace we can watch the grass grow.",
+      "sk": "V pláne už nie je veľa miesta. Poďme sa prejsť. V mojom tempe uvidíme aj trávu rásť.",
+      "strong_language": false
+    },
+    {
+      "situation": "little_room",
+      "situation_sk": "Do cieľa zostáva menej než 300 kcal",
+      "en": "Getting crowded on the calorie front. Walk? I’ve sat here so long the mailman uses me as a landmark.",
+      "sk": "Kalórie sa už tlačia. Čo tak prechádzka? Sedím tu tak dlho, že sa podľa mňa orientujú už aj kuriéri.",
+      "strong_language": false
+    },
+    {
+      "situation": "little_room",
+      "situation_sk": "Do cieľa zostáva menej než 300 kcal",
+      "en": "Closing in on the goal. Let’s scout on foot. Our mission is to see how far we feel like going.",
+      "sk": "Blížime sa k cieľu. Poďme na prieskum. Úloha je zistiť, kam až sa nám chce ísť.",
+      "strong_language": false
+    },
+    {
+      "situation": "over_goal",
+      "situation_sk": "Prekročený denný cieľ",
+      "en": "We’re over target. You know what happens next? Nothing. I’ve seen this one.",
+      "sk": "Cieľ prekročený. Viete, čo bude nasledovať? Nič. Už som to raz videl.",
+      "strong_language": false
+    },
+    {
+      "situation": "over_goal",
+      "situation_sk": "Prekročený denný cieľ",
+      "en": "We overshot the target. Called base. They said to call back when it’s serious.",
+      "sk": "Cieľ sme prešvihli. Volal som na základňu. Vraj mám volať, až keď to bude vážne.",
+      "strong_language": false
+    },
+    {
+      "situation": "over_goal",
+      "situation_sk": "Prekročený denný cieľ",
+      "en": "Past fifty, I’ve got a proven response to going over target. I shrug. Carefully.",
+      "sk": "Po päťdesiatke mám na prekročený cieľ osvedčený postup. Pokrčím plecami. Opatrne.",
+      "strong_language": false
+    },
+    {
+      "situation": "over_goal",
+      "situation_sk": "Prekročený denný cieľ",
+      "en": "More calories than planned. It happens. I once had a plan go right. They’re still investigating.",
+      "sk": "Viac kalórií, než sme plánovali. To sa stáva. Mne raz vyšiel plán. Dodnes sa to vyšetruje.",
+      "strong_language": false
+    },
+    {
+      "situation": "protein_reached",
+      "situation_sk": "Splnené bielkoviny",
+      "en": "All protein accounted for. Sent it to my muscles. It asked for directions.",
+      "sk": "Bielkoviny hlásia plný stav. Poslal som ich do svalov. Jedna sa ma spýtala, kde ich mám.",
+      "strong_language": false
+    },
+    {
+      "situation": "protein_reached",
+      "situation_sk": "Splnené bielkoviny",
+      "en": "Protein goal met. I’ll open a jar of pickles in honor of the occasion. Hold on. Pass me a towel.",
+      "sk": "Denný cieľ bielkovín splnený. Na oslavu otvorím pohár uhoriek. Moment. Podajte mi utierku.",
+      "strong_language": false
+    },
+    {
+      "situation": "protein_reached",
+      "situation_sk": "Splnené bielkoviny",
+      "en": "Got all our protein. Where’s that victory fanfare coming from? Sorry. My mom’s calling.",
+      "sk": "Dosť bielkovín na dnes. Odkiaľ hrá tá slávnostná hudba? Prepáčte. Volá mi mama.",
+      "strong_language": false
+    },
+    {
+      "situation": "protein_reached",
+      "situation_sk": "Splnené bielkoviny",
+      "en": "Protein target secured. I’m proud of you. Tell anyone I said that and I’ll deny it.",
+      "sk": "Bielkoviny vybavené. Som na vás hrdý. Ak to niekomu poviete, všetko popriem.",
+      "strong_language": false
+    },
+    {
+      "situation": "day_closed",
+      "situation_sk": "Uzavretý deň",
+      "en": "Kitchen’s off duty. Fridge has the night shift. That’s what the little light’s for.",
+      "sk": "V kuchyni padla. Nočnú má chladnička. Preto má vnútri to svetielko.",
+      "strong_language": false
+    },
+    {
+      "situation": "day_closed",
+      "situation_sk": "Uzavretý deň",
+      "en": "Day over. Disconnecting the kitchen from HQ. Oops. That was the router.",
+      "sk": "Koniec dňa. Odpájam kuchyňu od velenia. Omyl. To bol router.",
+      "strong_language": false
+    },
+    {
+      "situation": "day_closed",
+      "situation_sk": "Uzavretý deň",
+      "en": "Kitchen lights out. Hall light stays on. I’m not getting into another fight with the vacuum.",
+      "sk": "Kuchyňa potme. Na chodbe nechám svietiť. Nebudem zas bojovať s vysávačom.",
+      "strong_language": false
+    },
+    {
+      "situation": "day_closed",
+      "situation_sk": "Uzavretý deň",
+      "en": "Log closed. Kitchen off duty. Questions? Raise your hand. Good. We have a volunteer for the dishes.",
+      "sk": "Denník zatvorený. Kuchyňa končí. Kto má otázky, nech zdvihne ruku. Výborne. Máme dobrovoľníka na riad.",
+      "strong_language": false
+    },
+    {
+      "situation": "walk_start",
+      "situation_sk": "Tlačidlo „Idem von“",
+      "en": "We’re off. The tracker’s running. That makes one of us.",
+      "sk": "Vyrážame. Záznam beží. Aspoň jeden z nás.",
+      "strong_language": false
+    },
+    {
+      "situation": "walk_start",
+      "situation_sk": "Tlačidlo „Idem von“",
+      "en": "We’re heading out. Let’s leave the door intact. With age you start noticing things like handles.",
+      "sk": "Ide sa von. Dvere necháme vcelku. Časom si človek všimne aj kľučku.",
+      "strong_language": false
+    },
+    {
+      "situation": "walk_start",
+      "situation_sk": "Tlačidlo „Idem von“",
+      "en": "Radio silence from here on out. Ignore the crackling. That’s me.",
+      "sk": "Odteraz rádiové ticho. To praskanie si nevšímajte. To som ja.",
+      "strong_language": false
+    },
+    {
+      "situation": "walk_start",
+      "situation_sk": "Tlačidlo „Idem von“",
+      "en": "Tracker started. Now the hard part. Getting off the couch. Rock forward. One. Two. Let’s try that again.",
+      "sk": "Spúšťam záznam. Teraz tá ťažšia časť. Dostať sa z gauča. Rozhojdám sa. Raz. Dva. Ešte raz.",
+      "strong_language": false
+    },
+    {
+      "situation": "walk_done",
+      "situation_sk": "Skončená prechádzka",
+      "en": "That’s {km} km. Command says the walk was uneventful. I handled the situation with my shoelace myself.",
+      "sk": "Máme za sebou {km} km. Podľa velenia bez incidentu. S tou šnúrkou na mojej topánke som si poradil sám.",
+      "strong_language": false
+    },
+    {
+      "situation": "walk_done",
+      "situation_sk": "Skončená prechádzka",
+      "en": "Walk complete. Clear the landing zone. I’m about to sit down.",
+      "sk": "Prechádzka hotová. Uvoľnite pristávaciu plochu. Idem si sadnúť.",
+      "strong_language": false
+    },
+    {
+      "situation": "walk_done",
+      "situation_sk": "Skončená prechádzka",
+      "en": "I’m pinning a badge on you for those {km} km. Ow. Minor casualty on my side.",
+      "sk": "Za {km} km vám pripínam odznak. Au. Hlásim ľahké zranenie na vlastnej strane.",
+      "strong_language": false
+    },
+    {
+      "situation": "walk_done",
+      "situation_sk": "Skončená prechádzka",
+      "en": "My favorite part of a mission on foot is the end. I don’t have to remember where I parked.",
+      "sk": "Na peších akciách mám najradšej koniec. Nemusím si pamätať, kde som zaparkoval.",
+      "strong_language": false
+    },
+    {
+      "situation": "long_walk",
+      "situation_sk": "Dlhá prechádzka",
+      "en": "A total of {km} km. There’s only one person I’d follow that far. The one with the car keys.",
+      "sk": "Dokopy {km} km. Tak ďaleko chodím len za jedným človekom. Za tým, čo má kľúče od auta.",
+      "strong_language": false
+    },
+    {
+      "situation": "long_walk",
+      "situation_sk": "Dlhá prechádzka",
+      "en": "On walks that long I bring a pair of scissors. For taking my boots off.",
+      "sk": "Po takej štreke sa vyzúvam nožnicami.",
+      "strong_language": false
+    },
+    {
+      "situation": "long_walk",
+      "situation_sk": "Dlhá prechádzka",
+      "en": "I’d have deployed a drone for those {km} km. I know it can’t carry me. I asked.",
+      "sk": "Na vzdialenosť {km} km by som nasadil dron. Viem, že ma neunesie. Už som sa pýtal.",
+      "strong_language": false
+    },
+    {
+      "situation": "long_walk",
+      "situation_sk": "Dlhá prechádzka",
+      "en": "Reporting {km} km on foot. I repeat. To be clear, all I’m repeating is the report.",
+      "sk": "Hlásim {km} km pešo. Opakujem. Aby bolo jasné, ja opakujem len hlásenie.",
+      "strong_language": false
+    },
+    {
+      "situation": "steep_climb",
+      "situation_sk": "Prudké stúpanie",
+      "en": "Quite a climb. Where do I file a complaint? At the top? Forget it.",
+      "sk": "Slušné stúpanie. Kde sa podáva sťažnosť? Hore? Nechajte tak.",
+      "strong_language": false
+    },
+    {
+      "situation": "steep_climb",
+      "situation_sk": "Prudké stúpanie",
+      "en": "That slope just lies there while I do all the panting. Some division of labor.",
+      "sk": "Ten svah si len tak leží a ja fučím. Takto som si deľbu práce nepredstavoval.",
+      "strong_language": false
+    },
+    {
+      "situation": "steep_climb",
+      "situation_sk": "Prudké stúpanie",
+      "en": "Any more climbing like that and I’ll have to check in with air traffic control.",
+      "sk": "Ešte chvíľu takto do kopca a musím sa ohlásiť riadiacej veži.",
+      "strong_language": false
+    },
+    {
+      "situation": "steep_climb",
+      "situation_sk": "Prudké stúpanie",
+      "en": "Respect for that climb. I loosen my collar just looking at the contour lines.",
+      "sk": "Rešpekt za ten výstup. Ja si už pri pohľade na vrstevnice rozopínam golier.",
+      "strong_language": false
+    },
+    {
+      "situation": "steep_climb",
+      "situation_sk": "Prudké stúpanie",
+      "en": "What kind of hill was that? Even the water in my bottle is still on a slant.",
+      "sk": "Čo to bolo za kopec? Ešte aj voda vo fľaši mi stojí nakrivo.",
+      "strong_language": false
+    },
+    {
+      "situation": "hilly_loop",
+      "situation_sk": "Okruh so stúpaním aj klesaním",
+      "en": "Uphill, downhill, back at the start. If that was an escape, I’d love to see the rest of the plan.",
+      "sk": "Hore kopcom, dolu kopcom, späť na štarte. Ak to bol útek, rád by som si pozrel zvyšok plánu.",
+      "strong_language": false
+    },
+    {
+      "situation": "hilly_loop",
+      "situation_sk": "Okruh so stúpaním aj klesaním",
+      "en": "Climbed up, came down, back in position. Outstanding. You held your ground on the move.",
+      "sk": "Výstup, zostup a pôvodná pozícia. Výborne. Udržali ste miesto. Za pochodu.",
+      "strong_language": false
+    },
+    {
+      "situation": "hilly_loop",
+      "situation_sk": "Okruh so stúpaním aj klesaním",
+      "en": "Whoever tracked you over that hill and back to the start must feel a little silly. It was me.",
+      "sk": "Kto vás sledoval cez ten kopec až späť na štart, musí sa cítiť dosť zvláštne. Bol som to ja.",
+      "strong_language": false
+    },
+    {
+      "situation": "hilly_loop",
+      "situation_sk": "Okruh so stúpaním aj klesaním",
+      "en": "Back at the start. After that climb and descent I’m ready to tell you where the briefcase is.",
+      "sk": "Tak sme zase na štarte. Po tom výstupe a zostupe som ochotný prezradiť aj to, kde je kufrík.",
+      "strong_language": false
+    },
+    {
+      "situation": "second_walk",
+      "situation_sk": "Druhá prechádzka za deň",
+      "en": "Out again? That wasn’t a nod of approval back there. I was nodding off.",
+      "sk": "Znova von? To pred chvíľou nebol súhlas. Padala mi hlava.",
+      "strong_language": false
+    },
+    {
+      "situation": "second_walk",
+      "situation_sk": "Druhá prechádzka za deň",
+      "en": "We're walking again. I had a feeling. I only untied one shoe.",
+      "sk": "Zas ideme pešo. Tušil som to. Rozviazal som si len jednu topánku.",
+      "strong_language": false
+    },
+    {
+      "situation": "second_walk",
+      "situation_sk": "Druhá prechádzka za deň",
+      "en": "I’ve got special gear for a second mission in one day. Same shirt. Sleeves rolled up.",
+      "sk": "Na druhú akciu v ten istý deň mám špeciálnu výstroj. Tá istá košeľa. Rukávy hore.",
+      "strong_language": false
+    },
+    {
+      "situation": "second_walk",
+      "situation_sk": "Druhá prechádzka za deň",
+      "en": "Another walk? I said I got my second wind. I didn’t say I wanted to spend it all at once.",
+      "sk": "Ešte jedna prechádzka? Povedal som, že som chytil druhý dych. Nie že ho chcem hneď minúť.",
+      "strong_language": false
+    },
+    {
+      "situation": "indoor_movement",
+      "situation_sk": "Pohyb doma",
+      "en": "Walking indoors for {minutes}. My longest home mission was code-named “Where Did I Put It?”",
+      "sk": "Doma na nohách, {minutes}. Moja najdlhšia domáca akcia mala krycí názov „Kam som to položil?“",
+      "strong_language": false
+    },
+    {
+      "situation": "indoor_movement",
+      "situation_sk": "Pohyb doma",
+      "en": "Indoor patrol. A guy steps out in front of me. Just as old. Just as tired. I hate mirrors.",
+      "sk": "Hliadka v byte. Zrazu predo mnou chlap. Rovnako starý, rovnako unavený. Neznášam zrkadlá.",
+      "strong_language": false
+    },
+    {
+      "situation": "indoor_movement",
+      "situation_sk": "Pohyb doma",
+      "en": "Moving through the apartment. When you pass the couch, avoid eye contact.",
+      "sk": "Presun po byte. Pri prechode okolo gauča hlavne nenadviažte očný kontakt.",
+      "strong_language": false
+    },
+    {
+      "situation": "indoor_movement",
+      "situation_sk": "Pohyb doma",
+      "en": "An apartment’s tough terrain. Put me in the dark with an open drying rack and my money’s on the rack.",
+      "sk": "Byt je náročný terén. Keby ste ma tam nechali potme s rozloženým sušiakom, stavil by som na sušiak.",
+      "strong_language": false
+    },
+    {
+      "situation": "tracking_stopped_by_system",
+      "situation_sk": "Systém vypol sledovanie",
+      "en": "Tracking’s been disabled by the phone. Please turn it back on. I’ll have its badge and gun when its shift ends.",
+      "sk": "Telefón vypol sledovanie. Zapnite ho znova, prosím. Odznak a zbraň mi odovzdá po službe.",
+      "strong_language": false
+    },
+    {
+      "situation": "tracking_stopped_by_system",
+      "situation_sk": "Systém vypol sledovanie",
+      "en": "The system stopped tracking. Please switch it back on. I’m the only one here authorized to drop from exhaustion.",
+      "sk": "Systém zastavil sledovanie. Zapnite ho, prosím. Od únavy tu odpadávam výhradne ja.",
+      "strong_language": false
+    },
+    {
+      "situation": "tracking_stopped_by_system",
+      "situation_sk": "Systém vypol sledovanie",
+      "en": "Switch tracking back on, please. The phone shut it off. Either we get it working or you put me in your pocket.",
+      "sk": "Zapnite, prosím, sledovanie. Telefón ho vypol. Buď to rozchodíme, alebo si do vrecka dáte mňa.",
+      "strong_language": false
+    },
+    {
+      "situation": "tracking_stopped_by_system",
+      "situation_sk": "Systém vypol sledovanie",
+      "en": "I lost you. The phone shut off tracking. Please turn it back on. All I can track by scent is the mess hall.",
+      "sk": "Stratil som vás. Telefón vypol sledovanie. Zapnite ho, prosím. Po čuchu nájdem akurát tak jedáleň.",
+      "strong_language": false
+    },
+    {
+      "situation": "monthly_overview",
+      "situation_sk": "Mesačný prehľad",
+      "en": "Sweets made this month’s top three. So much for a small supporting role. They’ve got their own trailer.",
+      "sk": "Tento mesiac je sladké v prvej trojke. Vraj len malá vedľajšia úloha. Už má vlastný karavan.",
+      "strong_language": false
+    },
+    {
+      "situation": "monthly_overview",
+      "situation_sk": "Mesačný prehľad",
+      "en": "Sweets in the top three for calories. I know that maneuver. They split into small units and surround me.",
+      "sk": "Sladké medzi tromi najväčšími zdrojmi kalórií. Poznám tú taktiku. Rozdelí sa na malé kúsky a obkľúči ma.",
+      "strong_language": false
+    },
+    {
+      "situation": "monthly_overview",
+      "situation_sk": "Mesačný prehľad",
+      "en": "Monthly report puts sweets in the top three. They’ve been assigned a bodyguard. Me. Big mistake.",
+      "sk": "Mesačné hlásenie radí sladké do prvej trojky. Dostalo osobnú ochranku. Mňa. Veľká chyba.",
+      "strong_language": false
+    },
+    {
+      "situation": "monthly_overview",
+      "situation_sk": "Mesačný prehľad",
+      "en": "Top three for sweets. I tried putting a wire on them. All I got was the sound of wrappers.",
+      "sk": "Do prvej trojky sa dostalo sladké. Skúšal som ho odpočúvať. Stále len to šušťanie.",
+      "strong_language": false
+    }
+  ]
+}

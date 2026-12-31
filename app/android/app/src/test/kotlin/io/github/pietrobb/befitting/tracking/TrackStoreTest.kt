@@ -127,6 +127,13 @@ class TrackStoreTest {
         assertTrue('E' in tags)
     }
 
+    @Test fun `tep zostane aj pri pohybe doma`() {
+        begin()
+        store.apply(Effect.TrackHeart(2_000, 124))
+        store.apply(Effect.TrackEnd(5_000, TrackKind.INDOOR, "still"))
+        assertTrue(file().readLines().contains("R;2000;124"))
+    }
+
     @Test fun `rozhodnutie o rucnom zazname`() {
         begin(manual = true)
         store.apply(Effect.TrackPoint(fix(2_000)))

@@ -372,6 +372,21 @@ void main() {
     expect(u.measured, isNull, reason: 'nie je čo merať');
   });
 
+  test('na Silvestra je vek ešte podľa končiaceho sa roka', () async {
+    final eve = DateTime(2025, 12, 31);
+    await weigh(DateTime(2025, 12, 30), 100);
+    await db.saveProfile(
+      (await db.profile()).copyWith(
+        sex: const Value(Sex.male),
+        heightCm: const Value(180),
+        birthYear: const Value(1976),
+      ),
+    );
+    expect((await db.usualOn(eve, today: eve))!.resting, closeTo(1885, 0.01));
+    final newYear = DateTime(2026);
+    expect((await db.usualOn(newYear, today: newYear))!.resting, closeTo(1880, 0.01));
+  });
+
   test('deň spred meraného obdobia sa neráta z dnešnej spotreby', () async {
     // Pred štvrťrokom mesiac po 2 000 kcal pri 100 kg, posledný mesiac po 3 000 kcal pri 90 kg.
     for (var i = 1; i <= 30; i++) {

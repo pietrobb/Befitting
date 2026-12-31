@@ -127,29 +127,40 @@ void main() {
     expect((low.resting, low.everyday, low.spent), (1650, 0, 1700));
   });
 
-  test('kto zje cieľ zvýšený za pohyb, má presne nastavený deficit', () {
-    const goal = 2000;
+  DayGoal goalOf(double goal, UsualDay? usual, double movement, {Sex? sex = Sex.male}) =>
+      DayGoal(goal, usual: usual, sex: sex, movement: movement);
+
+  test('kto zje cieľ dňa, má presne nastavený deficit aj v deň bez pohybu', () {
+    const goal = 2300.0;
     for (final u in [
       for (final f in [1.2, 1.375, 1.55, 1.725]) usual(f),
       measured(2735.4, movement: 99.6),
     ]) {
-      for (final movement in [0.0, 312.4, 700.0, 1500.0]) {
+      for (final movement in [0.0, 50.0, 312.4, 700.0, 1500.0]) {
         final e = DayEnergy(u, resting: 1880, movement: movement);
-        final deficit = e.spent - (goal + goalBonus(movement: movement, included: u.movement));
-        final planned = u.kcal.round() - goal;
-        // V deň s menším pohybom než zvyčajne vyjde menší, lebo cieľ sa neznižuje.
-        final still = movement < u.movement && (u.measured != null || u.kcal < 1880 * 1.4);
-        expect(deficit, still ? lessThan(planned) : planned, reason: '${u.kcal} $movement');
+        expect(e.spent - goalOf(goal, u, movement).kcal, u.kcal.round() - goal, reason: '${u.kcal} $movement');
       }
     }
   });
 
-  test('cieľ dňa zvýši len pohyb navyše a nikdy ho nezníži', () {
-    expect(goalBonus(movement: 700, included: usual(1.375).movement), 700 - 329);
-    expect(goalBonus(movement: 700, included: usual(1.2).movement), 700);
-    expect(goalBonus(movement: 700, included: usual(1.55).movement), 700 - 658);
-    expect(goalBonus(movement: 200, included: 329), 0);
-    expect(goalBonus(movement: 700, included: null), 0);
+  test('cieľ dňa: sedavý základ a k nemu celý pohyb', () {
+    (int, int, int) parts(DayGoal g) => (g.base, g.added, g.covered);
+    expect(parts(goalOf(2100, usual(1.375), 0)), (1771, 0, 0));
+    expect(parts(goalOf(2100, usual(1.375), 378)), (1771, 378, 0));
+    expect(parts(goalOf(2100, usual(1.2), 378)), (2100, 378, 0));
+    // Na nohách je aj bez zaznamenanej chôdze, zvyšuje až to, čo je navyše.
+    expect(parts(goalOf(2100, usual(1.55), 200)), (2100, 0, 658));
+    expect(parts(goalOf(2100, usual(1.55), 700)), (2100, 42, 658));
+    expect(parts(goalOf(2100, null, 700)), (2100, 0, 0));
+  });
+
+  test('cieľ dňa bez pohybu neklesne pod bezpečný príjem', () {
+    final u = usual(1.375);
+    expect(goalOf(1700, u, 0).kcal, 1500);
+    expect(goalOf(1700, u, 100).kcal, 1500);
+    expect(goalOf(1700, u, 329).kcal, 1700, reason: 'pri bežnom pohybe platí nastavený cieľ');
+    expect(goalOf(1300, u, 0, sex: Sex.female).kcal, 1200);
+    expect(goalOf(1400, u, 0).kcal, 1400, reason: 'vlastný nižší cieľ sa nezvyšuje');
   });
 
   group('upozornenie na cieľ', () {

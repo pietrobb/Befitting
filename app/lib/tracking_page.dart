@@ -50,7 +50,7 @@ class _TrackingPageState extends State<TrackingPage> with WidgetsBindingObserver
   late final _changes = Listenable.merge([_app, _movement]);
   final _scroll = ScrollController();
 
-  /// Trasa vybraná na kreslenie. Keď v prezeranom dni nie je, kreslí sa posledná.
+  /// Trasa, za ktorú sú čísla. Keď v prezeranom dni nie je, platí celý deň a kreslí sa posledná.
   String? _picked;
 
   @override
@@ -117,6 +117,7 @@ class _TrackingPageState extends State<TrackingPage> with WidgetsBindingObserver
       final today = day == _app.today;
       final tracks = _movement.tracksOn(day);
       final walks = [...tracks.where((t) => t.outside)];
+      final picked = walks.length > 1 ? walks.where((t) => t.id == _picked).firstOrNull : null;
       final line = _line(s, tracks);
       final top = MediaQuery.paddingOf(context).top;
       final switcher = today && walks.length > 1 ? 44.0 : 0.0;
@@ -139,7 +140,7 @@ class _TrackingPageState extends State<TrackingPage> with WidgetsBindingObserver
                           SizedBox(
                             height: hero,
                             width: double.infinity,
-                            child: _hero(s, walks, top, today: today),
+                            child: _hero(s, walks, picked, top, today: today),
                           ),
                           Container(
                             margin: EdgeInsets.only(top: hero - 28),
@@ -154,7 +155,7 @@ class _TrackingPageState extends State<TrackingPage> with WidgetsBindingObserver
                               spacing: 14,
                               children: [
                                 if (today)
-                                  for (final p in s.problems) ProblemRow(p, () => _do(() => Tracking.fix(p.fix!))),
+                                  for (final p in s.problems) ProblemRow(p, () => _do(() => fixProblem(context, p))),
                                 if (today && !s.enabled)
                                   Notice(
                                     tr('Chôdza sa nezaznamenáva sama a kroky sa nerátajú.'),
@@ -169,13 +170,20 @@ class _TrackingPageState extends State<TrackingPage> with WidgetsBindingObserver
                                     style: body(17),
                                   ),
                                 DaySummary(
-                                  tracks,
+                                  picked == null ? tracks : [picked],
+                                  title: picked == null ? tr('Celý deň') : _titleOf(picked),
+                                  wholeDay: picked == null,
                                   energy: _movement.energy,
-                                  steps: _movement.stepsOn(day),
+                                  steps: picked == null ? _movement.stepsOn(day) : _stepsOf(picked),
                                   onWeight: _movement.setWeight,
                                 ),
                                 for (final t in tracks)
-                                  TrackRow(t, name: _movement.nameOf(t)?.name, selected: false, onTap: () => _open(t)),
+                                  TrackRow(
+                                    t,
+                                    name: _movement.nameOf(t)?.name,
+                                    selected: t == picked,
+                                    onTap: () => _open(t),
+                                  ),
                                 if (line != null) Text(line, style: voice),
                                 GoalCard(_movement.tracks, day: day, today: _app.today, onDay: _app.showDay),
                                 _link(Icons.edit_note_rounded, tr('Pridať pohyb ručne'), () => ManualPage(_app)),
@@ -202,6 +210,11 @@ class _TrackingPageState extends State<TrackingPage> with WidgetsBindingObserver
     },
   );
 
+  String _titleOf(Track t) =>
+      '${_movement.nameOf(t)?.name ?? trackTitle(t)} ${hourMinute(t.localStart)} – ${hourMinute(t.localStart.add(t.duration))}';
+
+  static int? _stepsOf(Track t) => t.sport == Sport.walk && t.byHand == null ? t.steps : null;
+
   Widget _link(IconData icon, String label, Widget Function() page) => Material(
     color: Palette.mintTint,
     borderRadius: BorderRadius.circular(20),
@@ -215,10 +228,17 @@ class _TrackingPageState extends State<TrackingPage> with WidgetsBindingObserver
   );
 
   /// Tvar jednej trasy dňa, medzi viacerými sa prepína. Spolu by sa prekrývali a vzdialené by boli len bodky.
-  /// Ťuknutím sa otvorí mapa s podrobnosťami.
-  Widget _hero(TrackingStatus s, List<Track> walks, double top, {required bool today}) {
-    final shown = walks.where((t) => t.id == _picked).firstOrNull ?? walks.lastOrNull;
+  /// Ťuknutím sa otvorí mapa s podrobnosťami toho, čo je vybrané.
+  Widget _hero(TrackingStatus s, List<Track> walks, Track? picked, double top, {required bool today}) {
+    final shown = picked ?? walks.lastOrNull;
     final many = walks.length > 1;
+    Widget chip(Track? t) => TrackChip(
+      t == null ? tr('Celý deň') : hourMinute(t.localStart),
+      icon: t == null ? null : sportIcon(t.sport),
+      color: Palette.surface,
+      selected: t == picked,
+      onTap: () => setState(() => _picked = t?.id),
+    );
     return ClipRect(
       child: Stack(
         children: [
@@ -234,15 +254,25 @@ class _TrackingPageState extends State<TrackingPage> with WidgetsBindingObserver
               child: Semantics(
                 button: true,
                 label: tr('Mapa a podrobnosti dňa'),
-                child: GestureDetector(behavior: HitTestBehavior.opaque, onTap: () => _open(shown)),
+                child: GestureDetector(behavior: HitTestBehavior.opaque, onTap: () => _open(many ? picked : shown)),
               ),
             ),
             Positioned(
+              left: 16,
               right: 16,
               bottom: 38,
               child: IgnorePointer(
                 child: ExcludeSemantics(
-                  child: _pill(const Icon(Icons.map_outlined, size: 18), tr('Mapa a podrobnosti')),
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    spacing: 8,
+                    children: [
+                      many && picked == null
+                          ? _pill(Icon(sportIcon(shown.sport), size: 18), hourMinute(shown.localStart))
+                          : const SizedBox(),
+                      Flexible(child: _pill(const Icon(Icons.map_outlined, size: 18), tr('Mapa a podrobnosti'))),
+                    ],
+                  ),
                 ),
               ),
             ),
@@ -260,7 +290,18 @@ class _TrackingPageState extends State<TrackingPage> with WidgetsBindingObserver
               top: top + 68,
               child: Align(
                 alignment: Alignment.centerLeft,
-                child: _pill(Icon(Icons.circle, size: 10, color: _stateColor(s)), s.headline),
+                child: Wrap(
+                  spacing: 8,
+                  runSpacing: 6,
+                  children: [
+                    _pill(Icon(Icons.circle, size: 10, color: _stateColor(s)), s.headline),
+                    if (s.recording && s.heart.name != null)
+                      _pill(
+                        Icon(Icons.favorite_rounded, size: 18, color: Palette.tomato, semanticLabel: tr('Tep')),
+                        s.heart.bpm == null ? '–' : '${s.heart.bpm}',
+                      ),
+                  ],
+                ),
               ),
             ),
           if (many)
@@ -270,23 +311,8 @@ class _TrackingPageState extends State<TrackingPage> with WidgetsBindingObserver
               top: top + (today ? 108 : 64),
               child: SingleChildScrollView(
                 scrollDirection: Axis.horizontal,
-                reverse: true,
                 padding: const EdgeInsets.fromLTRB(20, 0, 12, 0),
-                child: ConstrainedBox(
-                  constraints: BoxConstraints(minWidth: MediaQuery.sizeOf(context).width - 32),
-                  child: Row(
-                    children: [
-                      for (final t in walks)
-                        TrackChip(
-                          hourMinute(t.localStart),
-                          icon: sportIcon(t.sport),
-                          color: Palette.surface,
-                          selected: t == shown,
-                          onTap: () => setState(() => _picked = t.id),
-                        ),
-                    ],
-                  ),
-                ),
+                child: Row(children: [chip(null), ...walks.map(chip)]),
               ),
             ),
         ],
