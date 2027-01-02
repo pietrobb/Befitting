@@ -19,12 +19,9 @@ from googleapiclient.http import MediaFileUpload
 PACKAGE = "io.github.pietrobb.befitting"
 ROOT = Path(__file__).resolve().parents[1]
 NOTES = {
-    "en-US": "• Four commentators to choose from, with hundreds of new lines in 26 languages\n"
-    "• The food screen shows how much you can still eat today\n"
-    "• The daily goal starts from a sedentary day and adds all recorded movement\n"
-    "• Browsing past days also shows your weight on that day; tap it for a chart\n"
-    "• Optional Bluetooth heart rate sensor\n"
-    "• Fixed: age on New Year's Eve, and system buttons covering the edge in landscape",
+    "en-US": "• Log any other activity: describe it in your own words and AI estimates its duration and effort. "
+    "The app works out the calories on your phone; your weight is not sent\n"
+    "• Slow rides, such as ploughing snow on a quad, no longer count as walking. Saved routes are corrected too",
 }
 
 
