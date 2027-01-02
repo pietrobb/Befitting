@@ -1204,5 +1204,8 @@
  "AI dostane len tento opis. Kalórie z jej odhadu vypočíta appka podľa vašej váhy, tá sa neposiela.": "Tekoäly saa vain tämän kuvauksen. Sovellus laskee kalorit arviosta painosi avulla, eikä painoa lähetetä.",
  "Každá minúta je jeden bod. Energia sa odhadne z opisu alebo z dĺžky.": "Jokainen minuutti on yksi piste. Energia arvioidaan kuvauksesta tai matkasta.",
  "Náročnosť odhadla AI z vášho opisu, energia je hrubý odhad.": "Tekoäly arvioi rasittavuuden kuvauksestasi, energia on karkea arvio.",
- "Ak necháte odhadnúť pohyb, pošle sa aj jeho opis.": "Jos arvioitat liikunnan, myös sen kuvaus lähetetään."
+ "Ak necháte odhadnúť pohyb, pošle sa aj jeho opis.": "Jos arvioitat liikunnan, myös sen kuvaus lähetetään.",
+ "jazda": "kyydissä",
+ "Jazda": "Ajomatka",
+ "Časť záznamu vyzerá ako jazda, na toľko metrov je v nej málo krokov. Do kilometrov, krokov ani energie sa neráta.": "Osa tallenteesta näyttää ajomatkalta: matkaan nähden askelia on liian vähän. Sitä ei lasketa kilometreihin, askeliin eikä energiaan."
 }

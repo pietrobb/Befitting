@@ -1210,5 +1210,8 @@
  "AI dostane len tento opis. Kalórie z jej odhadu vypočíta appka podľa vašej váhy, tá sa neposiela.": "AI dostane jen tento popis. Kalorie z jejího odhadu vypočítá appka podle vaší váhy, ta se neposílá.",
  "Každá minúta je jeden bod. Energia sa odhadne z opisu alebo z dĺžky.": "Každá minuta je jeden bod. Energie se odhadne z popisu nebo z délky.",
  "Náročnosť odhadla AI z vášho opisu, energia je hrubý odhad.": "Náročnost odhadla AI z vašeho popisu, energie je hrubý odhad.",
- "Ak necháte odhadnúť pohyb, pošle sa aj jeho opis.": "Pokud necháte odhadnout pohyb, pošle se i jeho popis."
+ "Ak necháte odhadnúť pohyb, pošle sa aj jeho opis.": "Pokud necháte odhadnout pohyb, pošle se i jeho popis.",
+ "jazda": "jízda",
+ "Jazda": "Jízda",
+ "Časť záznamu vyzerá ako jazda, na toľko metrov je v nej málo krokov. Do kilometrov, krokov ani energie sa neráta.": "Část záznamu vypadá jako jízda, na tolik metrů je v ní málo kroků. Do kilometrů, kroků ani energie se nepočítá."
 }

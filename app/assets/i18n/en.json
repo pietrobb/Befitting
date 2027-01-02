@@ -1204,5 +1204,8 @@
  "AI dostane len tento opis. Kalórie z jej odhadu vypočíta appka podľa vašej váhy, tá sa neposiela.": "The AI gets only this description. The app calculates the calories from its estimate using your weight, which is not sent.",
  "Každá minúta je jeden bod. Energia sa odhadne z opisu alebo z dĺžky.": "Every minute is one point. Energy is estimated from the description or the distance.",
  "Náročnosť odhadla AI z vášho opisu, energia je hrubý odhad.": "AI estimated the intensity from your description, the energy is a rough estimate.",
- "Ak necháte odhadnúť pohyb, pošle sa aj jeho opis.": "If you have an activity estimated, its description is sent too."
+ "Ak necháte odhadnúť pohyb, pošle sa aj jeho opis.": "If you have an activity estimated, its description is sent too.",
+ "jazda": "riding",
+ "Jazda": "Ride",
+ "Časť záznamu vyzerá ako jazda, na toľko metrov je v nej málo krokov. Do kilometrov, krokov ani energie sa neráta.": "Part of this recording looks like a ride: too few steps for the distance. It is not counted in kilometres, steps or energy."
 }

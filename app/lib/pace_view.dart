@@ -7,6 +7,7 @@ Color bandColor(Band b) => switch (b) {
   Band.slow => const Color(0xFF3A86E0),
   Band.medium => Palette.hillGreen,
   Band.fast => Palette.tomato,
+  Band.driven => const Color(0xFF8C8794),
 };
 
 /// Peši a na kolesách sú hranice iné, zmiešaný deň dostane len všeobecné slová.
@@ -19,6 +20,7 @@ String bandLabel(Band b, Iterable<Sport> sports) {
     Band.medium => onFoot ? tr('chôdza') : tr('10 až 20 km/h'),
     Band.fast when mixed => tr('rýchlo'),
     Band.fast => onFoot ? tr('beh') : tr('nad 20 km/h'),
+    Band.driven => tr('jazda'),
   };
 }
 
@@ -31,7 +33,7 @@ String clock(Duration d) {
 
 String _stops(int n) => trCount(n, '{0} zastávka', '{0} zastávky', '{0} zastávok');
 
-/// Čo znamenajú farby čiary a koľko času sa tak išlo. Súčet časov je čas v pohybe.
+/// Čo znamenajú farby čiary a koľko času sa tak išlo. Súčet časov bez jazdy je čas v pohybe.
 class PaceLegend extends StatelessWidget {
   const PaceLegend(this.tracks, {super.key});
 

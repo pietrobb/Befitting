@@ -251,6 +251,20 @@ void main() {
     expect(clock(const Duration(hours: 1, minutes: 2, seconds: 5)), '1:02:05 h');
   });
 
+  testWidgets('pluhovanie na štvorkolke sa ukáže ako jazda bez kilometrov', (tester) async {
+    final lines = [
+      'S;0;0;60',
+      for (var s = 0; s <= 300; s += 5) ...['P;${s * 1000};${10 + s * 2.5 / 111194.93};20.0;5;;2.5', 'K;${s * 1000};3'],
+      'E;300000;WALK;vehicle',
+    ];
+    await tester.pumpWidget(tile(lines.join('\n'), kcal: 0));
+    expect(trackTitle(Track.parse('x', lines.join('\n'))), 'Jazda');
+    expect(find.text('jazda 5:00 min'), findsOneWidget);
+    expect(find.textContaining('vyzerá ako jazda'), findsOneWidget);
+    expect(find.textContaining('0,00', findRichText: true), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
   test('legenda: na kolesách sú hranice, zmiešaný deň má všeobecné slová', () {
     expect(bandLabel(Band.fast, [Sport.walk]), 'beh');
     expect(bandLabel(Band.fast, [Sport.bike]), 'nad 20 km/h');

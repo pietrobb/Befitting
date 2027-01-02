@@ -3,6 +3,7 @@ import 'dart:math';
 import 'ascent.dart';
 import 'day.dart';
 import 'dead_reckoning.dart';
+import 'driven.dart';
 import 'effort.dart';
 import 'energy.dart';
 import 'heart.dart';
@@ -52,6 +53,7 @@ typedef _Results = ({
   double distanceM,
   double effort,
   Duration moving,
+  Duration riding,
   Climb? climbing,
   bool fromTerrain,
   RideCost joules,
@@ -196,6 +198,7 @@ class Track {
         distanceM: number('distance')!,
         effort: number('effort')!,
         moving: Duration(milliseconds: json['moving'] as int),
+        riding: Duration(milliseconds: json['riding'] as int? ?? 0),
         climbing: switch ((number('up'), number('down'))) {
           (final up?, final down?) => Climb(ascentM: up, descentM: down),
           _ => null,
@@ -232,6 +235,7 @@ class Track {
     'distance': distanceM,
     'effort': effort,
     'moving': moving.inMilliseconds,
+    if (riding > Duration.zero) 'riding': riding.inMilliseconds,
     if (climbing case final c?) ...{'up': c.ascentM, 'down': c.descentM},
     if (fromTerrain) 'terrain': true,
     'joules': joulesPerKg,
@@ -323,7 +327,10 @@ class Track {
 
   /// Čas každého kroku.
   List<int> get stepTimes => _raw.stepTimes;
-  int get steps => _results?.steps ?? stepTimes.length;
+
+  /// Kroky bez tých, ktoré vyrobili otrasy pri jazde.
+  late final int steps =
+      _results?.steps ?? stepTimes.length - driven.fold(0, (n, d) => n + stepsBetween(d.fromMs, d.toMs));
 
   /// Kroky od [fromMs] vrátane po [toMs] bez neho.
   int stepsBetween(int fromMs, int toMs) => _stepsBefore(toMs) - _stepsBefore(fromMs);
@@ -366,6 +373,14 @@ class Track {
     return out;
   }();
 
+  /// Úseky, na ktorých sa používateľ viezol. Do kilometrov, času, krokov, stúpania ani energie sa nerátajú.
+  late final List<Driven> driven = drivenOf(this);
+
+  Duration get riding => _results?.riding ?? pace.time[Band.driven]!;
+
+  /// Viac než vozenia v zázname nie je, zopár krokov okolo vozidla prechádzka nie je.
+  bool get mostlyRide => riding > moving * 2;
+
   /// Posun sa pripočíta až po 10 m, aby chvenie GPS na mieste nevyrábalo metre.
   ///
   /// Metre sú vodorovné, ako na mape. `running` je časť, ktorá sa bežala.
@@ -377,6 +392,19 @@ class Track {
     var run = 0.0;
     for (var i = 1; i < path.length; i++) {
       final p = path[i];
+      if (pace.bands[i - 1] == Band.driven) {
+        if (anchor != path[i - 1]) {
+          out.add((
+            from: anchor,
+            to: path[i - 1],
+            meters: distanceBetween(anchor, path[i - 1]),
+            running: all == 0 ? 0 : run / all,
+          ));
+        }
+        anchor = p;
+        all = run = 0;
+        continue;
+      }
       final step = distanceBetween(path[i - 1], p);
       all += step;
       if (pace.bands[i - 1] == Band.fast) run += step;
@@ -423,8 +451,28 @@ class Track {
       ? _results.climbing
       : switch (byHand?.ascentM) {
           final up? => Climb(ascentM: up, descentM: up),
-          _ => heights == null ? null : climb(heights!, step: fromTerrain ? terrainStepM : barometerStepM),
+          _ => heights == null ? null : _climbOnFoot(),
         };
+
+  Climb _climbOnFoot() {
+    final step = fromTerrain ? terrainStepM : barometerStepM;
+    if (driven.isEmpty) return climb(heights!, step: step);
+    var (up, down) = (0.0, 0.0);
+    var from = startMs;
+    for (final d in [...driven, (fromMs: endMs + 1, toMs: endMs + 1)]) {
+      final part = [
+        for (final (i, t) in heightTimes.indexed)
+          if (t >= from && t < d.fromMs) heights![i],
+      ];
+      if (part.isNotEmpty) {
+        final c = climb(part, step: step);
+        up += c.ascentM;
+        down += c.descentM;
+      }
+      from = d.toMs;
+    }
+    return Climb(ascentM: up, descentM: down);
+  }
 
   /// Úseky na výpočet energie chôdze, dlhé aspoň 25 m. Bez výšok majú sklon nula.
   late final List<Segment> segments = byHand == null ? [for (final s in timedSegments) s.segment] : _guessed;
@@ -448,10 +496,16 @@ class Track {
     var from = heightAt(fromMs) ?? 0;
     var meters = 0.0;
     var run = 0.0;
-    for (final leg in _legs) {
+    for (final (i, leg) in _legs.indexed) {
+      if (meters == 0) {
+        fromMs = leg.from.timeMs;
+        from = heightAt(fromMs) ?? 0;
+      }
       meters += leg.meters;
       run += leg.meters * leg.running;
-      if (meters == 0 || meters < 25 && leg != _legs.last) continue;
+      // Pred jazdou sa úsek uzavrie, aby do neho nepatril jej čas ani prevýšenie.
+      final last = i == _legs.length - 1 || _legs[i + 1].from != leg.to;
+      if (meters == 0 || meters < 25 && !last) continue;
       final to = heightAt(leg.to.timeMs) ?? 0;
       final rise = to - from;
       out.add((
@@ -459,8 +513,6 @@ class Track {
         fromMs: fromMs,
         toMs: leg.to.timeMs,
       ));
-      fromMs = leg.to.timeMs;
-      from = to;
       meters = run = 0;
     }
     return out;

@@ -105,7 +105,7 @@ void main() {
   test('bicykel má vlastné hranice a zastávku podľa GPS', () {
     final p = route([(60, 2, 1), (60, 4, 1), (30, 0, 1), (60, 7, 1)], sport: 'BIKE').pace;
     expect(p.stops, hasLength(1));
-    expect({for (final r in p.runs) r.band}, Band.values.toSet());
+    expect({for (final r in p.runs) r.band}, {Band.slow, Band.medium, Band.fast});
   });
 
   test('bez trasy nie je ani tempo', () {

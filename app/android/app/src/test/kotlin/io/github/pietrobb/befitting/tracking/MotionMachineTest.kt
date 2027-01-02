@@ -175,6 +175,35 @@ class MotionMachineTest {
         assertTrue(s.begins.isEmpty())
     }
 
+    /** Tam a späť po 20 s ako pri odhŕňaní snehu, vzdušnou čiarou sa za minútu nikam nedostane. */
+    private fun Sim.plow(ms: Long, speed: Double = 2.4) =
+        repeat((ms / 20_000).toInt()) { i -> move(20_000, if (i % 2 == 0) speed else -speed, 0.7) }
+
+    @Test fun `pluhovanie tam a spat nie je chodza, aj ked otrasy robia kroky`() {
+        val s = Sim()
+        s.plow(20 * MIN)
+        assertTrue(s.begins.isEmpty())
+    }
+
+    @Test fun `pluhovanie po chodzi zaznam ukonci`() {
+        val s = Sim()
+        s.walk(5 * MIN)
+        val plow = s.t
+        s.plow(5 * MIN)
+        assertEquals("vehicle", s.end!!.reason)
+        assertTrue(s.end!!.endMs - plow in -MIN..MIN)
+        assertEquals(1, s.begins.size)
+    }
+
+    @Test fun `svizna chodza a beh tam a spat ostanu zaznamom`() {
+        for ((speed, steps) in listOf(1.9 to 2.1, 3.0 to 2.7, 5.0 to 2.9)) {
+            val s = Sim()
+            repeat(30) { i -> s.move(20_000, if (i % 2 == 0) speed else -speed, steps) }
+            assertEquals(State.RECORDING, s.m.state)
+            assertNull(s.end)
+        }
+    }
+
     @Test fun `bicykel nie je chodza`() {
         val s = Sim()
         s.move(20 * MIN, 5.0, 1.0)

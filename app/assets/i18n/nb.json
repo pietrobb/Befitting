@@ -1204,5 +1204,8 @@
  "AI dostane len tento opis. Kalórie z jej odhadu vypočíta appka podľa vašej váhy, tá sa neposiela.": "AI får bare denne beskrivelsen. Appen beregner kaloriene ut fra anslaget og vekten din, som ikke sendes.",
  "Každá minúta je jeden bod. Energia sa odhadne z opisu alebo z dĺžky.": "Hvert minutt er ett poeng. Energien anslås ut fra beskrivelsen eller distansen.",
  "Náročnosť odhadla AI z vášho opisu, energia je hrubý odhad.": "AI har anslått intensiteten ut fra beskrivelsen din, energien er et grovt anslag.",
- "Ak necháte odhadnúť pohyb, pošle sa aj jeho opis.": "Hvis du får en bevegelse anslått, sendes også beskrivelsen av den."
+ "Ak necháte odhadnúť pohyb, pošle sa aj jeho opis.": "Hvis du får en bevegelse anslått, sendes også beskrivelsen av den.",
+ "jazda": "kjøring",
+ "Jazda": "Kjøretur",
+ "Časť záznamu vyzerá ako jazda, na toľko metrov je v nej málo krokov. Do kilometrov, krokov ani energie sa neráta.": "En del av opptaket ligner en kjøretur: for få skritt for avstanden. Den teller ikke med i kilometer, skritt eller energi."
 }

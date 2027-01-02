@@ -22,7 +22,7 @@ String trackTitle(Track t) => switch (t.kind) {
   TrackKind.indoor => tr('Pohyb doma'),
   TrackKind.unplaced => tr('Pohyb bez GPS'),
   TrackKind.ask => tr('Uložiť trasu?'),
-  TrackKind.walk => t.described?.name ?? sportTitle(t.sport),
+  TrackKind.walk => t.described?.name ?? (t.mostlyRide ? tr('Jazda') : sportTitle(t.sport)),
 };
 
 String hourMinute(DateTime t) => '${t.hour}:${'${t.minute}'.padLeft(2, '0')}';
@@ -154,13 +154,20 @@ class TrackDetail extends StatelessWidget {
             spacing: 8,
             children: [
               _Tile(tr('Najrýchlejšie'), '${(top * 3.6).round()}', 'km/h', Palette.field),
-              _Tile(tr('Priemer'), number(t.pace.movingMps! * 3.6), 'km/h', Palette.field),
+              if (t.pace.movingMps case final mps?) _Tile(tr('Priemer'), number(mps * 3.6), 'km/h', Palette.field),
               if (clock(t.pace.standing).split(' ') case [final time, final unit])
                 _Tile(tr('Státie'), time, unit, Palette.field),
             ],
           ),
-          PaceLegend([t]),
         ],
+        if (!bare && t.pace.runs.isNotEmpty) PaceLegend([t]),
+        if (t.riding > Duration.zero)
+          Text(
+            tr(
+              'Časť záznamu vyzerá ako jazda, na toľko metrov je v nej málo krokov. Do kilometrov, krokov ani energie sa neráta.',
+            ),
+            style: body(13),
+          ),
         if (!bare && t.heights != null) _Profile(t),
         if (t.outside && t.distanceM >= 1000) _Splits(splitsOf(t)),
         if (t.byHand != null)

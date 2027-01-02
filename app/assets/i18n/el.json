@@ -1204,5 +1204,8 @@
  "AI dostane len tento opis. Kalórie z jej odhadu vypočíta appka podľa vašej váhy, tá sa neposiela.": "Το AI λαμβάνει μόνο αυτή την περιγραφή. Η εφαρμογή υπολογίζει τις θερμίδες από την εκτίμηση και το βάρος σας, το οποίο δεν στέλνεται.",
  "Každá minúta je jeden bod. Energia sa odhadne z opisu alebo z dĺžky.": "Κάθε λεπτό είναι ένας πόντος. Η ενέργεια εκτιμάται από την περιγραφή ή την απόσταση.",
  "Náročnosť odhadla AI z vášho opisu, energia je hrubý odhad.": "Το AI εκτίμησε την ένταση από την περιγραφή σας, η ενέργεια είναι χονδρική εκτίμηση.",
- "Ak necháte odhadnúť pohyb, pošle sa aj jeho opis.": "Αν ζητήσετε εκτίμηση κίνησης, στέλνεται και η περιγραφή της."
+ "Ak necháte odhadnúť pohyb, pošle sa aj jeho opis.": "Αν ζητήσετε εκτίμηση κίνησης, στέλνεται και η περιγραφή της.",
+ "jazda": "με όχημα",
+ "Jazda": "Διαδρομή με όχημα",
+ "Časť záznamu vyzerá ako jazda, na toľko metrov je v nej málo krokov. Do kilometrov, krokov ani energie sa neráta.": "Μέρος της καταγραφής μοιάζει με διαδρομή με όχημα: τα βήματα είναι πολύ λίγα για αυτή την απόσταση. Δεν μετράει στα χιλιόμετρα, στα βήματα ή στην ενέργεια."
 }

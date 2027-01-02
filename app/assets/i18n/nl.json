@@ -1204,5 +1204,8 @@
  "AI dostane len tento opis. Kalórie z jej odhadu vypočíta appka podľa vašej váhy, tá sa neposiela.": "De AI krijgt alleen deze beschrijving. De app berekent de calorieën uit de schatting met uw gewicht, dat niet wordt verstuurd.",
  "Každá minúta je jeden bod. Energia sa odhadne z opisu alebo z dĺžky.": "Elke minuut is één punt. De energie wordt geschat uit de beschrijving of de afstand.",
  "Náročnosť odhadla AI z vášho opisu, energia je hrubý odhad.": "AI heeft de intensiteit uit uw beschrijving geschat, de energie is een ruwe schatting.",
- "Ak necháte odhadnúť pohyb, pošle sa aj jeho opis.": "Laat u een beweging schatten, dan wordt ook de beschrijving ervan verstuurd."
+ "Ak necháte odhadnúť pohyb, pošle sa aj jeho opis.": "Laat u een beweging schatten, dan wordt ook de beschrijving ervan verstuurd.",
+ "jazda": "rit",
+ "Jazda": "Rit",
+ "Časť záznamu vyzerá ako jazda, na toľko metrov je v nej málo krokov. Do kilometrov, krokov ani energie sa neráta.": "Een deel van de opname lijkt op een rit: te weinig stappen voor die afstand. Het telt niet mee voor kilometers, stappen of energie."
 }

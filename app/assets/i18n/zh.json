@@ -1198,5 +1198,8 @@
  "AI dostane len tento opis. Kalórie z jej odhadu vypočíta appka podľa vašej váhy, tá sa neposiela.": "AI 只会收到这段描述。应用会根据 AI 的估算和您的体重计算热量，体重不会发送。",
  "Každá minúta je jeden bod. Energia sa odhadne z opisu alebo z dĺžky.": "每分钟一分。能量根据描述或距离估算。",
  "Náročnosť odhadla AI z vášho opisu, energia je hrubý odhad.": "强度由 AI 根据您的描述估算，能量为粗略估算。",
- "Ak necháte odhadnúť pohyb, pošle sa aj jeho opis.": "如果让 AI 估算运动，也会发送运动描述。"
+ "Ak necháte odhadnúť pohyb, pošle sa aj jeho opis.": "如果让 AI 估算运动，也会发送运动描述。",
+ "jazda": "乘车",
+ "Jazda": "乘车",
+ "Časť záznamu vyzerá ako jazda, na toľko metrov je v nej málo krokov. Do kilometrov, krokov ani energie sa neráta.": "部分记录看起来像乘车：相对于这段距离，步数太少。这部分不计入公里数、步数和能量。"
 }

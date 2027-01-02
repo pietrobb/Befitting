@@ -1198,5 +1198,8 @@
  "AI dostane len tento opis. Kalórie z jej odhadu vypočíta appka podľa vašej váhy, tá sa neposiela.": "Yapay zekâ yalnızca bu açıklamayı alır. Kalorileri uygulama bu tahminden kilonuza göre hesaplar, kilonuz gönderilmez.",
  "Každá minúta je jeden bod. Energia sa odhadne z opisu alebo z dĺžky.": "Her dakika bir puandır. Enerji açıklamadan veya mesafeden tahmin edilir.",
  "Náročnosť odhadla AI z vášho opisu, energia je hrubý odhad.": "Zorluğu yapay zekâ açıklamanızdan tahmin etti, enerji kaba bir tahmindir.",
- "Ak necháte odhadnúť pohyb, pošle sa aj jeho opis.": "Bir hareketi tahmin ettirirseniz açıklaması da gönderilir."
+ "Ak necháte odhadnúť pohyb, pošle sa aj jeho opis.": "Bir hareketi tahmin ettirirseniz açıklaması da gönderilir.",
+ "jazda": "araçla",
+ "Jazda": "Araç yolculuğu",
+ "Časť záznamu vyzerá ako jazda, na toľko metrov je v nej málo krokov. Do kilometrov, krokov ani energie sa neráta.": "Kaydın bir kısmı araç yolculuğuna benziyor: bu mesafe için adım sayısı çok az. Kilometrelere, adımlara ve enerjiye dahil edilmez."
 }

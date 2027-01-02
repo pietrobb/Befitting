@@ -2,8 +2,8 @@ import 'dart:math';
 
 import 'track.dart';
 
-/// Ako rýchlo sa išlo. Pešo je to pomaly, chôdza a beh.
-enum Band { slow, medium, fast }
+/// Ako rýchlo sa išlo. Pešo je to pomaly, chôdza a beh. [driven] je jazda v zázname chôdze, do pohybu nepatrí.
+enum Band { slow, medium, fast, driven }
 
 typedef Stop = ({int fromMs, int toMs, TrackPoint at});
 
@@ -40,7 +40,7 @@ class Pace {
   /// Súvislé úseky rovnakého tempa, susedné zdieľajú krajný bod.
   final List<({Band band, List<TrackPoint> points})> runs = [];
 
-  /// Čas v pohybe podľa tempa v celých sekundách, súčet je presne [moving].
+  /// Čas v pohybe podľa tempa v celých sekundách, súčet bez [Band.driven] je presne [moving].
   final Map<Band, Duration> time = {for (final b in Band.values) b: Duration.zero};
 
   /// Rýchlosť v m/s pre každý bod trasy, stredná z troch meraní, aby jeden skok GPS nespravil rekord.
@@ -53,14 +53,24 @@ class Pace {
   ];
 
   /// Najvyššia rýchlosť, ktorá vydržala aspoň dve merania. `null` bez trasy.
-  double? get topMps => _path.length < 2 ? null : speeds.reduce(max);
+  double? get topMps => _path.length < 2
+      ? null
+      : [
+          for (var i = 0; i < _path.length; i++)
+            if (!_drivenAt(_path[i].timeMs)) speeds[i],
+        ].fold<double?>(null, (top, v) => max(top ?? 0, v));
 
-  /// Státie medzi [fromMs] a [toMs].
-  int stoppedMs(int fromMs, int toMs) =>
-      _stands.fold(0, (sum, s) => sum + max(0, min(toMs, s.toMs) - max(fromMs, s.fromMs)));
+  /// Státie a jazda medzi [fromMs] a [toMs].
+  int stoppedMs(int fromMs, int toMs) {
+    int inside(int from, int to) => max(0, min(toMs, to) - max(fromMs, from));
+    return _stands.fold(0, (sum, s) => sum + inside(s.fromMs, s.toMs)) +
+        _track.driven.fold(0, (sum, d) => sum + inside(d.fromMs, d.toMs));
+  }
+
+  bool _drivenAt(int timeMs) => _track.driven.any((d) => timeMs >= d.fromMs && timeMs <= d.toMs);
 
   /// Čas skutočného pohybu.
-  late final Duration moving = time.values.fold(Duration.zero, (sum, d) => sum + d);
+  late final Duration moving = time.entries.fold(Duration.zero, (sum, e) => e.key == Band.driven ? sum : sum + e.value);
 
   /// Čas, o ktorom sa bez krokov a polohy nevie, či sa išlo. Pešo s krokomerom je nulový.
   Duration get unmeasured {
@@ -69,9 +79,10 @@ class Pace {
     return Duration(seconds: (_track.duration.inMilliseconds - known) ~/ 1000);
   }
 
-  /// Zvyšok záznamu, takže [moving], [standing] a [unmeasured] dajú spolu celý čas.
-  Duration get standing =>
-      Duration(seconds: max(0, _track.duration.inSeconds - moving.inSeconds - unmeasured.inSeconds));
+  /// Zvyšok záznamu, takže [moving], [standing], [unmeasured] a jazda dajú spolu celý čas.
+  Duration get standing => Duration(
+    seconds: max(0, _track.duration.inSeconds - moving.inSeconds - unmeasured.inSeconds - time[Band.driven]!.inSeconds),
+  );
 
   /// Priemer bez státia, `null` bez trasy. Pohyb bez polohy sa neráta, lebo nemá metre.
   double? get movingMps {
@@ -130,6 +141,13 @@ class Pace {
   }
 
   void _stand(Stop s, {required bool stop}) {
+    // Čas jazdy sa odráta celý, státie počas nej by sa odrátalo druhý raz.
+    for (final d in _track.driven) {
+      if (s.fromMs >= d.toMs || s.toMs <= d.fromMs) continue;
+      if (s.fromMs < d.fromMs) _stand((fromMs: s.fromMs, toMs: d.fromMs, at: s.at), stop: false);
+      if (s.toMs > d.toMs) _stand((fromMs: d.toMs, toMs: s.toMs, at: s.at), stop: false);
+      return;
+    }
     _stands.add(s);
     if (stop) stops.add(s);
   }
@@ -137,7 +155,8 @@ class Pace {
   void _findRuns() {
     for (var i = 1; i < _path.length; i++) {
       final (a, b) = (_path[i - 1], _path[i]);
-      final band = _band((speeds[i - 1] + speeds[i]) / 2, (a.timeMs + b.timeMs) ~/ 2);
+      final middle = (a.timeMs + b.timeMs) ~/ 2;
+      final band = _drivenAt(middle) ? Band.driven : _band((speeds[i - 1] + speeds[i]) / 2, middle);
       bands.add(band);
       if (runs.isEmpty || runs.last.band != band) runs.add((band: band, points: [a]));
       runs.last.points.add(b);
@@ -154,7 +173,7 @@ class Pace {
     if (_onRoute) {
       for (var i = 1; i < _path.length; i++) {
         final (a, b) = (_path[i - 1].timeMs, _path[i].timeMs);
-        add(bands[i - 1], b - a - stoppedMs(a, b));
+        add(bands[i - 1], bands[i - 1] == Band.driven ? b - a : b - a - stoppedMs(a, b));
       }
     }
     if (_bySteps) {

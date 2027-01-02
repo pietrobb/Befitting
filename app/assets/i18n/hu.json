@@ -1198,5 +1198,8 @@
  "AI dostane len tento opis. Kalórie z jej odhadu vypočíta appka podľa vašej váhy, tá sa neposiela.": "Az MI csak ezt a leírást kapja meg. A kalóriákat a becsléséből az app számolja ki az Ön testsúlya alapján, amelyet nem küldünk el.",
  "Každá minúta je jeden bod. Energia sa odhadne z opisu alebo z dĺžky.": "Minden perc egy pont. Az energiát a leírásból vagy a távolságból becsüljük meg.",
  "Náročnosť odhadla AI z vášho opisu, energia je hrubý odhad.": "Az intenzitást az MI becsülte meg az Ön leírásából, az energia durva becslés.",
- "Ak necháte odhadnúť pohyb, pošle sa aj jeho opis.": "Ha mozgást becsültet meg, annak leírását is elküldjük."
+ "Ak necháte odhadnúť pohyb, pošle sa aj jeho opis.": "Ha mozgást becsültet meg, annak leírását is elküldjük.",
+ "jazda": "járművel",
+ "Jazda": "Járműves út",
+ "Časť záznamu vyzerá ako jazda, na toľko metrov je v nej málo krokov. Do kilometrov, krokov ani energie sa neráta.": "A felvétel egy része járműves útnak tűnik: ekkora távolsághoz túl kevés a lépés. Nem számít bele a kilométerekbe, a lépésekbe és az energiába."
 }

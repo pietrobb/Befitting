@@ -1198,5 +1198,8 @@
  "AI dostane len tento opis. Kalórie z jej odhadu vypočíta appka podľa vašej váhy, tá sa neposiela.": "AI に送るのはこの説明だけです。カロリーは AI の推定をもとにアプリが体重から計算し、体重は送信しません。",
  "Každá minúta je jeden bod. Energia sa odhadne z opisu alebo z dĺžky.": "1 分につき 1 ポイントです。エネルギーは説明または距離から推定します。",
  "Náročnosť odhadla AI z vášho opisu, energia je hrubý odhad.": "運動の強さは AI が説明から推定したもので、エネルギーは大まかな推定です。",
- "Ak necháte odhadnúť pohyb, pošle sa aj jeho opis.": "運動を推定する場合は、その説明も送信します。"
+ "Ak necháte odhadnúť pohyb, pošle sa aj jeho opis.": "運動を推定する場合は、その説明も送信します。",
+ "jazda": "乗り物",
+ "Jazda": "乗り物での移動",
+ "Časť záznamu vyzerá ako jazda, na toľko metrov je v nej málo krokov. Do kilometrov, krokov ani energie sa neráta.": "記録の一部は乗り物での移動のようです。距離に対して歩数が少なすぎます。この部分は距離、歩数、エネルギーに含まれません。"
 }

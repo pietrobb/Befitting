@@ -1204,5 +1204,8 @@
  "AI dostane len tento opis. Kalórie z jej odhadu vypočíta appka podľa vašej váhy, tá sa neposiela.": "AI получава само това описание. Приложението изчислява калориите от оценката според теглото ви, което не се изпраща.",
  "Každá minúta je jeden bod. Energia sa odhadne z opisu alebo z dĺžky.": "Всяка минута е една точка. Енергията се оценява от описанието или от дължината.",
  "Náročnosť odhadla AI z vášho opisu, energia je hrubý odhad.": "AI оцени натоварването от вашето описание, енергията е груба оценка.",
- "Ak necháte odhadnúť pohyb, pošle sa aj jeho opis.": "Ако поискате оценка на движение, се изпраща и описанието му."
+ "Ak necháte odhadnúť pohyb, pošle sa aj jeho opis.": "Ако поискате оценка на движение, се изпраща и описанието му.",
+ "jazda": "возене",
+ "Jazda": "Возене",
+ "Časť záznamu vyzerá ako jazda, na toľko metrov je v nej málo krokov. Do kilometrov, krokov ani energie sa neráta.": "Част от записа прилича на возене: крачките са твърде малко за това разстояние. Тя не се брои в километрите, крачките и енергията."
 }

@@ -320,8 +320,8 @@ class MotionMachine(private val hasSteps: Boolean = true) {
     }
 
     /**
-     * Rýchly presun s príliš málo krokmi na meter. Chôdza má asi 1,3 kroku na meter, beh 0,5 až 1,
-     * auto nulu. Berie sa vzdušná vzdialenosť za poslednú minútu.
+     * Presun s príliš málo krokmi na meter za poslednú minútu. Chôdza má asi 1,3 kroku na meter, beh 0,5 až 1,
+     * auto nulu. Rýchla jazda sa pozná zo vzdušnej vzdialenosti, pomalá tam a späť podľa [rolling].
      */
     private fun looksLikeVehicle(): Boolean {
         if (!hasSteps && sport.bySteps) return false
@@ -330,7 +330,27 @@ class MotionMachine(private val hasSteps: Boolean = true) {
         val sec = (b.timeMs - a.timeMs) / 1000.0
         if (sec < 30) return false
         val d = a.distanceTo(b)
-        return d / sec > sport.maxMps && (!sport.bySteps || stepsSince(a.timeMs) < d * MIN_STEPS_PER_M)
+        if (!sport.bySteps) return d / sec > sport.maxMps
+        val steps = stepsSince(a.timeMs)
+        return d / sec > sport.maxMps && steps < d * MIN_STEPS_PER_M || sec >= 45 && rolling(sec, steps)
+    }
+
+    /**
+     * Pomalá jazda, napríklad pluhovanie na štvorkolke, kde otrasy vyrábajú kroky. Rovnaké pravidlo má driven.dart.
+     * Z dĺžky cesty a rýchlosti z GPS platí menšia, lebo skákanie polohy metre pridáva.
+     */
+    private fun rolling(sec: Double, steps: Int): Boolean {
+        var path = 0.0
+        var measured = 0.0
+        for ((a, b) in fixWindow.zipWithNext()) {
+            val m = a.distanceTo(b)
+            if (m > (b.timeMs - a.timeMs) / 1000.0 * MAX_ROLL_MPS) continue // skok GPS
+            path += m
+            measured += if (a.speedMps == null || b.speedMps == null) m
+            else (a.speedMps + b.speedMps) / 2.0 * (b.timeMs - a.timeMs) / 1000
+        }
+        val m = minOf(path, measured)
+        return m >= sec * MIN_ROLL_MPS && steps < m * MIN_WALK_STEPS_PER_M && steps < sec * RUN_STEPS_PER_S
     }
 
     private fun leaveByVehicle(t: Long): List<Effect> {
@@ -376,5 +396,9 @@ class MotionMachine(private val hasSteps: Boolean = true) {
         private const val WINDOW_MS = 60_000L
         private const val MIN_CANDIDATE_STEPS = 60
         private const val MIN_STEPS_PER_M = 0.35
+        private const val MIN_ROLL_MPS = 1.5
+        private const val MAX_ROLL_MPS = 10.0
+        private const val MIN_WALK_STEPS_PER_M = 0.55
+        private const val RUN_STEPS_PER_S = 2
     }
 }

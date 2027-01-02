@@ -1204,5 +1204,8 @@
  "AI dostane len tento opis. Kalórie z jej odhadu vypočíta appka podľa vašej váhy, tá sa neposiela.": "A IA recebe apenas esta descrição. O app calcula as calorias a partir da estimativa e do seu peso, que não é enviado.",
  "Každá minúta je jeden bod. Energia sa odhadne z opisu alebo z dĺžky.": "Cada minuto é um ponto. A energia é estimada pela descrição ou pela distância.",
  "Náročnosť odhadla AI z vášho opisu, energia je hrubý odhad.": "A IA estimou a intensidade pela sua descrição; a energia é uma estimativa aproximada.",
- "Ak necháte odhadnúť pohyb, pošle sa aj jeho opis.": "Se você pedir a estimativa de uma atividade, a descrição dela também é enviada."
+ "Ak necháte odhadnúť pohyb, pošle sa aj jeho opis.": "Se você pedir a estimativa de uma atividade, a descrição dela também é enviada.",
+ "jazda": "em veículo",
+ "Jazda": "Trajeto em veículo",
+ "Časť záznamu vyzerá ako jazda, na toľko metrov je v nej málo krokov. Do kilometrov, krokov ani energie sa neráta.": "Parte do registro parece um trajeto em veículo: há poucos passos para essa distância. Ela não conta nos quilômetros, nos passos nem na energia."
 }
