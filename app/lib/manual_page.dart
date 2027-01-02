@@ -34,6 +34,7 @@ class _ManualPageState extends State<ManualPage> {
   late final _up = TextEditingController(text: _shown(_old?.byHand?.ascentM, 1));
   late final _what = TextEditingController(text: _old?.described?.name);
   late ({String name, double met})? _described = _old?.described;
+  final _whatFocus = FocusNode();
   bool _timePicked = false;
   bool _estimating = false;
   bool _saving = false;
@@ -59,6 +60,7 @@ class _ManualPageState extends State<ManualPage> {
     _km.dispose();
     _up.dispose();
     _what.dispose();
+    _whatFocus.dispose();
     super.dispose();
   }
 
@@ -76,7 +78,9 @@ class _ManualPageState extends State<ManualPage> {
   String? get _problem {
     final minutes = _duration;
     if (minutes == null) return _minutes.text.trim().isEmpty ? '' : tr('Trvanie zadajte v minútach, najviac 1 440.');
-    if (_estimate == null && _km.text.trim().isNotEmpty && _meters == null) return tr('Dĺžku zadajte v kilometroch, napríklad 4,5.');
+    if (_estimate == null && _km.text.trim().isNotEmpty && _meters == null) {
+      return tr('Dĺžku zadajte v kilometroch, napríklad 4,5.');
+    }
     if (_estimate == null && _up.text.trim().isNotEmpty && parseNumber(_up.text, min: 0, max: 9000) == null) {
       return tr('Stúpanie zadajte v metroch.');
     }
@@ -165,7 +169,9 @@ class _ManualPageState extends State<ManualPage> {
 
   List<Widget> _description() => [
     TextField(
+      key: ObjectKey(_what),
       controller: _what,
+      focusNode: _whatFocus,
       enabled: !_estimating,
       minLines: 2,
       maxLines: 5,
@@ -176,11 +182,7 @@ class _ManualPageState extends State<ManualPage> {
         hintText: tr('Napríklad: pol hodiny som odhadzoval sneh v dobrom tempe'),
         hintMaxLines: 3,
         counterText: '',
-        suffixIcon: IconButton(
-          tooltip: tr('Diktovať'),
-          onPressed: _dictate,
-          icon: const Icon(Icons.mic_none_rounded),
-        ),
+        suffixIcon: IconButton(tooltip: tr('Diktovať'), onPressed: _dictate, icon: const Icon(Icons.mic_none_rounded)),
       ),
       onChanged: (_) => setState(() => _described = null),
     ),
@@ -231,6 +233,8 @@ class _ManualPageState extends State<ManualPage> {
   }
 
   Widget _field(TextEditingController c, String label, String unit, {bool first = false}) => TextField(
+    // Bez kľúča by pole vložené vyššie prevzalo otvorenú klávesnicu tohto poľa.
+    key: ObjectKey(c),
     controller: c,
     autofocus: first,
     keyboardType: const TextInputType.numberWithOptions(decimal: true),
@@ -284,7 +288,10 @@ class _ManualPageState extends State<ManualPage> {
                     backgroundColor: Palette.mintTint,
                     side: BorderSide.none,
                     shape: const StadiumBorder(),
-                    onSelected: (_) => setState(() => _sport = s),
+                    onSelected: (_) {
+                      setState(() => _sport = s);
+                      if (s == Sport.other && _what.text.isEmpty) _whatFocus.requestFocus();
+                    },
                   ),
               ],
             ),

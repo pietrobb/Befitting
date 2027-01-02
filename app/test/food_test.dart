@@ -877,6 +877,10 @@ void main() {
     expect(find.text('Odhadnúť s AI'), findsNothing);
     await tester.tap(find.text('Iný pohyb'));
     await settle(tester);
+    // Android mení klávesnicu až s novým spojením, samotná zmena nastavenia mu nestačí.
+    final opened = tester.testTextInput.log.lastWhere((c) => c.method == 'TextInput.setClient');
+    final keyboard = ((opened.arguments as List)[1] as Map)['inputType'] as Map;
+    expect(keyboard['name'], 'TextInputType.multiline', reason: 'opis nesmie zdediť číselnú klávesnicu po trvaní');
     await tester.enterText(find.widgetWithText(TextField, 'Čo ste robili?'), 'pol hodinu som odhadzoval sneh');
     await tester.pump();
     await tester.tap(find.text('Odhadnúť s AI'));
