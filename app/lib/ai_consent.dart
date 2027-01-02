@@ -24,6 +24,7 @@ Future<bool> askAiConsent(BuildContext context, AppData app) async {
               ),
               style: body(15),
             ),
+            Text(tr('Ak necháte odhadnúť pohyb, pošle sa aj jeho opis.'), style: body(15)),
             Text(tr('Nepošle sa váha, trasy, spánok, nálada, poznámky ani poloha z fotiek.'), style: body(15)),
             Text(
               tr(

@@ -1,12 +1,17 @@
 import 'package:befitting_core/befitting_core.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
+import 'ai_consent.dart';
+import 'ai_page.dart';
 import 'app_data.dart';
 import 'ask_number.dart';
 import 'day_bar.dart';
 import 'design.dart';
 import 'settings_ui.dart';
 import 'sport.dart';
+import 'track_view.dart';
+import 'tracking.dart';
 
 /// Pohyb zapísaný ručne, keď telefón zostal doma (P9). S [track] opraví starší zápis.
 class ManualPage extends StatefulWidget {
@@ -27,7 +32,14 @@ class _ManualPageState extends State<ManualPage> {
   late final _minutes = TextEditingController(text: _old == null ? '' : '${_old!.duration.inMinutes}');
   late final _km = TextEditingController(text: _shown(_old?.byHand?.meters, 1000));
   late final _up = TextEditingController(text: _shown(_old?.byHand?.ascentM, 1));
+  late final _what = TextEditingController(text: _old?.described?.name);
+  late ({String name, double met})? _described = _old?.described;
+  bool _timePicked = false;
+  bool _estimating = false;
   bool _saving = false;
+
+  /// Odhad platí len pre iný pohyb, ostatné majú vlastný výpočet.
+  ({String name, double met})? get _estimate => _sport == Sport.other ? _described : null;
 
   static String _shown(double? v, double unit) =>
       v == null ? '' : (v / unit).toStringAsFixed(2).replaceFirst(RegExp(r'\.?0+$'), '').replaceAll('.', I18n.decimal);
@@ -46,6 +58,7 @@ class _ManualPageState extends State<ManualPage> {
     _minutes.dispose();
     _km.dispose();
     _up.dispose();
+    _what.dispose();
     super.dispose();
   }
 
@@ -54,6 +67,7 @@ class _ManualPageState extends State<ManualPage> {
 
   double? get _duration => parseNumber(_minutes.text, min: 1, max: 1440);
   double? get _meters {
+    if (_estimate != null) return null;
     final km = parseNumber(_km.text, min: 0.05, max: 500);
     return km == null ? null : km * 1000;
   }
@@ -62,8 +76,8 @@ class _ManualPageState extends State<ManualPage> {
   String? get _problem {
     final minutes = _duration;
     if (minutes == null) return _minutes.text.trim().isEmpty ? '' : tr('Trvanie zadajte v minútach, najviac 1 440.');
-    if (_km.text.trim().isNotEmpty && _meters == null) return tr('Dĺžku zadajte v kilometroch, napríklad 4,5.');
-    if (_up.text.trim().isNotEmpty && parseNumber(_up.text, min: 0, max: 9000) == null) {
+    if (_estimate == null && _km.text.trim().isNotEmpty && _meters == null) return tr('Dĺžku zadajte v kilometroch, napríklad 4,5.');
+    if (_estimate == null && _up.text.trim().isNotEmpty && parseNumber(_up.text, min: 0, max: 9000) == null) {
       return tr('Stúpanie zadajte v metroch.');
     }
     if (_start.add(Duration(minutes: minutes.round())).isAfter(DateTime.now())) {
@@ -80,8 +94,124 @@ class _ManualPageState extends State<ManualPage> {
 
   Future<void> _pickTime() async {
     final t = await askTime(context, _time, tr('Začiatok'));
-    if (t != null) setState(() => _time = t);
+    if (t == null) return;
+    setState(() {
+      _time = t;
+      _timePicked = true;
+    });
   }
+
+  void _tell(String text) => ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(text)));
+
+  Future<void> _dictate() async {
+    try {
+      final said = await Tracking.dictate();
+      if (said == null || !mounted) return;
+      final before = _what.text.trim();
+      setState(() {
+        _what.text = before.isEmpty ? said : '$before, $said';
+        _described = null;
+      });
+    } on PlatformException {
+      if (mounted) _tell(tr('Telefón nemá diktovanie. Skúste mikrofón na klávesnici.'));
+    }
+  }
+
+  Future<void> _setUpAi() async {
+    await Navigator.push(context, MaterialPageRoute<void>(builder: (_) => AiPage(widget.app)));
+    if (mounted) setState(() {});
+  }
+
+  Future<void> _askAi() async {
+    if (!await askAiConsent(context, widget.app) || !mounted) return;
+    FocusScope.of(context).unfocus();
+    setState(() => _estimating = true);
+    try {
+      final e = await widget.app.estimateActivity(_what.text.trim());
+      if (!mounted) return;
+      if (e == null) return _tell(tr('V opise nie je žiadny pohyb. Napíšte, čo ste robili a ako dlho.'));
+      setState(() => _use(e));
+    } on LlmException catch (e) {
+      if (!mounted) return;
+      _tell(switch (e.failure) {
+        LlmFailure.noPlan || LlmFailure.modelGone || LlmFailure.rejected => failureText(e, widget.app.provider),
+        _ => tr('Odhad sa nepodaril. Skontrolujte internet a nastavenia AI a skúste to znova.'),
+      });
+    } finally {
+      if (mounted) setState(() => _estimating = false);
+    }
+  }
+
+  void _use(ActivityEstimate e) {
+    final minutes = e.minutes.round().clamp(1, 1440);
+    // Zaokrúhlenie minút nesmie zmeniť energiu, desať klikov trvá menej než minútu.
+    _described = (name: e.name, met: 1 + (e.met - 1) * e.minutes / minutes);
+    _minutes.text = '$minutes';
+    if (_old != null || _timePicked || _day != widget.app.today) return;
+    final now = DateTime.now();
+    final start = now.subtract(Duration(minutes: minutes));
+    if (_start.add(Duration(minutes: minutes)).isAfter(now) && AppData.dayKeyOf(start) == dayKey(_day)) {
+      _time = TimeOfDay.fromDateTime(start);
+    }
+  }
+
+  String _estimateText(({String name, double met}) d) {
+    final weight = widget.app.movement.weight;
+    final minutes = _duration;
+    if (weight == null || minutes == null) return tr('{0}: kalórie sa vypočítajú z trvania a vašej váhy.', [d.name]);
+    final kcal = weight * metCost(d.met, Duration(minutes: minutes.round())) / 4184;
+    return tr('{0}: asi {1} kcal navyše oproti pokoju. Je to hrubý odhad.', [d.name, grouped(kcal.round())]);
+  }
+
+  List<Widget> _description() => [
+    TextField(
+      controller: _what,
+      enabled: !_estimating,
+      minLines: 2,
+      maxLines: 5,
+      maxLength: 500,
+      textCapitalization: TextCapitalization.sentences,
+      decoration: InputDecoration(
+        labelText: tr('Čo ste robili?'),
+        hintText: tr('Napríklad: pol hodiny som odhadzoval sneh v dobrom tempe'),
+        hintMaxLines: 3,
+        counterText: '',
+        suffixIcon: IconButton(
+          tooltip: tr('Diktovať'),
+          onPressed: _dictate,
+          icon: const Icon(Icons.mic_none_rounded),
+        ),
+      ),
+      onChanged: (_) => setState(() => _described = null),
+    ),
+    const SizedBox(height: 8),
+    OutlinedButton(
+      style: outlined,
+      onPressed: _estimating
+          ? null
+          : !widget.app.hasAi
+          ? _setUpAi
+          : _what.text.trim().isEmpty
+          ? null
+          : _askAi,
+      child: Text(
+        _estimating
+            ? tr('Odhadujem…')
+            : widget.app.hasAi
+            ? tr('Odhadnúť s AI')
+            : tr('Nastaviť AI'),
+        style: body(16, weight: 700),
+      ),
+    ),
+    const SizedBox(height: 8),
+    Text(
+      _estimate == null
+          ? tr('AI dostane len tento opis. Kalórie z jej odhadu vypočíta appka podľa vašej váhy, tá sa neposiela.')
+          : _estimateText(_estimate!),
+      style: body(_estimate == null ? 13 : 16, weight: _estimate == null ? 400 : 700),
+    ),
+    const SizedBox(height: 8),
+  ];
 
   Future<void> _save() async {
     setState(() => _saving = true);
@@ -91,7 +221,8 @@ class _ManualPageState extends State<ManualPage> {
         duration: Duration(minutes: _duration!.round()),
         sport: _sport,
         meters: _meters,
-        ascentM: parseNumber(_up.text, min: 0, max: 9000),
+        ascentM: _estimate == null ? parseNumber(_up.text, min: 0, max: 9000) : null,
+        described: _estimate,
       ),
       id: _old?.id,
     );
@@ -111,7 +242,7 @@ class _ManualPageState extends State<ManualPage> {
   @override
   Widget build(BuildContext context) {
     final problem = _problem;
-    final good = problem == null && !_saving;
+    final good = problem == null && !_saving && !_estimating;
     return Scaffold(
       appBar: AppBar(
         backgroundColor: Palette.mintPage,
@@ -157,6 +288,7 @@ class _ManualPageState extends State<ManualPage> {
                   ),
               ],
             ),
+            if (_sport == Sport.other) ...[const SizedBox(height: 12), ..._description()],
             ListTile(
               contentPadding: EdgeInsets.zero,
               title: Text(tr('Začiatok'), style: body(16, weight: 600)),
@@ -164,17 +296,21 @@ class _ManualPageState extends State<ManualPage> {
               onTap: _pickTime,
             ),
             _field(_minutes, tr('Trvanie'), 'min', first: _old == null),
-            const SizedBox(height: 8),
-            _field(_km, tr('Dĺžka, ak ju poznáte'), 'km'),
-            const SizedBox(height: 8),
-            _field(_up, tr('Stúpanie, ak ho poznáte'), 'm'),
+            if (_estimate == null) ...[
+              const SizedBox(height: 8),
+              _field(_km, tr('Dĺžka, ak ju poznáte'), 'km'),
+              const SizedBox(height: 8),
+              _field(_up, tr('Stúpanie, ak ho poznáte'), 'm'),
+            ],
             const SizedBox(height: 14),
             if (problem != null && problem.isNotEmpty)
               Notice(problem)
-            else
+            else if (_estimate == null)
               Text(
                 _sport == Sport.walk
                     ? tr('Body aj energia sa odhadnú z dĺžky a trvania. Bez dĺžky sa ráta len čas ako svižná chôdza.')
+                    : _sport == Sport.other
+                    ? tr('Každá minúta je jeden bod. Energia sa odhadne z opisu alebo z dĺžky.')
                     : tr('Každá minúta je jeden bod. Energia sa odhadne, len ak zadáte dĺžku.'),
                 style: body(13),
               ),

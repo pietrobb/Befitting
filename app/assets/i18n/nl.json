@@ -1192,5 +1192,17 @@
  "Hrudný pás alebo náramok s Bluetooth": "Borstband of armband met Bluetooth",
  "Najvyšší tep": "Hoogste hartslag",
  "Podľa tepu by to bolo asi {0} kcal. Je to hrubý odhad, do cieľa sa neráta.": "Volgens de hartslag zou het ongeveer {0} kcal zijn. Het is een ruwe schatting en telt niet mee voor het doel.",
- "So skutočným snímačom to ešte nie je vyskúšané.": "Dit is nog niet getest met een echte sensor."
+ "So skutočným snímačom to ešte nie je vyskúšané.": "Dit is nog niet getest met een echte sensor.",
+ "V opise nie je žiadny pohyb. Napíšte, čo ste robili a ako dlho.": "De beschrijving bevat geen beweging. Schrijf wat u hebt gedaan en hoe lang.",
+ "Odhad sa nepodaril. Skontrolujte internet a nastavenia AI a skúste to znova.": "De schatting is mislukt. Controleer het internet en de AI-instellingen en probeer het opnieuw.",
+ "{0}: kalórie sa vypočítajú z trvania a vašej váhy.": "{0}: de calorieën worden berekend uit de duur en uw gewicht.",
+ "{0}: asi {1} kcal navyše oproti pokoju. Je to hrubý odhad.": "{0}: ongeveer {1} kcal boven op rust. Dit is een ruwe schatting.",
+ "Čo ste robili?": "Wat hebt u gedaan?",
+ "Napríklad: pol hodiny som odhadzoval sneh v dobrom tempe": "Bijvoorbeeld: ik heb een half uur in een goed tempo sneeuw geschept",
+ "Odhadujem…": "Bezig met schatten…",
+ "Odhadnúť s AI": "Schatten met AI",
+ "AI dostane len tento opis. Kalórie z jej odhadu vypočíta appka podľa vašej váhy, tá sa neposiela.": "De AI krijgt alleen deze beschrijving. De app berekent de calorieën uit de schatting met uw gewicht, dat niet wordt verstuurd.",
+ "Každá minúta je jeden bod. Energia sa odhadne z opisu alebo z dĺžky.": "Elke minuut is één punt. De energie wordt geschat uit de beschrijving of de afstand.",
+ "Náročnosť odhadla AI z vášho opisu, energia je hrubý odhad.": "AI heeft de intensiteit uit uw beschrijving geschat, de energie is een ruwe schatting.",
+ "Ak necháte odhadnúť pohyb, pošle sa aj jeho opis.": "Laat u een beweging schatten, dan wordt ook de beschrijving ervan verstuurd."
 }

@@ -1192,5 +1192,17 @@
  "Hrudný pás alebo náramok s Bluetooth": "Chest strap or armband with Bluetooth",
  "Najvyšší tep": "Highest heart rate",
  "Podľa tepu by to bolo asi {0} kcal. Je to hrubý odhad, do cieľa sa neráta.": "Heart rate suggests about {0} kcal. It is a rough estimate and does not count towards the goal.",
- "So skutočným snímačom to ešte nie je vyskúšané.": "This has not been tested with a real sensor yet."
+ "So skutočným snímačom to ešte nie je vyskúšané.": "This has not been tested with a real sensor yet.",
+ "V opise nie je žiadny pohyb. Napíšte, čo ste robili a ako dlho.": "The description contains no physical activity. Write what you did and for how long.",
+ "Odhad sa nepodaril. Skontrolujte internet a nastavenia AI a skúste to znova.": "The estimate failed. Check the internet and the AI settings and try again.",
+ "{0}: kalórie sa vypočítajú z trvania a vašej váhy.": "{0}: calories will be calculated from the duration and your weight.",
+ "{0}: asi {1} kcal navyše oproti pokoju. Je to hrubý odhad.": "{0}: about {1} kcal on top of resting. This is a rough estimate.",
+ "Čo ste robili?": "What did you do?",
+ "Napríklad: pol hodiny som odhadzoval sneh v dobrom tempe": "For example: I shovelled snow for half an hour at a good pace",
+ "Odhadujem…": "Estimating…",
+ "Odhadnúť s AI": "Estimate with AI",
+ "AI dostane len tento opis. Kalórie z jej odhadu vypočíta appka podľa vašej váhy, tá sa neposiela.": "The AI gets only this description. The app calculates the calories from its estimate using your weight, which is not sent.",
+ "Každá minúta je jeden bod. Energia sa odhadne z opisu alebo z dĺžky.": "Every minute is one point. Energy is estimated from the description or the distance.",
+ "Náročnosť odhadla AI z vášho opisu, energia je hrubý odhad.": "AI estimated the intensity from your description, the energy is a rough estimate.",
+ "Ak necháte odhadnúť pohyb, pošle sa aj jeho opis.": "If you have an activity estimated, its description is sent too."
 }

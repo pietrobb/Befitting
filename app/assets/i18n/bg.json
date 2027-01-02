@@ -1192,5 +1192,17 @@
  "Hrudný pás alebo náramok s Bluetooth": "Гръден колан или гривна с Bluetooth",
  "Najvyšší tep": "Най-висок пулс",
  "Podľa tepu by to bolo asi {0} kcal. Je to hrubý odhad, do cieľa sa neráta.": "Според пулса биха били около {0} kcal. Това е груба оценка и не се брои към целта.",
- "So skutočným snímačom to ešte nie je vyskúšané.": "Все още не е изпробвано с истински сензор."
+ "So skutočným snímačom to ešte nie je vyskúšané.": "Все още не е изпробвано с истински сензор.",
+ "V opise nie je žiadny pohyb. Napíšte, čo ste robili a ako dlho.": "В описанието няма движение. Напишете какво сте правили и колко дълго.",
+ "Odhad sa nepodaril. Skontrolujte internet a nastavenia AI a skúste to znova.": "Оценката не успя. Проверете интернет и настройките на AI и опитайте отново.",
+ "{0}: kalórie sa vypočítajú z trvania a vašej váhy.": "{0}: калориите ще се изчислят от продължителността и теглото ви.",
+ "{0}: asi {1} kcal navyše oproti pokoju. Je to hrubý odhad.": "{0}: около {1} kcal над покоя. Това е груба оценка.",
+ "Čo ste robili?": "Какво правихте?",
+ "Napríklad: pol hodiny som odhadzoval sneh v dobrom tempe": "Например: половин час ринах сняг с добро темпо",
+ "Odhadujem…": "Оценявам…",
+ "Odhadnúť s AI": "Оценка с AI",
+ "AI dostane len tento opis. Kalórie z jej odhadu vypočíta appka podľa vašej váhy, tá sa neposiela.": "AI получава само това описание. Приложението изчислява калориите от оценката според теглото ви, което не се изпраща.",
+ "Každá minúta je jeden bod. Energia sa odhadne z opisu alebo z dĺžky.": "Всяка минута е една точка. Енергията се оценява от описанието или от дължината.",
+ "Náročnosť odhadla AI z vášho opisu, energia je hrubý odhad.": "AI оцени натоварването от вашето описание, енергията е груба оценка.",
+ "Ak necháte odhadnúť pohyb, pošle sa aj jeho opis.": "Ако поискате оценка на движение, се изпраща и описанието му."
 }

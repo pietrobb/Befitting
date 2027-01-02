@@ -73,6 +73,7 @@ class Track {
     required _Raw Function() raw,
     this.group,
     this.byHand,
+    this.described,
     _Results? results,
   }) : _load = raw,
        _results = results;
@@ -95,6 +96,7 @@ class Track {
     (int, int)? kept;
     ({int from, int to, String group})? part;
     ({double? meters, double? ascentM})? byHand;
+    ({String name, double met})? described;
     for (final line in text.split('\n')) {
       final p = line.split(';');
       try {
@@ -133,6 +135,8 @@ class Track {
             part = (from: int.parse(from), to: int.parse(to), group: g);
           case ['H', final m, final up]:
             byHand = (meters: double.tryParse(m), ascentM: double.tryParse(up));
+          case ['O', final met, final name]:
+            described = (name: name, met: double.parse(met));
         }
       } on FormatException {
         continue;
@@ -161,6 +165,7 @@ class Track {
       endReason: reason,
       raw: () => raw,
       byHand: byHand,
+      described: described,
     );
     if (part != null && end != null) all = all._slice(part.from, part.to, null, part.group);
     return kept == null || end == null ? all : all.cut(kept.$1, kept.$2);
@@ -180,6 +185,10 @@ class Track {
       endReason: json['reason'] as String?,
       group: json['group'] as String?,
       byHand: json['byHand'] == true ? (meters: number('handM'), ascentM: number('handUp')) : null,
+      described: switch (number('met')) {
+        final met? => (name: json['name'] as String, met: met),
+        _ => null,
+      },
       raw: () => load()._raw,
       results: (
         steps: json['steps'] as int,
@@ -217,6 +226,7 @@ class Track {
     'reason': ?endReason,
     'group': ?group,
     if (byHand case final h?) ...{'byHand': true, 'handM': ?h.meters, 'handUp': ?h.ascentM},
+    if (described case final d?) ...{'name': d.name, 'met': d.met},
     'steps': steps,
     'outside': outside,
     'distance': distanceM,
@@ -268,6 +278,7 @@ class Track {
       raw: () => raw,
       group: group,
       byHand: byHand,
+      described: described,
     );
   }
 
@@ -279,6 +290,9 @@ class Track {
 
   /// Údaje pohybu, ktorý používateľ zapísal ručne. `null` = trasa je zmeraná.
   final ({double? meters, double? ascentM})? byHand;
+
+  /// Ručne zapísaná činnosť, ktorej náročnosť v MET odhadla AI z opisu.
+  final ({String name, double met})? described;
 
   static const maxAccuracyM = 30.0;
 
@@ -298,6 +312,9 @@ class Track {
 
   /// Kilometre sa rátajú do súčtov, aj keď ich niekto len zapísal a na mape nie sú.
   bool get hasDistance => outside || byHand?.meters != null;
+
+  /// Energia sa dá vypočítať z dĺžky alebo z náročnosti opísanej činnosti.
+  bool get hasEnergy => hasDistance || described != null;
   final String? endReason;
 
   /// Body z GPS, odhadnuté úseky opravené podľa [straightenGuesses].
@@ -474,7 +491,12 @@ class Track {
   double energyKcal(double weightKg) => (weightKg * _joules.perKg + _joules.fixed) / 4184;
 
   late final RideCost _joules =
-      _results?.joules ?? (sport == Sport.walk ? (perKg: jouleCost(segments), fixed: 0) : rideCost(sport, _rides));
+      _results?.joules ??
+      (described != null
+          ? (perKg: metCost(described!.met, duration), fixed: 0)
+          : sport == Sport.walk
+          ? (perKg: jouleCost(segments), fixed: 0)
+          : rideCost(sport, _rides));
 
   /// Časť energie, ktorá pripadá na kilogram váhy, v J. Pešo je to celá.
   double get joulesPerKg => _joules.perKg;

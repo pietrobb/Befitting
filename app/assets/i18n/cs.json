@@ -1198,5 +1198,17 @@
  "Hrudný pás alebo náramok s Bluetooth": "Hrudní pás nebo náramek s Bluetooth",
  "Najvyšší tep": "Nejvyšší tep",
  "Podľa tepu by to bolo asi {0} kcal. Je to hrubý odhad, do cieľa sa neráta.": "Podle tepu by to bylo asi {0} kcal. Je to hrubý odhad, do cíle se nepočítá.",
- "So skutočným snímačom to ešte nie je vyskúšané.": "Se skutečným snímačem to ještě není vyzkoušené."
+ "So skutočným snímačom to ešte nie je vyskúšané.": "Se skutečným snímačem to ještě není vyzkoušené.",
+ "V opise nie je žiadny pohyb. Napíšte, čo ste robili a ako dlho.": "V popisu není žádný pohyb. Napište, co jste dělali a jak dlouho.",
+ "Odhad sa nepodaril. Skontrolujte internet a nastavenia AI a skúste to znova.": "Odhad se nepodařil. Zkontrolujte internet a nastavení AI a zkuste to znovu.",
+ "{0}: kalórie sa vypočítajú z trvania a vašej váhy.": "{0}: kalorie se vypočítají z trvání a vaší váhy.",
+ "{0}: asi {1} kcal navyše oproti pokoju. Je to hrubý odhad.": "{0}: asi {1} kcal navíc oproti klidu. Je to hrubý odhad.",
+ "Čo ste robili?": "Co jste dělali?",
+ "Napríklad: pol hodiny som odhadzoval sneh v dobrom tempe": "Například: půl hodiny jsem odhazoval sníh v dobrém tempu",
+ "Odhadujem…": "Odhaduji…",
+ "Odhadnúť s AI": "Odhadnout s AI",
+ "AI dostane len tento opis. Kalórie z jej odhadu vypočíta appka podľa vašej váhy, tá sa neposiela.": "AI dostane jen tento popis. Kalorie z jejího odhadu vypočítá appka podle vaší váhy, ta se neposílá.",
+ "Každá minúta je jeden bod. Energia sa odhadne z opisu alebo z dĺžky.": "Každá minuta je jeden bod. Energie se odhadne z popisu nebo z délky.",
+ "Náročnosť odhadla AI z vášho opisu, energia je hrubý odhad.": "Náročnost odhadla AI z vašeho popisu, energie je hrubý odhad.",
+ "Ak necháte odhadnúť pohyb, pošle sa aj jeho opis.": "Pokud necháte odhadnout pohyb, pošle se i jeho popis."
 }

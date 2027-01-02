@@ -1192,5 +1192,17 @@
  "Hrudný pás alebo náramok s Bluetooth": "Fascia toracica o bracciale Bluetooth",
  "Najvyšší tep": "Battito massimo",
  "Podľa tepu by to bolo asi {0} kcal. Je to hrubý odhad, do cieľa sa neráta.": "In base al battito sarebbero circa {0} kcal. È una stima approssimativa e non conta per l’obiettivo.",
- "So skutočným snímačom to ešte nie je vyskúšané.": "Non è ancora stato provato con un sensore reale."
+ "So skutočným snímačom to ešte nie je vyskúšané.": "Non è ancora stato provato con un sensore reale.",
+ "V opise nie je žiadny pohyb. Napíšte, čo ste robili a ako dlho.": "La descrizione non contiene alcuna attività fisica. Scriva che cosa ha fatto e per quanto tempo.",
+ "Odhad sa nepodaril. Skontrolujte internet a nastavenia AI a skúste to znova.": "La stima non è riuscita. Controlli internet e le impostazioni dell'IA e riprovi.",
+ "{0}: kalórie sa vypočítajú z trvania a vašej váhy.": "{0}: le calorie si calcoleranno dalla durata e dal Suo peso.",
+ "{0}: asi {1} kcal navyše oproti pokoju. Je to hrubý odhad.": "{0}: circa {1} kcal in più rispetto al riposo. È una stima approssimativa.",
+ "Čo ste robili?": "Che cosa ha fatto?",
+ "Napríklad: pol hodiny som odhadzoval sneh v dobrom tempe": "Per esempio: ho spalato la neve per mezz'ora a buon ritmo",
+ "Odhadujem…": "Stima in corso…",
+ "Odhadnúť s AI": "Stima con l'IA",
+ "AI dostane len tento opis. Kalórie z jej odhadu vypočíta appka podľa vašej váhy, tá sa neposiela.": "L'IA riceve solo questa descrizione. L'app calcola le calorie dalla stima e dal Suo peso, che non viene inviato.",
+ "Každá minúta je jeden bod. Energia sa odhadne z opisu alebo z dĺžky.": "Ogni minuto è un punto. L'energia si stima dalla descrizione o dalla distanza.",
+ "Náročnosť odhadla AI z vášho opisu, energia je hrubý odhad.": "L'IA ha stimato l'intensità dalla Sua descrizione, l'energia è una stima approssimativa.",
+ "Ak necháte odhadnúť pohyb, pošle sa aj jeho opis.": "Se fa stimare un'attività, si invia anche la sua descrizione."
 }

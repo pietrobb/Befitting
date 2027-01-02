@@ -1186,5 +1186,17 @@
  "Hrudný pás alebo náramok s Bluetooth": "Bluetoothos mellkaspánt vagy karpánt",
  "Najvyšší tep": "Legmagasabb pulzus",
  "Podľa tepu by to bolo asi {0} kcal. Je to hrubý odhad, do cieľa sa neráta.": "A pulzus alapján ez körülbelül {0} kcal lenne. Durva becslés, a célba nem számít bele.",
- "So skutočným snímačom to ešte nie je vyskúšané.": "Valódi érzékelővel még nincs kipróbálva."
+ "So skutočným snímačom to ešte nie je vyskúšané.": "Valódi érzékelővel még nincs kipróbálva.",
+ "V opise nie je žiadny pohyb. Napíšte, čo ste robili a ako dlho.": "A leírásban nincs mozgás. Írja le, mit csinált és mennyi ideig.",
+ "Odhad sa nepodaril. Skontrolujte internet a nastavenia AI a skúste to znova.": "A becslés nem sikerült. Ellenőrizze az internetet és az MI beállításait, majd próbálja újra.",
+ "{0}: kalórie sa vypočítajú z trvania a vašej váhy.": "{0}: a kalóriákat az időtartamból és az Ön testsúlyából számoljuk ki.",
+ "{0}: asi {1} kcal navyše oproti pokoju. Je to hrubý odhad.": "{0}: körülbelül {1} kcal a nyugalmi felett. Ez durva becslés.",
+ "Čo ste robili?": "Mit csinált?",
+ "Napríklad: pol hodiny som odhadzoval sneh v dobrom tempe": "Például: fél órát lapátoltam a havat jó tempóban",
+ "Odhadujem…": "Becslés…",
+ "Odhadnúť s AI": "Becslés MI-vel",
+ "AI dostane len tento opis. Kalórie z jej odhadu vypočíta appka podľa vašej váhy, tá sa neposiela.": "Az MI csak ezt a leírást kapja meg. A kalóriákat a becsléséből az app számolja ki az Ön testsúlya alapján, amelyet nem küldünk el.",
+ "Každá minúta je jeden bod. Energia sa odhadne z opisu alebo z dĺžky.": "Minden perc egy pont. Az energiát a leírásból vagy a távolságból becsüljük meg.",
+ "Náročnosť odhadla AI z vášho opisu, energia je hrubý odhad.": "Az intenzitást az MI becsülte meg az Ön leírásából, az energia durva becslés.",
+ "Ak necháte odhadnúť pohyb, pošle sa aj jeho opis.": "Ha mozgást becsültet meg, annak leírását is elküldjük."
 }

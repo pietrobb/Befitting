@@ -361,6 +361,21 @@ void main() {
         ('História', () => HistoryPage(app)),
         ('Hľadanie jedál', () => MealSearchPage(app)),
         ('Ručný pohyb', () => ManualPage(app)),
+        (
+          'Pohyb z opisu',
+          () => ManualPage(
+            app,
+            track: Track.parse(
+              'h',
+              handTrack(
+                start: DateTime(2026, 12, 27, 10),
+                duration: const Duration(minutes: 30),
+                sport: Sport.other,
+                described: (name: 'odhadzovanie snehu', met: 6),
+              ),
+            ),
+          ),
+        ),
         ('AI', () => AiPage(app)),
         ('Súhlas s AI', () => _Opened((context) => askAiConsent(context, app))),
         ('Poloha na pozadí', () => _Opened((context) => fixProblem(context, const TrackingProblem('', 'background')))),

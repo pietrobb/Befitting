@@ -1192,5 +1192,17 @@
  "Hrudný pás alebo náramok s Bluetooth": "Ζώνη στήθους ή περιβραχιόνιο με Bluetooth",
  "Najvyšší tep": "Μέγιστοι παλμοί",
  "Podľa tepu by to bolo asi {0} kcal. Je to hrubý odhad, do cieľa sa neráta.": "Με βάση τους παλμούς θα ήταν περίπου {0} kcal. Είναι πρόχειρη εκτίμηση και δεν μετρά στον στόχο.",
- "So skutočným snímačom to ešte nie je vyskúšané.": "Δεν έχει δοκιμαστεί ακόμη με πραγματικό αισθητήρα."
+ "So skutočným snímačom to ešte nie je vyskúšané.": "Δεν έχει δοκιμαστεί ακόμη με πραγματικό αισθητήρα.",
+ "V opise nie je žiadny pohyb. Napíšte, čo ste robili a ako dlho.": "Η περιγραφή δεν περιέχει κίνηση. Γράψτε τι κάνατε και για πόση ώρα.",
+ "Odhad sa nepodaril. Skontrolujte internet a nastavenia AI a skúste to znova.": "Η εκτίμηση απέτυχε. Ελέγξτε το διαδίκτυο και τις ρυθμίσεις AI και δοκιμάστε ξανά.",
+ "{0}: kalórie sa vypočítajú z trvania a vašej váhy.": "{0}: οι θερμίδες θα υπολογιστούν από τη διάρκεια και το βάρος σας.",
+ "{0}: asi {1} kcal navyše oproti pokoju. Je to hrubý odhad.": "{0}: περίπου {1} kcal επιπλέον της ηρεμίας. Είναι χονδρική εκτίμηση.",
+ "Čo ste robili?": "Τι κάνατε;",
+ "Napríklad: pol hodiny som odhadzoval sneh v dobrom tempe": "Για παράδειγμα: φτυάριζα χιόνι για μισή ώρα με καλό ρυθμό",
+ "Odhadujem…": "Γίνεται εκτίμηση…",
+ "Odhadnúť s AI": "Εκτίμηση με AI",
+ "AI dostane len tento opis. Kalórie z jej odhadu vypočíta appka podľa vašej váhy, tá sa neposiela.": "Το AI λαμβάνει μόνο αυτή την περιγραφή. Η εφαρμογή υπολογίζει τις θερμίδες από την εκτίμηση και το βάρος σας, το οποίο δεν στέλνεται.",
+ "Každá minúta je jeden bod. Energia sa odhadne z opisu alebo z dĺžky.": "Κάθε λεπτό είναι ένας πόντος. Η ενέργεια εκτιμάται από την περιγραφή ή την απόσταση.",
+ "Náročnosť odhadla AI z vášho opisu, energia je hrubý odhad.": "Το AI εκτίμησε την ένταση από την περιγραφή σας, η ενέργεια είναι χονδρική εκτίμηση.",
+ "Ak necháte odhadnúť pohyb, pošle sa aj jeho opis.": "Αν ζητήσετε εκτίμηση κίνησης, στέλνεται και η περιγραφή της."
 }

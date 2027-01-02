@@ -1198,5 +1198,17 @@
  "Hrudný pás alebo náramok s Bluetooth": "Pas na klatkę piersiową lub opaska z Bluetooth",
  "Najvyšší tep": "Najwyższe tętno",
  "Podľa tepu by to bolo asi {0} kcal. Je to hrubý odhad, do cieľa sa neráta.": "Według tętna byłoby to około {0} kcal. To przybliżony szacunek, nie wlicza się do celu.",
- "So skutočným snímačom to ešte nie je vyskúšané.": "Nie sprawdzono tego jeszcze z prawdziwym czujnikiem."
+ "So skutočným snímačom to ešte nie je vyskúšané.": "Nie sprawdzono tego jeszcze z prawdziwym czujnikiem.",
+ "V opise nie je žiadny pohyb. Napíšte, čo ste robili a ako dlho.": "W opisie nie ma żadnego ruchu. Napisz, co robiłeś lub robiłaś i jak długo.",
+ "Odhad sa nepodaril. Skontrolujte internet a nastavenia AI a skúste to znova.": "Nie udało się oszacować. Sprawdź internet i ustawienia AI i spróbuj ponownie.",
+ "{0}: kalórie sa vypočítajú z trvania a vašej váhy.": "{0}: kalorie zostaną obliczone z czasu trwania i twojej wagi.",
+ "{0}: asi {1} kcal navyše oproti pokoju. Je to hrubý odhad.": "{0}: około {1} kcal ponad spoczynek. To przybliżony szacunek.",
+ "Čo ste robili?": "Jaka to była aktywność?",
+ "Napríklad: pol hodiny som odhadzoval sneh v dobrom tempe": "Na przykład: pół godziny odśnieżania w dobrym tempie",
+ "Odhadujem…": "Szacuję…",
+ "Odhadnúť s AI": "Oszacuj z AI",
+ "AI dostane len tento opis. Kalórie z jej odhadu vypočíta appka podľa vašej váhy, tá sa neposiela.": "AI dostaje tylko ten opis. Kalorie z jej szacunku oblicza aplikacja według twojej wagi, która nie jest wysyłana.",
+ "Každá minúta je jeden bod. Energia sa odhadne z opisu alebo z dĺžky.": "Każda minuta to jeden punkt. Energia zostanie oszacowana z opisu lub z długości.",
+ "Náročnosť odhadla AI z vášho opisu, energia je hrubý odhad.": "Intensywność oszacowała AI z twojego opisu, energia to przybliżony szacunek.",
+ "Ak necháte odhadnúť pohyb, pošle sa aj jeho opis.": "Jeśli zlecisz oszacowanie ruchu, wysyłany jest także jego opis."
 }

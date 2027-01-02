@@ -22,6 +22,7 @@ import java.util.UUID
  *     T;od;do             používateľ trasu orezal, pripisuje ho appka až za E
  *     D;od;do;značka      časť rozdeleného záznamu, časti majú rovnakú značku
  *     H;metre|;stúpanie|  pohyb zapísaný ručne, bez bodov
+ *     O;MET;názov         činnosť z opisu, náročnosť odhadla AI
  *
  * Časy sú UTC v ms. Do súboru sa len pripisuje, takže pád poškodí nanajvýš posledný riadok.
  * V appke sa volá len cez [TrackWorker].

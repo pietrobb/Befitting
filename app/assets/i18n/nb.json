@@ -1192,5 +1192,17 @@
  "Hrudný pás alebo náramok s Bluetooth": "Brystbelte eller armbånd med Bluetooth",
  "Najvyšší tep": "Høyeste puls",
  "Podľa tepu by to bolo asi {0} kcal. Je to hrubý odhad, do cieľa sa neráta.": "Ifølge pulsen ville det vært omtrent {0} kcal. Det er et grovt anslag og teller ikke med i målet.",
- "So skutočným snímačom to ešte nie je vyskúšané.": "Dette er ikke prøvd med en ekte sensor ennå."
+ "So skutočným snímačom to ešte nie je vyskúšané.": "Dette er ikke prøvd med en ekte sensor ennå.",
+ "V opise nie je žiadny pohyb. Napíšte, čo ste robili a ako dlho.": "Beskrivelsen inneholder ingen bevegelse. Skriv hva du gjorde og hvor lenge.",
+ "Odhad sa nepodaril. Skontrolujte internet a nastavenia AI a skúste to znova.": "Anslaget mislyktes. Sjekk internett og AI-innstillingene og prøv igjen.",
+ "{0}: kalórie sa vypočítajú z trvania a vašej váhy.": "{0}: kaloriene beregnes ut fra varigheten og vekten din.",
+ "{0}: asi {1} kcal navyše oproti pokoju. Je to hrubý odhad.": "{0}: omtrent {1} kcal utover hvile. Det er et grovt anslag.",
+ "Čo ste robili?": "Hva gjorde du?",
+ "Napríklad: pol hodiny som odhadzoval sneh v dobrom tempe": "For eksempel: Jeg måkte snø i en halvtime i godt tempo",
+ "Odhadujem…": "Anslår…",
+ "Odhadnúť s AI": "Anslå med AI",
+ "AI dostane len tento opis. Kalórie z jej odhadu vypočíta appka podľa vašej váhy, tá sa neposiela.": "AI får bare denne beskrivelsen. Appen beregner kaloriene ut fra anslaget og vekten din, som ikke sendes.",
+ "Každá minúta je jeden bod. Energia sa odhadne z opisu alebo z dĺžky.": "Hvert minutt er ett poeng. Energien anslås ut fra beskrivelsen eller distansen.",
+ "Náročnosť odhadla AI z vášho opisu, energia je hrubý odhad.": "AI har anslått intensiteten ut fra beskrivelsen din, energien er et grovt anslag.",
+ "Ak necháte odhadnúť pohyb, pošle sa aj jeho opis.": "Hvis du får en bevegelse anslått, sendes også beskrivelsen av den."
 }

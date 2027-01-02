@@ -1192,5 +1192,17 @@
  "Hrudný pás alebo náramok s Bluetooth": "Brustgurt oder Armband mit Bluetooth",
  "Najvyšší tep": "Höchster Puls",
  "Podľa tepu by to bolo asi {0} kcal. Je to hrubý odhad, do cieľa sa neráta.": "Nach dem Puls wären es etwa {0} kcal. Das ist eine grobe Schätzung und zählt nicht zum Ziel.",
- "So skutočným snímačom to ešte nie je vyskúšané.": "Mit einem echten Sensor ist das noch nicht getestet."
+ "So skutočným snímačom to ešte nie je vyskúšané.": "Mit einem echten Sensor ist das noch nicht getestet.",
+ "V opise nie je žiadny pohyb. Napíšte, čo ste robili a ako dlho.": "Die Beschreibung enthält keine Bewegung. Schreiben Sie, was Sie gemacht haben und wie lange.",
+ "Odhad sa nepodaril. Skontrolujte internet a nastavenia AI a skúste to znova.": "Die Schätzung ist fehlgeschlagen. Prüfen Sie das Internet und die KI-Einstellungen und versuchen Sie es erneut.",
+ "{0}: kalórie sa vypočítajú z trvania a vašej váhy.": "{0}: Die Kalorien werden aus der Dauer und Ihrem Gewicht berechnet.",
+ "{0}: asi {1} kcal navyše oproti pokoju. Je to hrubý odhad.": "{0}: etwa {1} kcal zusätzlich zum Ruheumsatz. Das ist eine grobe Schätzung.",
+ "Čo ste robili?": "Was haben Sie gemacht?",
+ "Napríklad: pol hodiny som odhadzoval sneh v dobrom tempe": "Zum Beispiel: Ich habe eine halbe Stunde zügig Schnee geschaufelt",
+ "Odhadujem…": "Wird geschätzt…",
+ "Odhadnúť s AI": "Mit KI schätzen",
+ "AI dostane len tento opis. Kalórie z jej odhadu vypočíta appka podľa vašej váhy, tá sa neposiela.": "Die KI erhält nur diese Beschreibung. Die Kalorien berechnet die App aus der Schätzung mit Ihrem Gewicht, das nicht gesendet wird.",
+ "Každá minúta je jeden bod. Energia sa odhadne z opisu alebo z dĺžky.": "Jede Minute ist ein Punkt. Die Energie wird aus der Beschreibung oder der Strecke geschätzt.",
+ "Náročnosť odhadla AI z vášho opisu, energia je hrubý odhad.": "Die KI hat die Intensität aus Ihrer Beschreibung geschätzt, die Energie ist eine grobe Schätzung.",
+ "Ak necháte odhadnúť pohyb, pošle sa aj jeho opis.": "Wenn Sie eine Bewegung schätzen lassen, wird auch ihre Beschreibung gesendet."
 }

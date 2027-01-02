@@ -1192,5 +1192,17 @@
  "Hrudný pás alebo náramok s Bluetooth": "Ceinture pectorale ou brassard Bluetooth",
  "Najvyšší tep": "Pouls maximal",
  "Podľa tepu by to bolo asi {0} kcal. Je to hrubý odhad, do cieľa sa neráta.": "D’après le pouls, ce serait environ {0} kcal. C’est une estimation grossière, non comptée dans l’objectif.",
- "So skutočným snímačom to ešte nie je vyskúšané.": "Cela n’a pas encore été testé avec un vrai capteur."
+ "So skutočným snímačom to ešte nie je vyskúšané.": "Cela n’a pas encore été testé avec un vrai capteur.",
+ "V opise nie je žiadny pohyb. Napíšte, čo ste robili a ako dlho.": "La description ne contient aucune activité physique. Écrivez ce que vous avez fait et pendant combien de temps.",
+ "Odhad sa nepodaril. Skontrolujte internet a nastavenia AI a skúste to znova.": "L'estimation a échoué. Vérifiez la connexion internet et les réglages de l'IA, puis réessayez.",
+ "{0}: kalórie sa vypočítajú z trvania a vašej váhy.": "{0} : les calories seront calculées à partir de la durée et de votre poids.",
+ "{0}: asi {1} kcal navyše oproti pokoju. Je to hrubý odhad.": "{0} : environ {1} kcal en plus du repos. C'est une estimation approximative.",
+ "Čo ste robili?": "Qu'avez-vous fait ?",
+ "Napríklad: pol hodiny som odhadzoval sneh v dobrom tempe": "Par exemple : j'ai déneigé pendant une demi-heure à un bon rythme",
+ "Odhadujem…": "Estimation…",
+ "Odhadnúť s AI": "Estimer avec l'IA",
+ "AI dostane len tento opis. Kalórie z jej odhadu vypočíta appka podľa vašej váhy, tá sa neposiela.": "L'IA ne reçoit que cette description. L'application calcule les calories à partir de son estimation et de votre poids, qui n'est pas envoyé.",
+ "Každá minúta je jeden bod. Energia sa odhadne z opisu alebo z dĺžky.": "Chaque minute vaut un point. L'énergie est estimée d'après la description ou la distance.",
+ "Náročnosť odhadla AI z vášho opisu, energia je hrubý odhad.": "L'IA a estimé l'intensité d'après votre description, l'énergie est une estimation approximative.",
+ "Ak necháte odhadnúť pohyb, pošle sa aj jeho opis.": "Si vous faites estimer une activité, sa description est aussi envoyée."
 }

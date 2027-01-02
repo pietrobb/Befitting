@@ -34,7 +34,7 @@ The iPhone version does not read or write Apple Health. On Android, if you turn 
 
 | Where | What | When |
 | --- | --- | --- |
-| The AI provider you choose: OpenAI (ChatGPT), Google, Anthropic, Groq, or your own server | text and photos of the meal with the location removed, its time, names of your own foods and recipes, your usual portions of the foods you mention, items of that meal you entered or removed; photos of a label you want read | only after you set up AI and agree to sending; you can withdraw consent in the menu under AI and key |
+| The AI provider you choose: OpenAI (ChatGPT), Google, Anthropic, Groq, or your own server | text and photos of the meal with the location removed, its time, names of your own foods and recipes, your usual portions of the foods you mention, items of that meal you entered or removed; photos of a label you want read; your description of an activity you want estimated | only after you set up AI and agree to sending; you can withdraw consent in the menu under AI and key |
 | Open Food Facts | the barcode | when you scan a product |
 | Open Food Facts | product data and photos of the packaging, your account there, a random installation ID | only for products you choose to share; they become public |
 | The speech service of your phone: Apple on iPhone, usually Google on Android | the recording of what you dictate, unless the phone transcribes it by itself | only while you dictate |

@@ -35,6 +35,9 @@ typedef RideCost = ({double perKg, double fixed});
 const _met = 4184 / 3600;
 const _gravity = 9.81;
 
+/// Energia činnosti s náročnosťou [met] navyše oproti pokoju v J na kilogram.
+double metCost(double met, Duration time) => max(0, met - 1) * _met * time.inSeconds;
+
 /// Energia tela na jednotku vykonanej práce, ACSM: 1,8 ml kyslíka na kgm pri 3,5 ml na MET.
 const _perWork = 1.8 * 6.12 / 3.5 * _met;
 

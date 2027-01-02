@@ -55,6 +55,31 @@ void main() {
       expect((sum.footM, sum.otherM, sum.moving.inMinutes), (5000, 15000, 145));
     });
 
+    test('činnosť z opisu má energiu podľa náročnosti aj bez kilometrov', () async {
+      Track snow(double met) => Track.parse(
+        'h',
+        handTrack(
+          start: start,
+          duration: const Duration(minutes: 30),
+          sport: Sport.other,
+          described: (name: 'sneh;\n pred domom', met: met),
+        ),
+      );
+      final t = snow(6);
+      expect(t.described, (name: 'sneh pred domom', met: 6.0));
+      expect((t.hasRoute, t.hasDistance, t.hasEnergy, t.distanceM), (false, false, true, 0));
+      expect(t.energyKcal(80), closeTo(80 * 5 * 0.5, 0.01), reason: 'bez pokojového výdaja');
+      expect([snow(2.9).effort, snow(3).effort, t.effort], [0, 30, 60]);
+      final saved = Track.saved('h', t.toJson(), () => t);
+      expect((saved.described, saved.energyKcal(80), saved.effort), (t.described, t.energyKcal(80), t.effort));
+
+      final db = BefittingDb(NativeDatabase.memory());
+      await db.setWeight(80, start);
+      expect(await db.saveTrack(t), closeTo(200, 0.01));
+      expect((await db.walkedByDay(t.day, t.day))[t.day], closeTo(200, 0.01));
+      await db.close();
+    });
+
     test('v databáze sa oprava prejaví a nezdvojí', () async {
       final db = BefittingDb(NativeDatabase.memory());
       await db.setWeight(80, start);

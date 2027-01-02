@@ -8,6 +8,7 @@ String handTrack({
   required Sport sport,
   double? meters,
   double? ascentM,
+  ({String name, double met})? described,
 }) {
   final from = start.millisecondsSinceEpoch;
   return [
@@ -15,6 +16,7 @@ String handTrack({
     'S;$from;1;${start.timeZoneOffset.inMinutes}',
     if (sport != Sport.walk) 'A;${sport.name.toUpperCase()}',
     'H;${meters ?? ''};${ascentM ?? ''}',
+    if (described case final d?) 'O;${d.met};${d.name.replaceAll(RegExp(r'[;\s]+'), ' ').trim()}',
     'E;${from + duration.inMilliseconds};WALK;HAND',
     '',
   ].join('\n');

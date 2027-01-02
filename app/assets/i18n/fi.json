@@ -1192,5 +1192,17 @@
  "Hrudný pás alebo náramok s Bluetooth": "Rintavyö tai käsivarsinauha Bluetoothilla",
  "Najvyšší tep": "Korkein syke",
  "Podľa tepu by to bolo asi {0} kcal. Je to hrubý odhad, do cieľa sa neráta.": "Sykkeen mukaan se olisi noin {0} kcal. Se on karkea arvio, eikä sitä lasketa tavoitteeseen.",
- "So skutočným snímačom to ešte nie je vyskúšané.": "Tätä ei ole vielä kokeiltu oikealla sensorilla."
+ "So skutočným snímačom to ešte nie je vyskúšané.": "Tätä ei ole vielä kokeiltu oikealla sensorilla.",
+ "V opise nie je žiadny pohyb. Napíšte, čo ste robili a ako dlho.": "Kuvauksessa ei ole liikuntaa. Kirjoita, mitä teit ja kuinka kauan.",
+ "Odhad sa nepodaril. Skontrolujte internet a nastavenia AI a skúste to znova.": "Arvio epäonnistui. Tarkista internet ja tekoälyn asetukset ja yritä uudelleen.",
+ "{0}: kalórie sa vypočítajú z trvania a vašej váhy.": "{0}: kalorit lasketaan kestosta ja painostasi.",
+ "{0}: asi {1} kcal navyše oproti pokoju. Je to hrubý odhad.": "{0}: noin {1} kcal levon lisäksi. Tämä on karkea arvio.",
+ "Čo ste robili?": "Mitä teit?",
+ "Napríklad: pol hodiny som odhadzoval sneh v dobrom tempe": "Esimerkiksi: loin lunta puoli tuntia hyvää tahtia",
+ "Odhadujem…": "Arvioidaan…",
+ "Odhadnúť s AI": "Arvioi tekoälyllä",
+ "AI dostane len tento opis. Kalórie z jej odhadu vypočíta appka podľa vašej váhy, tá sa neposiela.": "Tekoäly saa vain tämän kuvauksen. Sovellus laskee kalorit arviosta painosi avulla, eikä painoa lähetetä.",
+ "Každá minúta je jeden bod. Energia sa odhadne z opisu alebo z dĺžky.": "Jokainen minuutti on yksi piste. Energia arvioidaan kuvauksesta tai matkasta.",
+ "Náročnosť odhadla AI z vášho opisu, energia je hrubý odhad.": "Tekoäly arvioi rasittavuuden kuvauksestasi, energia on karkea arvio.",
+ "Ak necháte odhadnúť pohyb, pošle sa aj jeho opis.": "Jos arvioitat liikunnan, myös sen kuvaus lähetetään."
 }

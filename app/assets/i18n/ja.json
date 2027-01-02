@@ -1186,5 +1186,17 @@
  "Hrudný pás alebo náramok s Bluetooth": "Bluetooth対応の胸ベルトまたはアームバンド",
  "Najvyšší tep": "最高心拍数",
  "Podľa tepu by to bolo asi {0} kcal. Je to hrubý odhad, do cieľa sa neráta.": "心拍数からは約{0} kcalです。おおまかな推定で、目標には含まれません。",
- "So skutočným snímačom to ešte nie je vyskúšané.": "実際のセンサーではまだ試していません。"
+ "So skutočným snímačom to ešte nie je vyskúšané.": "実際のセンサーではまだ試していません。",
+ "V opise nie je žiadny pohyb. Napíšte, čo ste robili a ako dlho.": "説明に運動が含まれていません。何をどのくらいの時間したかを書いてください。",
+ "Odhad sa nepodaril. Skontrolujte internet a nastavenia AI a skúste to znova.": "推定できませんでした。インターネットと AI の設定を確認して、もう一度お試しください。",
+ "{0}: kalórie sa vypočítajú z trvania a vašej váhy.": "{0}：カロリーは時間と体重から計算されます。",
+ "{0}: asi {1} kcal navyše oproti pokoju. Je to hrubý odhad.": "{0}：安静時に加えて約 {1} kcal。大まかな推定です。",
+ "Čo ste robili?": "何をしましたか？",
+ "Napríklad: pol hodiny som odhadzoval sneh v dobrom tempe": "例：30 分間、よいペースで雪かきをした",
+ "Odhadujem…": "推定中…",
+ "Odhadnúť s AI": "AI で推定",
+ "AI dostane len tento opis. Kalórie z jej odhadu vypočíta appka podľa vašej váhy, tá sa neposiela.": "AI に送るのはこの説明だけです。カロリーは AI の推定をもとにアプリが体重から計算し、体重は送信しません。",
+ "Každá minúta je jeden bod. Energia sa odhadne z opisu alebo z dĺžky.": "1 分につき 1 ポイントです。エネルギーは説明または距離から推定します。",
+ "Náročnosť odhadla AI z vášho opisu, energia je hrubý odhad.": "運動の強さは AI が説明から推定したもので、エネルギーは大まかな推定です。",
+ "Ak necháte odhadnúť pohyb, pošle sa aj jeho opis.": "運動を推定する場合は、その説明も送信します。"
 }

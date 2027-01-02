@@ -1186,5 +1186,17 @@
  "Hrudný pás alebo náramok s Bluetooth": "Bluetooth’lu göğüs bandı veya kol bandı",
  "Najvyšší tep": "En yüksek nabız",
  "Podľa tepu by to bolo asi {0} kcal. Je to hrubý odhad, do cieľa sa neráta.": "Nabza göre yaklaşık {0} kcal olurdu. Kaba bir tahmindir, hedefe sayılmaz.",
- "So skutočným snímačom to ešte nie je vyskúšané.": "Bu henüz gerçek bir sensörle denenmedi."
+ "So skutočným snímačom to ešte nie je vyskúšané.": "Bu henüz gerçek bir sensörle denenmedi.",
+ "V opise nie je žiadny pohyb. Napíšte, čo ste robili a ako dlho.": "Açıklamada fiziksel hareket yok. Ne yaptığınızı ve ne kadar sürdüğünü yazın.",
+ "Odhad sa nepodaril. Skontrolujte internet a nastavenia AI a skúste to znova.": "Tahmin yapılamadı. İnterneti ve yapay zekâ ayarlarını kontrol edip yeniden deneyin.",
+ "{0}: kalórie sa vypočítajú z trvania a vašej váhy.": "{0}: kaloriler süreden ve kilonuzdan hesaplanacak.",
+ "{0}: asi {1} kcal navyše oproti pokoju. Je to hrubý odhad.": "{0}: dinlenmeye ek olarak yaklaşık {1} kcal. Bu kaba bir tahmindir.",
+ "Čo ste robili?": "Ne yaptınız?",
+ "Napríklad: pol hodiny som odhadzoval sneh v dobrom tempe": "Örneğin: yarım saat iyi bir tempoda kar kürüdüm",
+ "Odhadujem…": "Tahmin ediliyor…",
+ "Odhadnúť s AI": "Yapay zekâ ile tahmin et",
+ "AI dostane len tento opis. Kalórie z jej odhadu vypočíta appka podľa vašej váhy, tá sa neposiela.": "Yapay zekâ yalnızca bu açıklamayı alır. Kalorileri uygulama bu tahminden kilonuza göre hesaplar, kilonuz gönderilmez.",
+ "Každá minúta je jeden bod. Energia sa odhadne z opisu alebo z dĺžky.": "Her dakika bir puandır. Enerji açıklamadan veya mesafeden tahmin edilir.",
+ "Náročnosť odhadla AI z vášho opisu, energia je hrubý odhad.": "Zorluğu yapay zekâ açıklamanızdan tahmin etti, enerji kaba bir tahmindir.",
+ "Ak necháte odhadnúť pohyb, pošle sa aj jeho opis.": "Bir hareketi tahmin ettirirseniz açıklaması da gönderilir."
 }

@@ -10,7 +10,9 @@ const _met = 4184 / 60;
 /// Body za minútu podľa energie navyše oproti pokoju: od 3 MET jeden, od 6 MET dva.
 ///
 /// Energia je na kilogram, takže váhu netreba poznať.
-int effortRate(double joulesPerKgMinute) => switch (1 + joulesPerKgMinute / _met) {
+int effortRate(double joulesPerKgMinute) => metRate(1 + joulesPerKgMinute / _met);
+
+int metRate(double met) => switch (met) {
   < 3 => 0,
   < 6 => 1,
   _ => 2,
@@ -25,6 +27,7 @@ int cadenceRate(double stepsPerMinute) => switch (stepsPerMinute) {
 
 /// Body za námahu celej trasy. Bicykel a iný pohyb dostanú bod za minútu v pohybe.
 double effortOf(Track t) {
+  if (t.described case final d?) return t.duration.inMilliseconds / 60000 * metRate(d.met);
   if (t.byHand != null && t.sport == Sport.walk) {
     final minutes = t.duration.inMilliseconds / 60000;
     if (minutes <= 0) return 0;

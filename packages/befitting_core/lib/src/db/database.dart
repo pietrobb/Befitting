@@ -275,7 +275,7 @@ class BefittingDb extends _$BefittingDb {
   }
 
   Future<double?> _saveTrack(Track t, double? weight, Activity? old) async {
-    final energy = weight == null || !t.hasRoute ? null : t.energyKcal(weight);
+    final energy = weight == null || !t.hasRoute && t.described == null ? null : t.energyKcal(weight);
     if (t.kind == null || t.kind == TrackKind.ask) return energy;
     final route = t.kind == TrackKind.walk && t.hasRoute;
     final kind = switch (t.kind!) {

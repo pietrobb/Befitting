@@ -22,7 +22,7 @@ String trackTitle(Track t) => switch (t.kind) {
   TrackKind.indoor => tr('Pohyb doma'),
   TrackKind.unplaced => tr('Pohyb bez GPS'),
   TrackKind.ask => tr('Uložiť trasu?'),
-  TrackKind.walk => sportTitle(t.sport),
+  TrackKind.walk => t.described?.name ?? sportTitle(t.sport),
 };
 
 String hourMinute(DateTime t) => '${t.hour}:${'${t.minute}'.padLeft(2, '0')}';
@@ -113,7 +113,7 @@ class TrackDetail extends StatelessWidget {
           spacing: 8,
           children: [
             _Tile(tr('Body'), '${t.effort.round()}', '', Palette.mustardTint, onTap: () => showGoalInfo(context)),
-            if (!bare)
+            if (!bare || t.described != null)
               _Tile(
                 tr('Energia'),
                 energyKcal == null ? null : grouped(energyKcal!.round()),
@@ -165,7 +165,11 @@ class TrackDetail extends StatelessWidget {
         if (t.outside && t.distanceM >= 1000) _Splits(splitsOf(t)),
         if (t.byHand != null)
           Text(
-            bare ? tr('Zapísané ručne. Bez kilometrov sa energia neráta.') : tr('Zapísané ručne, energia je odhad.'),
+            t.described != null
+                ? tr('Náročnosť odhadla AI z vášho opisu, energia je hrubý odhad.')
+                : bare
+                ? tr('Zapísané ručne. Bez kilometrov sa energia neráta.')
+                : tr('Zapísané ručne, energia je odhad.'),
             style: body(13),
           )
         else if (!bare && climb == null && energyKcal != null && t.sport != Sport.other)
@@ -329,7 +333,7 @@ class DaySummary extends StatelessWidget {
     final sum = sumOf(tracks);
     final about = tracks.any((t) => t.fromTerrain) ? '≈ ' : '';
     final outside = sum.footM + sum.otherM > 0;
-    final measured = tracks.where((t) => t.hasDistance);
+    final measured = tracks.where((t) => t.hasEnergy);
     final noWeight = measured.any((t) => energy[t] == null);
     final kcal = measured.fold(0.0, (s, t) => s + (energy[t] ?? 0));
     final stepsTile = _Tile(

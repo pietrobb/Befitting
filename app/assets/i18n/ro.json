@@ -1198,5 +1198,17 @@
  "Hrudný pás alebo náramok s Bluetooth": "Centură pentru piept sau brățară cu Bluetooth",
  "Najvyšší tep": "Pulsul maxim",
  "Podľa tepu by to bolo asi {0} kcal. Je to hrubý odhad, do cieľa sa neráta.": "După puls ar fi cam {0} kcal. Este o estimare grosieră și nu intră în obiectiv.",
- "So skutočným snímačom to ešte nie je vyskúšané.": "Nu a fost încă testat cu un senzor real."
+ "So skutočným snímačom to ešte nie je vyskúšané.": "Nu a fost încă testat cu un senzor real.",
+ "V opise nie je žiadny pohyb. Napíšte, čo ste robili a ako dlho.": "Descrierea nu conține nicio activitate fizică. Scrieți ce ați făcut și cât timp.",
+ "Odhad sa nepodaril. Skontrolujte internet a nastavenia AI a skúste to znova.": "Estimarea nu a reușit. Verificați internetul și setările AI și încercați din nou.",
+ "{0}: kalórie sa vypočítajú z trvania a vašej váhy.": "{0}: caloriile se vor calcula din durată și din greutatea dumneavoastră.",
+ "{0}: asi {1} kcal navyše oproti pokoju. Je to hrubý odhad.": "{0}: aproximativ {1} kcal în plus față de repaus. Este o estimare grosieră.",
+ "Čo ste robili?": "Ce ați făcut?",
+ "Napríklad: pol hodiny som odhadzoval sneh v dobrom tempe": "De exemplu: am dat zăpada cu lopata o jumătate de oră în ritm bun",
+ "Odhadujem…": "Se estimează…",
+ "Odhadnúť s AI": "Estimează cu AI",
+ "AI dostane len tento opis. Kalórie z jej odhadu vypočíta appka podľa vašej váhy, tá sa neposiela.": "AI primește doar această descriere. Aplicația calculează caloriile din estimare și din greutatea dumneavoastră, care nu se trimite.",
+ "Každá minúta je jeden bod. Energia sa odhadne z opisu alebo z dĺžky.": "Fiecare minut este un punct. Energia se estimează din descriere sau din distanță.",
+ "Náročnosť odhadla AI z vášho opisu, energia je hrubý odhad.": "AI a estimat intensitatea din descrierea dumneavoastră, energia este o estimare grosieră.",
+ "Ak necháte odhadnúť pohyb, pošle sa aj jeho opis.": "Dacă cereți estimarea unei mișcări, se trimite și descrierea ei."
 }

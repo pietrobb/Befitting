@@ -555,6 +555,21 @@ class AppData extends ChangeNotifier {
     return all;
   }
 
+  /// Odhadne náročnosť a trvanie opísaného pohybu, `null` = v opise žiadny pohyb nie je.
+  Future<ActivityEstimate?> estimateActivity(String text) async {
+    final prompt = activityPrompt(text);
+    try {
+      return parseActivity(await _ask(activityRules, prompt, const []));
+    } on FormatException catch (e) {
+      final again = '$prompt\nYour previous answer was rejected: ${e.message}. Return the corrected JSON only.';
+      try {
+        return parseActivity(await _ask(activityRules, again, const []));
+      } on FormatException catch (e) {
+        throw LlmException(LlmFailure.badAnswer, e.message);
+      }
+    }
+  }
+
   /// Jedlá, ktoré sa práve spracúvajú, a posledná chyba tých, čo čakajú.
   final busy = <String>{};
   final failures = <String, LlmException>{};

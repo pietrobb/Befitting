@@ -9,6 +9,7 @@ import 'package:befitting/draft.dart';
 import 'package:befitting/food_picker.dart';
 import 'package:befitting/food_values.dart';
 import 'package:befitting/inbox.dart';
+import 'package:befitting/manual_page.dart';
 import 'package:befitting/meal_page.dart';
 import 'package:befitting/meal_search_page.dart';
 import 'package:befitting/outbox.dart';
@@ -860,6 +861,61 @@ void main() {
       await settle(tester);
       expect(find.text('125 g'), findsOneWidget);
     });
+  });
+
+  testWidgets('iný pohyb odhadne AI z opisu, kalórie počíta appka podľa váhy', (tester) async {
+    Directory('${dir.path}/tracks').createSync();
+    await tester.runAsync(() => app.db.setWeight(80, DateTime.now()));
+    final asked = <String>[];
+    llm.answer = (String prompt) {
+      asked.add(prompt);
+      return '{"items": [{"name": "odhadzovanie snehu", "minutes": 30, "met": 6}]}';
+    };
+    app.showDay(app.today.subtract(const Duration(days: 1)));
+    await tester.runAsync(app.movement.refresh);
+    await show(tester, () => ManualPage(app), size: const Size(320, 1000));
+    expect(find.text('Odhadnúť s AI'), findsNothing);
+    await tester.tap(find.text('Iný pohyb'));
+    await settle(tester);
+    await tester.enterText(find.widgetWithText(TextField, 'Čo ste robili?'), 'pol hodinu som odhadzoval sneh');
+    await tester.pump();
+    await tester.tap(find.text('Odhadnúť s AI'));
+    await settle(tester);
+    expect(asked.single, allOf(contains('sneh'), isNot(contains('80'))), reason: 'váha sa neposiela');
+    expect(find.textContaining('odhadzovanie snehu: asi 200 kcal'), findsOneWidget);
+    expect(find.text('Dĺžka, ak ju poznáte'), findsNothing);
+    expect(tester.takeException(), isNull);
+
+    await tester.enterText(find.widgetWithText(TextField, 'Trvanie'), '60');
+    await tester.pump();
+    expect(find.textContaining('asi 400 kcal'), findsOneWidget, reason: 'opravené trvanie zmení kalórie');
+    await tester.ensureVisible(find.text('Uložiť pohyb'));
+    await tester.tap(find.text('Uložiť pohyb'));
+    await settle(tester);
+    await settle(tester);
+    final t = app.movement.tracks.single;
+    expect((t.sport, t.described?.name, t.duration.inMinutes), (Sport.other, 'odhadzovanie snehu', 60));
+    expect(app.movement.energyOn(t.day), closeTo(400, 0.1));
+  });
+
+  testWidgets('opis bez pohybu a výpadok AI nič nezapíšu', (tester) async {
+    llm.answer = '{"items": []}';
+    await show(tester, () => ManualPage(app), size: const Size(320, 1000));
+    await tester.tap(find.text('Iný pohyb'));
+    await settle(tester);
+    await tester.enterText(find.widgetWithText(TextField, 'Čo ste robili?'), 'bol som v kine');
+    await tester.pump();
+    await tester.tap(find.text('Odhadnúť s AI'));
+    await settle(tester);
+    expect(find.textContaining('V opise nie je žiadny pohyb'), findsOneWidget);
+    await tester.pump(const Duration(seconds: 5));
+    await settle(tester);
+    llm.answer = const LlmException(LlmFailure.offline);
+    await tester.tap(find.text('Odhadnúť s AI'));
+    await settle(tester);
+    expect(find.textContaining('Odhad sa nepodaril'), findsOneWidget);
+    expect(find.textContaining('Jedlo je uložené'), findsNothing);
+    expect(find.text('Dĺžka, ak ju poznáte'), findsOneWidget);
   });
 
   testWidgets('živiny položky sa dajú opraviť a nesediace kalórie appka vyčíta', (tester) async {
